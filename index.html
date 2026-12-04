@@ -1,1 +1,144 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренировки и Курсы</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">FITPRO</div    <section class="hero">
+        <div class="container">
+            <div class="hero-grid">
+                <div class="hero-content">
+                    <div class="hero-badge">Новая платформа</div>
+                    <h1 class="hero-title">Трансформируй своё тело и мышление</h1>
+                    <p class="hero-description">Профессиональные программы тренировок и курсы от сертифицированных тренеров. Начни сегодня.</p>
+                    <div class="hero-cta">
+                        <button class="btn btn-primary" onclick="document.getElementById('courses').scrollIntoView({behavior: 'smooth'})">
+                            Смотреть курсы
+                        </button>
+                        <div class="hero-stats">
+                            <div class="stat">
+                                <div class="stat-value">1,200+</div>
+                                <div class="stat-label">Учеников</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value">4.9★</div>
+                                <div class="stat-label">Рейтинг</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="product-frame">
+                        <div class="frame-content">
+                            <div class="dashboard-preview">
+                                <div class="preview-header">
+                                    <div class="preview-dot"></div>
+                                    <div class="preview-dot"></div>
+                                    <div class="preview-dot"></div>
+                                </div>
+                                <div class="preview-body">
+                                    <div class="metric-card">
+                                        <div class="metric-label">Прогресс недели</div>
+                                        <div class="metric-value">87%</div>
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="width: 87%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="metric-grid">
+                                        <div class="mini-metric">
+                                            <span class="mini-label">Тренировки</span>
+                                            <span class="mini-value">12</span>
+                                        </div>
+                                        <div class="mini-metric">
+                                            <span class="mini-label">Часов</span>
+                                            <span class="mini-value">24</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="courses" id="courses">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Программы и курсы</h2>
+                <div class="filter-tabs">
+                    <button class="tab active" data-filter="all">Все</button>
+                    <button class="tab" data-filter="training">Тренировки</button>
+                    <button class="tab" data-filter="nutrition">Питание</button>
+                    <button class="tab" data-filter="mindset">Mindset</button>
+                </div>
+            </div>
+            <div class="courses-grid" id="coursesGrid"></div>
+        </div>
+    </section>
+
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3>Корзина</h3>
+            <button class="close-btn" id="closeCart">✕</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <div class="empty-cart">
+                <p>Корзина пуста</p>
+            </div>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Итого:</span>
+                <span class="total-amount" id="totalAmount">0 ₽</span>
+            </div>
+            <button class="btn btn-primary btn-block" id="checkoutBtn" disabled>
+                Оформить заказ
+            </button>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="logo">FITPRO</div>
+                    <p>Профессиональные программы тренировок</p>
+                </div>
+                <div class="footer-links">
+                    <div class="footer-col">
+                        <h4>Продукты</h4>
+                        <a href="#courses">Курсы</a>
+                        <a href="#">Программы</a>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Компания</h4>
+                        <a href="#about">О нас</a>
+                        <a href="#">Контакты</a>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Поддержка</h4>
+                        <a href="#">FAQ</a>
+                        <a href="#">Политика</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 FITPRO. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
