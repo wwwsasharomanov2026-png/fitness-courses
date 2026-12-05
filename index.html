@@ -173,6 +173,7 @@ function showProgram(id){
   progressData.programs[name].checks[key]=true;
   recordWorkout(name,key,progressData.programs[name].dates[key]||localDateString(new Date()),"session");
   progressData.program=name;localStorage.setItem(progressKey,JSON.stringify(progressData));
+  renderWorkoutHistory();
   document.getElementById("sessionStatus").textContent="Готово! "+chosen.label+" отмечен в программе «"+name+"».";
   if(document.getElementById("progressProgram").value===name)renderProgress();
   if(typeof updateClientArea==="function")updateClientArea();
@@ -254,7 +255,7 @@ function ensureWorkoutHistory(){
   p.history=Array.isArray(p.history)?p.history:[];
   Object.entries(p.checks||{}).forEach(([key,done])=>{
    if(!done||p.history.some(x=>x.key===key))return;
-   const match=key.match(/^w(\\d+)d(\\d+)$/);
+   const match=key.match(/^w(\d+)d(\d+)$/);
    const date=(p.dates&&p.dates[key])||(match&&p.startDate?addDays(p.startDate,(Number(match[1])-1)*7+[0,2,4][Number(match[2])-1]):localDateString(new Date()));
    p.history.push({key,date,completedAt:date,source:"calendar"});
   });
@@ -276,7 +277,7 @@ function renderWorkoutHistory(){
  document.getElementById("historyTotal").textContent=total;
  document.getElementById("historyPrograms").textContent=programs;
  document.getElementById("historyLast").textContent=total?new Date(all[0].date+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"}):"—";
- document.getElementById("workoutHistory").innerHTML=all.length?all.slice(0,30).map(item=>'<div class="history-entry"><div><strong>'+item.program+'</strong><small>Неделя '+(item.key.match(/^w(\\d+)/)?.[1]||"—")+' · Тренировка '+(item.key.match(/d(\\d+)$/)?.[1]||"—")+'</small></div><small>'+new Date(item.date+"T12:00:00").toLocaleDateString("ru-RU")+'</small></div>').join(""):'<div class="history-empty">Пока нет завершённых тренировок. Отмечай занятия — здесь появится твоя история.</div>';
+ document.getElementById("workoutHistory").innerHTML=all.length?all.slice(0,30).map(item=>'<div class="history-entry"><div><strong>'+item.program+'</strong><small>Неделя '+(item.key.match(/^w(\d+)/)?.[1]||"—")+' · Тренировка '+(item.key.match(/d(\d+)$/)?.[1]||"—")+'</small></div><small>'+new Date(item.date+"T12:00:00").toLocaleDateString("ru-RU")+'</small></div>').join(""):'<div class="history-empty">Пока нет завершённых тренировок. Отмечай занятия — здесь появится твоя история.</div>';
 }
 function renderProgress(){
  const current=activeProgress();
