@@ -247,8 +247,8 @@ async function checkFormAdmin(user){
  const panel=document.getElementById("adminPanel");
  panel.hidden=true;
  if(!user)return false;
- const {data,isError}=await formSupabase.rpc("is_form_admin");
- if(isError){console.warn("Admin check:",isError);return false}
+ const {data,error}=await formSupabase.rpc("is_form_admin");
+ if(error){console.warn("Admin check:",error);return false}
  if(data===true){panel.hidden=false;loadAdminOrders();return true}
  return false;
 }
