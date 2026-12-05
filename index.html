@@ -234,12 +234,12 @@ async function loadCustomerOrders(user){
  list.innerHTML=orders.map(o=>{
   const p=byId[o.program_id]||{};
   const date=o.created_at?new Date(o.created_at).toLocaleDateString("ru-RU"):"—";
-  const openButton=o.status==="paid"&&p.slug?'<button class="btn" type="button" data-open-owned="'+escapeAdminText(p.slug)+'">Открыть программу</button>':"";
+  const openButton=o.status==="paid"&&p.slug?'<button class="btn" type="button" data-open-owned="'+escapeAdminText(p.slug)+'" data-order-id="'+escapeAdminText(o.id)+'">Открыть программу</button>':"";
   const paymentButton=o.status==="pending"&&p.title?'<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/375256302262?text='+encodeURIComponent("Здравствуйте! Мой заказ №"+o.id+" на программу «"+p.title+"» ожидает оплаты. Пришлите, пожалуйста, реквизиты для перевода.")+'">Запросить реквизиты</a>':"";
   const statusText=labels[o.status]||("Статус: "+o.status);
   return '<article class="week" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h4>'+escapeAdminText(p.title||"Программа")+'</h4><b>'+escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)+'</b></div><p><b>'+escapeAdminText(statusText)+'</b> · Заказ от '+escapeAdminText(date)+'</p>'+openButton+paymentButton+'</article>';
  }).join("");
- list.querySelectorAll("[data-open-owned]").forEach(button=>button.addEventListener("click",()=>showProgram(button.dataset.openOwned)));
+ list.querySelectorAll("[data-open-owned]").forEach(button=>button.addEventListener("click",()=>showProgram(button.dataset.openOwned,button.dataset.orderId)));
 }
 function showAuthState(session){
  const user=session&&session.user;
@@ -427,7 +427,7 @@ function getWorkoutDays(text){
  if(!found.length)return [{label:"План недели",text:text,day:0}];
  return found.map((m,i)=>({label:({Пн:"Понедельник",Ср:"Среда",Пт:"Пятница"})[m[1]],day:({Пн:1,Ср:2,Пт:3})[m[1]],text:text.slice(m.index+m[0].length,found[i+1]?.index??text.length).trim().replace(/[.;]\s*$/,"")}));
 }
-async function showProgram(id){
+async function showProgram(id,ownedOrderId=null){
  const p=data.find(x=>x.id===id);if(!p)return;
  const {data:userResult,error:userError}=await formSupabase.auth.getUser();
  if(userError||!userResult.user){
@@ -436,13 +436,16 @@ async function showProgram(id){
   document.getElementById("goToAccount").addEventListener("click",()=>{closeModal();location.hash="account"});
   return;
  }
- const {data:paidOrder,error:paidOrderError}=await formSupabase.from("orders").select("id,status,program_id").eq("user_id",userResult.user.id).eq("program_id",p.dbId).eq("status","paid").order("confirmed_at",{ascending:false}).limit(1).maybeSingle();
+ const paidOrderQuery=formSupabase.from("orders").select("id,status,program_id").eq("user_id",userResult.user.id).eq("status","paid");
+ const {data:paidOrder,error:paidOrderError}=ownedOrderId
+  ?await paidOrderQuery.eq("id",ownedOrderId).maybeSingle()
+  :await paidOrderQuery.eq("program_id",p.dbId).order("confirmed_at",{ascending:false}).limit(1).maybeSingle();
  if(paidOrderError){
   document.getElementById("modalContent").innerHTML='<h2>Не удалось проверить заказ</h2><p>'+paidOrderError.message+'</p><p>Код: '+(paidOrderError.code||"не указан")+'</p>';
   document.getElementById("modal").classList.add("open");return;
  }
- if(!paidOrder){
-  document.getElementById("modalContent").innerHTML='<h2>Оплаченный заказ не найден</h2><p>Для этой программы в аккаунте не найден заказ со статусом paid. Проверка выполняется по аккаунту и ID программы.</p><p>Если заказ уже оплачен, напиши мне — проверим привязку.</p>';
+ if(!paidOrder||paidOrder.program_id!==p.dbId){
+  document.getElementById("modalContent").innerHTML='<h2>Не удалось подтвердить доступ</h2><p>Заказ из личного кабинета не совпал с выбранной программой. Обнови страницу и попробуй ещё раз.</p><p>Если ошибка повторится, сообщи мне — проверим заказ.</p>';
   document.getElementById("modal").classList.add("open");return;
  }
  const {data:contentRow,error:contentError}=await formSupabase.from("program_content").select("content").eq("program_id",p.dbId).single();
