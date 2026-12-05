@@ -24,6 +24,103 @@ section[id]{scroll-margin-top:88px}
 .payment-method span{color:var(--muted);font-size:13px;margin-top:3px}
 @media(max-width:600px){.hero{padding-top:48px}.art{min-height:255px;padding:24px;border-radius:22px}.art strong{font-size:48px}.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.stat{padding:11px 9px}.stat b{font-size:17px}.stat small{font-size:10px;line-height:1.3}.head h2{letter-spacing:-.7px}.contact h2{font-size:32px}.payment-info{padding:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Compact premium layout refinement */
+.wrap{width:min(1160px,calc(100% - 40px))}
+.top{padding:10px 0}
+.nav{gap:16px}
+.navlinks{gap:16px;font-size:12px}
+.logo{font-size:20px}
+.hero{padding:54px 0 42px;gap:30px;grid-template-columns:1.08fr .92fr}
+.hero h1{font-size:clamp(42px,5.7vw,68px);margin:13px 0}
+.hero p{font-size:16px;line-height:1.55;max-width:530px}
+.actions{margin-top:20px}
+.art{min-height:340px;padding:26px;border-radius:24px}
+.art strong{font-size:clamp(44px,5vw,58px)}
+.stats{gap:8px;margin-top:20px}
+.stat{padding:11px 12px}
+.stat b{font-size:19px}
+.stat small{font-size:11px}
+section{padding:42px 0;scroll-margin-top:84px}
+.head{margin-bottom:20px;gap:20px}
+.head h2{font-size:clamp(27px,3.4vw,38px)}
+.head p{font-size:14px;line-height:1.5;margin:0;max-width:400px}
+.cards{gap:12px}
+.card{min-height:255px;padding:18px;border-radius:17px}
+.card h3{font-size:20px;margin:10px 0 6px}
+.card p{font-size:13px;line-height:1.5}
+.client-grid{gap:11px}
+.client-tile{min-height:158px;padding:17px;border-radius:17px}
+.client-tile h3{font-size:20px;margin:10px 0 4px}
+.client-tile p{font-size:13px;line-height:1.45;margin:3px 0 8px}
+.client-tile b{font-size:12px}
+.client-note{margin-top:12px}
+.about{gap:24px}
+.aboutbox{padding:24px;border-radius:20px}
+.aboutbox h3{font-size:26px}
+.trainer-photo{min-height:310px}
+.path-photo{max-width:440px;margin-top:18px}
+.path-photo img{max-height:480px}
+.steps{gap:8px}
+.step{padding:9px 0}
+.exercise-grid{gap:10px}
+.exercise-card{padding:14px}
+.contact{gap:22px;padding:24px;border-radius:20px}
+.contact h2{font-size:34px}
+.faq details{padding:12px 0}
+footer{padding:20px 0}
+@media(max-width:900px){
+ .hero{grid-template-columns:1fr 0.85fr;gap:22px}
+ .art{min-height:300px}
+ .client-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:700px){
+ .wrap{width:min(100% - 28px,560px)}
+ .top{padding:8px 0}
+ .logo{font-size:16px;letter-spacing:.7px}
+ .nav{gap:8px}
+ .hero{grid-template-columns:1fr;padding:34px 0 26px;gap:18px}
+ .hero h1{font-size:clamp(38px,11vw,56px);letter-spacing:-1.8px;margin:10px 0}
+ .hero p{font-size:14px;margin:10px 0}
+ .actions{gap:8px;margin-top:16px}
+ .actions .btn{min-height:43px;padding:10px 16px;font-size:13px}
+ .art{min-height:190px;padding:20px;border-radius:19px}
+ .art strong{font-size:42px}
+ .art:before{width:220px;height:220px;right:-20px;top:10px}
+ .stats{margin-top:14px;gap:6px}
+ .stat{padding:9px 8px}
+ .stat b{font-size:16px}
+ .stat small{font-size:10px;line-height:1.25}
+ section{padding:30px 0;scroll-margin-top:72px}
+ .head{margin-bottom:15px}
+ .head h2{font-size:27px}
+ .head p{font-size:13px;margin-top:8px}
+ .client-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .client-tile{min-height:150px;padding:14px}
+ .client-tile h3{font-size:17px;line-height:1.15}
+ .client-tile p{font-size:12px}
+ .client-tile b{font-size:11px}
+ .cards,.consults{grid-template-columns:1fr}
+ .card{min-height:0;padding:17px}
+ .card button{margin-top:12px}
+ .about,.contact{grid-template-columns:1fr;gap:16px}
+ .aboutbox{padding:19px}
+ .aboutbox h3{font-size:24px}
+ .trainer-photo{min-height:290px}
+ .path-photo{max-width:100%}
+ .path-photo img{max-height:420px}
+ .contact{padding:18px}
+ .contact h2{font-size:30px}
+ .exercise-grid{grid-template-columns:1fr}
+ .nutrition-layout,.nutrition-form{grid-template-columns:1fr}
+ .menu-toggle{min-height:40px;padding:8px 12px;font-size:12px}
+}
+@media(max-width:380px){
+ .stats{grid-template-columns:1fr}
+ .stat{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .client-tile{min-height:145px}
+}
+
 </style></head><body>
 <header class="top" id="top"><div class="wrap nav"><a class="logo" href="#top">SASHA ROMANOV<span> × FORM</span></a><nav class="navlinks" id="siteNav"><a href="#programs">Программы</a><a href="#exercise-library">Упражнения</a><a href="#nutrition">Питание</a><a href="#progress">Мой прогресс</a><a href="#approach">О тренере</a><a href="#contact">Контакты</a></nav><button class="btn alt menu-toggle" id="menuToggle" type="button" aria-controls="siteNav" aria-expanded="false">Меню</button><a class="btn" href="#programs">Выбрать программу</a></div></header>
 <main><div class="wrap hero"><div><div class="eyebrow">SASHA ROMANOV × FORM · ТРЕНЕР И НАСТАВНИК</div><h1>ТВОЯ ФОРМА.<br><em>ТВОИ ПРАВИЛА.</em><br>ТВОЙ РЕЗУЛЬТАТ.</h1><p>Неважно, с чего ты начинаешь. Важно, куда ты хочешь прийти. Онлайн-программы для дома и зала, индивидуальные планы, сопровождение и персональные тренировки по видеосвязи — понятная система с вниманием к твоей цели.</p><div class="actions"><a class="btn" href="#programs">Выбрать программу ↗</a><a class="btn alt" href="https://t.me/sanya_up" target="_blank" rel="noopener">Обсудить свою цель</a></div><div class="stats"><div class="stat"><b>7 лет</b><small>практического опыта</small></div><div class="stat"><b>100% онлайн</b><small>работа из любой точки</small></div><div class="stat"><b>4 недели</b><small>структура базовых программ</small></div></div></div><div class="art" aria-label="Визуальный блок SASHA ROMANOV FORM"><div><span>START WHERE YOU ARE · ONLINE TRAINING</span><strong>BUILD<br>YOUR<br>FORM.</strong><p style="max-width:230px;color:#c6d0c7;font-size:13px;margin:16px 0 0">Понятная система. Разумная нагрузка. Твой собственный темп.</p></div></div></div>
