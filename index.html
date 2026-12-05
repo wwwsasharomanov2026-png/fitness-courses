@@ -121,6 +121,69 @@ footer{padding:20px 0}
  .client-tile{min-height:145px}
 }
 
+
+/* SASHA ROMANOV × FORM — compact app-like refinement */
+.hero{padding:38px 0 30px;gap:24px;grid-template-columns:1.12fr .88fr}
+.hero h1{font-size:clamp(38px,5vw,62px);line-height:.98;margin:10px 0}
+.hero p{font-size:15px;line-height:1.48;max-width:500px}
+.art{min-height:290px;padding:23px;border-radius:22px}
+.art strong{font-size:clamp(40px,4.6vw,54px)}
+.stats{margin-top:16px;gap:7px}
+.stat{padding:9px 10px}
+.stat b{font-size:17px}
+.stat small{font-size:10px}
+section{padding:34px 0}
+.head{margin-bottom:16px}
+.client-tile{min-height:140px;padding:15px}
+.card{min-height:225px;padding:16px}
+.exercise-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.exercise-card{padding:14px;min-width:0}
+.exercise-card summary{align-items:center;font-size:14px}
+.exercise-open-label{flex:0 0 auto;color:var(--lime);font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.exercise-visual{margin-top:12px;padding:8px;border:1px solid var(--line);border-radius:14px;background:#0d120e}
+.exercise-visual svg{display:block;width:100%;height:auto}
+.exercise-visual-caption{display:flex;justify-content:space-between;gap:8px;padding:7px 3px 1px;color:#c7ff38;font-size:10px;font-weight:700}
+.exercise-instructions{display:grid;gap:8px}
+.exercise-instructions p{margin:9px 0 0;line-height:1.5}
+.exercise-card .exercise-tip{border-top:1px solid var(--line);padding-top:9px}
+.exercise-card .exercise-error{padding:9px 10px;border-radius:10px;background:#211a12;color:#e8c99a;font-size:12px}
+@media(max-width:900px){.hero{grid-template-columns:1fr  .9fr}.exercise-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){
+ .wrap{width:min(100% - 28px,560px)}
+ .hero{grid-template-columns:1fr;padding:27px 0 20px;gap:16px}
+ .hero h1{font-size:clamp(36px,10vw,50px);letter-spacing:-1.8px;margin:9px 0}
+ .hero p{font-size:14px;margin:9px 0}
+ .hero .actions{margin-top:13px;gap:8px}
+ .hero .btn{min-height:43px;padding:10px 15px;font-size:13px}
+ .art{min-height:170px;padding:17px;border-radius:17px}
+ .art strong{font-size:38px;letter-spacing:-1.5px}
+ .art>div>p{margin-top:8px!important}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px;gap:6px}
+ .stat{padding:8px 7px;border-radius:10px}
+ .stat b{font-size:15px}
+ .stat small{font-size:9px}
+ section{padding:27px 0}
+ .head{margin-bottom:13px}
+ .head h2{font-size:26px}
+ .head p{font-size:13px}
+ .client-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .client-tile{min-height:126px;padding:12px;border-radius:14px}
+ .client-tile h3{font-size:17px;margin:8px 0 3px}
+ .client-tile p{font-size:11px;line-height:1.35}
+ .client-tile b{font-size:10px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .card{min-height:205px;padding:13px;border-radius:14px}
+ .card h3{font-size:17px}
+ .card p{font-size:12px}
+ .exercise-grid{grid-template-columns:1fr;gap:8px}
+ .exercise-card{padding:12px}
+ .exercise-visual svg{max-height:116px}
+ .aboutbox{padding:17px}
+ .trainer-photo{min-height:270px}
+ .contact{padding:17px}
+ .history-panel{padding:13px}
+}
+@media(min-width:681px) and (max-width:900px){.hero{grid-template-columns:1fr  .85fr}.art{min-height:260px}.client-grid{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 <header class="top" id="top"><div class="wrap nav"><a class="logo" href="#top">SASHA ROMANOV<span> × FORM</span></a><nav class="navlinks" id="siteNav"><a href="#programs">Программы</a><a href="#exercise-library">Упражнения</a><a href="#nutrition">Питание</a><a href="#progress">Мой прогресс</a><a href="#approach">О тренере</a><a href="#contact">Контакты</a></nav><button class="btn alt menu-toggle" id="menuToggle" type="button" aria-controls="siteNav" aria-expanded="false">Меню</button><a class="btn" href="#programs">Выбрать программу</a></div></header>
 <main><div class="wrap hero"><div><div class="eyebrow">SASHA ROMANOV × FORM · ТРЕНЕР И НАСТАВНИК</div><h1>ТВОЯ ФОРМА.<br><em>ТВОИ ПРАВИЛА.</em><br>ТВОЙ РЕЗУЛЬТАТ.</h1><p>Неважно, с чего ты начинаешь. Важно, куда ты хочешь прийти. Онлайн-программы для дома и зала, индивидуальные планы, сопровождение и персональные тренировки по видеосвязи — понятная система с вниманием к твоей цели.</p><div class="actions"><a class="btn" href="#programs">Выбрать программу ↗</a><a class="btn alt" href="https://t.me/sanya_up" target="_blank" rel="noopener">Обсудить свою цель</a></div><div class="stats"><div class="stat"><b>7 лет</b><small>практического опыта</small></div><div class="stat"><b>100% онлайн</b><small>работа из любой точки</small></div><div class="stat"><b>4 недели</b><small>структура базовых программ</small></div></div></div><div class="art" aria-label="Визуальный блок SASHA ROMANOV FORM"><div><span>START WHERE YOU ARE · ONLINE TRAINING</span><strong>BUILD<br>YOUR<br>FORM.</strong><p style="max-width:230px;color:#c6d0c7;font-size:13px;margin:16px 0 0">Понятная система. Разумная нагрузка. Твой собственный темп.</p></div></div></div>
@@ -215,6 +278,24 @@ function calculateNutrition(){
 }
 document.getElementById("nutritionCalculate").addEventListener("click",calculateNutrition);
 const exerciseKeys=Object.keys(exerciseGuides);
+const exerciseVisuals={
+ squat:["ПРИСЕД","Таз назад ↓","Колени по линии стоп"],
+ push:["ОТЖИМАНИЕ","Грудь к опоре ↓","Корпус ровный"],
+ bridge:["МОСТ","Таз вверх ↑","Не прогибай поясницу"],
+ row:["ТЯГА","Локоть назад ←","Без рывка корпусом"],
+ lunge:["ВЫПАД","Опускайся вниз ↓","Колено смотрит по стопе"],
+ hinge:["НАКЛОН","Таз назад ←","Спина нейтральная"],
+ plank:["ПЛАНКА","Удерживай линию —","Не провисай"],
+ dead:["DEAD BUG","Рука + нога ↘","Поясница стабильна"],
+ bird:["BIRD-DOG","Рука + нога ↗","Таз не разворачивай"],
+ calf:["НОСКИ","Пятки вверх ↑","Опускай медленно"],
+ press:["ЖИМ","Руки вверх ↑","Рёбра не выпячивай"],
+ walk:["ХОДЬБА","Шаг за шагом →","Комфортный темп"]
+};
+function exerciseVisual(key){
+ const v=exerciseVisuals[key]||["ТЕХНИКА","Двигайся плавно","Сохраняй контроль"];
+ return '<div class="exercise-visual" role="img" aria-label="Схема движения: '+v[0]+'"><svg viewBox="0 0 320 132" aria-hidden="true"><defs><linearGradient id="evg-'+key+'" x1="0" x2="1"><stop stop-color="#c7ff38" stop-opacity=".16"/><stop offset="1" stop-color="#c7ff38" stop-opacity=".02"/></linearGradient></defs><rect x="1" y="1" width="318" height="130" rx="13" fill="url(#evg-'+key+')" stroke="#354235"/><path d="M22 104H298" stroke="#64745f" stroke-width="2" stroke-linecap="round"/><circle cx="87" cy="37" r="10" fill="none" stroke="#c7ff38" stroke-width="4"/><path d="M87 49L87 79M87 57L65 72M87 57L109 72M87 79L69 103M87 79L105 103" fill="none" stroke="#c7ff38" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M151 68H197M187 58L197 68L187 78" fill="none" stroke="#c7ff38" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="245" cy="37" r="10" fill="none" stroke="#c7ff38" stroke-width="4"/><path d="M245 49L245 79M245 57L223 72M245 57L267 72M245 79L227 103M245 79L263 103" fill="none" stroke="#c7ff38" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="87" y="120" text-anchor="middle" fill="#aab4ac" font-size="9">СТАРТ</text><text x="245" y="120" text-anchor="middle" fill="#aab4ac" font-size="9">ДВИЖЕНИЕ</text></svg><div class="exercise-visual-caption"><span>'+v[1]+'</span><span>'+v[2]+'</span></div></div>';
+}
 function renderExerciseLibrary(query=""){
  const q=query.trim().toLocaleLowerCase("ru");
  const matches=exerciseKeys.filter(key=>{
@@ -224,7 +305,8 @@ function renderExerciseLibrary(query=""){
  document.getElementById("exerciseCount").textContent=matches.length+" из "+exerciseKeys.length+" упражнений";
  document.getElementById("exerciseLibrary").innerHTML=matches.length?matches.map(key=>{
   const item=exerciseGuides[key];
-  return '<details class="exercise-card"><summary>'+item[0]+'</summary><p>'+item[1]+'</p><p class="exercise-tip"><strong>На что обратить внимание:</strong> двигайся плавно, дыши свободно и сохраняй контроль на всём протяжении повторения. Если техника теряется, уменьши амплитуду или выбери более лёгкий вариант.</p></details>';
+  const visual=exerciseVisual(key);
+  return '<details class="exercise-card"><summary><span>'+item[0]+'</span><span class="exercise-open-label">Техника</span></summary>'+visual+'<div class="exercise-instructions"><p><strong>Как выполнять:</strong> '+item[1]+'</p><p class="exercise-tip"><strong>Контроль техники:</strong> двигайся плавно, дыши свободно и сохраняй контроль на всём протяжении повторения. Если техника теряется, уменьши амплитуду или выбери более лёгкий вариант.</p><p class="exercise-error"><strong>Остановись и упрости вариант, если:</strong> появляется боль, теряется равновесие или приходится делать рывки.</p></div></details>';
  }).join(""):'<div class="exercise-empty">Ничего не найдено. Попробуй другое название.</div>';
 }
 document.getElementById("exerciseSearch").addEventListener("input",e=>renderExerciseLibrary(e.target.value));
