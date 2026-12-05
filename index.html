@@ -360,11 +360,19 @@ async function showProgram(id){
   document.getElementById("goToAccount").addEventListener("click",()=>{closeModal();location.hash="account"});
   return;
  }
+ const {data:paidOrder,error:paidOrderError}=await formSupabase.from("orders").select("id,status,program_id").eq("user_id",userResult.user.id).eq("program_id",p.dbId).eq("status","paid").order("confirmed_at",{ascending:false}).limit(1).maybeSingle();
+ if(paidOrderError){
+  document.getElementById("modalContent").innerHTML='<h2>Не удалось проверить заказ</h2><p>'+paidOrderError.message+'</p><p>Код: '+(paidOrderError.code||"не указан")+'</p>';
+  document.getElementById("modal").classList.add("open");return;
+ }
+ if(!paidOrder){
+  document.getElementById("modalContent").innerHTML='<h2>Оплаченный заказ не найден</h2><p>Для этой программы в аккаунте не найден заказ со статусом paid. Проверка выполняется по аккаунту и ID программы.</p><p>Если заказ уже оплачен, напиши мне — проверим привязку.</p>';
+  document.getElementById("modal").classList.add("open");return;
+ }
  const {data:contentRow,error:contentError}=await formSupabase.from("program_content").select("content").eq("program_id",p.dbId).single();
  if(contentError||!contentRow||!contentRow.content){
-  document.getElementById("modalContent").innerHTML='<h2>Доступ пока закрыт</h2><p>Полная программа откроется после подтверждения оплаты. Если ты уже оплатил, напиши мне — проверим заказ.</p><a class="btn" href="https://wa.me/375256302262" target="_blank" rel="noopener">Связаться в WhatsApp</a>';
-  document.getElementById("modal").classList.add("open");
-  return;
+  document.getElementById("modalContent").innerHTML='<h2>Заказ найден, но содержание недоступно</h2><p>Заказ №'+paidOrder.id+' имеет статус paid, однако Supabase не разрешил прочитать содержание программы.</p><p>Ошибка: '+(contentError?.message||"запись program_content не найдена")+'</p><p>Код: '+(contentError?.code||"не указан")+'</p>';
+  document.getElementById("modal").classList.add("open");return;
  }
  p.weeks=contentRow.content.weeks||[];
  p.tag=contentRow.content.tag||p.tag||"Программа на 4 недели";
