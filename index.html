@@ -436,16 +436,20 @@ async function showProgram(id,ownedOrderId=null){
   document.getElementById("goToAccount").addEventListener("click",()=>{closeModal();location.hash="account"});
   return;
  }
- const paidOrderQuery=formSupabase.from("orders").select("id,status,program_id").eq("user_id",userResult.user.id).eq("status","paid");
+ const paidOrderQuery=formSupabase.from("orders").select("id,status,program_id").eq("user_id",userResult.user.id);
  const {data:paidOrder,error:paidOrderError}=ownedOrderId
   ?await paidOrderQuery.eq("id",ownedOrderId).maybeSingle()
-  :await paidOrderQuery.eq("program_id",p.dbId).order("confirmed_at",{ascending:false}).limit(1).maybeSingle();
+  :await paidOrderQuery.eq("status","paid").eq("program_id",p.dbId).order("confirmed_at",{ascending:false}).limit(1).maybeSingle();
  if(paidOrderError){
   document.getElementById("modalContent").innerHTML='<h2>Не удалось проверить заказ</h2><p>'+paidOrderError.message+'</p><p>Код: '+(paidOrderError.code||"не указан")+'</p>';
   document.getElementById("modal").classList.add("open");return;
  }
- if(!paidOrder||paidOrder.program_id!==p.dbId){
-  document.getElementById("modalContent").innerHTML='<h2>Не удалось подтвердить доступ</h2><p>Заказ из личного кабинета не совпал с выбранной программой. Обнови страницу и попробуй ещё раз.</p><p>Если ошибка повторится, сообщи мне — проверим заказ.</p>';
+ let accessProblem="";
+ if(!paidOrder) accessProblem="Заказ не найден в заказах этого аккаунта. Возможно, заказ принадлежит другому аккаунту или не виден из-за настроек доступа.";
+ else if(paidOrder.status!=="paid") accessProblem="Заказ найден, но его статус сейчас: "+paidOrder.status+". Для открытия нужен статус paid.";
+ else if(paidOrder.program_id!==p.dbId) accessProblem="Заказ найден и оплачен, но он привязан к другой программе. Нужно исправить привязку заказа, не создавая новую оплату.";
+ if(accessProblem){
+  document.getElementById("modalContent").innerHTML='<h2>Не удалось подтвердить доступ</h2><p>'+accessProblem+'</p><p>Ничего повторно оплачивать не нужно. Сообщи мне, какой именно текст появился.</p>';
   document.getElementById("modal").classList.add("open");return;
  }
  const {data:contentRow,error:contentError}=await formSupabase.from("program_content").select("content").eq("program_id",p.dbId).single();
