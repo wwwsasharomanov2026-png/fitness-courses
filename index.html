@@ -229,13 +229,15 @@ async function loadCustomerOrders(user){
  const byId=Object.fromEntries((programs||[]).map(p=>[p.id,p]));
  if(!orders?.length){hint.textContent="Пока заказов нет. Выбери программу в каталоге — она появится здесь.";return}
  const labels={pending:"Ожидает оплаты",paid:"Оплачено · доступ открыт",cancelled:"Отменён",failed:"Не завершён"};
- hint.textContent="Твои последние "+orders.length+" заказ(ов).";
+ const pendingCount=orders.filter(o=>o.status==="pending").length;
+ hint.textContent="Твои последние "+orders.length+" заказ(ов)."+(pendingCount?" Ожидают оплаты: "+pendingCount+".":"");
  list.innerHTML=orders.map(o=>{
   const p=byId[o.program_id]||{};
   const date=o.created_at?new Date(o.created_at).toLocaleDateString("ru-RU"):"—";
   const openButton=o.status==="paid"&&p.slug?'<button class="btn" type="button" data-open-owned="'+escapeAdminText(p.slug)+'">Открыть программу</button>':"";
+  const paymentButton=o.status==="pending"&&p.title?'<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/375256302262?text='+encodeURIComponent("Здравствуйте! Мой заказ №"+o.id+" на программу «"+p.title+"» ожидает оплаты. Пришлите, пожалуйста, реквизиты для перевода.")+'">Запросить реквизиты</a>':"";
   const statusText=labels[o.status]||("Статус: "+o.status);
-  return '<article class="week" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h4>'+escapeAdminText(p.title||"Программа")+'</h4><b>'+escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)+'</b></div><p><b>'+escapeAdminText(statusText)+'</b> · Заказ от '+escapeAdminText(date)+'</p>'+openButton+'</article>';
+  return '<article class="week" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h4>'+escapeAdminText(p.title||"Программа")+'</h4><b>'+escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)+'</b></div><p><b>'+escapeAdminText(statusText)+'</b> · Заказ от '+escapeAdminText(date)+'</p>'+openButton+paymentButton+'</article>';
  }).join("");
  list.querySelectorAll("[data-open-owned]").forEach(button=>button.addEventListener("click",()=>showProgram(button.dataset.openOwned)));
 }
@@ -310,7 +312,8 @@ async function loadAdminOrders(){
   status.textContent="Оплата по заказу подтверждена. Доступ открыт.";
   await loadAdminOrders();
  }));
- status.textContent="Показаны последние "+orders.length+" заказ(ов).";
+ const pendingCount=orders.filter(o=>o.status==="pending").length;
+ status.textContent="Всего показано: "+orders.length+". Ожидают оплаты: "+pendingCount+".";
 }
 document.getElementById("refreshOrders").addEventListener("click",loadAdminOrders);
 
