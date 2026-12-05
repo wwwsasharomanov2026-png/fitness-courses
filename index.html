@@ -241,33 +241,24 @@ document.getElementById("signUpBtn").addEventListener("click",async()=>{
  if(data.session)showAuthState(data.session);
 });
 signOutBtn.addEventListener("click",async()=>{const {error}=await formSupabase.auth.signOut();authStatus.textContent=error?"Не удалось выйти: "+error.message:"Вы вышли из аккаунта.";if(!error)showAuthState(null)});
-const data=[
-{id:"fat",name:"Похудение за 4 недели",tag:"Активность и привычка",desc:"Постепенное развитие силы и общей активности. Результат зависит от регулярности, восстановления и питания — точное снижение веса не обещается.",bullets:["3 занятия в неделю","Дом или зал","Нагрузка по уровню"],weeks:[
-["Неделя 1 — адаптация","Пн: присед к стулу 2–3×8–10, отжимания от опоры 2–3×8, ягодичный мост 2–3×12, dead bug 2×8/сторона. Ср: ходьба 20–25 минут, bird-dog 2×8/сторона, подъёмы на носки 2×12. Пт: выпады назад с опорой 2×8/нога, тяга резинки или гантели 2×10, планка 2×15–20 сек."],
-["Неделя 2 — регулярность","Пн: присед 3×10, отжимания от опоры 3×8–10, мост 3×12. Ср: ходьба 25–30 минут в разговорном темпе, dead bug 3×8. Пт: выпады с опорой 2–3×8/нога, тяга 3×10, планка 3×20 сек."],
-["Неделя 3 — развитие","Пн: присед 3×10–12, отжимания 3×10, мост 3×15. Ср: ходьба 30–35 минут, bird-dog 3×8. Пт: выпады 3×8/нога, тяга 3×12, dead bug 3×10."],
-["Неделя 4 — закрепление","Пн: повтори силовую тренировку недели 3 с хорошей техникой. Ср: ходьба 30–35 минут. Пт: присед 3×12, отжимания 3×10, тяга 3×12, планка 3×20–30 сек. Не работай до отказа."]
-]},
-{id:"mass",name:"Набор мышечной массы",tag:"Силовая база",desc:"Базовый силовой план для постепенного роста рабочих весов и освоения основных движений. Питание и восстановление важны не меньше тренировок.",bullets:["3 силовые тренировки в неделю","Домашние и заловые варианты","Постепенное увеличение нагрузки"],weeks:[
-["Неделя 1 — техника","Пн: присед с гантелью или присед к стулу 3×8–10, жим гантелей лёжа или отжимания от опоры 3×8–10, тяга гантели/резинки 3×10, планка 2×20 сек. Ср: румынская тяга с гантелями/наклон-таз назад 3×10, жим гантелей сидя 2×10, тяга резинки 3×12, dead bug 2×8. Пт: ягодичный мост 3×12, выпады с опорой 2×8/нога, отжимания 2×8, тяга 2×12."],
-["Неделя 2 — объём","Пн: присед 3×10, жим 3×10, тяга 3×12. Ср: румынская тяга 3×10, жим сидя 3×10, тяга резинки 3×12. Пт: мост 3×15, выпады 3×8/нога, отжимания 3×8–10, корпус 2 подхода."],
-["Неделя 3 — прогресс","Повтори три тренировки недели 2. Если все повторы выполнены уверенно и остаётся запас 2–3 повтора, немного увеличь вес. Если тренируешься дома без веса — добавь 1–2 повтора или замедли опускание."],
-["Неделя 4 — закрепление","Сохрани нагрузку недели 3, не проверяй максимумы. Запиши рабочие веса и повторы. При накопившейся усталости сократи по одному подходу."]
-]},
-{id:"start",name:"Тело с нуля",tag:"Для новичков",desc:"Спокойное знакомство с базовыми движениями. Главный приоритет — техника, регулярность и комфортное восстановление.",bullets:["Подходит для начального уровня","Минимум оборудования","Короткие понятные занятия"],weeks:[
-["Неделя 1 — знакомство","Пн: присед к стулу 2×8, отжимания от стены 2×8, ягодичный мост 2×10, bird-dog 2×6/сторона. Ср: прогулка 15–20 минут и подъёмы на носки 2×10. Пт: наклон-таз назад 2×10, тяга лёгкой резинки/рюкзака 2×8, dead bug 2×6/сторона."],
-["Неделя 2 — привычка","Пн: присед к стулу 2×10, отжимания от стены/опоры 2×8–10, мост 2×12. Ср: прогулка 20–25 минут, bird-dog 2×8. Пт: наклон-таз назад 2×10, тяга 2×10, dead bug 2×8."],
-["Неделя 3 — уверенность","Если техника и восстановление хорошие, добавь третий подход к 1–2 упражнениям. Пн: присед, отжимания, мост. Ср: прогулка 25 минут. Пт: наклон-таз назад, тяга, bird-dog. Выполняй по 8–12 повторений."],
-["Неделя 4 — закрепление","Повтори комфортный объём третьей недели. Не увеличивай всё одновременно. Отметь, какие движения стали легче и где нужна более простая версия."]
-]},
-{id:"strength",name:"Сила и выносливость",tag:"Сила + общая форма",desc:"Сочетание силовых упражнений и умеренной кардионагрузки. Без изнурительных кругов и гонки за скоростью.",bullets:["3 занятия в неделю","Силовой блок + кардио","Дом или тренажёрный зал"],weeks:[
-["Неделя 1 — адаптация","Пн: присед 3×8–10, отжимания от опоры 3×8, тяга гантели/резинки 3×10, планка 2×20 сек; затем 8 минут быстрой ходьбы. Ср: выпады с опорой 2×8/нога, ягодичный мост 3×12, жим гантелей/отжимания 2×10; затем 10 минут ходьбы или велотренажёра. Пт: присед к стулу 2×12, тяга резинки 3×12, dead bug 2×8, 10 минут спокойного кардио."],
-["Неделя 2 — рабочий ритм","Пн: присед 3×10, отжимания 3×8–10, тяга 3×12, планка 3×20 сек; кардио 10 минут. Ср: выпады 3×8/нога, мост 3×15, жим 3×10; кардио 12 минут. Пт: круг 2 раза — присед 10, тяга 12, отжимания от опоры 8, bird-dog 8/сторона; между кругами отдых 90 секунд."],
-["Неделя 3 — развитие","Пн: присед 3×10–12, отжимания 3×10, тяга 3×12; кардио 12–15 минут. Ср: румынская тяга 3×10, выпады 3×8/нога, жим 3×10; кардио 12 минут. Пт: круг 3 раза в ровном темпе — присед 10, тяга 12, отжимания 8–10, dead bug 8/сторона; отдых 90–120 секунд."],
-["Неделя 4 — закрепление","Пн: повтори силовую тренировку недели 3. Ср: ноги и корпус — присед 3×10, мост 3×15, выпады 2×8/нога, планка 2×25 сек; затем 12 минут умеренного кардио. Пт: итоговый круг 2–3 раза по самочувствию — присед 10, отжимания 8, тяга 12, bird-dog 8/сторона. Сравни самочувствие и технику, а не скорость."]
-]}
-];
-document.getElementById("cards").innerHTML=data.map(p=>'<article class="card"><div class="tag">'+p.tag+'</div><h3>'+p.name+'</h3><p>'+p.desc+'</p><ul>'+p.bullets.map(x=>'<li>'+x+'</li>').join("")+'</ul><button class="btn alt" type="button" data-program="'+p.id+'">Посмотреть программу · 4 недели</button></article>').join("");
+let data=[];
+const programCardInfo={
+ fat:{tag:"Активность и привычка",bullets:["3 занятия в неделю","Дом или зал","Нагрузка по уровню"]},
+ mass:{tag:"Силовая база",bullets:["3 силовые тренировки в неделю","Домашние и заловые варианты","Постепенное увеличение нагрузки"]},
+ start:{tag:"Для новичков",bullets:["Подходит для начального уровня","Минимум оборудования","Короткие понятные занятия"]},
+ strength:{tag:"Сила + общая форма",bullets:["3 занятия в неделю","Силовой блок + кардио","Дом или тренажёрный зал"]}
+};
+function renderProgramCards(){
+ document.getElementById("cards").innerHTML=data.map(p=>'<article class="card"><div class="tag">'+(p.tag||"Программа на 4 недели")+'</div><h3>'+p.name+'</h3><p>'+p.desc+'</p><ul>'+(p.bullets||[]).map(x=>'<li>'+x+'</li>').join("")+'</ul><p class="price">'+p.price+' '+p.currency+'</p><button class="btn alt" type="button" data-program="'+p.id+'">Открыть программу</button></article>').join("");
+ document.querySelectorAll("[data-program]").forEach(b=>b.addEventListener("click",()=>showProgram(b.dataset.program)));
+}
+async function loadPrograms(){
+ const {data:rows,error}=await formSupabase.from("programs").select("id,slug,title,description,price,currency,is_published").eq("is_published",true).order("created_at");
+ if(error){document.getElementById("cards").innerHTML='<p class="note">Не удалось загрузить программы. Обнови страницу чуть позже.</p>';console.error("Supabase programs:",error);return}
+ data=(rows||[]).map(row=>({...row,id:row.slug,dbId:row.id,name:row.title,desc:row.description,...(programCardInfo[row.slug]||{})}));
+ renderProgramCards();
+}
+loadPrograms();
 document.querySelectorAll("[data-program]").forEach(b=>b.addEventListener("click",()=>showProgram(b.dataset.program)));
 const exerciseGuides={
 squat:["Приседание","Стопы примерно на ширине плеч. Отводи таз назад и сгибай колени, направляя их туда же, куда смотрят носки. Опускайся только на комфортную глубину, затем встань, упираясь всей стопой."],
@@ -360,11 +351,28 @@ function getWorkoutDays(text){
  if(!found.length)return [{label:"План недели",text:text,day:0}];
  return found.map((m,i)=>({label:({Пн:"Понедельник",Ср:"Среда",Пт:"Пятница"})[m[1]],day:({Пн:1,Ср:2,Пт:3})[m[1]],text:text.slice(m.index+m[0].length,found[i+1]?.index??text.length).trim().replace(/[.;]\s*$/,"")}));
 }
-function showProgram(id){
+async function showProgram(id){
  const p=data.find(x=>x.id===id);if(!p)return;
+ const {data:userResult,error:userError}=await formSupabase.auth.getUser();
+ if(userError||!userResult.user){
+  document.getElementById("modalContent").innerHTML='<h2>Войди в личный кабинет</h2><p>Полная программа доступна после входа в аккаунт. Если оплата уже подтверждена, войди под тем же адресом почты.</p><button class="btn" type="button" id="goToAccount">Перейти ко входу</button>';
+  document.getElementById("modal").classList.add("open");
+  document.getElementById("goToAccount").addEventListener("click",()=>{closeModal();location.hash="account"});
+  return;
+ }
+ const {data:contentRow,error:contentError}=await formSupabase.from("program_content").select("content").eq("program_id",p.dbId).single();
+ if(contentError||!contentRow||!contentRow.content){
+  document.getElementById("modalContent").innerHTML='<h2>Доступ пока закрыт</h2><p>Полная программа откроется после подтверждения оплаты. Если ты уже оплатил, напиши мне — проверим заказ.</p><a class="btn" href="https://wa.me/375256302262" target="_blank" rel="noopener">Связаться в WhatsApp</a>';
+  document.getElementById("modal").classList.add("open");
+  return;
+ }
+ p.weeks=contentRow.content.weeks||[];
+ p.tag=contentRow.content.tag||p.tag||"Программа на 4 недели";
+ p.bullets=contentRow.content.bullets||p.bullets||[];
+ if(!p.weeks.length){document.getElementById("modalContent").innerHTML='<p>Содержание программы пока не заполнено.</p>';document.getElementById("modal").classList.add("open");return;}
  const guide=(programGuides[p.id]||[]).map(key=>{const item=exerciseGuides[key];return '<div class="week"><h4>'+item[0]+'</h4><p>'+item[1]+'</p></div>'}).join("");
  const weekOptions=p.weeks.map((w,i)=>'<option value="'+i+'">'+w[0]+'</option>').join("");
- document.getElementById("modalContent").innerHTML='<div class="eyebrow">4 недели · '+p.tag+'</div><h2 id="modalTitle">'+p.name+'</h2><p>'+p.desc+'</p><div class="week"><h4>Тренировка по шагам</h4><p>Выбери неделю и день. Выполняй упражнения в указанном порядке, соблюдай повторы и подходы. Между подходами отдыхай 60–90 секунд, после тяжёлых упражнений — до 2 минут.</p><div class="session-controls"><label for="sessionWeek">Неделя</label><select id="sessionWeek">'+weekOptions+'</select><label for="sessionDay">Занятие</label><select id="sessionDay"></select><div id="sessionContent" class="session-content" aria-live="polite"></div><div class="rest-panel"><strong>Таймер отдыха</strong><div id="restClock" class="rest-clock">01:00</div><div class="rest-actions"><button class="btn" type="button" id="startRest">Старт 60 сек</button><button class="btn alt" type="button" id="resetRest">Сбросить</button></div></div><button class="btn" type="button" id="markSession">Отметить тренировку выполненной</button><p class="note" id="sessionStatus">После занятия отметь его выполнение — оно попадёт в календарь.</p></div></div><div class="week"><h4>Техника и безопасность</h4><p>Перед началом разомнись 5–7 минут. Двигайся плавно, не работай до отказа и оставляй запас 2–3 повтора. После тренировки спокойно походи 3–5 минут. При резкой боли, головокружении или необычном ухудшении самочувствия остановись.</p>'+guide+'</div>'+p.weeks.map(w=>'<div class="week"><h4>'+w[0]+'</h4><p>'+w[1]+'</p></div>').join("")+'<p class="note">Это общий базовый шаблон, а не индивидуальное назначение. Подбирай варианты упражнений под свой уровень, оборудование и самочувствие. При травмах, боли или медицинских ограничениях сначала согласуй тренировки со специалистом.</p><button class="btn alt" type="button" id="chooseProgram">Оставить заявку</button>';
+ document.getElementById("modalContent").innerHTML='<div class="eyebrow">4 недели · '+p.tag+'</div><h2 id="modalTitle">'+p.name+'</h2><p>'+p.desc+'</p><div class="week"><h4>Тренировка по шагам</h4><p>Выбери неделю и день. Выполняй упражнения в указанном порядке, соблюдай повторы и подходы. Между подходами отдыхай 60–90 секунд, после тяжёлых упражнений — до 2 минут.</p><div class="session-controls"><label for="sessionWeek">Неделя</label><select id="sessionWeek">'+weekOptions+'</select><label for="sessionDay">Занятие</label><select id="sessionDay"></select><div id="sessionContent" class="session-content" aria-live="polite"></div><div class="rest-panel"><strong>Таймер отдыха</strong><div id="restClock" class="rest-clock">01:00</div><div class="rest-actions"><button class="btn" type="button" id="startRest">Старт 60 сек</button><button class="btn alt" type="button" id="resetRest">Сбросить</button></div></div><button class="btn" type="button" id="markSession">Отметить тренировку выполненной</button><p class="note" id="sessionStatus">После занятия отметь его выполнение — оно попадёт в календарь.</p></div></div><div class="week"><h4>Техника и безопасность</h4><p>Перед началом разомнись 5–7 минут. Двигайся плавно, не работай до отказа и оставляй запас 2–3 повтора. После тренировки спокойно походи 3–5 минут. При резкой боли, головокружении или необычном ухудшении самочувствия остановись.</p>'+guide+'</div>'+p.weeks.map(w=>'<div class="week"><h4>'+w[0]+'</h4><p>'+w[1]+'</p></div>').join("")+'<p class="note">Это общий базовый шаблон, а не индивидуальное назначение. Подбирай варианты упражнений под свой уровень, оборудование и самочувствие. При травмах, боли или медицинских ограничениях сначала согласуй тренировки со специалистом.</p><button class="btn alt" type="button" id="chooseProgram">Оформить заказ</button>';
  const weekSelect=document.getElementById("sessionWeek"),daySelect=document.getElementById("sessionDay");
  let restInterval=null,restLeft=60;
  const clock=document.getElementById("restClock");
@@ -414,7 +422,21 @@ function showProgram(id){
   if(typeof updateClientArea==="function")updateClientArea();
  });
  document.getElementById("modal").classList.add("open");
- document.getElementById("chooseProgram").addEventListener("click",()=>{stopRest();document.getElementById("service").value=({fat:"Похудение — 4 недели",mass:"Набор мышечной массы — 4 недели",start:"Тело с нуля — 4 недели",strength:"Сила и выносливость — 4 недели"})[p.id]||"Пока не определился";closeModal();location.hash="contact"});
+ document.getElementById("chooseProgram").addEventListener("click",async()=>{
+  const btn=document.getElementById("chooseProgram");btn.disabled=true;btn.textContent="Создаём заказ…";
+  const {data:authData,error:authError}=await formSupabase.auth.getUser();
+  if(authError||!authData.user){btn.disabled=false;btn.textContent="Оформить заказ";return}
+  const {data:order,error:orderError}=await formSupabase.from("orders").insert({user_id:authData.user.id,program_id:p.dbId,amount:p.price,currency:p.currency,status:"pending"}).select("id").single();
+  if(orderError){
+   btn.disabled=false;btn.textContent="Повторить оформление";
+   document.getElementById("sessionStatus").textContent="Не удалось создать заказ. Попробуй ещё раз или напиши мне в WhatsApp.";
+   console.error("Supabase order:",orderError);return;
+  }
+  btn.textContent="Заказ создан";
+  document.getElementById("sessionStatus").textContent="Заказ №"+order.id+" создан. Статус: ожидает оплаты. Напиши мне в WhatsApp, чтобы получить реквизиты для перевода. Доступ откроется после подтверждения оплаты.";
+  const msg=encodeURIComponent("Здравствуйте! Я оформил(а) заказ №"+order.id+" на программу «"+p.name+"». Подскажите, пожалуйста, реквизиты для оплаты.");
+  const wa=document.createElement("a");wa.className="btn";wa.href="https://wa.me/375256302262?text="+msg;wa.target="_blank";wa.rel="noopener";wa.textContent="Получить реквизиты в WhatsApp";btn.insertAdjacentElement("afterend",wa);
+ });
  const priorClose=window.__formModalClose;
  window.__formModalClose=stopRest;
 }
