@@ -1,144 +1,29 @@
-
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Тренировки и Курсы</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-    <header class="header">
-        <div class="container">
-            <div class="header-content">
-                <div class="logo">FITPRO</div    <section class="hero">
-        <div class="container">
-            <div class="hero-grid">
-                <div class="hero-content">
-                    <div class="hero-badge">Новая платформа</div>
-                    <h1 class="hero-title">Трансформируй своё тело и мышление</h1>
-                    <p class="hero-description">Профессиональные программы тренировок и курсы от сертифицированных тренеров. Начни сегодня.</p>
-                    <div class="hero-cta">
-                        <button class="btn btn-primary" onclick="document.getElementById('courses').scrollIntoView({behavior: 'smooth'})">
-                            Смотреть курсы
-                        </button>
-                        <div class="hero-stats">
-                            <div class="stat">
-                                <div class="stat-value">1,200+</div>
-                                <div class="stat-label">Учеников</div>
-                            </div>
-                            <div class="stat">
-                                <div class="stat-value">4.9★</div>
-                                <div class="stat-label">Рейтинг</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="hero-visual">
-                    <div class="product-frame">
-                        <div class="frame-content">
-                            <div class="dashboard-preview">
-                                <div class="preview-header">
-                                    <div class="preview-dot"></div>
-                                    <div class="preview-dot"></div>
-                                    <div class="preview-dot"></div>
-                                </div>
-                                <div class="preview-body">
-                                    <div class="metric-card">
-                                        <div class="metric-label">Прогресс недели</div>
-                                        <div class="metric-value">87%</div>
-                                        <div class="progress-bar">
-                                            <div class="progress-fill" style="width: 87%"></div>
-                                        </div>
-                                    </div>
-                                    <div class="metric-grid">
-                                        <div class="mini-metric">
-                                            <span class="mini-label">Тренировки</span>
-                                            <span class="mini-value">12</span>
-                                        </div>
-                                        <div class="mini-metric">
-                                            <span class="mini-label">Часов</span>
-                                            <span class="mini-value">24</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="courses" id="courses">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Программы и курсы</h2>
-                <div class="filter-tabs">
-                    <button class="tab active" data-filter="all">Все</button>
-                    <button class="tab" data-filter="training">Тренировки</button>
-                    <button class="tab" data-filter="nutrition">Питание</button>
-                    <button class="tab" data-filter="mindset">Mindset</button>
-                </div>
-            </div>
-            <div class="courses-grid" id="coursesGrid"></div>
-        </div>
-    </section>
-
-    <div class="cart-sidebar" id="cartSidebar">
-        <div class="cart-header">
-            <h3>Корзина</h3>
-            <button class="close-btn" id="closeCart">✕</button>
-        </div>
-        <div class="cart-items" id="cartItems">
-            <div class="empty-cart">
-                <p>Корзина пуста</p>
-            </div>
-        </div>
-        <div class="cart-footer">
-            <div class="cart-total">
-                <span>Итого:</span>
-                <span class="total-amount" id="totalAmount">0 ₽</span>
-            </div>
-            <button class="btn btn-primary btn-block" id="checkoutBtn" disabled>
-                Оформить заказ
-            </button>
-        </div>
-    </div>
-
-    <div class="overlay" id="overlay"></div>
-
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-brand">
-                    <div class="logo">FITPRO</div>
-                    <p>Профессиональные программы тренировок</p>
-                </div>
-                <div class="footer-links">
-                    <div class="footer-col">
-                        <h4>Продукты</h4>
-                        <a href="#courses">Курсы</a>
-                        <a href="#">Программы</a>
-                    </div>
-                    <div class="footer-col">
-                        <h4>Компания</h4>
-                        <a href="#about">О нас</a>
-                        <a href="#">Контакты</a>
-                    </div>
-                    <div class="footer-col">
-                        <h4>Поддержка</h4>
-                        <a href="#">FAQ</a>
-                        <a href="#">Политика</a>
-                    </div>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <p>&copy; 2026 FITPRO. Все права защищены.</p>
-            </div>
-        </div>
-    </footer>
-
-    <script src="script.js"></script>
-</body>
-</html>
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Программы тренировок и персональные консультации"><title>FORM — твоя форма</title>
+<style>
+:root{--bg:#090b0a;--panel:#121713;--muted:#aab4ac;--line:#29352d;--lime:#c7ff38}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:#f5f7f5;font:16px/1.6 Arial,sans-serif}.wrap{width:min(1120px,calc(100% - 36px));margin:auto}a{color:inherit;text-decoration:none}.top{padding:18px 0;border-bottom:1px solid var(--line)}.nav{display:flex;justify-content:space-between;align-items:center;gap:20px}.logo{font-size:24px;font-weight:900;letter-spacing:2px}.logo span,.eyebrow,.price{color:var(--lime)}.navlinks{display:flex;gap:22px;color:var(--muted);font-size:14px}.btn{display:inline-flex;justify-content:center;padding:13px 20px;border:0;border-radius:30px;background:var(--lime);color:#10140c;font-weight:800;cursor:pointer}.btn.alt{background:transparent;color:#fff;border:1px solid var(--line)}.hero{padding:75px 0 60px;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}.eyebrow{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(44px,7vw,78px);line-height:.98;letter-spacing:-3px;margin:18px 0}.hero h1 em{font-style:normal;color:var(--lime)}.hero p,.section-head p,.card p,.muted{color:var(--muted)}.hero p{font-size:18px;max-width:570px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.art{min-height:390px;border:1px solid #34412f;border-radius:28px;background:radial-gradient(circle at 70% 20%,#3b4e2d,transparent 38%),linear-gradient(145deg,#1d2820,#0d100e);display:flex;align-items:end;padding:30px}.art span{color:var(--lime);font-weight:bold;letter-spacing:2px}.art strong{display:block;font-size:48px;line-height:.95}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:28px}.stat{padding:14px;border:1px solid var(--line);border-radius:14px}.stat b{display:block;color:var(--lime);font-size:21px}.stat small{color:var(--muted)}section{padding:62px 0}.head{display:flex;justify-content:space-between;align-items:end;gap:25px;margin-bottom:25px}.head h2{font-size:clamp(30px,4vw,45px);line-height:1.05;margin:8px 0}.head p{max-width:440px;color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card,.consult{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:21px}.card{display:flex;flex-direction:column;min-height:300px}.tag{color:var(--lime);font-size:11px;text-transform:uppercase;letter-spacing:1.5px;font-weight:bold}.card h3{font-size:23px;line-height:1.15;margin:14px 0 8px}.card p{font-size:14px}.card ul{padding-left:18px;font-size:13px;color:#d4ddd5}.card button{margin-top:auto;width:100%}.about{display:grid;grid-template-columns:1fr 1fr;gap:38px;align-items:center}.aboutbox{background:#171e19;border:1px solid var(--line);border-radius:24px;padding:30px}.aboutbox h3{font-size:30px;line-height:1.1;margin:8px 0}.steps{display:grid;gap:14px}.step{display:flex;gap:15px;border-bottom:1px solid var(--line);padding:12px 0}.step b{color:var(--lime);font-size:22px}.step span{display:block;color:var(--muted);font-size:14px}.consults{display:grid;grid-template-columns:1fr 1fr;gap:14px}.price{font-size:30px;font-weight:900;margin:15px 0}.faq{max-width:850px;margin:auto}.faq details{border-bottom:1px solid var(--line);padding:16px 0}.faq summary{font-weight:bold;cursor:pointer}.faq p{color:var(--muted)}.contact{display:grid;grid-template-columns:1fr 1fr;gap:28px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:30px}.contact h2{font-size:38px;line-height:1.05;margin:8px 0}form{display:grid;gap:11px}input,select,textarea{width:100%;padding:14px;border:1px solid var(--line);border-radius:11px;background:#090d0a;color:white;font:inherit}textarea{min-height:90px}.note{font-size:12px;color:var(--muted)}footer{padding:24px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px}.modal{display:none;position:fixed;inset:0;background:#000c;z-index:5;padding:18px;overflow:auto}.modal.open{display:grid;place-items:center}.modalbox{width:min(720px,100%);background:#101511;border:1px solid var(--line);border-radius:20px;padding:25px;position:relative}.close{position:absolute;right:14px;top:8px;background:none;border:0;color:white;font-size:28px;cursor:pointer}.week{padding:13px;border:1px solid var(--line);border-radius:12px;margin:10px 0}.week h4{color:var(--lime);margin:0}.week p{color:#c4cec6;font-size:14px}@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}.about,.contact{grid-template-columns:1fr}}@media(max-width:600px){.navlinks{display:none}.hero{padding:48px 0 32px}.art{min-height:240px}.cards,.consults{grid-template-columns:1fr}.head{display:block}.contact{padding:21px}section{padding:46px 0}}
+</style></head><body>
+<header class="top"><div class="wrap nav"><a class="logo" href="#">FORM<span>.</span></a><nav class="navlinks"><a href="#programs">Программы</a><a href="#approach">Подход</a><a href="#consult">Консультации</a><a href="#contact">Контакты</a></nav><a class="btn" href="#programs">Выбрать программу</a></div></header>
+<main><div class="wrap hero"><div><div class="eyebrow">Тренируйся осознанно · меняйся постепенно</div><h1>ТВОЁ ТЕЛО.<br><em>ТВОИ ПРАВИЛА.</em></h1><p>Понятные планы тренировок, поддержка и персональные консультации. Без магических обещаний — с последовательной работой и вниманием к твоей цели.</p><div class="actions"><a class="btn" href="#programs">Смотреть программы ↗</a><a class="btn alt" href="#consult">Нужна помощь?</a></div><div class="stats"><div class="stat"><b>4 недели</b><small>в каждой программе</small></div><div class="stat"><b>4 плана</b><small>разные направления</small></div><div class="stat"><b>1 цель</b><small>твой прогресс</small></div></div></div><div class="art"><div><span>START WHERE YOU ARE</span><strong>BUILD<br>YOUR<br>FORM.</strong></div></div></div>
+<section id="programs"><div class="wrap"><div class="head"><div><div class="eyebrow">Выбери свой маршрут</div><h2>Программы тренировок</h2></div><p>Стартовые планы на четыре недели. Их можно адаптировать под твой уровень, оборудование и расписание.</p></div><div class="cards" id="cards"></div></div></section>
+<section id="approach"><div class="wrap about"><div class="aboutbox"><div class="eyebrow">Не нужно быть идеальным</div><h3>Стабильность важнее идеального старта.</h3><p class="muted">Начинай с доступной нагрузки, осваивай технику и постепенно добавляй объём. План — ориентир, а не соревнование с собой.</p><a class="btn" href="#contact">Обсудить свою цель</a></div><div><div class="eyebrow">Как всё устроено</div><h2>От выбора программы до понятного плана действий.</h2><div class="steps"><div class="step"><b>01</b><div><strong>Выбираешь направление</strong><span>Похудение, силовой прогресс или домашние тренировки.</span></div></div><div class="step"><b>02</b><div><strong>Оставляешь заявку</strong><span>Рассказываешь о цели, опыте и оборудовании.</span></div></div><div class="step"><b>03</b><div><strong>Получаешь план</strong><span>Используешь программу и отмечаешь прогресс.</span></div></div></div></div></div></section>
+<section id="consult"><div class="wrap"><div class="head"><div><div class="eyebrow">Персональная работа</div><h2>Когда нужен не шаблон</h2></div><p>Можно начать с готовой программы или разобрать свою ситуацию на консультации.</p></div><div class="consults"><div class="consult"><div class="tag">Разовая встреча</div><h3>Персональная консультация</h3><p class="muted">Обсудим цель, активность, опыт, ограничения и составим следующий шаг.</p><div class="price">от 25 €</div><a class="btn" href="#contact" data-service="Персональная консультация">Оставить заявку</a></div><div class="consult"><div class="tag">Сопровождение</div><h3>План + поддержка</h3><p class="muted">Индивидуальный план тренировок, контроль выполнения и корректировки по графику.</p><div class="price">от 79 € / мес.</div><a class="btn" href="#contact" data-service="Персональное сопровождение">Обсудить сопровождение</a></div></div></div></section>
+<section><div class="wrap faq"><div class="head"><div><div class="eyebrow">Частые вопросы</div><h2>Перед началом</h2></div></div><details><summary>Подойдут ли программы новичкам?</summary><p>Для начинающих есть отдельный план. При травмах, хронических заболеваниях, боли или ограничениях сначала обсуди нагрузку с медицинским специалистом.</p></details><details><summary>Нужно ли оборудование?</summary><p>Для домашнего плана достаточно устойчивого стула, коврика и собственного веса. В силовой программе предполагаются гантели или тренажёры.</p></details><details><summary>Можно ли изменить программу?</summary><p>Да. Готовые планы — базовый пример. Подбор упражнений и нагрузок нужно адаптировать под опыт и самочувствие.</p></details></div></section>
+<section id="contact"><div class="wrap"><div class="contact"><div><div class="eyebrow">Первый шаг</div><h2>Расскажи, к чему хочешь прийти.</h2><p>Оставь заявку — сайт подготовит текст, который можно отправить тренеру.</p><p class="note">Демонстрационная версия: перед публикацией замени контакты, цены, описание тренера и условия продаж.</p></div><form id="form"><input id="name" required placeholder="Как к тебе обращаться"><input id="way" required placeholder="Telegram / WhatsApp / телефон"><select id="service"><option>Пока не определился</option><option>Похудение — 4 недели</option><option>Набор мышечной массы — 4 недели</option><option>Тело с нуля — 4 недели</option><option>Домашний фитнес — 4 недели</option><option>Персональная консультация</option><option>Персональное сопровождение</option></select><textarea id="goal" placeholder="Твоя цель и пожелания"></textarea><button class="btn" type="submit">Подготовить заявку ↗</button><div class="note" id="msg">После отправки скопируй текст и отправь его в мессенджере.</div></form></div></div></section></main>
+<footer><div class="wrap">© <span id="year"></span> FORM. Тренируйся разумно. Уважай своё тело.</div></footer>
+<div class="modal" id="modal"><div class="modalbox"><button class="close" onclick="closeModal()">×</button><div id="modalContent"></div></div></div>
+<script>
+const data=[
+{id:"fat",name:"Похудение",tag:"Больше движения",price:"19 €",desc:"Силовые упражнения и умеренная активность для развития выносливости и привычки двигаться.",bullets:["3 тренировки в неделю","Упражнения на всё тело","Постепенный прогресс"],weeks:[["Неделя 1 — адаптация","Пн: присед к стулу 3×10, отжимания от опоры 3×8, ягодичный мост 3×12, планка 3×20 сек. Ср: ходьба 25–30 минут + bird-dog 2×10 на сторону. Пт: выпады назад с опорой 2×8 на ногу, тяга рюкзака 3×10, dead bug 3×8."],["Неделя 2 — ритм","Повтори структуру первой недели. Если техника уверенная, добавь 1–2 повтора ИЛИ 5 минут ходьбы."],["Неделя 3 — развитие","Пн: присед 3×12, отжимания 3×10, мост 3×15, планка 3×25 сек. Ср: ходьба 30–35 минут. Пт: выпады 3×8, тяга рюкзака 3×12, dead bug 3×10."],["Неделя 4 — закрепление","Повтори третью неделю без работы до отказа. Запиши самочувствие и качество техники."]]},
+{id:"mass",name:"Набор мышечной массы",tag:"Силовая база",price:"24 €",desc:"Силовой шаблон для освоения основных движений и постепенного увеличения повторений.",bullets:["3 тренировки всего тела","Гантели или тренажёры","Запас 2–3 повтора"],weeks:[["Неделя 1 — техника","Пн: присед с гантелью 3×10, жим гантелей лёжа 3×10, горизонтальная тяга 3×12, планка 3×30 сек. Ср: румынская тяга 3×10, жим гантелей сидя 3×10, тяга верхнего блока 3×12, dead bug 3×10. Пт: жим ногами 3×12, отжимания от опоры 3×8, тяга гантели 3×10, ягодичный мост 3×12."],["Неделя 2 — объём","Сохрани упражнения и веса. Добавь по одному повторению там, где техника остаётся стабильной."],["Неделя 3 — прогресс","Если все подходы уверенные и остаётся запас 2–3 повтора, увеличь вес на минимальный шаг."],["Неделя 4 — закрепление","Повтори нагрузку третьей недели. Не тестируй максимумы. Запиши веса и повторы."]]},
+{id:"start",name:"Тело с нуля",tag:"Для новичков",price:"17 €",desc:"Мягкий старт с базовыми движениями, небольшим объёмом и акцентом на технику.",bullets:["20–35 минут","Минимум оборудования","Понятное расписание"],weeks:[["Неделя 1 — знакомство","Пн: присед к стулу 2×8, отжимания от стены 2×8, ягодичный мост 2×10, bird-dog 2×6. Ср: прогулка 15–20 минут. Пт: наклон-таз назад 2×10, тяга лёгкого рюкзака 2×8, dead bug 2×6."],["Неделя 2 — привычка","Повтори занятия. Если восстановление хорошее, добавь 1–2 повтора. Между занятиями оставляй день отдыха."],["Неделя 3 — уверенность","Добавь третий подход, если техника стабильна. Прогулку можно увеличить на 5 минут."],["Неделя 4 — самостоятельность","Повтори комфортный объём. Отметь упражнения, где нужна более простая версия или консультация."]]},
+{id:"home",name:"Домашний фитнес",tag:"Без спортзала",price:"19 €",desc:"Функциональные тренировки с весом собственного тела и простыми домашними предметами.",bullets:["Коврик и устойчивый стул","Короткие тренировки","Упрощённые варианты"],weeks:[["Неделя 1 — базовый круг","Пн: 2 круга — присед к стулу 10, отжимания от стены 10, мост 12, bird-dog 8/сторона. Ср: ходьба 20 минут и подъёмы на носки 2×10. Пт: 2 круга — наклон-таз назад 12, выпады с опорой 8/нога, планка у стены 20 сек, dead bug 8/сторона."],["Неделя 2 — повторяемость","Сделай 2–3 круга по самочувствию. Отдыхай 60–90 секунд между кругами."],["Неделя 3 — развитие","Если движения уверенные, добавь третий круг ИЛИ 1–2 повтора."],["Неделя 4 — контроль","Повтори комфортный объём третьей недели. Сравни качество движений, регулярность и самочувствие."]]}
+];
+document.getElementById("cards").innerHTML=data.map(p=>'<article class="card"><div class="tag">'+p.tag+'</div><h3>'+p.name+'</h3><p>'+p.desc+'</p><ul>'+p.bullets.map(x=>'<li>'+x+'</li>').join("")+'</ul><button class="btn alt" onclick="showProgram(\''+p.id+'\')">Посмотреть план · '+p.price+'</button></article>').join("");
+function showProgram(id){const p=data.find(x=>x.id===id);document.getElementById("modalContent").innerHTML='<div class="eyebrow">4 недели · '+p.tag+'</div><h2>'+p.name+'</h2><p>'+p.desc+'</p>'+p.weeks.map(w=>'<div class="week"><h4>'+w[0]+'</h4><p>'+w[1]+'</p></div>').join("")+'<p><b>Временная цена: '+p.price+'. Замени перед запуском.</b></p><a class="btn" href="#contact" onclick="document.getElementById(\'service\').value=\''+p.name+' — 4 недели\';closeModal()">Оставить заявку</a>';document.getElementById("modal").classList.add("open")}
+function closeModal(){document.getElementById("modal").classList.remove("open")}
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+document.getElementById("year").textContent=new Date().getFullYear();
+document.querySelectorAll("[data-service]").forEach(b=>b.addEventListener("click",()=>document.getElementById("service").value=b.dataset.service));
+document.getElementById("form").addEventListener("submit",async e=>{e.preventDefault();const text="Заявка с сайта FORM.\nИмя: "+document.getElementById("name").value+"\nКонтакт: "+document.getElementById("way").value+"\nУслуга: "+document.getElementById("service").value+"\nЦель: "+document.getElementById("goal").value;try{await navigator.clipboard.writeText(text);document.getElementById("msg").textContent="Текст заявки скопирован. Отправь его тренеру в Telegram или WhatsApp."}catch(err){document.getElementById("msg").textContent=text}});
+</script></body></html>
