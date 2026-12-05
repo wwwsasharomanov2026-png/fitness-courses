@@ -75,15 +75,83 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();docume
 document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
 document.getElementById("year").textContent=new Date().getFullYear();
 const progressKey="sashaRomanovFormProgressV1";
-function loadProgress(){try{return JSON.parse(localStorage.getItem(progressKey)||"{}")}catch(e){return {}}}
+const defaultProgram="Похудение за 4 недели";
+function loadProgress(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(progressKey)||"{}");
+  if(saved.programs&&typeof saved.programs==="object")return saved;
+  const migrated={program:saved.program||defaultProgram,programs:{}};
+  if(saved.checks||saved.notes){
+   migrated.programs[migrated.program]={checks:saved.checks||{},notes:saved.notes||""};
+  }
+  return migrated;
+ }catch(e){return {program:defaultProgram,programs:{}}}
+}
 let progressData=loadProgress();
-function saveProgress(){try{localStorage.setItem(progressKey,JSON.stringify(progressData));document.getElementById("progressMessage").textContent="Сохранено на этом устройстве."}catch(e){document.getElementById("progressMessage").textContent="Браузер не разрешил сохранить данные. Проверь настройки приватности."}}
-function renderProgress(){const boxes=[...document.querySelectorAll("[data-progress]")];let done=0;boxes.forEach(box=>{box.checked=Boolean(progressData.checks&&progressData.checks[box.dataset.progress]);if(box.checked)done++});const percent=Math.round(done/12*100);document.getElementById("progressCount").textContent="Выполнено "+done+" из 12 занятий";document.getElementById("progressBar").style.width=percent+"%";document.getElementById("progressPercent").textContent=percent+"% программы";document.getElementById("progressProgram").value=progressData.program||"Похудение за 4 недели";document.getElementById("progressNotes").value=progressData.notes||""}
-document.querySelectorAll("[data-progress]").forEach(box=>box.addEventListener("change",()=>{progressData.checks=progressData.checks||{};progressData.checks[box.dataset.progress]=box.checked;saveProgress();renderProgress()}));
-document.getElementById("progressProgram").addEventListener("change",e=>{progressData.program=e.target.value;saveProgress()});
-document.getElementById("progressNotes").addEventListener("input",e=>{progressData.notes=e.target.value;saveProgress()});
-document.getElementById("clearProgress").addEventListener("click",()=>{if(confirm("Сбросить все отметки и заметки о прогрессе?")){progressData={};saveProgress();renderProgress();document.getElementById("progressMessage").textContent="Прогресс сброшен."}});
-document.getElementById("downloadProgress").addEventListener("click",()=>{const checks=progressData.checks||{};const done=Object.values(checks).filter(Boolean).length;const percent=Math.round(done/12*100);const lines=["МОЙ ФИТНЕС-ПРОГРЕСС","Дата отчёта: "+new Date().toLocaleDateString("ru-RU"),"Программа: "+(progressData.program||"Похудение за 4 недели"),"Выполнено занятий: "+done+" из 12","Прогресс: "+percent+"%","","ОТМЕТКИ ПО НЕДЕЛЯМ"];for(let w=1;w<=4;w++){lines.push("Неделя "+w);for(let d=1;d<=3;d++){lines.push("  Занятие "+d+": "+(checks["w"+w+"d"+d]?"выполнено":"не отмечено"))}}lines.push("","МОИ ЗАМЕТКИ",progressData.notes||"Заметки не добавлены","","Отчёт сформирован на этом устройстве. Данные не отправлялись тренеру.");const blob=new Blob(["\\uFEFF"+lines.join("\\n")],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="moy-fitnes-progress-"+new Date().toISOString().slice(0,10)+".txt";document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);document.getElementById("progressMessage").textContent="Отчёт подготовлен для сохранения на устройстве."});
+function activeProgress(){
+ const name=document.getElementById("progressProgram").value||defaultProgram;
+ progressData.programs=progressData.programs||{};
+ progressData.programs[name]=progressData.programs[name]||{checks:{},notes:""};
+ return progressData.programs[name];
+}
+function saveProgress(message){
+ try{
+  progressData.program=document.getElementById("progressProgram").value||defaultProgram;
+  localStorage.setItem(progressKey,JSON.stringify(progressData));
+  document.getElementById("progressMessage").textContent=message||"Сохранено на этом устройстве.";
+ }catch(e){document.getElementById("progressMessage").textContent="Браузер не разрешил сохранить данные. Проверь настройки приватности."}
+}
+function renderProgress(){
+ const current=activeProgress();
+ const boxes=[...document.querySelectorAll("[data-progress]")];
+ let done=0;
+ boxes.forEach(box=>{box.checked=Boolean(current.checks&&current.checks[box.dataset.progress]);if(box.checked)done++});
+ const percent=Math.round(done/12*100);
+ document.getElementById("progressCount").textContent="Выполнено "+done+" из 12 занятий";
+ document.getElementById("progressBar").style.width=percent+"%";
+ document.getElementById("progressPercent").textContent=percent+"% программы";
+ document.getElementById("progressNotes").value=current.notes||"";
+}
+document.getElementById("progressProgram").value=progressData.program||defaultProgram;
+document.querySelectorAll("[data-progress]").forEach(box=>box.addEventListener("change",()=>{
+ const current=activeProgress();
+ current.checks=current.checks||{};
+ current.checks[box.dataset.progress]=box.checked;
+ saveProgress();
+ renderProgress();
+}));
+document.getElementById("progressProgram").addEventListener("change",e=>{
+ progressData.program=e.target.value;
+ saveProgress("Открыт отдельный прогресс выбранной программы.");
+ renderProgress();
+});
+document.getElementById("progressNotes").addEventListener("input",e=>{
+ activeProgress().notes=e.target.value;
+ saveProgress();
+});
+document.getElementById("clearProgress").addEventListener("click",()=>{
+ if(confirm("Сбросить отметки и заметки только для выбранной программы?")){
+  progressData.programs[document.getElementById("progressProgram").value]={checks:{},notes:""};
+  saveProgress("Прогресс выбранной программы сброшен.");
+  renderProgress();
+ }
+});
+document.getElementById("downloadProgress").addEventListener("click",()=>{
+ const current=activeProgress();
+ const checks=current.checks||{};
+ const done=Object.values(checks).filter(Boolean).length;
+ const percent=Math.round(done/12*100);
+ const lines=["МОЙ ФИТНЕС-ПРОГРЕСС","Дата отчёта: "+new Date().toLocaleDateString("ru-RU"),"Программа: "+document.getElementById("progressProgram").value,"Выполнено занятий: "+done+" из 12","Прогресс: "+percent+"%","","ОТМЕТКИ ПО НЕДЕЛЯМ"];
+ for(let w=1;w<=4;w++){lines.push("Неделя "+w);for(let d=1;d<=3;d++){lines.push("  Занятие "+d+": "+(checks["w"+w+"d"+d]?"выполнено":"не отмечено"))}}
+ lines.push("","МОИ ЗАМЕТКИ",current.notes||"Заметки не добавлены","","Отчёт сформирован на этом устройстве. Данные не отправлялись тренеру.");
+ const blob=new Blob(["\\uFEFF"+lines.join("\\n")],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;
+ link.download="moy-fitnes-progress-"+new Date().toISOString().slice(0,10)+".txt";
+ document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+ document.getElementById("progressMessage").textContent="Отчёт выбранной программы подготовлен.";
+});
 renderProgress();
 
 document.querySelectorAll("[data-service]").forEach(b=>b.addEventListener("click",()=>document.getElementById("service").value=b.dataset.service));
