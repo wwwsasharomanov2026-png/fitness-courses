@@ -270,15 +270,18 @@ async function loadAdminOrders(){
  list.innerHTML=orders.map(o=>{
   const date=o.created_at?new Date(o.created_at).toLocaleString("ru-RU"):"—";
   const paid=o.status==="paid";
-  return '<article class="week" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h4>'+escapeAdminText(names[o.program_id]||"Программа")+'</h4><b>'+escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)+'</b></div><p><b>Статус:</b> '+escapeAdminText(o.status)+' · <b>Создан:</b> '+escapeAdminText(date)+'</p><p><b>Аккаунт:</b> <span style="overflow-wrap:anywhere">'+escapeAdminText(o.user_id)+'</span></p><p><b>Заказ:</b> <span style="overflow-wrap:anywhere">'+escapeAdminText(o.id)+'</span></p>'+(paid?'<p class="note">Оплата подтверждена '+escapeAdminText(o.confirmed_at?new Date(o.confirmed_at).toLocaleString("ru-RU"):"")+'</p>':'<button class="btn" type="button" data-confirm-order="'+escapeAdminText(o.id)+'">Подтвердить оплату</button>')+'</article>';
+  const action=o.status==="pending"?'<button class="btn" type="button" data-confirm-order="'+escapeAdminText(o.id)+'">Подтвердить оплату</button>':(paid?'<p class="note">Оплата подтверждена '+escapeAdminText(o.confirmed_at?new Date(o.confirmed_at).toLocaleString("ru-RU"):"")+'</p>':'<p class="note">Для этого статуса подтверждение оплаты недоступно.</p>');
+  return '<article class="week" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h4>'+escapeAdminText(names[o.program_id]||"Программа")+'</h4><b>'+escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)+'</b></div><p><b>Статус:</b> '+escapeAdminText(o.status)+' · <b>Создан:</b> '+escapeAdminText(date)+'</p><p><b>Аккаунт:</b> <span style="overflow-wrap:anywhere">'+escapeAdminText(o.user_id)+'</span></p><p><b>Заказ:</b> <span style="overflow-wrap:anywhere">'+escapeAdminText(o.id)+'</span></p>'+action+'</article>';
  }).join("");
  list.querySelectorAll("[data-confirm-order]").forEach(button=>button.addEventListener("click",async()=>{
   if(!confirm("Подтвердить получение оплаты по этому заказу? Доступ к программе будет открыт."))return;
   button.disabled=true;button.textContent="Сохраняем…";
-  const {data:authData}=await formSupabase.auth.getUser();
-  const {error}=await formSupabase.from("orders").update({status:"paid",confirmed_at:new Date().toISOString(),confirmed_by:authData.user.id}).eq("id",button.dataset.confirmOrder).eq("status","pending");
+  const {data:authData,error:authError}=await formSupabase.auth.getUser();
+  if(authError||!authData.user){status.textContent="Сессия администратора завершилась. Войди снова.";button.disabled=false;button.textContent="Подтвердить оплату";return}
+  const {data:updatedOrder,error}=await formSupabase.from("orders").update({status:"paid",confirmed_at:new Date().toISOString(),confirmed_by:authData.user.id}).eq("id",button.dataset.confirmOrder).eq("status","pending").select("id,status").maybeSingle();
   if(error){status.textContent="Не удалось подтвердить: "+error.message;button.disabled=false;button.textContent="Подтвердить оплату";return}
-  status.textContent="Оплата подтверждена. Доступ открыт.";
+  if(!updatedOrder){status.textContent="Заказ уже изменён или не найден. Обновляю список.";await loadAdminOrders();return}
+  status.textContent="Оплата по заказу подтверждена. Доступ открыт.";
   await loadAdminOrders();
  }));
  status.textContent="Показаны последние "+orders.length+" заказ(ов).";
@@ -478,15 +481,25 @@ async function showProgram(id){
   const btn=document.getElementById("chooseProgram");btn.disabled=true;btn.textContent="Создаём заказ…";
   const {data:authData,error:authError}=await formSupabase.auth.getUser();
   if(authError||!authData.user){btn.disabled=false;btn.textContent="Оформить заказ";return}
-  const {data:order,error:orderError}=await formSupabase.from("orders").insert({user_id:authData.user.id,program_id:p.dbId,amount:p.price,currency:p.currency,status:"pending"}).select("id").single();
-  if(orderError){
+  const {data:existingOrder,error:existingError}=await formSupabase.from("orders").select("id,status").eq("user_id",authData.user.id).eq("program_id",p.dbId).eq("status","pending").order("created_at",{ascending:false}).limit(1).maybeSingle();
+  if(existingError){
    btn.disabled=false;btn.textContent="Повторить оформление";
-   document.getElementById("sessionStatus").textContent="Не удалось создать заказ. Попробуй ещё раз или напиши мне в WhatsApp.";
-   console.error("Supabase order:",orderError);return;
+   document.getElementById("sessionStatus").textContent="Не удалось проверить существующий заказ. Попробуй ещё раз.";
+   console.error("Supabase pending order:",existingError);return;
   }
-  btn.textContent="Заказ создан";
-  document.getElementById("sessionStatus").textContent="Заказ №"+order.id+" создан. Статус: ожидает оплаты. Напиши мне в WhatsApp, чтобы получить реквизиты для перевода. Доступ откроется после подтверждения оплаты.";
-  const msg=encodeURIComponent("Здравствуйте! Я оформил(а) заказ №"+order.id+" на программу «"+p.name+"». Подскажите, пожалуйста, реквизиты для оплаты.");
+  let order=existingOrder;
+  if(!order){
+   const {data:newOrder,error:orderError}=await formSupabase.from("orders").insert({user_id:authData.user.id,program_id:p.dbId,amount:p.price,currency:p.currency,status:"pending"}).select("id,status").single();
+   if(orderError){
+    btn.disabled=false;btn.textContent="Повторить оформление";
+    document.getElementById("sessionStatus").textContent="Не удалось создать заказ. Попробуй ещё раз или напиши мне в WhatsApp.";
+    console.error("Supabase order:",orderError);return;
+   }
+   order=newOrder;
+  }
+  btn.textContent="Заказ оформлен";
+  document.getElementById("sessionStatus").textContent="Заказ №"+order.id+" ожидает оплаты. Если ты уже написал мне по этому заказу, повторно оформлять его не нужно. Доступ откроется после подтверждения оплаты.";
+  const msg=encodeURIComponent("Здравствуйте! Мой заказ №"+order.id+" на программу «"+p.name+"» ожидает оплаты. Подскажите, пожалуйста, реквизиты для перевода.");
   const wa=document.createElement("a");wa.className="btn";wa.href="https://wa.me/375256302262?text="+msg;wa.target="_blank";wa.rel="noopener";wa.textContent="Получить реквизиты в WhatsApp";btn.insertAdjacentElement("afterend",wa);
  });
  const priorClose=window.__formModalClose;
