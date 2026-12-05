@@ -250,25 +250,6 @@ function renderSchedule(){
  }
  document.getElementById("progressWeeks").innerHTML=markup;
 }
-function ensureWorkoutHistory(){
- progressData.programs=progressData.programs||{};
- Object.entries(progressData.programs).forEach(([name,p])=>{
-  p.history=Array.isArray(p.history)?p.history:[];
-  Object.entries(p.checks||{}).forEach(([key,done])=>{
-   if(!done||p.history.some(x=>x.key===key))return;
-   const match=key.match(/^w(\d+)d(\d+)$/);
-   const date=(p.dates&&p.dates[key])||(match&&p.startDate?addDays(p.startDate,(Number(match[1])-1)*7+[0,2,4][Number(match[2])-1]):localDateString(new Date()));
-   p.history.push({key,date,completedAt:date,source:"calendar"});
-  });
- });
-}
-function recordWorkout(name,key,date,source){
- progressData.programs=progressData.programs||{};
- const p=progressData.programs[name]=progressData.programs[name]||{checks:{},notes:"",dates:{},history:[],startDate:defaultStartDate()};
- p.history=Array.isArray(p.history)?p.history:[];
- p.history=p.history.filter(x=>x.key!==key);
- p.history.push({key,date:date||localDateString(new Date()),completedAt:new Date().toISOString(),source:source||"session"});
-}
 function dateKey(value){return typeof value==="string"?value.slice(0,10):""}
 function localDateFromKey(key){const a=key.split("-").map(Number);return a.length===3?new Date(a[0],a[1]-1,a[2]):new Date()}
 function mondayKey(date){const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());d.setDate(d.getDate()-((d.getDay()+6)%7));return localDateString(d)}
@@ -299,7 +280,7 @@ function renderWorkoutHistory(){
  document.getElementById("historyTotal").textContent=total;document.getElementById("historyPrograms").textContent=programs;
  document.getElementById("historyLast").textContent=total?localDateFromKey(all[0].date).toLocaleDateString("ru-RU",{day:"numeric",month:"short"}):"—";
  document.getElementById("workoutHistory").innerHTML=all.length?all.slice(0,30).map(item=>'<div class="history-entry"><div><strong>'+item.program+'</strong><small>Неделя '+(item.key.match(/^w(\d+)/)?.[1]||"—")+' · Тренировка '+(item.key.match(/d(\d+)$/)?.[1]||"—")+'</small></div><small>'+localDateFromKey(item.date).toLocaleDateString("ru-RU")+'</small></div>').join(""):'<div class="history-empty">Пока нет завершённых тренировок. Отмечай занятия — здесь появится твоя история.</div>';
- const today=new Date(),monday=thisMonday=mondayKey(today),weekly=[];
+ const today=new Date(),monday=mondayKey(today),weekly=[];
  for(let n=7;n>=0;n--){const d=localDateFromKey(monday);d.setDate(d.getDate()-n*7);const key=localDateString(d);weekly.push({key,label:d.toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit"}),count:all.filter(x=>mondayKey(localDateFromKey(x.date))===key).length})}
  const active=weekly.filter(x=>x.count>0).length,best=Math.max(0,...weekly.map(x=>x.count));
  document.getElementById("activeWeeks").textContent=active+"/8";document.getElementById("bestWeek").textContent=best;
