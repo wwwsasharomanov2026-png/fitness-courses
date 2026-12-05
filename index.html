@@ -82,7 +82,7 @@ function calculateNutrition(){
  }
  const bmr=10*weight+6.25*height-5*age+(sex==="male"?5:-161);
  const maintenance=bmr*activity;
- const calories=Math.max(1200,Math.round((maintenance+goal)/50)*50);
+ const calories=Math.round((maintenance+goal)/50)*50;
  const protein=Math.round(weight*1.6);
  const fat=Math.round(weight*0.8);
  const carbs=Math.max(0,Math.round((calories-protein*4-fat*9)/4));
