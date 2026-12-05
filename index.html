@@ -189,6 +189,7 @@ section{padding:34px 0}
 <main><div class="wrap hero"><div><div class="eyebrow">SASHA ROMANOV × FORM · ТРЕНЕР И НАСТАВНИК</div><h1>ТВОЯ ФОРМА.<br><em>ТВОИ ПРАВИЛА.</em><br>ТВОЙ РЕЗУЛЬТАТ.</h1><p>Неважно, с чего ты начинаешь. Важно, куда ты хочешь прийти. Онлайн-программы для дома и зала, индивидуальные планы, сопровождение и персональные тренировки по видеосвязи — понятная система с вниманием к твоей цели.</p><div class="actions"><a class="btn" href="#programs">Выбрать программу ↗</a><a class="btn alt" href="https://t.me/sanya_up" target="_blank" rel="noopener">Обсудить свою цель</a></div><div class="stats"><div class="stat"><b>7 лет</b><small>практического опыта</small></div><div class="stat"><b>100% онлайн</b><small>работа из любой точки</small></div><div class="stat"><b>4 недели</b><small>структура базовых программ</small></div></div></div><div class="art" aria-label="Визуальный блок SASHA ROMANOV FORM"><div><span>START WHERE YOU ARE · ONLINE TRAINING</span><strong>BUILD<br>YOUR<br>FORM.</strong><p style="max-width:230px;color:#c6d0c7;font-size:13px;margin:16px 0 0">Понятная система. Разумная нагрузка. Твой собственный темп.</p></div></div></div>
 <section id="client-area"><div class="wrap"><div class="head"><div><div class="eyebrow">ТВОЯ СИСТЕМА</div><h2>Тренировочный кабинет</h2></div><p>Всё главное в одном месте: выбери программу, открой план и следи за своим движением к цели.</p></div><div class="client-grid"><a class="client-tile" href="#programs"><span>01 / ПЛАН</span><h3>Мои программы</h3><p>Выбери направление и открой план тренировок на 4 недели.</p><b>Открыть программы ↗</b></a><a class="client-tile" href="#progress"><span>02 / ДЕЙСТВИЕ</span><h3>Мои тренировки</h3><p>Отмечай занятия и смотри, сколько уже выполнено.</p><b>Перейти к тренировкам ↗</b></a><a class="client-tile" href="#progress"><span>03 / РЕЗУЛЬТАТ</span><h3>Мой прогресс</h3><p id="clientProgressSummary">Твой календарь и история выполнения программы.</p><b>Посмотреть прогресс ↗</b></a><a class="client-tile" href="#nutrition"><span>04 / БАЛАНС</span><h3>Питание</h3><p>Рассчитай ориентиры и выстраивай питание без крайностей.</p><b>Открыть раздел ↗</b></a></div><p class="note client-note">Пока кабинет работает без регистрации. Отметки и заметки сохраняются в браузере на этом устройстве и не синхронизируются с другими устройствами.</p></div></section>
 <section id="account"><div class="wrap"><div class="head"><div><div class="eyebrow">Личный доступ</div><h2>Вход в кабинет</h2></div><p>Создай аккаунт или войди, чтобы оформлять заказы и получать доступ к купленным программам.</p></div><div class="aboutbox" style="max-width:620px"><form id="authForm"><label for="authEmail">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Не менее 6 символов" required><div class="actions"><button class="btn" type="submit" id="signInBtn">Войти</button><button class="btn alt" type="button" id="signUpBtn">Создать аккаунт</button><button class="btn alt" type="button" id="signOutBtn" hidden>Выйти</button></div><p class="note" id="authStatus" aria-live="polite">Войди или создай аккаунт. После регистрации может потребоваться подтверждение почты.</p><p class="note" id="authUser" hidden></p></form></div></div></section>
+<section id="adminPanel" hidden><div class="wrap"><div class="head"><div><div class="eyebrow">Управление</div><h2>Заказы клиентов</h2></div><p>Панель доступна только администратору. Подтверждай оплату после фактического поступления денег.</p></div><div class="aboutbox"><div class="actions" style="margin-bottom:16px"><button class="btn alt" type="button" id="refreshOrders">Обновить заказы</button><span class="note" id="adminStatus" aria-live="polite"></span></div><div id="ordersList"><p class="note">Загружаем заказы…</p></div></div></div></section>
 <section id="programs"><div class="wrap"><div class="head"><div><div class="eyebrow">Выбери свой маршрут</div><h2>Программы тренировок</h2></div><p>Стартовые планы на четыре недели. Их можно адаптировать под твой уровень, оборудование и расписание.</p></div><div class="cards" id="cards"></div></div></section>
 <section id="exercise-library"><div class="wrap"><div class="head"><div><div class="eyebrow">Техника без спешки</div><h2>Библиотека упражнений</h2></div><p>Короткие подсказки по основным движениям из программ. Открой упражнение, чтобы посмотреть исходное положение и ключевые моменты техники.</p></div><div class="exercise-search"><input id="exerciseSearch" type="search" placeholder="Найти упражнение: присед, планка, тяга..." aria-label="Поиск упражнения"><span class="note" id="exerciseCount">12 упражнений</span></div><div class="exercise-grid" id="exerciseLibrary"></div><p class="note">Подсказки помогают вспомнить основные ориентиры, но не заменяют индивидуальную оценку техники. Начинай с комфортного варианта и без дополнительного веса. При боли или головокружении остановись.</p></div></section>
 <section id="nutrition"><div class="wrap"><div class="head"><div><div class="eyebrow">Питание без крайностей</div><h2>Базовый ориентир по питанию</h2></div><p>Оцени примерную суточную потребность в энергии и посмотри ориентиры по белкам, жирам и углеводам. Это отправная точка, а не строгая норма.</p></div><div class="nutrition-layout"><div class="aboutbox"><div class="eyebrow">Калькулятор</div><h3>Рассчитай ориентир</h3><div class="nutrition-form"><label>Формула расчёта<select id="nutritionSex"><option value="male">Мужская</option><option value="female">Женская</option></select></label><label>Возраст, лет<input id="nutritionAge" type="number" min="18" max="90" value="30" inputmode="numeric"></label><label>Рост, см<input id="nutritionHeight" type="number" min="130" max="220" value="175" inputmode="numeric"></label><label>Вес, кг<input id="nutritionWeight" type="number" min="35" max="250" step="0.1" value="75" inputmode="decimal"></label><label>Активность<select id="nutritionActivity"><option value="1.2">Низкая — в основном сидячий день</option><option value="1.375">Небольшая — лёгкая активность 1–3 раза в неделю</option><option value="1.55" selected>Средняя — тренировки 3–5 раз в неделю</option><option value="1.725">Высокая — интенсивная активность почти ежедневно</option></select></label><label>Ориентир<select id="nutritionGoal"><option value="0">Поддержание веса</option><option value="-250">Небольшой дефицит</option><option value="200">Небольшой профицит</option></select></label></div><button class="btn" type="button" id="nutritionCalculate">Рассчитать ориентир</button><p class="note">Расчёт предназначен для взрослых 18+. Не используй его как назначение при беременности, расстройствах пищевого поведения, хронических заболеваниях или медицинских ограничениях.</p></div><div class="aboutbox nutrition-result" aria-live="polite"><div class="eyebrow">Твой ориентир</div><h3 id="nutritionResultTitle">Заполни данные</h3><p class="muted" id="nutritionResultText">Здесь появится примерная оценка суточной энергии и распределения макронутриентов.</p><div class="nutrition-number"><strong id="nutritionCalories">—</strong><span>ккал в день</span></div><div class="macro-list"><div><span>Белки</span><strong id="nutritionProtein">—</strong></div><div><span>Жиры</span><strong id="nutritionFat">—</strong></div><div><span>Углеводы</span><strong id="nutritionCarbs">—</strong></div></div><p class="note" id="nutritionDisclaimer">Цифры приблизительные. Реальная потребность зависит от самочувствия, динамики веса, повседневной активности и других факторов.</p></div></div><div class="cards nutrition-tips"><article class="card"><div class="tag">01 · Регулярность</div><h3>Собирай полноценные приёмы пищи</h3><p>Сочетай источник белка, овощи или фрукты, подходящий гарнир и немного жиров. Не обязательно питаться идеально каждый день.</p></article><article class="card"><div class="tag">02 · Баланс</div><h3>Не исключай целые группы продуктов</h3><p>Крупы, хлеб, картофель, фрукты и жиры могут быть частью сбалансированного рациона. Важны разнообразие и общий баланс.</p></article><article class="card"><div class="tag">03 · Наблюдение</div><h3>Смотри на тенденцию, а не на один день</h3><p>Аппетит, масса тела и активность естественно меняются. Оценивай общее самочувствие и изменения за несколько недель, без ежедневного давления на себя.</p></article></div></div></section>
@@ -215,6 +216,7 @@ const authUser=document.getElementById("authUser");
 const signOutBtn=document.getElementById("signOutBtn");
 function showAuthState(session){
  const user=session&&session.user;
+ checkFormAdmin(user).catch(error=>console.warn("Admin panel:",error));
  authUser.hidden=!user;authUser.textContent=user?"Выполнен вход: "+user.email:"";
  signOutBtn.hidden=!user;
  document.getElementById("signInBtn").hidden=!!user;
@@ -241,6 +243,48 @@ document.getElementById("signUpBtn").addEventListener("click",async()=>{
  if(data.session)showAuthState(data.session);
 });
 signOutBtn.addEventListener("click",async()=>{const {error}=await formSupabase.auth.signOut();authStatus.textContent=error?"Не удалось выйти: "+error.message:"Вы вышли из аккаунта.";if(!error)showAuthState(null)});
+async function checkFormAdmin(user){
+ const panel=document.getElementById("adminPanel");
+ panel.hidden=true;
+ if(!user)return false;
+ const {data,isError}=await formSupabase.rpc("is_form_admin");
+ if(isError){console.warn("Admin check:",isError);return false}
+ if(data===true){panel.hidden=false;loadAdminOrders();return true}
+ return false;
+}
+function escapeAdminText(value){
+ return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+async function loadAdminOrders(){
+ const status=document.getElementById("adminStatus");
+ const list=document.getElementById("ordersList");
+ status.textContent="Загружаем…";
+ const [{data:orders,error:ordersError},{data:programs,error:programsError}]=await Promise.all([
+  formSupabase.from("orders").select("id,user_id,program_id,amount,currency,status,created_at,confirmed_at").order("created_at",{ascending:false}).limit(100),
+  formSupabase.from("programs").select("id,title")
+ ]);
+ if(ordersError){status.textContent="Не удалось загрузить заказы: "+ordersError.message;list.innerHTML="";return}
+ if(programsError){status.textContent="Не удалось загрузить названия программ: "+programsError.message;return}
+ const names=Object.fromEntries((programs||[]).map(p=>[p.id,p.title]));
+ if(!orders?.length){list.innerHTML='<p class="note">Заказов пока нет.</p>';status.textContent="";return}
+ list.innerHTML=orders.map(o=>{
+  const date=o.created_at?new Date(o.created_at).toLocaleString("ru-RU"):"—";
+  const paid=o.status==="paid";
+  return '<article class="week" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h4>'+escapeAdminText(names[o.program_id]||"Программа")+'</h4><b>'+escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)+'</b></div><p><b>Статус:</b> '+escapeAdminText(o.status)+' · <b>Создан:</b> '+escapeAdminText(date)+'</p><p><b>Аккаунт:</b> <span style="overflow-wrap:anywhere">'+escapeAdminText(o.user_id)+'</span></p><p><b>Заказ:</b> <span style="overflow-wrap:anywhere">'+escapeAdminText(o.id)+'</span></p>'+(paid?'<p class="note">Оплата подтверждена '+escapeAdminText(o.confirmed_at?new Date(o.confirmed_at).toLocaleString("ru-RU"):"")+'</p>':'<button class="btn" type="button" data-confirm-order="'+escapeAdminText(o.id)+'">Подтвердить оплату</button>')+'</article>';
+ }).join("");
+ list.querySelectorAll("[data-confirm-order]").forEach(button=>button.addEventListener("click",async()=>{
+  if(!confirm("Подтвердить получение оплаты по этому заказу? Доступ к программе будет открыт."))return;
+  button.disabled=true;button.textContent="Сохраняем…";
+  const {data:authData}=await formSupabase.auth.getUser();
+  const {error}=await formSupabase.from("orders").update({status:"paid",confirmed_at:new Date().toISOString(),confirmed_by:authData.user.id}).eq("id",button.dataset.confirmOrder).eq("status","pending");
+  if(error){status.textContent="Не удалось подтвердить: "+error.message;button.disabled=false;button.textContent="Подтвердить оплату";return}
+  status.textContent="Оплата подтверждена. Доступ открыт.";
+  await loadAdminOrders();
+ }));
+ status.textContent="Показаны последние "+orders.length+" заказ(ов).";
+}
+document.getElementById("refreshOrders").addEventListener("click",loadAdminOrders);
+
 let data=[];
 const programCardInfo={
  fat:{tag:"Активность и привычка",bullets:["3 занятия в неделю","Дом или зал","Нагрузка по уровню"]},
