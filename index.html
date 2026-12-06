@@ -184,6 +184,104 @@ section{padding:34px 0}
  .history-panel{padding:13px}
 }
 @media(min-width:681px) and (max-width:900px){.hero{grid-template-columns:1fr  .85fr}.art{min-height:260px}.client-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* SASHA ROMANOV × FORM — premium visual refresh */
+:root{
+ --bg:#070908;--panel:#101612;--muted:#aab7ad;--line:#28372d;--lime:#caff45;
+ --panel-soft:#151e17;
+}
+body{
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(102,143,58,.13),transparent 34rem),
+  radial-gradient(ellipse at 92% 38%,rgba(64,104,57,.09),transparent 32rem),
+  #070908;
+ letter-spacing:.005em;
+}
+body:before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.16;
+ background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+ background-size:48px 48px;
+ mask-image:linear-gradient(to bottom,black,transparent 82%);
+}
+.wrap{width:min(1200px,calc(100% - 44px))}
+.top{background:rgba(7,9,8,.82);border-bottom-color:#29372d99}
+.logo{font-size:19px;letter-spacing:1.35px}
+.logo span{font-weight:700}
+.navlinks a{font-weight:700}
+.btn{box-shadow:0 7px 22px rgba(202,255,69,.12);letter-spacing:.015em}
+.btn.alt{box-shadow:none;background:rgba(255,255,255,.025)}
+.btn:focus-visible,a:focus-visible{outline-color:var(--lime)}
+.hero{padding-top:72px;padding-bottom:58px;gap:38px}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:10px}
+.hero .eyebrow:before{content:"";width:24px;height:1px;background:var(--lime)}
+.hero h1{font-size:clamp(48px,6.2vw,76px);letter-spacing:-3.8px;line-height:.94;margin:21px 0}
+.hero h1 em{text-shadow:0 0 34px rgba(202,255,69,.16)}
+.hero p{font-size:17px;line-height:1.7;color:#c0cbc2;max-width:560px}
+.art{
+ min-height:390px;border-color:#536b3e;border-radius:28px;
+ background:
+  radial-gradient(ellipse at 72% 20%,rgba(202,255,69,.23),transparent 32%),
+  radial-gradient(ellipse at 16% 90%,rgba(52,106,58,.4),transparent 46%),
+  linear-gradient(145deg,#202b21 0%,#111812 48%,#080b09 100%);
+ box-shadow:0 28px 90px #0009,inset 0 1px 0 #ffffff12;
+}
+.art:before{width:350px;height:350px;right:-20px;top:20px;border-color:#caff4566;box-shadow:0 0 0 24px #caff450d,0 0 0 52px #caff4509,0 0 70px #caff4510}
+.art strong{font-size:clamp(54px,6vw,78px);letter-spacing:-4px;line-height:.84}
+.art span{font-size:10px}
+.stats{gap:10px}
+.stat{background:linear-gradient(145deg,#151e17,#0d120e);border-color:#2b3a2e;border-radius:15px}
+.stat b{font-size:22px}
+section{padding:58px 0}
+.head{margin-bottom:26px}
+.head h2{font-size:clamp(31px,4vw,46px);letter-spacing:-1.6px}
+.head p{line-height:1.7}
+.card,.client-tile,.aboutbox,.consult,.exercise-card,.contact,.history-panel{
+ background:linear-gradient(150deg,rgba(23,33,25,.96),rgba(12,17,13,.98));
+ border-color:#2b3a2e;
+ box-shadow:0 15px 44px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.025);
+}
+.card{min-height:278px;padding:22px;border-radius:20px}
+.card:hover,.client-tile:hover{border-color:#a6d83d;box-shadow:0 22px 48px #0007,0 0 0 1px #caff4512}
+.card h3,.client-tile h3{letter-spacing:-.6px}
+.tag,.client-tile span{color:#d0ff64}
+.client-tile{min-height:184px;border-radius:19px}
+.client-tile b{color:#d0ff64}
+.aboutbox{border-radius:23px}
+.aboutbox h3{letter-spacing:-.8px}
+.trainer-photo{border-color:#40513d;border-radius:22px}
+.exercise-card{border-radius:16px}
+.exercise-card[open]{border-color:#829e42}
+input,select,textarea{background:#080d09;border-color:#304033;border-radius:12px}
+input::placeholder,textarea::placeholder{color:#758178}
+input:focus,select:focus,textarea:focus{border-color:var(--lime);box-shadow:0 0 0 4px #caff4518}
+.contact{border-radius:25px}
+.contact h2{letter-spacing:-1.4px}
+.payment-info{border-color:#3b4e34}
+.payment-method{background:linear-gradient(145deg,#18231a,#0c120e);border-color:#344632}
+footer{border-color:#29372d}
+@media(max-width:900px){
+ .hero{padding-top:52px}
+ .art{min-height:320px}
+}
+@media(max-width:700px){
+ .wrap{width:min(100% - 30px,560px)}
+ .hero{padding:38px 0 30px;gap:20px}
+ .hero h1{font-size:clamp(40px,11vw,58px);letter-spacing:-2.3px}
+ .hero p{font-size:15px;line-height:1.62}
+ .art{min-height:255px;border-radius:22px;padding:23px}
+ .art strong{font-size:54px}
+ section{padding:46px 0}
+ .head h2{font-size:32px}
+ .card{min-height:unset}
+ .client-tile{min-height:160px}
+ .stats{gap:7px}
+ .stat{padding:11px 9px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .hero .art{animation:formGlow 9s ease-in-out infinite alternate}
+ @keyframes formGlow{from{box-shadow:0 24px 70px #0008,inset 0 1px 0 #ffffff12}to{box-shadow:0 28px 90px #000b,0 0 36px #caff4510,inset 0 1px 0 #ffffff18}}
+}
+
 </style></head><body>
 <header class="top" id="top"><div class="wrap nav"><a class="logo" href="#top">SASHA ROMANOV<span> × FORM</span></a><nav class="navlinks" id="siteNav"><a href="#programs">Программы</a><a href="#exercise-library">Упражнения</a><a href="#nutrition">Питание</a><a href="#progress">Мой прогресс</a><a href="#approach">О тренере</a><a href="#contact">Контакты</a></nav><button class="btn alt menu-toggle" id="menuToggle" type="button" aria-controls="siteNav" aria-expanded="false">Меню</button><a class="btn" href="#programs">Выбрать программу</a></div></header>
 <main><div class="wrap hero"><div><div class="eyebrow">SASHA ROMANOV × FORM · ТРЕНЕР И НАСТАВНИК</div><h1>ТВОЯ ФОРМА.<br><em>ТВОИ ПРАВИЛА.</em><br>ТВОЙ РЕЗУЛЬТАТ.</h1><p>Неважно, с чего ты начинаешь. Важно, куда ты хочешь прийти. Онлайн-программы для дома и зала, индивидуальные планы, сопровождение и персональные тренировки по видеосвязи — понятная система с вниманием к твоей цели.</p><div class="actions"><a class="btn" href="#programs">Выбрать программу ↗</a><a class="btn alt" href="https://t.me/sanya_up" target="_blank" rel="noopener">Обсудить свою цель</a></div><div class="stats"><div class="stat"><b>7 лет</b><small>практического опыта</small></div><div class="stat"><b>100% онлайн</b><small>работа из любой точки</small></div><div class="stat"><b>4 недели</b><small>структура базовых программ</small></div></div></div><div class="art" aria-label="Визуальный блок SASHA ROMANOV FORM"><div><span>START WHERE YOU ARE · ONLINE TRAINING</span><strong>BUILD<br>YOUR<br>FORM.</strong><p style="max-width:230px;color:#c6d0c7;font-size:13px;margin:16px 0 0">Понятная система. Разумная нагрузка. Твой собственный темп.</p></div></div></div>
