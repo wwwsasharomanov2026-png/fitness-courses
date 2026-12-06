@@ -299,7 +299,7 @@ async function loadAdminOrders(){
   const date=o.created_at?new Date(o.created_at).toLocaleString("ru-RU"):"—";
   const paid=o.status==="paid";
   const action=o.status==="pending"?'<button class="btn" type="button" data-confirm-order="'+escapeAdminText(o.id)+'">Подтвердить оплату</button>':(paid?'<p class="note">Оплата подтверждена '+escapeAdminText(o.confirmed_at?new Date(o.confirmed_at).toLocaleString("ru-RU"):"")+'</p>':'<p class="note">Для этого статуса подтверждение оплаты недоступно.</p>');
-  return '<article class="week" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h4>'+escapeAdminText(names[o.program_id]||"Программа")+'</h4><b>'+escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)+'</b></div><p><b>Статус:</b> '+escapeAdminText(o.status)+' · <b>Создан:</b> '+escapeAdminText(date)+'</p><p><b>Аккаунт:</b> <span style="overflow-wrap:anywhere">'+escapeAdminText(o.user_id)+'</span></p><p><b>Заказ:</b> <span style="overflow-wrap:anywhere">'+escapeAdminText(o.id)+'</span></p>'+action+'</article>';
+  return '<article class="week" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h4>'+escapeAdminText(names[o.program_id]||"Программа")+'</h4><b>'+escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)+'</b></div><p><b>Статус:</b> '+escapeAdminText(o.status)+' · <b>Создан:</b> '+escapeAdminText(date)+'</p>'+action+'</article>';
  }).join("");
  list.querySelectorAll("[data-confirm-order]").forEach(button=>button.addEventListener("click",async()=>{
   if(!confirm("Подтвердить получение оплаты по этому заказу? Доступ к программе будет открыт."))return;
@@ -325,7 +325,7 @@ const programCardInfo={
  strength:{tag:"Сила + общая форма",bullets:["3 занятия в неделю","Силовой блок + кардио","Дом или тренажёрный зал"]}
 };
 function renderProgramCards(){
- document.getElementById("cards").innerHTML=data.map(p=>'<article class="card"><div class="tag">'+(p.tag||"Программа на 4 недели")+'</div><h3>'+p.name+'</h3><p>'+p.desc+'</p><ul>'+(p.bullets||[]).map(x=>'<li>'+x+'</li>').join("")+'</ul><p class="price">'+p.price+' '+p.currency+'</p><button class="btn alt" type="button" data-program="'+p.id+'">Подробнее и заказать</button></article>').join("");
+ document.getElementById("cards").innerHTML=data.map(p=>'<article class="card"><div class="tag">'+escapeAdminText(p.tag||"Программа на 4 недели")+'</div><h3>'+escapeAdminText(p.name)+'</h3><p>'+escapeAdminText(p.desc)+'</p><ul>'+(p.bullets||[]).map(x=>'<li>'+escapeAdminText(x)+'</li>').join("")+'</ul><p class="price">'+escapeAdminText(p.price)+' '+escapeAdminText(p.currency)+'</p><button class="btn alt" type="button" data-program="'+escapeAdminText(p.id)+'">Подробнее и заказать</button></article>').join("");
  document.querySelectorAll("[data-program]").forEach(b=>b.addEventListener("click",()=>showProgram(b.dataset.program)));
 }
 async function loadPrograms(){
@@ -441,7 +441,7 @@ async function showProgram(id,ownedOrderId=null){
   ?await paidOrderQuery.eq("id",ownedOrderId).maybeSingle()
   :await paidOrderQuery.eq("status","paid").eq("program_id",p.dbId).order("confirmed_at",{ascending:false}).limit(1).maybeSingle();
  if(paidOrderError){
-  document.getElementById("modalContent").innerHTML='<h2>Не удалось проверить заказ</h2><p>'+paidOrderError.message+'</p><p>Код: '+(paidOrderError.code||"не указан")+'</p>';
+  document.getElementById("modalContent").innerHTML='<h2>Не удалось проверить заказ</h2><p>'+escapeAdminText(paidOrderError.message)+'</p><p>Код: '+escapeAdminText(paidOrderError.code||"не указан")+'</p>';
   document.getElementById("modal").classList.add("open");return;
  }
  let accessProblem="";
@@ -449,7 +449,7 @@ async function showProgram(id,ownedOrderId=null){
  else if(paidOrder.status!=="paid") accessProblem="Заказ найден, но его статус сейчас: "+paidOrder.status+". Для открытия нужен статус paid.";
  else if(paidOrder.program_id!==p.dbId) accessProblem="Заказ найден и оплачен, но он привязан к другой программе. Нужно исправить привязку заказа, не создавая новую оплату.";
  if(accessProblem){
-  document.getElementById("modalContent").innerHTML='<div class="eyebrow">Программа на 4 недели</div><h2>'+p.name+'</h2><p>'+p.desc+'</p><div class="week"><h4>Что входит</h4><ul>'+(p.bullets||[]).map(x=>'<li>'+x+'</li>').join("")+'</ul><p class="price">'+p.price+' '+p.currency+'</p><p class="note">Полное содержание тренировок откроется после подтверждения оплаты.</p></div><button class="btn" type="button" id="previewOrder">Оформить заказ</button><p class="note" id="previewStatus">Можно сначала ознакомиться с программой, а затем оформить покупку.</p>';
+  document.getElementById("modalContent").innerHTML='<div class="eyebrow">Программа на 4 недели</div><h2>'+escapeAdminText(p.name)+'</h2><p>'+escapeAdminText(p.desc)+'</p><div class="week"><h4>Что входит</h4><ul>'+(p.bullets||[]).map(x=>'<li>'+escapeAdminText(x)+'</li>').join("")+'</ul><p class="price">'+escapeAdminText(p.price)+' '+escapeAdminText(p.currency)+'</p><p class="note">Полное содержание тренировок откроется после подтверждения оплаты.</p></div><button class="btn" type="button" id="previewOrder">Оформить заказ</button><p class="note" id="previewStatus">Можно сначала ознакомиться с программой, а затем оформить покупку.</p>';
   document.getElementById("modal").classList.add("open");
   document.getElementById("previewOrder").addEventListener("click",async()=>{
    const btn=document.getElementById("previewOrder"),status=document.getElementById("previewStatus");
@@ -482,14 +482,14 @@ async function showProgram(id,ownedOrderId=null){
    }
    btn.textContent="Заказ оформлен";
    status.textContent="Заказ создан и ожидает оплаты. Доступ откроется после подтверждения оплаты.";
-   const msg=encodeURIComponent("Здравствуйте! Мой заказ №"+order.id+" на программу «"+p.name+"» ожидает оплаты. Подскажите, пожалуйста, реквизиты для перевода.");
+   const msg=encodeURIComponent("Здравствуйте! Я оформил(а) заказ на программу «"+p.name+"». Подскажите, пожалуйста, реквизиты для перевода.");
    const wa=document.createElement("a");wa.className="btn";wa.href="https://wa.me/375256302262?text="+msg;wa.target="_blank";wa.rel="noopener";wa.textContent="Получить реквизиты в WhatsApp";btn.insertAdjacentElement("afterend",wa);
   });
   return;
  }
  const {data:contentRow,error:contentError}=await formSupabase.from("program_content").select("content").eq("program_id",p.dbId).single();
  if(contentError||!contentRow||!contentRow.content){
-  document.getElementById("modalContent").innerHTML='<h2>Заказ найден, но содержание недоступно</h2><p>Заказ №'+paidOrder.id+' имеет статус paid, однако Supabase не разрешил прочитать содержание программы.</p><p>Ошибка: '+(contentError?.message||"запись program_content не найдена")+'</p><p>Код: '+(contentError?.code||"не указан")+'</p>';
+  document.getElementById("modalContent").innerHTML='<h2>Заказ найден, но содержание недоступно</h2><p>Оплата подтверждена, однако не удалось прочитать содержание программы.</p><p>Ошибка: '+escapeAdminText(contentError?.message||"запись program_content не найдена")+'</p><p>Код: '+escapeAdminText(contentError?.code||"не указан")+'</p>';
   document.getElementById("modal").classList.add("open");return;
  }
  p.weeks=contentRow.content.weeks||[];
@@ -497,8 +497,8 @@ async function showProgram(id,ownedOrderId=null){
  p.bullets=contentRow.content.bullets||p.bullets||[];
  if(!p.weeks.length){document.getElementById("modalContent").innerHTML='<p>Содержание программы пока не заполнено.</p>';document.getElementById("modal").classList.add("open");return;}
  const guide=(programGuides[p.id]||[]).map(key=>{const item=exerciseGuides[key];return '<div class="week"><h4>'+item[0]+'</h4><p>'+item[1]+'</p></div>'}).join("");
- const weekOptions=p.weeks.map((w,i)=>'<option value="'+i+'">'+w[0]+'</option>').join("");
- document.getElementById("modalContent").innerHTML='<div class="eyebrow">4 недели · '+p.tag+'</div><h2 id="modalTitle">'+p.name+'</h2><p>'+p.desc+'</p><div class="week"><h4>Тренировка по шагам</h4><p>Выбери неделю и день. Выполняй упражнения в указанном порядке, соблюдай повторы и подходы. Между подходами отдыхай 60–90 секунд, после тяжёлых упражнений — до 2 минут.</p><div class="session-controls"><label for="sessionWeek">Неделя</label><select id="sessionWeek">'+weekOptions+'</select><label for="sessionDay">Занятие</label><select id="sessionDay"></select><div id="sessionContent" class="session-content" aria-live="polite"></div><div class="rest-panel"><strong>Таймер отдыха</strong><div id="restClock" class="rest-clock">01:00</div><div class="rest-actions"><button class="btn" type="button" id="startRest">Старт 60 сек</button><button class="btn alt" type="button" id="resetRest">Сбросить</button></div></div><button class="btn" type="button" id="markSession">Отметить тренировку выполненной</button><p class="note" id="sessionStatus">После занятия отметь его выполнение — оно попадёт в календарь.</p></div></div><div class="week"><h4>Техника и безопасность</h4><p>Перед началом разомнись 5–7 минут. Двигайся плавно, не работай до отказа и оставляй запас 2–3 повтора. После тренировки спокойно походи 3–5 минут. При резкой боли, головокружении или необычном ухудшении самочувствия остановись.</p>'+guide+'</div>'+p.weeks.map(w=>'<div class="week"><h4>'+w[0]+'</h4><p>'+w[1]+'</p></div>').join("")+'<p class="note">Это общий базовый шаблон, а не индивидуальное назначение. Подбирай варианты упражнений под свой уровень, оборудование и самочувствие. При травмах, боли или медицинских ограничениях сначала согласуй тренировки со специалистом.</p>';
+ const weekOptions=p.weeks.map((w,i)=>'<option value="'+i+'">'+escapeAdminText(w[0])+'</option>').join("");
+ document.getElementById("modalContent").innerHTML='<div class="eyebrow">4 недели · '+escapeAdminText(p.tag)+'</div><h2 id="modalTitle">'+escapeAdminText(p.name)+'</h2><p>'+escapeAdminText(p.desc)+'</p><div class="week"><h4>Тренировка по шагам</h4><p>Выбери неделю и день. Выполняй упражнения в указанном порядке, соблюдай повторы и подходы. Между подходами отдыхай 60–90 секунд, после тяжёлых упражнений — до 2 минут.</p><div class="session-controls"><label for="sessionWeek">Неделя</label><select id="sessionWeek">'+weekOptions+'</select><label for="sessionDay">Занятие</label><select id="sessionDay"></select><div id="sessionContent" class="session-content" aria-live="polite"></div><div class="rest-panel"><strong>Таймер отдыха</strong><div id="restClock" class="rest-clock">01:00</div><div class="rest-actions"><button class="btn" type="button" id="startRest">Старт 60 сек</button><button class="btn alt" type="button" id="resetRest">Сбросить</button></div></div><button class="btn" type="button" id="markSession">Отметить тренировку выполненной</button><p class="note" id="sessionStatus">После занятия отметь его выполнение — оно попадёт в календарь.</p></div></div><div class="week"><h4>Техника и безопасность</h4><p>Перед началом разомнись 5–7 минут. Двигайся плавно, не работай до отказа и оставляй запас 2–3 повтора. После тренировки спокойно походи 3–5 минут. При резкой боли, головокружении или необычном ухудшении самочувствия остановись.</p>'+guide+'</div>'+p.weeks.map(w=>'<div class="week"><h4>'+escapeAdminText(w[0])+'</h4><p>'+escapeAdminText(w[1])+'</p></div>').join("")+'<p class="note">Это общий базовый шаблон, а не индивидуальное назначение. Подбирай варианты упражнений под свой уровень, оборудование и самочувствие. При травмах, боли или медицинских ограничениях сначала согласуй тренировки со специалистом.</p>';
  const weekSelect=document.getElementById("sessionWeek"),daySelect=document.getElementById("sessionDay");
  let restInterval=null,restLeft=60;
  const clock=document.getElementById("restClock");
@@ -514,16 +514,16 @@ async function showProgram(id,ownedOrderId=null){
  document.getElementById("resetRest").addEventListener("click",()=>{stopRest();restLeft=60;paintClock();document.getElementById("startRest").textContent="Старт 60 сек";});
  function renderSession(){
   const wi=Number(weekSelect.value),days=getWorkoutDays(p.weeks[wi][1]);
-  daySelect.innerHTML=days.map((d,i)=>'<option value="'+i+'">'+d.label+'</option>').join("");
+  daySelect.innerHTML=days.map((d,i)=>'<option value="'+i+'">'+escapeAdminText(d.label)+'</option>').join("");
   const chosen=days[Number(daySelect.value)||0];
   const parts=chosen.text.split(/,\s*/).filter(Boolean);
   const items=parts.map((part,i)=>{
    const match=part.match(/^(.*?)(\s+\d+(?:[–-]\d+)?\s*[×x]\s*\d+(?:[–-]\d+)?(?:\s*(?:\/сторона|\/нога))?.*)$/i);
    const name=match?match[1]:part;
    const target=match?match[2].trim():"Выполняй в комфортном темпе";
-   return '<div class="workout-item"><span class="workout-number">'+(i+1)+'</span><div><strong>'+name+'</strong><small>'+target+'</small></div></div>';
+   return '<div class="workout-item"><span class="workout-number">'+(i+1)+'</span><div><strong>'+escapeAdminText(name)+'</strong><small>'+escapeAdminText(target)+'</small></div></div>';
   }).join("");
-  document.getElementById("sessionContent").innerHTML='<h4>'+chosen.label+'</h4><div class="workout-list">'+items+'</div>';
+  document.getElementById("sessionContent").innerHTML='<h4>'+escapeAdminText(chosen.label)+'</h4><div class="workout-list">'+items+'</div>';
   const canMark=chosen.day>0;
   document.getElementById("markSession").disabled=!canMark;
   document.getElementById("markSession").style.opacity=canMark?"1":".45";
@@ -646,7 +646,7 @@ function renderWorkoutHistory(){
  const total=all.length,programs=Object.keys(progressData.programs).filter(name=>Object.values(progressData.programs[name].checks||{}).some(Boolean)).length;
  document.getElementById("historyTotal").textContent=total;document.getElementById("historyPrograms").textContent=programs;
  document.getElementById("historyLast").textContent=total?localDateFromKey(all[0].date).toLocaleDateString("ru-RU",{day:"numeric",month:"short"}):"—";
- document.getElementById("workoutHistory").innerHTML=all.length?all.slice(0,30).map(item=>'<div class="history-entry"><div><strong>'+item.program+'</strong><small>Неделя '+(item.key.match(/^w(\d+)/)?.[1]||"—")+' · Тренировка '+(item.key.match(/d(\d+)$/)?.[1]||"—")+'</small></div><small>'+localDateFromKey(item.date).toLocaleDateString("ru-RU")+'</small></div>').join(""):'<div class="history-empty">Пока нет завершённых тренировок. Отмечай занятия — здесь появится твоя история.</div>';
+ document.getElementById("workoutHistory").innerHTML=all.length?all.slice(0,30).map(item=>'<div class="history-entry"><div><strong>'+escapeAdminText(item.program)+'</strong><small>Неделя '+(item.key.match(/^w(\d+)/)?.[1]||"—")+' · Тренировка '+(item.key.match(/d(\d+)$/)?.[1]||"—")+'</small></div><small>'+localDateFromKey(item.date).toLocaleDateString("ru-RU")+'</small></div>').join(""):'<div class="history-empty">Пока нет завершённых тренировок. Отмечай занятия — здесь появится твоя история.</div>';
  const today=new Date(),monday=mondayKey(today),weekly=[];
  for(let n=7;n>=0;n--){const d=localDateFromKey(monday);d.setDate(d.getDate()-n*7);const key=localDateString(d);weekly.push({key,label:d.toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit"}),count:all.filter(x=>mondayKey(localDateFromKey(x.date))===key).length})}
  const active=weekly.filter(x=>x.count>0).length,best=Math.max(0,...weekly.map(x=>x.count));
