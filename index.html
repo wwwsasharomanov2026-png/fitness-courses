@@ -325,7 +325,7 @@ const programCardInfo={
  strength:{tag:"Сила + общая форма",bullets:["3 занятия в неделю","Силовой блок + кардио","Дом или тренажёрный зал"]}
 };
 function renderProgramCards(){
- document.getElementById("cards").innerHTML=data.map(p=>'<article class="card"><div class="tag">'+(p.tag||"Программа на 4 недели")+'</div><h3>'+p.name+'</h3><p>'+p.desc+'</p><ul>'+(p.bullets||[]).map(x=>'<li>'+x+'</li>').join("")+'</ul><p class="price">'+p.price+' '+p.currency+'</p><button class="btn alt" type="button" data-program="'+p.id+'">Открыть программу</button></article>').join("");
+ document.getElementById("cards").innerHTML=data.map(p=>'<article class="card"><div class="tag">'+(p.tag||"Программа на 4 недели")+'</div><h3>'+p.name+'</h3><p>'+p.desc+'</p><ul>'+(p.bullets||[]).map(x=>'<li>'+x+'</li>').join("")+'</ul><p class="price">'+p.price+' '+p.currency+'</p><button class="btn alt" type="button" data-program="'+p.id+'">Подробнее и заказать</button></article>').join("");
  document.querySelectorAll("[data-program]").forEach(b=>b.addEventListener("click",()=>showProgram(b.dataset.program)));
 }
 async function loadPrograms(){
@@ -449,8 +449,43 @@ async function showProgram(id,ownedOrderId=null){
  else if(paidOrder.status!=="paid") accessProblem="Заказ найден, но его статус сейчас: "+paidOrder.status+". Для открытия нужен статус paid.";
  else if(paidOrder.program_id!==p.dbId) accessProblem="Заказ найден и оплачен, но он привязан к другой программе. Нужно исправить привязку заказа, не создавая новую оплату.";
  if(accessProblem){
-  document.getElementById("modalContent").innerHTML='<h2>Не удалось подтвердить доступ</h2><p>'+accessProblem+'</p><p>Ничего повторно оплачивать не нужно. Сообщи мне, какой именно текст появился.</p>';
-  document.getElementById("modal").classList.add("open");return;
+  document.getElementById("modalContent").innerHTML='<div class="eyebrow">Программа на 4 недели</div><h2>'+p.name+'</h2><p>'+p.desc+'</p><div class="week"><h4>Что входит</h4><ul>'+(p.bullets||[]).map(x=>'<li>'+x+'</li>').join("")+'</ul><p class="price">'+p.price+' '+p.currency+'</p><p class="note">Полное содержание тренировок откроется после подтверждения оплаты.</p></div><button class="btn" type="button" id="previewOrder">Оформить заказ</button><p class="note" id="previewStatus">Можно сначала ознакомиться с программой, а затем оформить покупку.</p>';
+  document.getElementById("modal").classList.add("open");
+  document.getElementById("previewOrder").addEventListener("click",async()=>{
+   const btn=document.getElementById("previewOrder"),status=document.getElementById("previewStatus");
+   btn.disabled=true;btn.textContent="Создаём заказ…";
+   const {data:authData,error:authError}=await formSupabase.auth.getUser();
+   if(authError||!authData.user){
+    btn.disabled=false;btn.textContent="Оформить заказ";
+    status.textContent="Не удалось проверить вход. Выйди из аккаунта и войди снова.";return;
+   }
+   const {data:existingOrder,error:existingError}=await formSupabase.from("orders").select("id,status").eq("user_id",authData.user.id).eq("program_id",p.dbId).in("status",["pending","paid"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
+   if(existingError){
+    btn.disabled=false;btn.textContent="Повторить оформление";
+    status.textContent="Не удалось проверить существующий заказ. Попробуй ещё раз.";
+    console.error("Supabase existing order:",existingError);return;
+   }
+   if(existingOrder&&existingOrder.status==="paid"){
+    btn.textContent="Уже куплено";
+    status.textContent="Эта программа уже оплачена. Обнови страницу и открой её из личного кабинета.";
+    return;
+   }
+   let order=existingOrder;
+   if(!order){
+    const {data:newOrder,error:orderError}=await formSupabase.from("orders").insert({user_id:authData.user.id,program_id:p.dbId,amount:p.price,currency:p.currency,status:"pending"}).select("id,status").single();
+    if(orderError){
+     btn.disabled=false;btn.textContent="Повторить оформление";
+     status.textContent="Не удалось создать заказ. Попробуй ещё раз или напиши мне в WhatsApp.";
+     console.error("Supabase order:",orderError);return;
+    }
+    order=newOrder;
+   }
+   btn.textContent="Заказ оформлен";
+   status.textContent="Заказ создан и ожидает оплаты. Доступ откроется после подтверждения оплаты.";
+   const msg=encodeURIComponent("Здравствуйте! Мой заказ №"+order.id+" на программу «"+p.name+"» ожидает оплаты. Подскажите, пожалуйста, реквизиты для перевода.");
+   const wa=document.createElement("a");wa.className="btn";wa.href="https://wa.me/375256302262?text="+msg;wa.target="_blank";wa.rel="noopener";wa.textContent="Получить реквизиты в WhatsApp";btn.insertAdjacentElement("afterend",wa);
+  });
+  return;
  }
  const {data:contentRow,error:contentError}=await formSupabase.from("program_content").select("content").eq("program_id",p.dbId).single();
  if(contentError||!contentRow||!contentRow.content){
@@ -463,7 +498,7 @@ async function showProgram(id,ownedOrderId=null){
  if(!p.weeks.length){document.getElementById("modalContent").innerHTML='<p>Содержание программы пока не заполнено.</p>';document.getElementById("modal").classList.add("open");return;}
  const guide=(programGuides[p.id]||[]).map(key=>{const item=exerciseGuides[key];return '<div class="week"><h4>'+item[0]+'</h4><p>'+item[1]+'</p></div>'}).join("");
  const weekOptions=p.weeks.map((w,i)=>'<option value="'+i+'">'+w[0]+'</option>').join("");
- document.getElementById("modalContent").innerHTML='<div class="eyebrow">4 недели · '+p.tag+'</div><h2 id="modalTitle">'+p.name+'</h2><p>'+p.desc+'</p><div class="week"><h4>Тренировка по шагам</h4><p>Выбери неделю и день. Выполняй упражнения в указанном порядке, соблюдай повторы и подходы. Между подходами отдыхай 60–90 секунд, после тяжёлых упражнений — до 2 минут.</p><div class="session-controls"><label for="sessionWeek">Неделя</label><select id="sessionWeek">'+weekOptions+'</select><label for="sessionDay">Занятие</label><select id="sessionDay"></select><div id="sessionContent" class="session-content" aria-live="polite"></div><div class="rest-panel"><strong>Таймер отдыха</strong><div id="restClock" class="rest-clock">01:00</div><div class="rest-actions"><button class="btn" type="button" id="startRest">Старт 60 сек</button><button class="btn alt" type="button" id="resetRest">Сбросить</button></div></div><button class="btn" type="button" id="markSession">Отметить тренировку выполненной</button><p class="note" id="sessionStatus">После занятия отметь его выполнение — оно попадёт в календарь.</p></div></div><div class="week"><h4>Техника и безопасность</h4><p>Перед началом разомнись 5–7 минут. Двигайся плавно, не работай до отказа и оставляй запас 2–3 повтора. После тренировки спокойно походи 3–5 минут. При резкой боли, головокружении или необычном ухудшении самочувствия остановись.</p>'+guide+'</div>'+p.weeks.map(w=>'<div class="week"><h4>'+w[0]+'</h4><p>'+w[1]+'</p></div>').join("")+'<p class="note">Это общий базовый шаблон, а не индивидуальное назначение. Подбирай варианты упражнений под свой уровень, оборудование и самочувствие. При травмах, боли или медицинских ограничениях сначала согласуй тренировки со специалистом.</p><button class="btn alt" type="button" id="chooseProgram">Оформить заказ</button>';
+ document.getElementById("modalContent").innerHTML='<div class="eyebrow">4 недели · '+p.tag+'</div><h2 id="modalTitle">'+p.name+'</h2><p>'+p.desc+'</p><div class="week"><h4>Тренировка по шагам</h4><p>Выбери неделю и день. Выполняй упражнения в указанном порядке, соблюдай повторы и подходы. Между подходами отдыхай 60–90 секунд, после тяжёлых упражнений — до 2 минут.</p><div class="session-controls"><label for="sessionWeek">Неделя</label><select id="sessionWeek">'+weekOptions+'</select><label for="sessionDay">Занятие</label><select id="sessionDay"></select><div id="sessionContent" class="session-content" aria-live="polite"></div><div class="rest-panel"><strong>Таймер отдыха</strong><div id="restClock" class="rest-clock">01:00</div><div class="rest-actions"><button class="btn" type="button" id="startRest">Старт 60 сек</button><button class="btn alt" type="button" id="resetRest">Сбросить</button></div></div><button class="btn" type="button" id="markSession">Отметить тренировку выполненной</button><p class="note" id="sessionStatus">После занятия отметь его выполнение — оно попадёт в календарь.</p></div></div><div class="week"><h4>Техника и безопасность</h4><p>Перед началом разомнись 5–7 минут. Двигайся плавно, не работай до отказа и оставляй запас 2–3 повтора. После тренировки спокойно походи 3–5 минут. При резкой боли, головокружении или необычном ухудшении самочувствия остановись.</p>'+guide+'</div>'+p.weeks.map(w=>'<div class="week"><h4>'+w[0]+'</h4><p>'+w[1]+'</p></div>').join("")+'<p class="note">Это общий базовый шаблон, а не индивидуальное назначение. Подбирай варианты упражнений под свой уровень, оборудование и самочувствие. При травмах, боли или медицинских ограничениях сначала согласуй тренировки со специалистом.</p>';
  const weekSelect=document.getElementById("sessionWeek"),daySelect=document.getElementById("sessionDay");
  let restInterval=null,restLeft=60;
  const clock=document.getElementById("restClock");
