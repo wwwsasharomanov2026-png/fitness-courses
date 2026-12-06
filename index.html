@@ -548,31 +548,6 @@ async function showProgram(id,ownedOrderId=null){
   if(typeof updateClientArea==="function")updateClientArea();
  });
  document.getElementById("modal").classList.add("open");
- document.getElementById("chooseProgram").addEventListener("click",async()=>{
-  const btn=document.getElementById("chooseProgram");btn.disabled=true;btn.textContent="Создаём заказ…";
-  const {data:authData,error:authError}=await formSupabase.auth.getUser();
-  if(authError||!authData.user){btn.disabled=false;btn.textContent="Оформить заказ";return}
-  const {data:existingOrder,error:existingError}=await formSupabase.from("orders").select("id,status").eq("user_id",authData.user.id).eq("program_id",p.dbId).eq("status","pending").order("created_at",{ascending:false}).limit(1).maybeSingle();
-  if(existingError){
-   btn.disabled=false;btn.textContent="Повторить оформление";
-   document.getElementById("sessionStatus").textContent="Не удалось проверить существующий заказ. Попробуй ещё раз.";
-   console.error("Supabase pending order:",existingError);return;
-  }
-  let order=existingOrder;
-  if(!order){
-   const {data:newOrder,error:orderError}=await formSupabase.from("orders").insert({user_id:authData.user.id,program_id:p.dbId,amount:p.price,currency:p.currency,status:"pending"}).select("id,status").single();
-   if(orderError){
-    btn.disabled=false;btn.textContent="Повторить оформление";
-    document.getElementById("sessionStatus").textContent="Не удалось создать заказ. Попробуй ещё раз или напиши мне в WhatsApp.";
-    console.error("Supabase order:",orderError);return;
-   }
-   order=newOrder;
-  }
-  btn.textContent="Заказ оформлен";
-  document.getElementById("sessionStatus").textContent="Заказ №"+order.id+" ожидает оплаты. Если ты уже написал мне по этому заказу, повторно оформлять его не нужно. Доступ откроется после подтверждения оплаты.";
-  const msg=encodeURIComponent("Здравствуйте! Мой заказ №"+order.id+" на программу «"+p.name+"» ожидает оплаты. Подскажите, пожалуйста, реквизиты для перевода.");
-  const wa=document.createElement("a");wa.className="btn";wa.href="https://wa.me/375256302262?text="+msg;wa.target="_blank";wa.rel="noopener";wa.textContent="Получить реквизиты в WhatsApp";btn.insertAdjacentElement("afterend",wa);
- });
  const priorClose=window.__formModalClose;
  window.__formModalClose=stopRest;
 }
