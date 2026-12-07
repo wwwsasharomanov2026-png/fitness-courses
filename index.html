@@ -184,8 +184,42 @@ section{padding:34px 0}
  .history-panel{padding:13px}
 }
 @media(min-width:681px) and (max-width:900px){.hero{grid-template-columns:1fr  .85fr}.art{min-height:260px}.client-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* App navigation: blue identity, separate screens, existing functionality retained */
+:root{--bg:#080d18;--panel:#101a2b;--muted:#aab8cf;--line:#253958;--lime:#4d9dff}
+body{background:var(--bg)}
+.top{background:rgba(8,13,24,.94);border-bottom-color:#263b5ddd}
+.navlinks a{padding:9px 12px;border-radius:12px;white-space:nowrap}
+.navlinks a.active,.navlinks a:hover{color:#fff;background:#1b3d68}
+.btn{background:linear-gradient(135deg,#65b3ff,#2878dc);color:#061326;box-shadow:0 8px 24px #247be522}
+.btn:hover{box-shadow:0 10px 28px #368fe944}
+.btn.alt{background:transparent;color:#eaf3ff;border-color:#34527a}
+.btn.alt:hover{border-color:#65b3ff;color:#fff;background:#1b3d6833}
+.eyebrow,.price,.tag,.stat b,.client-tile span,.client-tile b,.step b,.nutrition-number strong,.macro-list strong,.session-content h4,.workout-item small,.rest-clock,.payment-method strong{color:#65b3ff}
+.art{border-color:#34527a;background:radial-gradient(ellipse at 75% 18%,#28558b 0,transparent 36%),radial-gradient(ellipse at 12% 100%,#142e52 0,transparent 48%),linear-gradient(145deg,#172b48,#080d18 72%)}
+.art:before{border-color:#65b3ff55;box-shadow:0 0 0 28px #65b3ff08,0 0 0 58px #65b3ff06}
+.art:after{background:linear-gradient(125deg,transparent 48%,#65b3ff0b 48.2%,transparent 48.6%)}
+.client-tile:hover,.exercise-card[open],.card:hover{border-color:#4d9dff}
+input:focus,select:focus,textarea:focus{border-color:#65b3ff;box-shadow:0 0 0 3px #65b3ff20}
+.consent input{accent-color:#65b3ff}
+.payment-method strong,.achievement b{color:#65b3ff}
+#progressBar,.activity-bar-fill{background:#4d9dff!important}
+.screen-hidden{display:none!important}
+.app-bottom-nav{display:none}
+@media(max-width:700px){
+ .top{position:sticky}
+ .navlinks.app-nav{display:flex;position:static;flex-direction:row;overflow-x:auto;gap:5px;padding:7px 0 2px;background:transparent;border:0;box-shadow:none;scrollbar-width:none}
+ .navlinks.app-nav::-webkit-scrollbar{display:none}
+ .navlinks.app-nav a{padding:8px 11px;font-size:12px;border:1px solid #253958;border-radius:999px}
+ .navlinks.app-nav a.active{background:#1b3d68;border-color:#4d9dff;color:#fff}
+ .menu-toggle{display:none!important}
+ .nav>.btn:not(.menu-toggle){display:none}
+ .nav{display:block}
+ .logo{display:block;padding:2px 0 7px}
+}
+
 </style></head><body>
-<header class="top" id="top"><div class="wrap nav"><a class="logo" href="#top">SASHA ROMANOV<span> × FORM</span></a><nav class="navlinks" id="siteNav"><a href="#programs">Программы</a><a href="#exercise-library">Упражнения</a><a href="#nutrition">Питание</a><a href="#progress">Мой прогресс</a><a href="#approach">О тренере</a><a href="#contact">Контакты</a></nav><button class="btn alt menu-toggle" id="menuToggle" type="button" aria-controls="siteNav" aria-expanded="false">Меню</button><a class="btn" href="#programs">Выбрать программу</a></div></header>
+<header class="top" id="top"><div class="wrap nav"><a class="logo" href="#top">SASHA ROMANOV<span> × FORM</span></a><nav class="navlinks app-nav" id="siteNav" aria-label="Основная навигация"><a href="#top" data-view="home" class="active">Главная</a><a href="#programs" data-view="programs">Программы</a><a href="#progress" data-view="training">Тренировки</a><a href="#nutrition" data-view="nutrition">Питание</a><a href="#client-area" data-view="profile">Кабинет</a><a href="#contact" data-view="contact">Связь</a></nav><button class="btn alt menu-toggle" id="menuToggle" type="button" aria-controls="siteNav" aria-expanded="false">Меню</button><a class="btn" href="#programs">Выбрать программу</a></div></header>
 <main><div class="wrap hero"><div><div class="eyebrow">SASHA ROMANOV × FORM · ТРЕНЕР И НАСТАВНИК</div><h1>ТВОЯ ФОРМА.<br><em>ТВОИ ПРАВИЛА.</em><br>ТВОЙ РЕЗУЛЬТАТ.</h1><p>Неважно, с чего ты начинаешь. Важно, куда ты хочешь прийти. Онлайн-программы для дома и зала, индивидуальные планы, сопровождение и персональные тренировки по видеосвязи — понятная система с вниманием к твоей цели.</p><div class="actions"><a class="btn" href="#programs">Выбрать программу ↗</a><a class="btn alt" href="https://t.me/sanya_up" target="_blank" rel="noopener">Обсудить свою цель</a></div><div class="stats"><div class="stat"><b>7 лет</b><small>практического опыта</small></div><div class="stat"><b>100% онлайн</b><small>работа из любой точки</small></div><div class="stat"><b>4 недели</b><small>структура базовых программ</small></div></div></div><div class="art" aria-label="Визуальный блок SASHA ROMANOV FORM"><div><span>START WHERE YOU ARE · ONLINE TRAINING</span><strong>BUILD<br>YOUR<br>FORM.</strong><p style="max-width:230px;color:#c6d0c7;font-size:13px;margin:16px 0 0">Понятная система. Разумная нагрузка. Твой собственный темп.</p></div></div></div>
 <section id="client-area"><div class="wrap"><div class="head"><div><div class="eyebrow">ТВОЯ СИСТЕМА</div><h2>Тренировочный кабинет</h2></div><p>Всё главное в одном месте: выбери программу, открой план и следи за своим движением к цели.</p></div><div class="client-grid"><a class="client-tile" href="#programs"><span>01 / ПЛАН</span><h3>Мои программы</h3><p>Выбери направление и открой план тренировок на 4 недели.</p><b>Открыть программы ↗</b></a><a class="client-tile" href="#progress"><span>02 / ДЕЙСТВИЕ</span><h3>Мои тренировки</h3><p>Отмечай занятия и смотри, сколько уже выполнено.</p><b>Перейти к тренировкам ↗</b></a><a class="client-tile" href="#progress"><span>03 / РЕЗУЛЬТАТ</span><h3>Мой прогресс</h3><p id="clientProgressSummary">Твой календарь и история выполнения программы.</p><b>Посмотреть прогресс ↗</b></a><a class="client-tile" href="#nutrition"><span>04 / БАЛАНС</span><h3>Питание</h3><p>Рассчитай ориентиры и выстраивай питание без крайностей.</p><b>Открыть раздел ↗</b></a></div><div class="aboutbox client-note" id="customerOrdersPanel"><div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h3 id="customerOrdersTitle">Мои заказы и программы</h3><p class="note" id="customerOrdersHint">Войди в аккаунт ниже, чтобы увидеть свои заказы и доступные программы.</p><div id="customerOrdersList" aria-live="polite"></div></div><p class="note client-note">История заказов и доступ к программам привязаны к аккаунту. Отметки тренировок и заметки пока сохраняются отдельно в браузере на этом устройстве.</p></div></section>
 <section id="account"><div class="wrap"><div class="head"><div><div class="eyebrow">Личный доступ</div><h2>Вход в кабинет</h2></div><p>Создай аккаунт или войди, чтобы оформлять заказы и получать доступ к купленным программам.</p></div><div class="aboutbox" style="max-width:620px"><form id="authForm"><label for="authEmail">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Не менее 6 символов" required><div class="actions"><button class="btn" type="submit" id="signInBtn">Войти</button><button class="btn alt" type="button" id="signUpBtn">Создать аккаунт</button><button class="btn alt" type="button" id="signOutBtn" hidden>Выйти</button></div><p class="note" id="authStatus" aria-live="polite">Войди или создай аккаунт. После регистрации может потребоваться подтверждение почты.</p><p class="note" id="authUser" hidden></p></form></div></div></section>
@@ -731,4 +765,44 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(error => console.warn("FORM offline setup:", error));
   });
 }
-</script></body></html>
+</script>
+<script>
+(function(){
+ const groups={
+  home:["hero","approach","my-path","outcomes","reviews","faq"],
+  programs:["programs"],
+  training:["exercise-library","progress"],
+  nutrition:["nutrition"],
+  profile:["client-area","account","adminPanel"],
+  contact:["how-to-start","equipment","consult","online-support","contact"]
+ };
+ const allIds=["hero","client-area","account","adminPanel","programs","exercise-library","nutrition","approach","my-path","outcomes","how-to-start","equipment","consult","online-support","progress","reviews","faq","contact"];
+ const byId=id=>document.getElementById(id);
+ const hero=document.querySelector("main>.hero");if(hero)hero.id="hero";
+ const sections=[...document.querySelectorAll("main>section")];
+ const faq=sections.find(x=>!x.id);if(faq)faq.id="faq";
+ function screenForHash(hash){
+  const id=(hash||"").replace(/^#/,"");
+  for(const [screen,ids] of Object.entries(groups))if(ids.includes(id))return screen;
+  return "home";
+ }
+ function showScreen(name,updateHash){
+  const ids=groups[name]?groups[name]:groups.home;
+  allIds.forEach(id=>{const el=byId(id);if(!el)return;el.classList.toggle("screen-hidden",!ids.includes(id));});
+  document.querySelectorAll("[data-view]").forEach(a=>a.classList.toggle("active",a.dataset.view===name));
+  if(updateHash){const target=ids[0];history.replaceState(null,"",target==="hero"?"#top":"#"+target);}
+  window.scrollTo({top:0,behavior:"smooth"});
+  const nav=document.getElementById("siteNav");if(nav)nav.classList.remove("open");
+  const toggle=document.getElementById("menuToggle");if(toggle)toggle.setAttribute("aria-expanded","false");
+ }
+ document.querySelectorAll("[data-view]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();showScreen(a.dataset.view,true);}));
+ document.addEventListener("click",e=>{
+  const a=e.target.closest('a[href^="#"]');if(!a||a.dataset.view)return;
+  const id=a.getAttribute("href").slice(1);if(!id)return;
+  const screen=screenForHash(id);
+  if(groups[screen]){e.preventDefault();showScreen(screen,true);setTimeout(()=>{const target=byId(id);if(target&&id!=="hero")target.scrollIntoView({behavior:"smooth",block:"start"});},80);}
+ });
+ const initial=screenForHash(location.hash);showScreen(initial,false);
+})();
+</script>
+</body></html>
