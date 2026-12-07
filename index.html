@@ -437,10 +437,10 @@ document.getElementById("refreshOrders").addEventListener("click",loadAdminOrder
 
 let data=[];
 const programCardInfo={
- fat:{tag:"Активность и привычка",bullets:["3 занятия в неделю","Дом или зал","Нагрузка по уровню"]},
- mass:{tag:"Силовая база",bullets:["3 силовые тренировки в неделю","Домашние и заловые варианты","Постепенное увеличение нагрузки"]},
- start:{tag:"Для новичков",bullets:["Подходит для начального уровня","Минимум оборудования","Короткие понятные занятия"]},
- strength:{tag:"Сила + общая форма",bullets:["3 занятия в неделю","Силовой блок + кардио","Дом или тренажёрный зал"]}
+ fat:{tag:"Жиросжигание · тренажёрный зал",desc:"Силовая программа для снижения жировой массы с сохранением мышц: три занятия в неделю и дозированное кардио.",bullets:["3 силовые тренировки в неделю + дозированное кардио","Тренажёры, свободные веса и упражнения на корпус","План нагрузки на 4 недели"]},
+ mass:{tag:"Гипертрофия · тренажёрный зал",desc:"Четырёхдневный сплит верх/низ для набора мышечной массы с рабочими подходами и плановой прогрессией.",bullets:["4 тренировки: верх / низ тела","Рабочие подходы, диапазоны повторений и RIR","Плановая прогрессия нагрузки на 4 недели"]},
+ start:{tag:"Системный старт · тренажёрный зал",desc:"Понятная программа для новичков: освоение тренажёров, базовых движений и постепенное развитие силы.",bullets:["3 тренировки всего тела в неделю","Обучение базовым движениям и тренажёрам","Постепенное увеличение объёма"]},
+ strength:{tag:"Сила и физическая форма · зал",desc:"Три занятия в неделю для развития силы и общей физической формы с контролем интенсивности и восстановления.",bullets:["3 тренировки в неделю: силовые базовые движения","Силовые диапазоны повторений + вспомогательная работа","Контроль интенсивности и восстановления"]}
 };
 function renderProgramCards(){
  document.getElementById("cards").innerHTML=data.map(p=>'<article class="card"><div class="tag">'+escapeAdminText(p.tag||"Программа на 4 недели")+'</div><h3>'+escapeAdminText(p.name)+'</h3><p>'+escapeAdminText(p.desc)+'</p><ul>'+(p.bullets||[]).map(x=>'<li>'+escapeAdminText(x)+'</li>').join("")+'</ul><p class="price">'+escapeAdminText(p.price)+' '+escapeAdminText(p.currency)+'</p><button class="btn alt" type="button" data-program="'+escapeAdminText(p.id)+'">Подробнее и заказать</button></article>').join("");
@@ -583,10 +583,10 @@ start:["squat","push","bridge","hinge","row","bird","dead","calf","walk"],
 strength:["squat","push","row","lunge","bridge","press","hinge","plank","dead","bird","walk"]
 };
 function getWorkoutDays(text){
- const re=/\b(Пн|Ср|Пт):\s*/g;
+ const re=/(Пн|Вт|Ср|Чт|Пт|Сб|Вс):\s*/g;
  const found=[...text.matchAll(re)];
  if(!found.length)return [{label:"План недели",text:text,day:0}];
- return found.map((m,i)=>({label:({Пн:"Понедельник",Ср:"Среда",Пт:"Пятница"})[m[1]],day:({Пн:1,Ср:2,Пт:3})[m[1]],text:text.slice(m.index+m[0].length,found[i+1]?.index??text.length).trim().replace(/[.;]\s*$/,"")}));
+ return found.map((m,i)=>({label:({Пн:"Понедельник",Вт:"Вторник",Ср:"Среда",Чт:"Четверг",Пт:"Пятница",Сб:"Суббота",Вс:"Воскресенье"})[m[1]],day:({Пн:1,Вт:2,Ср:3,Чт:4,Пт:5,Сб:6,Вс:7})[m[1]],text:text.slice(m.index+m[0].length,found[i+1]?.index??text.length).trim().replace(/[.;]\s*$/,"")}));
 }
 async function showProgram(id,ownedOrderId=null){
  const p=data.find(x=>x.id===id);if(!p)return;
@@ -659,7 +659,7 @@ async function showProgram(id,ownedOrderId=null){
  if(!p.weeks.length){document.getElementById("modalContent").innerHTML='<p>Содержание программы пока не заполнено.</p>';document.getElementById("modal").classList.add("open");return;}
  const guide=(programGuides[p.id]||[]).map(key=>{const item=exerciseGuides[key];return '<div class="week"><h4>'+item[0]+'</h4><p>'+item[1]+'</p></div>'}).join("");
  const weekOptions=p.weeks.map((w,i)=>'<option value="'+i+'">'+escapeAdminText(w[0])+'</option>').join("");
- document.getElementById("modalContent").innerHTML='<div class="eyebrow">4 недели · '+escapeAdminText(p.tag)+'</div><h2 id="modalTitle">'+escapeAdminText(p.name)+'</h2><p>'+escapeAdminText(p.desc)+'</p><div class="week"><h4>Тренировка по шагам</h4><p>Выбери неделю и день. Выполняй упражнения в указанном порядке, соблюдай повторы и подходы. Между подходами отдыхай 60–90 секунд, после тяжёлых упражнений — до 2 минут.</p><div class="session-controls"><label for="sessionWeek">Неделя</label><select id="sessionWeek">'+weekOptions+'</select><label for="sessionDay">Занятие</label><select id="sessionDay"></select><div id="sessionContent" class="session-content" aria-live="polite"></div><div class="rest-panel"><strong>Таймер отдыха</strong><div id="restClock" class="rest-clock">01:00</div><div class="rest-actions"><button class="btn" type="button" id="startRest">Старт 60 сек</button><button class="btn alt" type="button" id="resetRest">Сбросить</button></div></div><button class="btn" type="button" id="markSession">Отметить тренировку выполненной</button><p class="note" id="sessionStatus">После занятия отметь его выполнение — оно попадёт в календарь.</p></div></div><div class="week"><h4>Техника и безопасность</h4><p>Перед началом разомнись 5–7 минут. Двигайся плавно, не работай до отказа и оставляй запас 2–3 повтора. После тренировки спокойно походи 3–5 минут. При резкой боли, головокружении или необычном ухудшении самочувствия остановись.</p>'+guide+'</div>'+p.weeks.map(w=>'<div class="week"><h4>'+escapeAdminText(w[0])+'</h4><p>'+escapeAdminText(w[1])+'</p></div>').join("")+'<p class="note">Это общий базовый шаблон, а не индивидуальное назначение. Подбирай варианты упражнений под свой уровень, оборудование и самочувствие. При травмах, боли или медицинских ограничениях сначала согласуй тренировки со специалистом.</p>';
+ document.getElementById("modalContent").innerHTML='<div class="eyebrow">4 недели · '+escapeAdminText(p.tag)+'</div><h2 id="modalTitle">'+escapeAdminText(p.name)+'</h2><p>'+escapeAdminText(p.desc)+'</p><div class="week"><h4>Тренировка по шагам</h4><p>Выбери неделю и день. Выполняй упражнения в указанном порядке, соблюдай повторы и подходы. Соблюдай отдых, указанный у каждого упражнения: обычно 60–90 секунд для изоляции и 2–3 минуты для тяжёлых базовых движений. Рабочий вес подбирай так, чтобы сохранять технику и оставлять указанный запас повторов (RIR).</p><div class="session-controls"><label for="sessionWeek">Неделя</label><select id="sessionWeek">'+weekOptions+'</select><label for="sessionDay">Занятие</label><select id="sessionDay"></select><div id="sessionContent" class="session-content" aria-live="polite"></div><div class="rest-panel"><strong>Таймер отдыха</strong><div id="restClock" class="rest-clock">01:00</div><div class="rest-actions"><button class="btn" type="button" id="startRest">Старт 60 сек</button><button class="btn alt" type="button" id="resetRest">Сбросить</button></div></div><button class="btn" type="button" id="markSession">Отметить тренировку выполненной</button><p class="note" id="sessionStatus">После занятия отметь его выполнение — оно попадёт в календарь.</p></div></div><div class="week"><h4>Техника и безопасность</h4><p>Перед началом: 5–8 минут лёгкой общей разминки, затем 2–4 разминочных подхода первого базового упражнения с постепенным повышением веса (они не считаются рабочими). Рабочие подходы выполняй с запасом 1–3 повтора (RIR), если в плане не указано иначе; не нужно доводить каждый подход до отказа. Между тяжёлыми базовыми подходами отдыхай 2–3 минуты, между изолирующими — 60–90 секунд. При резкой боли, головокружении или необычном ухудшении самочувствия остановись.</p>'+guide+'</div>'+p.weeks.map(w=>'<div class="week"><h4>'+escapeAdminText(w[0])+'</h4><p>'+escapeAdminText(w[1])+'</p></div>').join("")+'<p class="note">Это общий базовый шаблон, а не индивидуальное назначение. Подбирай варианты упражнений под свой уровень, оборудование и самочувствие. При травмах, боли или медицинских ограничениях сначала согласуй тренировки со специалистом.</p>';
  const weekSelect=document.getElementById("sessionWeek"),daySelect=document.getElementById("sessionDay");
  let restInterval=null,restLeft=60;
  const clock=document.getElementById("restClock");
@@ -677,7 +677,7 @@ async function showProgram(id,ownedOrderId=null){
   const wi=Number(weekSelect.value),days=getWorkoutDays(p.weeks[wi][1]);
   daySelect.innerHTML=days.map((d,i)=>'<option value="'+i+'">'+escapeAdminText(d.label)+'</option>').join("");
   const chosen=days[Number(daySelect.value)||0];
-  const parts=chosen.text.split(/,\s*/).filter(Boolean);
+  const parts=chosen.text.split(/;\s*/).filter(Boolean);
   const items=parts.map((part,i)=>{
    const match=part.match(/^(.*?)(\s+\d+(?:[–-]\d+)?\s*[×x]\s*\d+(?:[–-]\d+)?(?:\s*(?:\/сторона|\/нога))?.*)$/i);
    const name=match?match[1]:part;
