@@ -583,10 +583,10 @@ start:["squat","push","bridge","hinge","row","bird","dead","calf","walk"],
 strength:["squat","push","row","lunge","bridge","press","hinge","plank","dead","bird","walk"]
 };
 function getWorkoutDays(text){
- const re=/\b(Пн|Ср|Пт):\s*/g;
+ const re=/\b(Пн|Вт|Ср|Чт|Пт|Сб|Вс):\s*/g;
  const found=[...text.matchAll(re)];
  if(!found.length)return [{label:"План недели",text:text,day:0}];
- return found.map((m,i)=>({label:({Пн:"Понедельник",Ср:"Среда",Пт:"Пятница"})[m[1]],day:({Пн:1,Ср:2,Пт:3})[m[1]],text:text.slice(m.index+m[0].length,found[i+1]?.index??text.length).trim().replace(/[.;]\s*$/,"")}));
+ return found.map((m,i)=>({label:({Пн:"Понедельник",Вт:"Вторник",Ср:"Среда",Чт:"Четверг",Пт:"Пятница",Сб:"Суббота",Вс:"Воскресенье"})[m[1]],day:({Пн:1,Вт:2,Ср:3,Чт:4,Пт:5,Сб:6,Вс:7})[m[1]],text:text.slice(m.index+m[0].length,found[i+1]?.index??text.length).trim().replace(/[.;]\s*$/,"")}));
 }
 async function showProgram(id,ownedOrderId=null){
  const p=data.find(x=>x.id===id);if(!p)return;
