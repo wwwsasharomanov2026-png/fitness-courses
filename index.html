@@ -677,7 +677,7 @@ async function showProgram(id,ownedOrderId=null){
   const wi=Number(weekSelect.value),days=getWorkoutDays(p.weeks[wi][1]);
   daySelect.innerHTML=days.map((d,i)=>'<option value="'+i+'">'+escapeAdminText(d.label)+'</option>').join("");
   const chosen=days[Number(daySelect.value)||0];
-  const parts=chosen.text.split(/,\s*/).filter(Boolean);
+  const parts=chosen.text.split(/;\s*/).filter(Boolean);
   const items=parts.map((part,i)=>{
    const match=part.match(/^(.*?)(\s+\d+(?:[–-]\d+)?\s*[×x]\s*\d+(?:[–-]\d+)?(?:\s*(?:\/сторона|\/нога))?.*)$/i);
    const name=match?match[1]:part;
