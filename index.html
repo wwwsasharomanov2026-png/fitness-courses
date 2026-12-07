@@ -218,6 +218,60 @@ input:focus,select:focus,textarea:focus{border-color:#65b3ff;box-shadow:0 0 0 3p
  .logo{display:block;padding:2px 0 7px}
 }
 
+
+/* PREMIUM BLUE VISUAL LAYER — presentation only */
+:root{--bg:#050a14;--panel:#0d1728;--muted:#a8b8ce;--line:#1e3554;--lime:#58a6ff;color-scheme:dark}
+body{background:radial-gradient(ellipse at 50% -18%,#17345a 0,transparent 42%),#050a14;color:#f4f8ff}
+.top{background:rgba(5,10,20,.88);border-bottom-color:#1b3555}
+.logo span,.eyebrow,.price,.tag,.stat b,.client-tile span,.client-tile b{color:#65b5ff}
+.btn{background:linear-gradient(135deg,#70c1ff,#347fe0);color:#04101f;box-shadow:0 8px 26px #287bd533}
+.btn.alt{background:#0b1729;color:#eaf4ff;border-color:#2a4d76}
+.btn.alt:hover{background:#112747;color:#fff}
+.hero{padding-top:64px;padding-bottom:58px}
+.hero h1{letter-spacing:-3.6px;text-shadow:0 8px 38px #0008}
+.hero h1 em{background:linear-gradient(100deg,#b7e5ff,#4d9dff 55%,#2870d1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#c3d2e6}
+.art{min-height:450px;border:1px solid #4779ad;border-radius:28px;background-image:linear-gradient(180deg,#06101a1a 15%,#06101ae8 100%),url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=85');background-size:cover;background-position:center;box-shadow:0 28px 90px #0009,0 0 55px #287bd51a}
+.art:before{border-color:#8bcaff77;box-shadow:0 0 0 28px #58a6ff12,0 0 0 58px #58a6ff0b}
+.art:after{background:linear-gradient(125deg,transparent 48%,#58a6ff20 48.2%,transparent 48.6%)}
+.art span{color:#8ed1ff}
+.stats .stat,.stat,.card,.client-tile,.aboutbox,.consult,.history-panel,.contact,.exercise-card,.payment-info{background-color:#0b1627;border-color:#1c385b}
+.stat{background:linear-gradient(145deg,#10223b,#091321)}
+.stat b{color:#78c5ff}
+section{scroll-margin-top:100px}
+.head h2{color:#f4f8ff}
+.card{position:relative;overflow:hidden;padding-top:168px;background:#0b1627;isolation:isolate}
+.card:before{content:"";position:absolute;inset:0 0 auto;height:150px;z-index:-1;background-size:cover;background-position:center;opacity:.94}
+.card:after{content:"";position:absolute;inset:70px 0 auto;height:100px;z-index:-1;background:linear-gradient(180deg,transparent,#0b1627)}
+.cards .card:nth-child(1):before{background-image:url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=80')}
+.cards .card:nth-child(2):before{background-image:url('https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=900&q=80')}
+.cards .card:nth-child(3):before{background-image:url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=80')}
+.cards .card:nth-child(4):before{background-image:url('https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=900&q=80')}
+.card h3{color:#f4f8ff}
+.card p,.card ul{color:#b9c9dd}
+.card:hover,.client-tile:hover{border-color:#58a6ff;box-shadow:0 20px 55px #0008,0 0 24px #287bd51a}
+.client-tile{background:linear-gradient(145deg,#10223b,#091321)}
+.aboutbox{background:linear-gradient(145deg,#10223b,#091321)}
+.trainer-photo,.path-photo{border-color:#294b70;background:#0b1627}
+.exercise-card{background:linear-gradient(145deg,#102039,#091321)}
+input,select,textarea{background:#071120;border-color:#294564}
+input:focus,select:focus,textarea:focus{border-color:#58a6ff;box-shadow:0 0 0 3px #58a6ff25}
+.payment-info{background:linear-gradient(145deg,#10223b,#091321)}
+.payment-method{background:#091526;border-color:#25486d}
+.payment-method strong,.macro-list strong,.nutrition-number strong,.workout-number,.rest-clock{color:#70bdff}
+.week,.session-content,.rest-panel{background:#091526;border-color:#25486d}
+.workout-item{background:#0b1729;border-color:#234366}
+.activity-summary>div,.activity-bar-track{background:#142640}
+.activity-bar-fill{background:linear-gradient(180deg,#8ad5ff,#347fe0)}
+.achievement.unlocked{border-color:#3c80c5}
+.achievement b{color:#7dc8ff}
+.history-panel{background:#0b1729}
+.navlinks.app-nav a.active{background:#17375e;border-color:#4d9dff;color:#fff}
+footer{border-color:#1e3554}
+@media(max-width:900px){.hero{grid-template-columns:1fr .9fr}.art{min-height:360px}}
+@media(max-width:700px){.hero{grid-template-columns:1fr;padding-top:42px}.art{min-height:300px;border-radius:22px}.hero h1{font-size:clamp(42px,12vw,64px)}.card{padding-top:160px}.card:before{height:142px}}
+@media(prefers-reduced-motion:no-preference){.btn,.card,.client-tile{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}.hero .art{animation:formGlow 8s ease-in-out infinite alternate}@keyframes formGlow{from{box-shadow:0 28px 80px #0008,0 0 25px #287bd511}to{box-shadow:0 28px 90px #0009,0 0 55px #287bd52b}}}
+
 </style></head><body>
 <header class="top" id="top"><div class="wrap nav"><a class="logo" href="#top">SASHA ROMANOV<span> × FORM</span></a><nav class="navlinks app-nav" id="siteNav" aria-label="Основная навигация"><a href="#top" data-view="home" class="active">Главная</a><a href="#programs" data-view="programs">Программы</a><a href="#progress" data-view="training">Тренировки</a><a href="#nutrition" data-view="nutrition">Питание</a><a href="#client-area" data-view="profile">Кабинет</a><a href="#contact" data-view="contact">Связь</a></nav><button class="btn alt menu-toggle" id="menuToggle" type="button" aria-controls="siteNav" aria-expanded="false">Меню</button><a class="btn" href="#programs">Выбрать программу</a></div></header>
 <main><div class="wrap hero"><div><div class="eyebrow">SASHA ROMANOV × FORM · ТРЕНЕР И НАСТАВНИК</div><h1>ТВОЯ ФОРМА.<br><em>ТВОИ ПРАВИЛА.</em><br>ТВОЙ РЕЗУЛЬТАТ.</h1><p>Неважно, с чего ты начинаешь. Важно, куда ты хочешь прийти. Онлайн-программы для дома и зала, индивидуальные планы, сопровождение и персональные тренировки по видеосвязи — понятная система с вниманием к твоей цели.</p><div class="actions"><a class="btn" href="#programs">Выбрать программу ↗</a><a class="btn alt" href="https://t.me/sanya_up" target="_blank" rel="noopener">Обсудить свою цель</a></div><div class="stats"><div class="stat"><b>7 лет</b><small>практического опыта</small></div><div class="stat"><b>100% онлайн</b><small>работа из любой точки</small></div><div class="stat"><b>4 недели</b><small>структура базовых программ</small></div></div></div><div class="art" aria-label="Визуальный блок SASHA ROMANOV FORM"><div><span>START WHERE YOU ARE · ONLINE TRAINING</span><strong>BUILD<br>YOUR<br>FORM.</strong><p style="max-width:230px;color:#c6d0c7;font-size:13px;margin:16px 0 0">Понятная система. Разумная нагрузка. Твой собственный темп.</p></div></div></div>
