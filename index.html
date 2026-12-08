@@ -1757,7 +1757,7 @@ function ensureWorkoutHistory(){
    p.history.push({key,date,completedAt:date,source:"calendar"});changed=true;
   });
  });
- if(changed){try{localStorage.setItem(progressKey,JSON.stringify(progressData))}catch(e){}}
+ if(changed){progressData.updatedAt=new Date().toISOString();try{localStorage.setItem(progressKey,JSON.stringify(progressData));if(progressSyncUserId)queueWorkoutProgressSync();}catch(e){}}
 }
 function recordWorkout(name,key,date,source){
  progressData.programs=progressData.programs||{};
