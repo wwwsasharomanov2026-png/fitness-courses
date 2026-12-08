@@ -1272,15 +1272,24 @@ async function setNutritionUser(user){
  if(!owner){
   if(nutritionSyncTimer){clearTimeout(nutritionSyncTimer);nutritionSyncTimer=null;}
   nutritionSyncUserId=null;
-  const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Рацион хранится на этом устройстве. Войди, чтобы синхронизировать его.";
+  builderHistory={};builderActiveDate=builderTodayDate;builderEntries=[];
+  document.getElementById("builderHistoryDate").value=builderTodayDate;
+  renderBuilder();
+  applyNutritionProfile(null);
+  const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Войди в аккаунт, чтобы открыть свой сохранённый рацион.";
   return;
  }
  if(nutritionSyncUserId===owner)return;
  if(nutritionSyncTimer){clearTimeout(nutritionSyncTimer);nutritionSyncTimer=null;}
- nutritionSyncUserId=owner;
- const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Загружаем питание из аккаунта…";
  const localOwner=localStorage.getItem(nutritionOwnerKey);
  const local=readNutritionSnapshot();
+ nutritionSyncUserId=owner;
+ if(localOwner&&localOwner!==owner){
+  builderHistory={};builderActiveDate=builderTodayDate;builderEntries=[];
+  document.getElementById("builderHistoryDate").value=builderTodayDate;
+  renderBuilder();applyNutritionProfile(null);
+ }
+ const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Загружаем питание из аккаунта…";
  const localUpdated=Date.parse(localStorage.getItem(nutritionUpdatedKey)||"")||0;
  const {data,error}=await formSupabase.from("nutrition_data").select("nutrition_data,updated_at").eq("user_id",owner).maybeSingle();
  if(owner!==nutritionSyncUserId)return;
@@ -1777,7 +1786,12 @@ async function setWorkoutProgressUser(user){
  const owner=user&&user.id;
  if(!owner){
   if(progressSyncTimer){clearTimeout(progressSyncTimer);progressSyncTimer=null;}
-  progressSyncUserId=null;setProgressSyncStatus("Только на этом устройстве");return;
+  progressSyncUserId=null;
+  progressData={program:defaultProgram,programs:{},sessionChecks:{}};
+  renderProgress();renderWorkoutHistory();
+  setProgressSyncStatus("Войди, чтобы увидеть свой прогресс");
+  document.getElementById("progressMessage").textContent="Данные прогресса появятся после входа в аккаунт.";
+  return;
  }
  if(progressSyncUserId===owner)return;
  if(progressSyncTimer){clearTimeout(progressSyncTimer);progressSyncTimer=null;}
