@@ -774,7 +774,7 @@ function renderAdminProgramQualityReport(){
   const mappedDays=days.map(day=>{
    const exercises=day.exercises.map(ex=>{
     const key=resolveAdminExerciseKey(ex.name),muscle=key?exerciseMuscles[key]:null;
-    const setMatch=String(ex.target||"").match(/(?:^|\\s)(\\d{1,2})\\s*(?:подход(?:а|ов)?|сет(?:а|ов)?|[×x])/i);
+    const setMatch=String(ex.target||"").match(/(?:^|\\s)(\\d{1,2})(?:\\s*[–-]\\s*\\d{1,2})?\\s*(?:подход(?:а|ов)?|сет(?:а|ов)?|[×x])/i);
     const sets=setMatch?Number(setMatch[1]):0;
     if(!key){unmatched++;issues.push({type:"warning",text:"Неделя "+(weekIndex+1)+": не удалось распознать упражнение «"+ex.name+"». Проверь название и группу мышц вручную."});}
     if(!String(ex.target||"").trim()){unprescribed++;issues.push({type:"warning",text:"Неделя "+(weekIndex+1)+": для «"+ex.name+"» не указаны подходы и повторения или формат нагрузки."});}
@@ -782,15 +782,16 @@ function renderAdminProgramQualityReport(){
    });
    return {...day,exercises};
   });
-  const activeDays=mappedDays.filter(day=>day.exercises.some(ex=>ex.name.trim())).length;
-  totalSessions+=activeDays;
+  const hasDayLabels=mappedDays.some(day=>day.day);
+  const activeDays=hasDayLabels?mappedDays.filter(day=>day.day&&day.exercises.some(ex=>ex.name.trim())).length:null;
+  totalSessions+=activeDays||0;
   const counts={};let sets=0;
   mappedDays.forEach(day=>day.exercises.forEach(ex=>{if(ex.sets){sets+=ex.sets;if(ex.muscle)counts[ex.muscle]=(counts[ex.muscle]||0)+ex.sets;}}));
   totalSets+=sets;
   const dayNumbers=mappedDays.map(day=>day.day).filter(Boolean).sort((a,b)=>a-b);
   if(dayNumbers.length&&new Set(dayNumbers).size!==dayNumbers.length)issues.push({type:"warning",text:"Неделя "+(weekIndex+1)+": один и тот же день недели назначен нескольким тренировкам."});
-  if(!dayNumbers.length&&activeDays)issues.push({type:"warning",text:"Неделя "+(weekIndex+1)+": дни недели не заданы — проверь интервалы восстановления вручную."});
-  if(activeDays>5)issues.push({type:"warning",text:"Неделя "+(weekIndex+1)+": запланировано "+activeDays+" тренировочных дней. Проверь, хватает ли времени на восстановление."});
+  if(!dayNumbers.length&&mappedDays.some(day=>day.exercises.some(ex=>ex.name.trim())))issues.push({type:"warning",text:"Неделя "+(weekIndex+1)+": не распознаны обозначения дней недели. Количество тренировок и интервалы восстановления автоматически не определить."});
+  if(activeDays!==null&&activeDays>5)issues.push({type:"warning",text:"Неделя "+(weekIndex+1)+": запланировано "+activeDays+" тренировочных дней. Проверь, хватает ли времени на восстановление."});
   if(activeDays===0)issues.push({type:"warning",text:"Неделя "+(weekIndex+1)+": не найдено ни одного заполненного тренировочного дня."});
   if(dayNumbers.length>=3){
    let run=1,maxRun=1;
@@ -805,12 +806,12 @@ function renderAdminProgramQualityReport(){
   if(sets&&groups.length===1&&activeDays>1)issues.push({type:"warning",text:"Неделя "+(weekIndex+1)+": вся распознанная нагрузка приходится на одну группу мышц. Проверь баланс плана."});
   weekSummaries.push({week:weekIndex+1,days:activeDays,sets,groups});
  });
- const chips='<div class="admin-quality-topline"><span class="admin-quality-chip">Тренировок за 4 недели: <strong>'+totalSessions+'</strong></span><span class="admin-quality-chip">Распознанных рабочих подходов: <strong>'+totalSets+'</strong></span><span class="admin-quality-chip">Нераспознанных упражнений: <strong>'+unmatched+'</strong></span></div>';
- const weeksHtml='<div class="admin-quality-grid">'+weekSummaries.map(item=>'<section class="admin-quality-week"><h4>Неделя '+item.week+'</h4><p>Тренировочных дней: <strong>'+item.days+'</strong></p><p>Подходов с распознанным назначением: <strong>'+item.sets+'</strong></p><div class="admin-quality-groups">'+(item.groups.length?item.groups.map(([group,value])=>'<span class="admin-quality-group">'+adminQualityMuscleLabels[group]+': '+value+'</span>').join(""):'<span class="admin-quality-group">Нет данных для распределения</span>')+'</div></section>').join("")+'</div>';
+ const chips='<div class="admin-quality-topline"><span class="admin-quality-chip">Дней по расписанию за 4 недели: <strong>'+totalSessions+'</strong></span><span class="admin-quality-chip">Оценка рабочих подходов: <strong>'+totalSets+'</strong></span><span class="admin-quality-chip">Нераспознанных упражнений: <strong>'+unmatched+'</strong></span></div>';
+ const weeksHtml='<div class="admin-quality-grid">'+weekSummaries.map(item=>'<section class="admin-quality-week"><h4>Неделя '+item.week+'</h4><p>Тренировочных дней по расписанию: <strong>'+(item.days===null?"не указаны":item.days)+'</strong></p><p>Подходов с распознанным назначением: <strong>'+item.sets+'</strong></p><div class="admin-quality-groups">'+(item.groups.length?item.groups.map(([group,value])=>'<span class="admin-quality-group">'+adminQualityMuscleLabels[group]+': '+value+'</span>').join(""):'<span class="admin-quality-group">Нет данных для распределения</span>')+'</div></section>').join("")+'</div>';
  const issueHtml=issues.length?'<div class="admin-quality-issues">'+issues.map(item=>'<div class="admin-quality-issue '+item.type+'">'+escapeAdminText(item.text)+'</div>').join("")+'</div>':'<div class="admin-quality-issue good">Структурных предупреждений по доступным данным не найдено. Это не заменяет экспертную проверку самой программы.</div>';
  const unknownNote=unmatched?'<p class="admin-quality-note">Часть упражнений не сопоставилась с библиотекой сайта. Для них нельзя автоматически оценить мышечную группу.</p>':"";
  const prescriptionNote=unprescribed?'<p class="admin-quality-note">У '+unprescribed+' упражнений не распознана запись о дозировке. Проверь подходы, повторения или формат кардио.</p>':"";
- host.innerHTML=chips+weeksHtml+issueHtml+unknownNote+prescriptionNote+'<p class="admin-quality-note">Анализ основан на названиях упражнений и тексте плана. Число подходов — только ориентировочная оценка; разминочные подходы, интенсивность, техника, индивидуальный уровень и ограничения автоматически не оцениваются.</p>';
+ host.innerHTML=chips+weeksHtml+issueHtml+unknownNote+prescriptionNote+'<p class="admin-quality-note">Анализ основан на названиях упражнений и тексте плана. Число подходов — ориентировочная оценка по нижней границе диапазона, если указано 2–3 подхода. Разминочные подходы, интенсивность, техника, индивидуальный уровень и ограничения автоматически не оцениваются.</p>';
  status.textContent=issues.length?issues.length+" замеч.":"Структура проверена";
 }
 function renderAdminWorkoutDayEditor(weekIndex){
