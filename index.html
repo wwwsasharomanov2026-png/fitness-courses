@@ -1162,6 +1162,7 @@ function loadProgress(){
  }catch(e){return {program:defaultProgram,programs:{}}}
 }
 let progressData=loadProgress();
+let workoutDiaryRows=[];
 let workoutCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let workoutCalendarSelected=localDateString(new Date());
 function activeProgress(){
@@ -1466,7 +1467,6 @@ if ("serviceWorker" in navigator) {
 
 /* Account-backed workout diary */
 let diaryUserId=null;
-let workoutDiaryRows=[];
 function setWorkoutDiaryUser(user){
  const form=document.getElementById("diaryForm"),hint=document.getElementById("diaryAccessHint"),status=document.getElementById("diarySyncStatus");
  if(!user){
