@@ -611,7 +611,7 @@ footer{border-color:#1e3554}
  <div class="diary-chart-block"><h4>Активность за последние 6 месяцев</h4><div class="diary-chart months" id="diaryMonthlyActivity"></div></div>
  <div class="diary-chart-block"><h4>Личные рекорды по упражнениям</h4><div class="diary-records" id="diaryRecords"></div></div>
  <div class="diary-chart-block"><label for="diaryExerciseTrend">Динамика рабочего веса</label><select id="diaryExerciseTrend"></select><div class="diary-exercise-chart" id="diaryExerciseChart" style="margin-top:12px"></div></div>
-</div><div class="diary-trends" id="diaryTrends"></div><div class="diary-heading" style="margin-top:20px"><h4 style="margin:0">Последние записи</h4><span class="note" id="diaryCount">0 записей</span></div><div class="diary-list" id="diaryEntries" aria-live="polite"><div class="diary-empty">Здесь появятся твои рабочие веса и повторения.</div></div><p class="note">Записи дневника сохраняются в твоём аккаунте. Их видишь только ты после входа. Календарь выполнения программы и заметки выше пока остаются на этом устройстве.</p></div><label for="progressNotes">Мои заметки: самочувствие, рабочие веса, что стало легче</label><textarea id="progressNotes" placeholder="Например: стало легче выполнять приседания, хочу улучшить технику тяги..."></textarea><p class="note">Отметки и заметки не отправляются тренеру и не передаются на сервер. Они хранятся в локальном хранилище браузера на этом устройстве. При очистке данных браузера записи могут удалиться.</p><div class="actions"><button class="btn" id="downloadProgress" type="button">Скачать отчёт PDF</button><button class="btn alt" id="clearProgress" type="button">Сбросить прогресс</button></div><p class="note" id="progressMessage" aria-live="polite">Прогресс обновляется автоматически.</p></div></div></section><section id="trainingPrintReport" class="training-print-report" aria-label="Отчёт по тренировкам и прогрессу"></section>
+</div><div class="diary-trends" id="diaryTrends"></div><div class="diary-heading" style="margin-top:20px"><h4 style="margin:0">Последние записи</h4><span class="note" id="diaryCount">0 записей</span></div><div class="diary-list" id="diaryEntries" aria-live="polite"><div class="diary-empty">Здесь появятся твои рабочие веса и повторения.</div></div><p class="note">Записи дневника, календарь выполнения программы и заметки сохраняются в твоём аккаунте. После входа они доступны на других устройствах.</p></div><label for="progressNotes">Мои заметки: самочувствие, рабочие веса, что стало легче</label><textarea id="progressNotes" placeholder="Например: стало легче выполнять приседания, хочу улучшить технику тяги..."></textarea><p class="note">После входа календарь, заметки и отметки подходов синхронизируются с твоим аккаунтом и доступны на других устройствах. Без входа данные остаются на этом устройстве.</p><div class="actions"><button class="btn" id="downloadProgress" type="button">Скачать отчёт PDF</button><button class="btn alt" id="clearProgress" type="button">Сбросить прогресс</button></div><p class="note"><span id="progressMessage" aria-live="polite">Прогресс обновляется автоматически.</span> · <span class="tag" id="progressSyncStatus" aria-live="polite">Только на этом устройстве</span></p></div></div></section><section id="trainingPrintReport" class="training-print-report" aria-label="Отчёт по тренировкам и прогрессу"></section>
 <section id="reviews"><div class="wrap"><div class="head"><div><div class="eyebrow">Обратная связь</div><h2>Отзывы и опыт клиентов</h2></div><p>Твой опыт поможет другим понять, как устроены программы и чего ожидать от тренировочного процесса.</p></div><div class="aboutbox review-box"><div class="eyebrow">Поделись впечатлениями</div><h3>Расскажи, как прошли тренировки</h3><p class="muted">Напиши пару слов о программе, удобстве плана и своих ощущениях. Отправка откроет Telegram с готовым сообщением — ты сможешь проверить его и отправить.</p><form id="reviewForm"><label for="reviewName">Как к тебе обращаться</label><input id="reviewName" maxlength="60" placeholder="Имя или псевдоним" required><label for="reviewProgram">По какой программе занимался(ась)?</label><select id="reviewProgram" required><option value="">Выбери программу</option><option>Похудение за 4 недели</option><option>Набор мышечной массы</option><option>Тело с нуля</option><option>Сила и выносливость</option><option>Онлайн-сопровождение</option><option>Другое</option></select><label for="reviewText">Твой отзыв</label><textarea id="reviewText" rows="4" maxlength="1200" placeholder="Что понравилось? Что было удобно? Что изменилось в твоём подходе к тренировкам?" required></textarea><label class="review-consent"><input id="reviewConsent" type="checkbox"><span>Я разрешаю опубликовать этот отзыв на сайте с указанным именем. Понимаю, что публикация будет только после согласования.</span></label><div class="actions"><button class="btn" type="submit">Подготовить отзыв в Telegram</button><a class="btn alt" href="https://wa.me/375256302262" target="_blank" rel="noopener">Отправить через WhatsApp</a></div><p class="note" id="reviewStatus" aria-live="polite">Отзыв не публикуется автоматически. Перед размещением ты согласуешь его со мной.</p></form></div><p class="note" style="margin-top:14px">Публикуются только реальные отзывы с разрешения авторов. Результаты индивидуальны и не гарантируют такой же эффект у других.</p></div></section>
 <section><div class="wrap faq"><div class="head"><div><div class="eyebrow">Частые вопросы</div><h2>Перед началом</h2></div></div><details><summary>Подойдут ли программы новичкам?</summary><p>Для начинающих есть отдельный план. При травмах, хронических заболеваниях, боли или ограничениях сначала обсуди нагрузку с медицинским специалистом.</p></details><details><summary>Нужно ли оборудование?</summary><p>Для домашнего плана достаточно устойчивого стула, коврика и собственного веса. В силовой программе предполагаются гантели или тренажёры.</p></details><details><summary>Можно ли изменить программу?</summary><p>Да. Готовые планы — базовый пример. Подбор упражнений и нагрузок нужно адаптировать под опыт и самочувствие.</p></details></div></section>
 <section id="contact"><div class="wrap"><div class="contact"><div><div class="eyebrow">Первый шаг</div><h2>Расскажи, к чему хочешь прийти.</h2><p>Оставь заявку — сайт подготовит текст, который можно отправить тренеру.</p><p><a class="btn alt" href="https://t.me/sanya_up" target="_blank" rel="noopener">Telegram @sanya_up</a> <a class="btn alt" href="https://wa.me/375256302262" target="_blank" rel="noopener">WhatsApp</a></p><p class="note">Email: <a href="mailto:www.sasharomanov2026@gmail.com">www.sasharomanov2026@gmail.com</a></p><div class="payment-info"><div class="eyebrow">Удобный способ оплаты</div><h3>Как можно оплатить</h3><div class="payment-methods"><div class="payment-method"><strong>Банковский перевод</strong><span>Белорусские рубли (BYN) или российские рубли (RUB)</span></div></div><p class="note">После согласования программы и стоимости я лично отправлю актуальные реквизиты и инструкцию. Не переводите деньги до подтверждения заказа. Оплата на сайте не производится.</p><a class="btn alt" href="https://wa.me/375256302262?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%83%D0%B7%D0%BD%D0%B0%D1%82%D1%8C%20%D1%81%D1%82%D0%BE%D0%B8%D0%BC%D0%BE%D1%81%D1%82%D1%8C%20%D0%B8%20%D1%80%D0%B5%D0%BA%D0%B2%D0%B8%D0%B7%D0%B8%D1%82%D1%8B%20%D0%B4%D0%BB%D1%8F%20%D0%BE%D0%BF%D0%BB%D0%B0%D1%82%D1%8B." target="_blank" rel="noopener">Запросить реквизиты в WhatsApp ↗</a></div><p class="note">Заявка не является оплатой или подтверждением записи. Время онлайн-тренировки согласуем заранее.</p></div><form id="form"><input id="name" required placeholder="Как к тебе обращаться"><input id="way" required placeholder="Telegram / WhatsApp / телефон"><select id="service"><option>Пока не определился</option><option>Похудение — 4 недели</option><option>Набор мышечной массы — 4 недели</option><option>Тело с нуля — 4 недели</option><option>Сила и выносливость — 4 недели</option><option>Персональная консультация</option><option>Персональное сопровождение</option><option>Персональные видеотренировки — абонемент на месяц</option></select><select id="level"><option>Уровень: не определился</option><option>Новичок</option><option>Средний</option><option>Продвинутый</option></select><select id="format"><option>Формат: не определился</option><option>Самостоятельно дома без оборудования</option><option>Самостоятельно дома с гантелями / резинками</option><option>Самостоятельно в тренажёрном зале</option><option>Персональные тренировки по видеосвязи</option></select><textarea id="goal" placeholder="Твоя цель, опыт, ограничения и пожелания"></textarea><label class="consent"><input id="privacyConsent" type="checkbox" required><span>Я даю согласие на обработку данных, указанных в заявке, для ответа на обращение и ознакомился(лась) с <a href="./privacy.html" target="_blank" rel="noopener">политикой обработки персональных данных</a>.</span></label><button class="btn" type="submit">Подготовить заявку ↗</button><div class="note" id="msg">Заявка отправится через WhatsApp. Никакой оплаты на сайте нет.</div></form></div></div></section></main>
@@ -677,6 +677,7 @@ async function resumePendingProgramAfterAuth(){
 function showAuthState(session){
  const user=session&&session.user;
  setWorkoutDiaryUser(user);
+ setWorkoutProgressUser(user).catch(error=>{setProgressSyncStatus("Ошибка синхронизации");console.warn("Workout progress sync:",error)});
  checkFormAdmin(user).catch(error=>console.warn("Admin panel:",error));
  loadCustomerOrders(user).catch(error=>{document.getElementById("customerOrdersHint").textContent="Не удалось загрузить кабинет. Обнови страницу.";console.warn("Customer cabinet:",error)});
  authUser.hidden=!user;authUser.textContent=user?"Выполнен вход: "+user.email:"";
@@ -1519,6 +1520,8 @@ async function showProgram(id,ownedOrderId=null){
   const counter=button.closest(".session-set-tracker").querySelector(".session-set-head span");
   if(counter)counter.textContent=sessionChecks[exercise].length+" / "+button.parentElement.querySelectorAll("[data-session-set]").length;
   try{localStorage.setItem(sessionStorageKey,JSON.stringify(sessionChecks));}catch(error){}
+  progressData.sessionChecks=progressData.sessionChecks||{};progressData.sessionChecks[sessionStorageKey]=sessionChecks;
+  saveProgress("Отметки подходов сохранены.");
   paintSessionProgress();
  });
  function renderSession(){
@@ -1528,7 +1531,7 @@ async function showProgram(id,ownedOrderId=null){
   const chosen=days[Number(daySelect.value)||0];
   const parts=chosen.text.split(/;\s*/).filter(Boolean);
   sessionStorageKey="form-session-progress-v1:"+String(p.id)+":"+wi+":"+String(daySelect.value);
-  try{const saved=JSON.parse(localStorage.getItem(sessionStorageKey)||"{}");sessionChecks=saved&&typeof saved==="object"&&!Array.isArray(saved)?saved:{};}catch(error){sessionChecks={};}
+  try{const saved=progressData.sessionChecks&&progressData.sessionChecks[sessionStorageKey]||JSON.parse(localStorage.getItem(sessionStorageKey)||"{}");sessionChecks=saved&&typeof saved==="object"&&!Array.isArray(saved)?saved:{};}catch(error){sessionChecks={};}
   const items=parts.map((part,i)=>{
    const match=part.match(/^(.*?)(\s+\d+(?:[–-]\d+)?\s*[×x]\s*\d+(?:[–-]\d+)?(?:\s*\/сторона|\s*\/нога)?.*)$/i);
    const name=match?match[1]:part;
@@ -1554,6 +1557,7 @@ async function showProgram(id,ownedOrderId=null){
   document.getElementById("sessionStatus").textContent=canMark?"Отмечай подходы по ходу занятия. После тренировки нажми кнопку ниже — выполнение сохранится в истории.":"Для этого плана нет отдельной отметки по дням. Отмечай подходы здесь, а занятие — в календаре прогресса.";
   stopRest();restLeft=60;paintClock();document.getElementById("startRest").textContent="Старт 60 сек";
  }
+ window.__formRefreshSessionProgress=()=>{if(document.getElementById("modal").classList.contains("open"))renderSession();};
  weekSelect.addEventListener("change",renderSession);daySelect.addEventListener("change",renderSession);renderSession();
  document.getElementById("printProgram").addEventListener("click",()=>{
   const printWindow=window.open("","_blank");
@@ -1580,7 +1584,7 @@ async function showProgram(id,ownedOrderId=null){
   progressData.programs[name].checks=progressData.programs[name].checks||{};
   progressData.programs[name].checks[key]=true;
   recordWorkout(name,key,progressData.programs[name].dates[key]||localDateString(new Date()),"session");
-  progressData.program=name;localStorage.setItem(progressKey,JSON.stringify(progressData));
+  progressData.program=name;saveProgress("Тренировка отмечена.");
   renderWorkoutHistory();
   document.getElementById("sessionStatus").textContent="Готово! "+chosen.label+" отмечен в программе «"+name+"».";
   if(document.getElementById("progressProgram").value===name)renderProgress();
@@ -1621,7 +1625,84 @@ function loadProgress(){
  }catch(e){return {program:defaultProgram,programs:{}}}
 }
 let progressData=loadProgress();
+const progressOwnerKey=progressKey+"OwnerV1";
+let progressSyncUserId=null;
+let progressSyncTimer=null;
 let workoutDiaryRows=[];
+function setProgressSyncStatus(message){const el=document.getElementById("progressSyncStatus");if(el)el.textContent=message;}
+function readLegacySessionChecks(){
+ const result={};
+ try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key||!key.startsWith("form-session-progress-v1:"))continue;try{const value=JSON.parse(localStorage.getItem(key)||"{}");if(value&&typeof value==="object"&&!Array.isArray(value))result[key]=value;}catch(error){}}}catch(error){}
+ return result;
+}
+function mergeProgressSnapshots(local,remote){
+ const merged={...remote,...local,programs:{...(remote.programs||{})},sessionChecks:{...(remote.sessionChecks||{}),...(local.sessionChecks||{})}};
+ Object.entries(local.programs||{}).forEach(([name,lp])=>{
+  const rp=merged.programs[name]||{};
+  const checks={...(rp.checks||{}),...(lp.checks||{})};
+  const dates={...(rp.dates||{}),...(lp.dates||{})};
+  const history=new Map();
+  [...(rp.history||[]),...(lp.history||[])].forEach(item=>{if(item&&item.key)history.set(item.key,item);});
+  merged.programs[name]={...rp,...lp,checks,dates,history:[...history.values()],notes:lp.notes||rp.notes||"",startDate:lp.startDate||rp.startDate};
+ });
+ return merged;
+}
+async function uploadWorkoutProgress(owner){
+ if(!owner||owner!==progressSyncUserId)return;
+ const snapshot=JSON.parse(JSON.stringify(progressData));
+ const {error}=await formSupabase.from("workout_progress").upsert({user_id:owner,progress_data:snapshot},{onConflict:"user_id"});
+ if(owner!==progressSyncUserId)return;
+ if(error){setProgressSyncStatus("Не синхронизировано");document.getElementById("progressMessage").textContent="Не удалось синхронизировать прогресс. Локальная копия сохранена.";console.warn("Workout progress sync:",error);return;}
+ setProgressSyncStatus("Синхронизировано");
+ document.getElementById("progressMessage").textContent="Прогресс сохранён в аккаунте.";
+}
+function queueWorkoutProgressSync(){
+ const owner=progressSyncUserId;
+ if(!owner)return;
+ if(progressSyncTimer)clearTimeout(progressSyncTimer);
+ setProgressSyncStatus("Сохранение…");
+ progressSyncTimer=setTimeout(()=>{progressSyncTimer=null;uploadWorkoutProgress(owner);},650);
+}
+async function setWorkoutProgressUser(user){
+ const owner=user&&user.id;
+ if(!owner){
+  if(progressSyncTimer){clearTimeout(progressSyncTimer);progressSyncTimer=null;}
+  progressSyncUserId=null;setProgressSyncStatus("Только на этом устройстве");return;
+ }
+ if(progressSyncUserId===owner)return;
+ if(progressSyncTimer){clearTimeout(progressSyncTimer);progressSyncTimer=null;}
+ progressSyncUserId=owner;setProgressSyncStatus("Загружаем аккаунт…");
+ let localOwner=null,localSnapshot=progressData;
+ try{localOwner=localStorage.getItem(progressOwnerKey);localSnapshot=JSON.parse(localStorage.getItem(progressKey)||"{}");}catch(error){}
+ localSnapshot.sessionChecks={...readLegacySessionChecks(),...(localSnapshot.sessionChecks||{})};
+ const {data,error}=await formSupabase.from("workout_progress").select("progress_data,updated_at").eq("user_id",owner).maybeSingle();
+ if(progressSyncUserId!==owner)return;
+ if(error){
+  setProgressSyncStatus("Ошибка синхронизации");
+  document.getElementById("progressMessage").textContent="Не удалось загрузить облачный прогресс. Текущие данные на устройстве сохранены.";
+  console.warn("Workout progress load:",error);return;
+ }
+ let shouldUpload=false;
+ if(data&&data.progress_data&&typeof data.progress_data==="object"&&!Array.isArray(data.progress_data)){
+  const remote=data.progress_data;
+  if(!localOwner){progressData=mergeProgressSnapshots(localSnapshot,remote);shouldUpload=true;}
+  else if(localOwner===owner){
+   const localTime=Date.parse(localSnapshot.updatedAt||"")||0,remoteTime=Date.parse(data.updated_at||"")||0;
+   if(localTime>remoteTime){progressData=localSnapshot;shouldUpload=true;}else progressData=remote;
+  }else progressData=remote;
+ }else{
+  if(localOwner&&localOwner!==owner)progressData={program:defaultProgram,programs:{},sessionChecks:{}};
+  else progressData=localSnapshot;
+  shouldUpload=true;
+ }
+ progressData.programs=progressData.programs||{};progressData.sessionChecks=progressData.sessionChecks||{};
+ if(shouldUpload)progressData.updatedAt=new Date().toISOString();
+ try{localStorage.setItem(progressKey,JSON.stringify(progressData));localStorage.setItem(progressOwnerKey,owner);}catch(error){console.warn("Could not cache synced progress:",error);}
+ renderProgress();renderWorkoutHistory();
+ if(document.getElementById("modal").classList.contains("open")&&typeof window.__formRefreshSessionProgress==="function")window.__formRefreshSessionProgress();
+ if(shouldUpload)await uploadWorkoutProgress(owner);
+ else setProgressSyncStatus("Синхронизировано");
+}
 let workoutCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let workoutCalendarSelected=localDateString(new Date());
 function activeProgress(){
@@ -1636,9 +1717,12 @@ function activeProgress(){
 }
 function saveProgress(message){
  try{
-  progressData.program=document.getElementById("progressProgram").value||defaultProgram;
+  progressData.program=document.getElementById("progressProgram").value||progressData.program||defaultProgram;
+  progressData.updatedAt=new Date().toISOString();
   localStorage.setItem(progressKey,JSON.stringify(progressData));
-  document.getElementById("progressMessage").textContent=message||"Сохранено на этом устройстве.";
+  document.getElementById("progressMessage").textContent=message||"Изменения сохранены.";
+  if(progressSyncUserId)queueWorkoutProgressSync();
+  else setProgressSyncStatus("Только на этом устройстве");
  }catch(e){document.getElementById("progressMessage").textContent="Браузер не разрешил сохранить данные. Проверь настройки приватности."}
 }
 function renderSchedule(){
@@ -1673,7 +1757,7 @@ function ensureWorkoutHistory(){
    p.history.push({key,date,completedAt:date,source:"calendar"});changed=true;
   });
  });
- if(changed){try{localStorage.setItem(progressKey,JSON.stringify(progressData))}catch(e){}}
+ if(changed){progressData.updatedAt=new Date().toISOString();try{localStorage.setItem(progressKey,JSON.stringify(progressData));if(progressSyncUserId)queueWorkoutProgressSync();}catch(e){}}
 }
 function recordWorkout(name,key,date,source){
  progressData.programs=progressData.programs||{};
