@@ -932,7 +932,7 @@ async function showProgram(id,ownedOrderId=null){
  });
  document.getElementById("resetRest").addEventListener("click",()=>{stopRest();restLeft=60;paintClock();document.getElementById("startRest").textContent="Старт 60 сек";document.getElementById("restStatus").textContent="Таймер сброшен. Готов к новому отдыху."});
   document.getElementById("backToExercises").addEventListener("click",()=>document.getElementById("sessionContent").scrollIntoView({behavior:"smooth",block:"start"}));
-  document.getElementById("sessionJumpRest").addEventListener("click",e=>{e.preventDefault();document.getElementById("restPanel").scrollIntoView({behavior:"smooth",block:"center"});});
+  document.getElementById("sessionContent").addEventListener("click",e=>{const jump=e.target.closest("#sessionJumpRest");if(jump){e.preventDefault();document.getElementById("restPanel").scrollIntoView({behavior:"smooth",block:"center"});}});
  function renderSession(){
   const wi=Number(weekSelect.value),days=getWorkoutDays(p.weeks[wi][1]);
   daySelect.innerHTML=days.map((d,i)=>'<option value="'+i+'">'+escapeAdminText(d.label)+'</option>').join("");
