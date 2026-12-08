@@ -1,0 +1,2 @@
+[functions.order-telegram-notify]
+verify_jwt = false
