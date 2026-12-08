@@ -751,7 +751,7 @@ function serializeAdminWorkoutDays(days){
 }
 const adminQualityMuscleLabels={legs:"Ноги и ягодицы",chest:"Грудь",back:"Спина",shoulders:"Плечи и руки",core:"Кор",cardio:"Кардио"};
 function resolveAdminExerciseKey(name){
- const normalized=String(name||"").toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/\\s+/g," ").trim();
+ const normalized=String(name||"").toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/\s+/g," ").trim();
  if(!normalized)return null;
  const knownAliases={"приседания":"squat","присед":"squat","отжимания":"push","ягодичный мост":"bridge","выпады":"lunge","планка":"plank","становая тяга":"hinge","румынская тяга":"hinge","подтягивания":"pullup","жим лежа":"bench","жим лежа со штангой":"bench","махи в стороны":"lateralRaise","разведение гантелей в стороны":"lateralRaise","скручивания":"cableCrunch","ходьба":"walk","бег":"treadmillRun","велотренажер":"bike"};
  const alias=Object.entries({...exerciseGuideAliases,...knownAliases}).find(([label])=>normalized===label||normalized.includes(label));
@@ -774,7 +774,7 @@ function renderAdminProgramQualityReport(){
   const mappedDays=days.map(day=>{
    const exercises=day.exercises.map(ex=>{
     const key=resolveAdminExerciseKey(ex.name),muscle=key?exerciseMuscles[key]:null;
-    const setMatch=String(ex.target||"").match(/(?:^|\\s)(\\d{1,2})(?:\\s*[–-]\\s*\\d{1,2})?\\s*(?:подход(?:а|ов)?|сет(?:а|ов)?|[×x])/i);
+    const setMatch=String(ex.target||"").match(/(?:^|\s)(\\d{1,2})(?:\s*[–-]\s*\\d{1,2})?\s*(?:подход(?:а|ов)?|сет(?:а|ов)?|[×x])/i);
     const sets=setMatch?Number(setMatch[1]):0;
     if(!key){unmatched++;issues.push({type:"warning",text:"Неделя "+(weekIndex+1)+": не удалось распознать упражнение «"+ex.name+"». Проверь название и группу мышц вручную."});}
     if(!String(ex.target||"").trim()){unprescribed++;issues.push({type:"warning",text:"Неделя "+(weekIndex+1)+": для «"+ex.name+"» не указаны подходы и повторения или формат нагрузки."});}
