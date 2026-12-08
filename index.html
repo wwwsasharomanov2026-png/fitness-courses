@@ -604,7 +604,12 @@ dead:["Dead bug","Лёжа на спине, удерживай поясницу 
 bird:["Bird-dog","Встань на четвереньки. Вытяни противоположные руку и ногу, сохраняя таз неподвижным. Не прогибай поясницу; вернись и поменяй сторону."],
 calf:["Подъёмы на носки","Держись за опору, поднимай пятки плавно, задержись на мгновение и медленно опустись. Не раскачивайся."],
 press:["Жим гантелей","Удерживай корпус устойчиво, не прогибай поясницу. Опускай гантели контролируемо и выжимай вверх без резкого выпрямления локтей. Используй вес, с которым сохраняется техника."],
-walk:["Ходьба или кардио","Выбирай ровный темп, при котором можешь говорить короткими предложениями. Начинай спокойно и постепенно снижай темп в конце."]
+walk:["Ходьба на дорожке","Выбирай ровный темп, при котором можешь говорить короткими предложениями. Начинай спокойно и постепенно снижай темп в конце.","15–30 минут в комфортном темпе · новичкам начать с 10–15 минут"],
+treadmillRun:["Бег на беговой дорожке","Начни с ходьбы и постепенно перейди на лёгкий бег. Смотри вперёд, держи корпус ровно, приземляйся мягко под собой. Не держись за поручни во время обычного бега.","15–25 минут лёгкого бега или чередование 1–2 минут бега и ходьбы · интенсивность умеренная"],
+bike:["Велотренажёр","Настрой сиденье так, чтобы в нижней точке педали колено оставалось слегка согнутым. Педалируй плавно, не заваливай колени внутрь и не раскачивай корпус.","15–30 минут ровной работы · сопротивление такое, чтобы сохранялся разговорный темп"],
+elliptical:["Эллиптический тренажёр","Встань на платформы всей стопой, держи корпус вертикально. Двигай руками и ногами согласованно, не наваливайся всем весом на рукояти.","15–25 минут непрерывной работы · умеренный темп, без рывков"],
+rowingMachine:["Гребной тренажёр","Сначала оттолкнись ногами, затем слегка отклони корпус и в конце подтяни рукоять к нижним рёбрам. Возвращайся в обратном порядке: руки, корпус, ноги.","10–20 минут ровной работы · сначала техника и лёгкое сопротивление"],
+stairClimber:["Степпер / лестничный тренажёр","Ставь стопу на ступень полностью, держи корпус собранным и шагай ритмично. Не переноси весь вес на поручни и не торопись в ущерб контролю.","8–15 минут в начале, затем 15–20 минут · умеренный темп"]
 };
 function calculateNutrition(){
  const age=Number(document.getElementById("nutritionAge").value);
@@ -650,7 +655,12 @@ const exerciseVisuals={
  bird:["BIRD-DOG","Рука + нога ↗","Таз не разворачивай"],
  calf:["НОСКИ","Пятки вверх ↑","Опускай медленно"],
  press:["ЖИМ","Руки вверх ↑","Рёбра не выпячивай"],
- walk:["ХОДЬБА","Шаг за шагом →","Комфортный темп"]
+ walk:["ХОДЬБА","Шаг за шагом →","Комфортный темп"],
+treadmillRun:["БЕГ","Плавный шаг →","Не начинай резко"],
+bike:["ВЕЛО","Крути плавно →","Колено слегка согнуто"],
+elliptical:["ЭЛЛИПС","Руки + ноги ↔","Корпус ровный"],
+rowingMachine:["ГРЕБЛЯ","Ноги → корпус → руки","Спина нейтральная"],
+stairClimber:["СТЕППЕР","Шаг за шагом ↑","Не висни на поручнях"]
 };
 const exercisePhotoSets={
  squat:{id:"Bodyweight_Squat",alt:"Приседание с собственным весом",source:"db"},
@@ -674,7 +684,12 @@ const exercisePhotoSets={
  lateralRaise:{id:"Side_Lateral_Raise",alt:"Махи гантелями в стороны",source:"db"},
  militaryPress:{id:"Standing_Military_Press",alt:"Жим штанги стоя над головой",source:"db"},
  facePull:{id:"Face_Pull",alt:"Тяга каната к лицу на верхнем блоке",source:"db"},
- walk:{id:"Walking_Treadmill",alt:"Ходьба на беговой дорожке",source:"db"}
+ walk:{id:"Walking_Treadmill",alt:"Ходьба на беговой дорожке",source:"db"},
+treadmillRun:{images:["https://images.pexels.com/photos/3888343/pexels-photo-3888343.jpeg?auto=compress&cs=tinysrgb&w=1200"],alt:"Бег на беговой дорожке в тренажёрном зале",source:"pexels",creditUrl:"https://www.pexels.com/photo/strong-sportsman-using-treadmill-for-cardio-workout-in-gym-3888343/"},
+bike:{images:["https://images.pexels.com/photos/3836831/pexels-photo-3836831.jpeg?auto=compress&cs=tinysrgb&w=1200"],alt:"Тренировка на велотренажёре в зале",source:"pexels",creditUrl:"https://www.pexels.com/photo/strong-sportsman-using-exercise-bike-in-gym-3836831/"},
+elliptical:{images:["https://images.pexels.com/photos/3931060/pexels-photo-3931060.jpeg?auto=compress&cs=tinysrgb&w=1200"],alt:"Занятие на эллиптическом тренажёре",source:"pexels",creditUrl:"https://www.pexels.com/photo/woman-on-a-gym-equipment-doing-exercises-3931060/"},
+rowingMachine:{images:["https://images.pexels.com/photos/4162481/pexels-photo-4162481.jpeg?auto=compress&cs=tinysrgb&w=1200"],alt:"Гребля на тренажёре в спортивном зале",source:"pexels",creditUrl:"https://www.pexels.com/photo/person-exercising-at-a-gym-4162481/"},
+stairClimber:{images:["https://images.pexels.com/photos/31012859/free-photo-of-black-and-white-fitness-training-on-stairmaster.jpeg?auto=compress&dpr=1&h=750&w=1260"],alt:"Подъём по ступеням на тренажёре StairMaster",source:"pexels",creditUrl:"https://www.pexels.com/photo/black-and-white-fitness-training-on-stairmaster-31012859/"}
 };
 function exerciseVisual(key){
  const item=exercisePhotoSets[key];
@@ -682,7 +697,7 @@ function exerciseVisual(key){
  const base="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
  const urls=item.images||[base+item.id+"/0.jpg",base+item.id+"/1.jpg"];
  const images=urls.map((url,i)=>'<img class="exercise-photo" src="'+url+'" alt="'+item.alt.replace(/"/g,"&quot;")+'" loading="lazy" decoding="async">').join("");
- const credit=item.source==="harvard"?'Фото: <a href="https://www.health.harvard.edu/exercise-and-fitness/bird-dog-exercise-for-your-core-how-to-do-it-safely" target="_blank" rel="noopener noreferrer">Harvard Health</a>':'Фото-примеры: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer">Free Exercise DB</a>';
+ const credit=item.source==="harvard"?'Фото: <a href="https://www.health.harvard.edu/exercise-and-fitness/bird-dog-exercise-for-your-core-how-to-do-it-safely" target="_blank" rel="noopener noreferrer">Harvard Health</a>':item.source==="pexels"?'Фото: <a href="'+item.creditUrl+'" target="_blank" rel="noopener noreferrer">Pexels</a>':'Фото-примеры: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer">Free Exercise DB</a>';
  return '<div class="exercise-visual" aria-label="Фотографии выполнения упражнения: '+item.alt.replace(/"/g,"&quot;")+'"><div class="exercise-photo-grid'+(urls.length===1?' single':'')+'">'+images+'</div><div class="exercise-visual-caption"><span>ПРИМЕР ТЕХНИКИ</span><span>ФОТО</span></div><small class="exercise-photo-credit">'+credit+'</small></div>';
 }
 const exerciseMuscles={
@@ -690,7 +705,7 @@ const exerciseMuscles={
  push:"chest",bench:"chest",inclinePress:"chest",cableFly:"chest",
  row:"back",pullup:"back",latPulldown:"back",cableRow:"back",barbellRow:"back",
  press:"shoulders",lateralRaise:"shoulders",militaryPress:"shoulders",facePull:"shoulders",
- plank:"core",dead:"core",bird:"core",walk:"cardio"
+ plank:"core",dead:"core",bird:"core",walk:"cardio",treadmillRun:"cardio",bike:"cardio",elliptical:"cardio",rowingMachine:"cardio",stairClimber:"cardio"
 };
 const exerciseStart={
  squat:"Встань устойчиво, стопы примерно на ширине плеч, носки слегка наружу. Напряги корпус и распределяй вес по всей стопе.",
@@ -714,7 +729,12 @@ const exerciseStart={
  lateralRaise:"Встань прямо, гантели по бокам, локти слегка согнуты, корпус неподвижен.",
  militaryPress:"Поставь стопы на ширине таза, возьми штангу у верхней части груди, напряги корпус.",
  facePull:"Установи канат на уровне лица, возьми концы нейтральным хватом и отойди для натяжения троса.",
- walk:"Выбери ровную безопасную поверхность и удобную обувь. Начни с лёгкого темпа."
+ walk:"Выбери ровную безопасную поверхность и удобную обувь. Начни с лёгкого темпа.",
+treadmillRun:"Встань на дорожку, начни с медленной ходьбы и только затем постепенно увеличь скорость до лёгкого бега.",
+bike:"Отрегулируй высоту сиденья: в нижней точке педали колено остаётся слегка согнутым. Поставь стопы на педали.",
+elliptical:"Встань на платформы, возьмись за подвижные рукояти и выпрями корпус.",
+rowingMachine:"Сядь на сиденье, закрепи стопы ремнями, возьми рукоять и выпрями спину.",
+stairClimber:"Встань на ступени тренажёра, возьмись за поручни для равновесия и начни с минимальной скорости."
 };
 const exerciseErrors={
  squat:"Колени заваливаются внутрь, пятки отрываются, движение превращается в резкое падение вниз.",
@@ -738,7 +758,12 @@ const exerciseErrors={
  lateralRaise:"Раскачивание, подъём гантелей выше комфортного уровня и пожимание плечами.",
  militaryPress:"Сильный прогиб поясницы, отведение штанги далеко вперёд и жим через боль в плечах.",
  facePull:"Тяга к груди вместо лица, прогиб поясницы, движение рывком и поднятые к ушам плечи.",
- walk:"Слишком быстрый старт, из-за которого трудно говорить и сохранять комфортное дыхание."
+ walk:"Слишком быстрый старт, из-за которого трудно говорить и сохранять комфортное дыхание.",
+treadmillRun:"Слишком резкое увеличение скорости, длинный шаг далеко впереди корпуса, попытка бежать через боль или головокружение.",
+bike:"Слишком низкое или высокое сиденье, колени заваливаются внутрь, чрезмерное сопротивление и раскачивание корпуса.",
+elliptical:"Опора всем весом на рукояти, отрыв пяток, сутулость и чрезмерно высокий темп.",
+rowingMachine:"Сначала тянешь руками вместо толчка ногами, округляешь поясницу и слишком рано сгибаешь колени на возврате.",
+stairClimber:"Вис на поручнях, шаг только носками, слишком высокая скорость и потеря контроля над постановкой стоп."
 };
 let activeExerciseMuscle="all";
 function renderExerciseLibrary(query=""){
@@ -1179,7 +1204,7 @@ if ("serviceWorker" in navigator) {
   press:"rO_iEImwHyo",
   walk:"AdqrTg_hpEQ"
  };
- const names={squat:"Приседание",push:"Отжимание от стены или опоры",bridge:"Ягодичный мост",row:"Тяга гантели или резинки",lunge:"Выпад с опорой",hinge:"Наклон-таз назад / румынская тяга",plank:"Планка",dead:"Dead bug",bird:"Bird-dog",calf:"Подъёмы на носки",press:"Жим гантелей",bench:"Жим штанги лёжа",inclinePress:"Жим гантелей на наклонной скамье",cableFly:"Сведение рук в кроссовере",pullup:"Подтягивания",latPulldown:"Тяга верхнего блока к груди",cableRow:"Горизонтальная тяга блока",barbellRow:"Тяга штанги в наклоне",lateralRaise:"Махи гантелями в стороны",militaryPress:"Жим штанги стоя",facePull:"Тяга каната к лицу",walk:"Ходьба или кардио"};
+ const names={squat:"Приседание",push:"Отжимание от стены или опоры",bridge:"Ягодичный мост",row:"Тяга гантели или резинки",lunge:"Выпад с опорой",hinge:"Наклон-таз назад / румынская тяга",plank:"Планка",dead:"Dead bug",bird:"Bird-dog",calf:"Подъёмы на носки",press:"Жим гантелей",bench:"Жим штанги лёжа",inclinePress:"Жим гантелей на наклонной скамье",cableFly:"Сведение рук в кроссовере",pullup:"Подтягивания",latPulldown:"Тяга верхнего блока к груди",cableRow:"Горизонтальная тяга блока",barbellRow:"Тяга штанги в наклоне",lateralRaise:"Махи гантелями в стороны",militaryPress:"Жим штанги стоя",facePull:"Тяга каната к лицу",walk:"Ходьба на дорожке",treadmillRun:"Бег на беговой дорожке",bike:"Велотренажёр",elliptical:"Эллиптический тренажёр",rowingMachine:"Гребной тренажёр",stairClimber:"Степпер / лестничный тренажёр"};
  const modal=document.getElementById("exerciseVideoModal"),content=document.getElementById("exerciseVideoContent"),title=document.getElementById("exerciseVideoTitle");
  if(!modal||!content)return;
  function close(){modal.classList.remove("open");content.innerHTML="";document.body.style.overflow="";}
