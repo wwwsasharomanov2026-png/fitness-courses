@@ -846,6 +846,7 @@ cardioChoice:["Дорожка или эллипс","Выбери один тре
 });
 
 const exerciseKeys=Object.keys(exerciseGuides);
+const verifiedVideoExerciseKeys=new Set(["squat","push","bridge","row","lunge","hinge","plank","dead","bird","calf","press","walk"]);
 const exerciseVisuals={
  squat:["ПРИСЕД","Таз назад ↓","Колени по линии стоп"],
  push:["ОТЖИМАНИЕ","Грудь к опоре ↓","Корпус ровный"],
@@ -992,7 +993,7 @@ function renderExerciseLibrary(query=""){
   const item=exerciseGuides[key];
   const visual=exerciseVisual(key);
   const videoQuery=encodeURIComponent(item[0]+" правильная техника упражнения shorts");
-  return '<details class="exercise-card"><summary><span>'+item[0]+'</span><span class="exercise-open-label">Открыть технику +</span></summary>'+visual+'<div class="exercise-instructions"><p><span class="exercise-detail-label">Исходное положение</span>'+exerciseStart[key]+'</p><p><span class="exercise-detail-label">Как выполнять</span>'+item[1]+'</p>'+(item[2]?'<p class="exercise-tip"><span class="exercise-detail-label">Рабочий ориентир</span>'+item[2]+'</p>':'')+'<p class="exercise-tip"><span class="exercise-detail-label">Контроль техники</span>Двигайся плавно, дыши свободно и сохраняй контроль на всём протяжении повторения. Не гонись за скоростью или количеством повторений.</p><p class="exercise-error"><span class="exercise-detail-label">Частые ошибки</span>'+exerciseErrors[key]+'</p><button class="exercise-video-link" type="button" data-exercise-video="'+key+'">▶ Смотреть демонстрацию</button><p class="exercise-video-note">Видео откроется здесь, прямо в карточке упражнения.</p></div></details>';
+  return '<details class="exercise-card"><summary><span>'+item[0]+'</span><span class="exercise-open-label">Открыть технику +</span></summary>'+visual+'<div class="exercise-instructions"><p><span class="exercise-detail-label">Исходное положение</span>'+exerciseStart[key]+'</p><p><span class="exercise-detail-label">Как выполнять</span>'+item[1]+'</p>'+(item[2]?'<p class="exercise-tip"><span class="exercise-detail-label">Рабочий ориентир</span>'+item[2]+'</p>':'')+'<p class="exercise-tip"><span class="exercise-detail-label">Контроль техники</span>Двигайся плавно, дыши свободно и сохраняй контроль на всём протяжении повторения. Не гонись за скоростью или количеством повторений.</p><p class="exercise-error"><span class="exercise-detail-label">Частые ошибки</span>'+exerciseErrors[key]+'</p>'+(verifiedVideoExerciseKeys.has(key)?'<button class="exercise-video-link" type="button" data-exercise-video="'+key+'">▶ Смотреть демонстрацию</button><p class="exercise-video-note">Видео откроется здесь, прямо в карточке упражнения.</p>':'<p class="exercise-video-note">Проверенная видеодемонстрация пока не добавлена. Используй фото и пошаговую технику выше.</p>')+'</div></details>';
  }).join(""):'<div class="exercise-empty">Ничего не найдено. Попробуй другое название или категорию.</div>';
 }
 document.getElementById("exerciseSearch").addEventListener("input",e=>renderExerciseLibrary(e.target.value));
