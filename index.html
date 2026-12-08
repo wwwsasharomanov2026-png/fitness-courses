@@ -288,20 +288,20 @@ footer{border-color:#1e3554}
 @media(max-width:680px){.exercise-filters{gap:6px}.exercise-filter{padding:8px 11px;font-size:11px}.exercise-grid{grid-template-columns:1fr}}
 
 
-/* Встроенный видеопросмотр упражнений */
+/* Видеоплеер упражнений — на весь экран, без перехода на YouTube */
 .exercise-video-link{font:inherit;border:0;cursor:pointer}
-.exercise-video-modal{display:none;position:fixed;inset:0;z-index:80;background:#03070deF;padding:18px;place-items:center;overflow:auto}
+.exercise-video-modal{display:none;position:fixed;inset:0;z-index:999;background:#03070df5;padding:0;place-items:stretch;overflow:hidden}
 .exercise-video-modal.open{display:grid}
-.exercise-video-box{width:min(820px,100%);padding:20px;border:1px solid #31547b;border-radius:20px;background:linear-gradient(145deg,#111d2b,#080d14);box-shadow:0 28px 90px #000b;position:relative}
-.exercise-video-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
-.exercise-video-top h3{margin:4px 0 0;font-size:clamp(20px,4vw,28px)}
-.exercise-video-close{border:1px solid #36516d;border-radius:50%;width:40px;height:40px;background:#152338;color:#fff;font-size:24px;cursor:pointer;flex:0 0 auto}
-.exercise-video-frame{aspect-ratio:16/9;width:100%;overflow:hidden;border:1px solid #29496a;border-radius:14px;background:#050a11}
-.exercise-video-frame iframe{display:block;width:100%;height:100%;border:0}
+.exercise-video-box{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;padding:clamp(12px,2vw,24px);border:0;border-radius:0;background:linear-gradient(145deg,#111d2b,#080d14);box-shadow:none;position:relative;display:flex;flex-direction:column;overflow:hidden}
+.exercise-video-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:clamp(10px,1.5vh,18px);flex:0 0 auto}
+.exercise-video-top h3{margin:4px 0 0;font-size:clamp(20px,3vw,30px)}
+.exercise-video-close{border:1px solid #36516d;border-radius:50%;width:44px;height:44px;background:#152338;color:#fff;font-size:26px;cursor:pointer;flex:0 0 auto}
+#exerciseVideoContent{display:flex;flex:1 1 auto;min-height:0;overflow:hidden}
+.exercise-video-frame{width:100%;height:100%;min-height:200px;flex:1 1 auto;overflow:hidden;border:1px solid #29496a;border-radius:14px;background:#050a11}
+.exercise-video-frame iframe{display:block;width:100%;height:100%;min-height:200px;border:0}
 .exercise-video-fallback{padding:24px;border:1px dashed #36516d;border-radius:14px;background:#0c1622;color:#c5d5e8}
-.exercise-video-fallback a{display:inline-flex;margin-top:12px;padding:11px 15px;border-radius:10px;background:#65b3ff;color:#061322;font-weight:800}
-.exercise-video-foot{font-size:12px;color:#91a9c2;margin:12px 0 0}
-@media(max-width:600px){.exercise-video-modal{padding:10px}.exercise-video-box{padding:14px;border-radius:16px}}
+.exercise-video-foot{font-size:12px;color:#91a9c2;margin:10px 0 0;flex:0 0 auto}
+@media(max-width:600px){.exercise-video-box{padding:10px}.exercise-video-top{margin-bottom:9px}.exercise-video-close{width:40px;height:40px}.exercise-video-frame,.exercise-video-frame iframe{border-radius:10px}}
 
 #diaryForm[hidden]{display:none!important}
 /* Account-based progress analytics */
@@ -1121,10 +1121,9 @@ if ("serviceWorker" in navigator) {
   const name=names[key]||"Упражнение";title.textContent=name;
   if(videos[key]){
    const id=videos[key];
-   content.innerHTML='<div class="exercise-video-frame"><iframe src="https://www.youtube-nocookie.com/embed/'+id+'" title="Техника: '+name.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><p class="exercise-video-foot">Если плеер не загрузился, можно открыть ролик непосредственно на YouTube.</p><a class="exercise-video-link" href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener noreferrer">Открыть на YouTube</a>';
+   content.innerHTML='<div class="exercise-video-frame"><iframe src="https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&rel=0" title="Техника выполнения: '+name.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" loading="eager" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>';
   }else{
-   const query=encodeURIComponent(name+" правильная техника упражнения");
-   content.innerHTML='<div class="exercise-video-fallback">Для этого движения пока нет проверенного встроенного ролика. Открой подборку демонстраций и выбери видео с понятной техникой.</div><a href="https://www.youtube.com/results?search_query='+query+'" target="_blank" rel="noopener noreferrer">Найти видео на YouTube</a>';
+   content.innerHTML='<div class="exercise-video-fallback">Для этого упражнения пока не добавлена проверенная видеодемонстрация.</div>';
   }
   modal.classList.add("open");document.body.style.overflow="hidden";
  }
