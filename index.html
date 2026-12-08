@@ -1696,6 +1696,7 @@ async function setWorkoutProgressUser(user){
   shouldUpload=true;
  }
  progressData.programs=progressData.programs||{};progressData.sessionChecks=progressData.sessionChecks||{};
+ if(shouldUpload)progressData.updatedAt=new Date().toISOString();
  try{localStorage.setItem(progressKey,JSON.stringify(progressData));localStorage.setItem(progressOwnerKey,owner);}catch(error){console.warn("Could not cache synced progress:",error);}
  renderProgress();renderWorkoutHistory();
  if(document.getElementById("modal").classList.contains("open")&&typeof window.__formRefreshSessionProgress==="function")window.__formRefreshSessionProgress();
