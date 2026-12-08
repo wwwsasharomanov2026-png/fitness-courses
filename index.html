@@ -912,7 +912,7 @@ async function showProgram(id,ownedOrderId=null){
   const weeksHtml=p.weeks.map((w,wi)=>{
    const days=getWorkoutDays(w[1]);
    const daysHtml=days.map(day=>{
-    const exercises=day.text.split(/;\\s*/).filter(Boolean);
+    const exercises=day.text.split(/;\s*/).filter(Boolean);
     return '<section class="day"><h3>'+escapeAdminText(day.label)+'</h3><ol>'+exercises.map(item=>'<li>'+escapeAdminText(item)+'</li>').join("")+'</ol></section>';
    }).join("");
    return '<article class="week"><h2>'+escapeAdminText(w[0]||("Неделя "+(wi+1)))+'</h2>'+daysHtml+'</article>';
