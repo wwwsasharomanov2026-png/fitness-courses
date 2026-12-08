@@ -347,6 +347,28 @@ footer{border-color:#1e3554}
  .mobile-app-nav a small{font-size:10px;line-height:1.2;white-space:nowrap}
  .mobile-app-nav a.active{background:#17365c;color:#fff;box-shadow:inset 0 0 0 1px #4d9dff}
 }
+
+/* Smart program finder */
+.finder{margin:0 0 24px;padding:clamp(18px,3vw,28px);border:1px solid #315b87;border-radius:22px;background:radial-gradient(ellipse at 100% 0%,#1d4b7a44,transparent 48%),linear-gradient(145deg,#142235,#101713 72%);box-shadow:0 18px 45px #0003}
+.finder-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:20px}
+.finder-top h3{font-size:clamp(23px,3vw,30px);line-height:1.12;margin:7px 0}
+.finder-top p{max-width:560px;margin:0;color:var(--muted);font-size:14px}
+.finder-step{margin:17px 0 0;padding:0;border:0}
+.finder-step legend{font-weight:800;margin-bottom:10px}
+.finder-options{display:flex;flex-wrap:wrap;gap:8px}
+.finder-option{min-height:42px;padding:10px 14px;border:1px solid #34495f;border-radius:12px;background:#0d1723;color:#eaf3ff;font:inherit;font-size:13px;cursor:pointer;transition:border-color .18s,background .18s,transform .18s}
+.finder-option:hover{border-color:var(--lime);transform:translateY(-1px)}
+.finder-option[aria-pressed="true"]{border-color:var(--lime);background:#17365c;box-shadow:inset 0 0 0 1px #65b3ff55;color:#fff}
+.finder-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px}
+.finder-result{display:none;margin-top:18px;padding:18px;border:1px solid #315b87;border-radius:16px;background:#0c1622}
+.finder-result.open{display:block}
+.finder-result h4{font-size:22px;margin:5px 0 8px}
+.finder-result p{color:#d2deeb;margin:7px 0}
+.finder-result .note{color:var(--muted)}
+.finder-progress{height:4px;overflow:hidden;border-radius:10px;background:#263444;margin:15px 0}
+.finder-progress span{display:block;width:100%;height:100%;background:var(--lime)}
+@media(max-width:600px){.finder{padding:17px;border-radius:18px}.finder-top{display:block}.finder-option{flex:1 1 calc(50% - 8px);text-align:center}.finder-footer .btn{width:100%}}
+
 </style></head><body>
 <header class="top" id="top"><div class="wrap nav"><a class="logo" href="#top">SASHA ROMANOV<span> × FORM</span></a><nav class="navlinks app-nav" id="siteNav" aria-label="Основная навигация"><a href="#top" data-view="home" class="active">Главная</a><a href="#programs" data-view="programs">Программы</a><a href="#progress" data-view="training">Тренировки</a><a href="#nutrition" data-view="nutrition">Питание</a><a href="#client-area" data-view="profile">Кабинет</a><a href="#contact" data-view="contact">Связь</a></nav><button class="btn alt menu-toggle" id="menuToggle" type="button" aria-controls="siteNav" aria-expanded="false">Меню</button><a class="btn" href="#programs">Выбрать программу</a></div></header>
 <nav class="mobile-app-nav" id="mobileAppNav" aria-label="Нижняя навигация">
@@ -361,7 +383,29 @@ footer{border-color:#1e3554}
 <section id="client-area"><div class="wrap"><div class="head"><div><div class="eyebrow">ТВОЯ СИСТЕМА</div><h2>Тренировочный кабинет</h2></div><p>Всё главное в одном месте: выбери программу, открой план и следи за своим движением к цели.</p></div><div class="client-grid"><a class="client-tile" href="#programs"><span>01 / ПЛАН</span><h3>Мои программы</h3><p>Выбери направление и открой план тренировок на 4 недели.</p><b>Открыть программы ↗</b></a><a class="client-tile" href="#progress"><span>02 / ДЕЙСТВИЕ</span><h3>Мои тренировки</h3><p>Отмечай занятия и смотри, сколько уже выполнено.</p><b>Перейти к тренировкам ↗</b></a><a class="client-tile" href="#progress"><span>03 / РЕЗУЛЬТАТ</span><h3>Мой прогресс</h3><p id="clientProgressSummary">Твой календарь и история выполнения программы.</p><b>Посмотреть прогресс ↗</b></a><a class="client-tile" href="#nutrition"><span>04 / БАЛАНС</span><h3>Питание</h3><p>Рассчитай ориентиры и выстраивай питание без крайностей.</p><b>Открыть раздел ↗</b></a></div><div class="aboutbox client-note" id="customerOrdersPanel"><div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h3 id="customerOrdersTitle">Мои заказы и программы</h3><p class="note" id="customerOrdersHint">Войди в аккаунт ниже, чтобы увидеть свои заказы и доступные программы.</p><div id="customerOrdersList" aria-live="polite"></div></div><p class="note client-note">История заказов и доступ к программам привязаны к аккаунту. Отметки тренировок и заметки пока сохраняются отдельно в браузере на этом устройстве.</p></div></section>
 <section id="account"><div class="wrap"><div class="head"><div><div class="eyebrow">Личный доступ</div><h2>Вход в кабинет</h2></div><p>Создай аккаунт или войди, чтобы оформлять заказы и получать доступ к купленным программам.</p></div><div class="aboutbox" style="max-width:620px"><form id="authForm"><label for="authEmail">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Не менее 6 символов" required><div class="actions"><button class="btn" type="submit" id="signInBtn">Войти</button><button class="btn alt" type="button" id="signUpBtn">Создать аккаунт</button><button class="btn alt" type="button" id="signOutBtn" hidden>Выйти</button></div><p class="note" id="authStatus" aria-live="polite">Войди или создай аккаунт. После регистрации может потребоваться подтверждение почты.</p><p class="note" id="authUser" hidden></p></form></div></div></section>
 <section id="adminPanel" hidden><div class="wrap"><div class="head"><div><div class="eyebrow">Управление</div><h2>Заказы клиентов</h2></div><p>Панель доступна только администратору. Подтверждай оплату после фактического поступления денег.</p></div><div class="aboutbox"><div class="actions" style="margin-bottom:16px"><button class="btn alt" type="button" id="refreshOrders">Обновить заказы</button><span class="note" id="adminStatus" aria-live="polite"></span></div><div id="ordersList"><p class="note">Загружаем заказы…</p></div></div></div></section>
-<section id="programs"><div class="wrap"><div class="head"><div><div class="eyebrow">Выбери свой маршрут</div><h2>Программы тренировок</h2></div><p>Стартовые планы на четыре недели. Их можно адаптировать под твой уровень, оборудование и расписание.</p></div><div class="cards" id="cards"></div></div></section>
+<section id="programs"><div class="wrap"><div class="head"><div><div class="eyebrow">Выбери свой маршрут</div><h2>Программы тренировок</h2></div><p>Стартовые планы на четыре недели. Их можно адаптировать под твой уровень, оборудование и расписание.</p></div><div class="finder" id="programFinder">
+ <div class="finder-top"><div><div class="eyebrow">Подбор за 30 секунд</div><h3>Не знаешь, с какой программы начать?</h3><p>Ответь на три коротких вопроса — подберём стартовый маршрут по твоей цели, опыту и расписанию.</p></div></div>
+ <div class="finder-progress" aria-hidden="true"><span></span></div>
+ <fieldset class="finder-step"><legend>1. Какая у тебя главная цель?</legend><div class="finder-options">
+  <button class="finder-option" type="button" data-finder-group="goal" data-value="fat" aria-pressed="true">Снизить вес</button>
+  <button class="finder-option" type="button" data-finder-group="goal" data-value="mass" aria-pressed="false">Набрать мышцы</button>
+  <button class="finder-option" type="button" data-finder-group="goal" data-value="strength" aria-pressed="false">Стать сильнее</button>
+  <button class="finder-option" type="button" data-finder-group="goal" data-value="start" aria-pressed="false">Начать / вернуться</button>
+ </div></fieldset>
+ <fieldset class="finder-step"><legend>2. Какой у тебя опыт?</legend><div class="finder-options">
+  <button class="finder-option" type="button" data-finder-group="level" data-value="beginner" aria-pressed="true">Я новичок</button>
+  <button class="finder-option" type="button" data-finder-group="level" data-value="returning" aria-pressed="false">Был перерыв</button>
+  <button class="finder-option" type="button" data-finder-group="level" data-value="experienced" aria-pressed="false">Тренируюсь регулярно</button>
+ </div></fieldset>
+ <fieldset class="finder-step"><legend>3. Сколько тренировок в неделю реально планируешь?</legend><div class="finder-options">
+  <button class="finder-option" type="button" data-finder-group="days" data-value="2" aria-pressed="true">2 раза</button>
+  <button class="finder-option" type="button" data-finder-group="days" data-value="3" aria-pressed="false">3 раза</button>
+  <button class="finder-option" type="button" data-finder-group="days" data-value="4" aria-pressed="false">4 раза и больше</button>
+ </div></fieldset>
+ <div class="finder-footer"><button class="btn" type="button" id="findMyProgram">Подобрать программу</button><span class="note">Подбор ориентировочный — без регистрации и оплаты.</span></div>
+ <div class="finder-result" id="finderResult" aria-live="polite"></div>
+</div>
+<div class="cards" id="cards"></div></div></section>
 <section id="exercise-library"><div class="wrap"><div class="head"><div><div class="eyebrow">Техника без спешки</div><h2>Библиотека упражнений</h2></div><p>Короткие подсказки по основным движениям из программ. Открой упражнение, чтобы посмотреть исходное положение и ключевые моменты техники.</p></div><div class="exercise-search"><input id="exerciseSearch" type="search" placeholder="Найти упражнение: присед, планка, тяга..." aria-label="Поиск упражнения"><span class="note" id="exerciseCount">12 упражнений</span></div><div class="exercise-filters" id="exerciseFilters" aria-label="Фильтр по группам мышц"><button type="button" class="exercise-filter active" data-muscle="all">Все</button><button type="button" class="exercise-filter" data-muscle="legs">Ноги и ягодицы</button><button type="button" class="exercise-filter" data-muscle="chest">Грудь</button><button type="button" class="exercise-filter" data-muscle="back">Спина</button><button type="button" class="exercise-filter" data-muscle="shoulders">Плечи</button><button type="button" class="exercise-filter" data-muscle="core">Пресс и корпус</button><button type="button" class="exercise-filter" data-muscle="cardio">Кардио</button></div><div class="exercise-grid" id="exerciseLibrary"></div><p class="note">Подсказки помогают вспомнить основные ориентиры, но не заменяют индивидуальную оценку техники. Начинай с комфортного варианта и без дополнительного веса. При боли или головокружении остановись.</p></div></section>
 <section id="nutrition"><div class="wrap"><div class="head"><div><div class="eyebrow">Питание без крайностей</div><h2>Базовый ориентир по питанию</h2></div><p>Оцени примерную суточную потребность в энергии и посмотри ориентиры по белкам, жирам и углеводам. Это отправная точка, а не строгая норма.</p></div><div class="nutrition-layout"><div class="aboutbox"><div class="eyebrow">Калькулятор</div><h3>Рассчитай ориентир</h3><div class="nutrition-form"><label>Формула расчёта<select id="nutritionSex"><option value="male">Мужская</option><option value="female">Женская</option></select></label><label>Возраст, лет<input id="nutritionAge" type="number" min="18" max="90" value="30" inputmode="numeric"></label><label>Рост, см<input id="nutritionHeight" type="number" min="130" max="220" value="175" inputmode="numeric"></label><label>Вес, кг<input id="nutritionWeight" type="number" min="35" max="250" step="0.1" value="75" inputmode="decimal"></label><label>Активность<select id="nutritionActivity"><option value="1.2">Низкая — в основном сидячий день</option><option value="1.375">Небольшая — лёгкая активность 1–3 раза в неделю</option><option value="1.55" selected>Средняя — тренировки 3–5 раз в неделю</option><option value="1.725">Высокая — интенсивная активность почти ежедневно</option></select></label><label>Ориентир<select id="nutritionGoal"><option value="0">Поддержание веса</option><option value="-250">Небольшой дефицит</option><option value="200">Небольшой профицит</option></select></label></div><button class="btn" type="button" id="nutritionCalculate">Рассчитать ориентир</button><p class="note">Расчёт предназначен для взрослых 18+. Не используй его как назначение при беременности, расстройствах пищевого поведения, хронических заболеваниях или медицинских ограничениях.</p></div><div class="aboutbox nutrition-result" aria-live="polite"><div class="eyebrow">Твой ориентир</div><h3 id="nutritionResultTitle">Заполни данные</h3><p class="muted" id="nutritionResultText">Здесь появится примерная оценка суточной энергии и распределения макронутриентов.</p><div class="nutrition-number"><strong id="nutritionCalories">—</strong><span>ккал в день</span></div><div class="macro-list"><div><span>Белки</span><strong id="nutritionProtein">—</strong></div><div><span>Жиры</span><strong id="nutritionFat">—</strong></div><div><span>Углеводы</span><strong id="nutritionCarbs">—</strong></div></div><p class="note" id="nutritionDisclaimer">Цифры приблизительные. Реальная потребность зависит от самочувствия, динамики веса, повседневной активности и других факторов.</p></div></div><div class="cards nutrition-tips"><article class="card"><div class="tag">01 · Регулярность</div><h3>Собирай полноценные приёмы пищи</h3><p>Сочетай источник белка, овощи или фрукты, подходящий гарнир и немного жиров. Не обязательно питаться идеально каждый день.</p></article><article class="card"><div class="tag">02 · Баланс</div><h3>Не исключай целые группы продуктов</h3><p>Крупы, хлеб, картофель, фрукты и жиры могут быть частью сбалансированного рациона. Важны разнообразие и общий баланс.</p></article><article class="card"><div class="tag">03 · Наблюдение</div><h3>Смотри на тенденцию, а не на один день</h3><p>Аппетит, масса тела и активность естественно меняются. Оценивай общее самочувствие и изменения за несколько недель, без ежедневного давления на себя.</p></article></div></div></section>
 <section id="approach"><div class="wrap"><div class="about"><div class="aboutbox"><div class="eyebrow">О тренере</div><h3>Саша Романов — тренер и наставник.</h3><p class="muted">У меня 7 лет практического опыта и работы с людьми. Я за понятный и реалистичный подход: разобраться в твоей цели, подобрать подходящую нагрузку и двигаться вперёд без гонки за быстрыми обещаниями.</p><p class="muted">Не бывает одной программы, которая одинаково подходит всем. Поэтому важно учитывать твой уровень, график, оборудование и самочувствие.</p><a class="btn" href="https://t.me/sanya_up" target="_blank" rel="noopener">Написать в Telegram</a></div><div><div class="eyebrow">Почему такой подход</div><h2>Тренировки должны вписываться в твою жизнь.</h2><div class="steps"><div class="step"><b>01</b><div><strong>Не шаблон для всех</strong><span>Учитываем твой опыт, цель и реальные возможности.</span></div></div><div class="step"><b>02</b><div><strong>Понятный план</strong><span>Ты понимаешь, что делать на каждой тренировке и зачем.</span></div></div><div class="step"><b>03</b><div><strong>Разумная нагрузка</strong><span>Постепенно развиваемся, уделяя внимание технике и восстановлению.</span></div></div><div class="step"><b>04</b><div><strong>Удобный формат</strong><span>Программы можно выполнять дома или в зале, а персональные занятия проходят по видеосвязи.</span></div></div></div></div></div><div class="trainer-photo"><img src="./IMG_0020.jpeg" alt="Портрет Саши Романова" loading="lazy"><div class="trainer-caption"><span class="eyebrow">SASHA ROMANOV × FORM</span><strong>Саша Романов</strong><p>7 лет практического опыта и работы с людьми</p></div></div></div></section>
@@ -960,6 +1004,40 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(error => console.warn("FORM offline setup:", error));
   });
 }
+</script>
+<script>
+(function(){
+ const choices={goal:"fat",level:"beginner",days:"2"};
+ const labels={goal:{fat:"Снижение веса",mass:"Набор мышц",strength:"Сила и форма",start:"Начать или вернуться"},level:{beginner:"Новичок",returning:"После перерыва",experienced:"Регулярный опыт"},days:{"2":"2 раза в неделю","3":"3 раза в неделю","4":"4+ раза в неделю"}};
+ document.querySelectorAll("[data-finder-group]").forEach(button=>{
+  button.addEventListener("click",()=>{
+   const group=button.dataset.finderGroup;
+   choices[group]=button.dataset.value;
+   document.querySelectorAll('[data-finder-group="'+group+'"]').forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
+   document.getElementById("finderResult").classList.remove("open");
+  });
+ });
+ document.getElementById("findMyProgram").addEventListener("click",()=>{
+  const {goal,level,days}=choices;
+  let id=goal;
+  let reason="";
+  if(goal==="mass"&&days!=="4"){id="start";reason="Для набора мышц при твоём расписании разумнее начать с трёхдневной программы всего тела, а не с четырёхдневного сплита. Когда появится возможность тренироваться чаще, можно перейти на сплит.";}
+  else if(goal==="strength"&&level==="beginner"){id="start";reason="Сначала лучше освоить базовые движения и постепенно нарастить нагрузку. Это даст фундамент для дальнейшей силовой работы.";}
+  else if(goal==="start"){id="start";reason="Постепенный старт поможет освоить базовые движения и выстроить регулярность без лишней сложности.";}
+  else if(goal==="fat"){id="fat";reason="Три тренировки всего тела в неделю сочетают силовую работу и умеренное кардио — понятная основа для работы над снижением веса.";}
+  else if(goal==="mass"){id="mass";reason="Четырёхдневный сплит верх/низ распределяет нагрузку по мышечным группам и подходит под твой график.";}
+  else if(goal==="strength"){id="strength";reason="Трёхдневный план сочетает базовые силовые движения и вспомогательную работу с контролем интенсивности.";}
+  const program=(typeof data!=="undefined"?data:[]).find(item=>item.id===id);
+  const names={fat:"Жиросжигание",mass:"Набор мышечной массы",start:"Уверенный старт",strength:"Сила и физическая форма"};
+  const result=document.getElementById("finderResult");
+  const scheduleNote=days==="2"?"Ты указал(а) две тренировки в неделю. В выбранной программе три занятия: проходи их по порядку, не пытаясь уместить всё за одну неделю.":days==="4"&&id!=="mass"?"Ты готов(а) к четырём и более занятиям. В этой программе заложено три основных занятия — дополнительный день лучше оставить под восстановление или лёгкую активность.":"Выбранная частота соответствует структуре программы.";
+  result.innerHTML='<div class="eyebrow">Твой рекомендуемый маршрут</div><h4>'+((program&&program.name)||names[id])+'</h4><p>'+reason+'</p><p>'+scheduleNote+'</p><p class="note">Учтено: '+labels.goal[goal]+' · '+labels.level[level]+' · '+labels.days[days]+'. Это ориентир по структуре программ, а не медицинская рекомендация.</p><div class="actions"><button class="btn" type="button" id="openRecommendedProgram">Посмотреть программу</button><button class="btn alt" type="button" id="resetFinder">Изменить ответы</button></div>';
+  result.classList.add("open");
+  document.getElementById("openRecommendedProgram").addEventListener("click",()=>{if(typeof showProgram==="function")showProgram(id);});
+  document.getElementById("resetFinder").addEventListener("click",()=>{result.classList.remove("open");document.getElementById("programFinder").scrollIntoView({behavior:"smooth",block:"start"});});
+  result.scrollIntoView({behavior:"smooth",block:"nearest"});
+ });
+})();
 </script>
 <script>
 (function(){
