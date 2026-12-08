@@ -732,7 +732,7 @@ function renderAdminWorkoutDayEditor(weekIndex){
  const host=document.querySelector('[data-workout-days="'+weekIndex+'"]'),days=adminWorkoutEditorState.get(weekIndex)||[];
  if(!host)return;
  host.innerHTML=days.map((day,dayIndex)=>{
-  const options=adminWorkoutDayOptions.map(([value,label])=>'<option value="'+value+'"'+(day.day===value?" selected":"")+'>'+label+'</option>').join("");
+  const options=adminWorkoutDayOptions.filter(([value])=>days.length===1||value!=="").map(([value,label])=>'<option value="'+value+'"'+(day.day===value?" selected":"")+'>'+label+'</option>').join("");
   const exercises=day.exercises.map((exercise,exerciseIndex)=>'<div class="admin-workout-exercise"><label>Упражнение<input type="text" maxlength="180" data-workout-field="name" data-day-index="'+dayIndex+'" data-exercise-index="'+exerciseIndex+'" value="'+escapeAdminText(exercise.name)+'" placeholder="Например, приседания"></label><label>Подходы × повторения<input type="text" maxlength="100" data-workout-field="target" data-day-index="'+dayIndex+'" data-exercise-index="'+exerciseIndex+'" value="'+escapeAdminText(exercise.target)+'" placeholder="3×10–12"></label><div class="admin-workout-actions"><button type="button" data-workout-action="up" data-day-index="'+dayIndex+'" data-exercise-index="'+exerciseIndex+'"'+(exerciseIndex===0?" disabled":"")+' aria-label="Переместить выше">↑</button><button type="button" data-workout-action="down" data-day-index="'+dayIndex+'" data-exercise-index="'+exerciseIndex+'"'+(exerciseIndex===day.exercises.length-1?" disabled":"")+' aria-label="Переместить ниже">↓</button><button type="button" data-workout-action="remove-exercise" data-day-index="'+dayIndex+'" data-exercise-index="'+exerciseIndex+'">Удалить</button></div></div>').join("");
   return '<section class="admin-workout-day"><div class="admin-workout-day-head"><label>День недели<select data-workout-day="'+dayIndex+'">'+options+'</select></label><div class="admin-workout-actions"><button type="button" data-workout-action="remove-day" data-day-index="'+dayIndex+'">Удалить день</button></div></div><div class="admin-workout-exercises">'+exercises+'</div><button class="admin-workout-add" type="button" data-workout-action="add-exercise" data-day-index="'+dayIndex+'">＋ Добавить упражнение</button></section>';
  }).join("");
@@ -759,8 +759,9 @@ function handleAdminWorkoutEditorInput(event){
   if(!state?.[dayIndex]?.exercises?.[exerciseIndex])return;
   state[dayIndex].exercises[exerciseIndex][target.dataset.workoutField]=target.value;syncAdminWorkoutWeek(weekIndex);
  }else if(target.matches("[data-workout-day]")){
-  const state=adminWorkoutEditorState.get(weekIndex);if(!state?.[Number(target.dataset.workoutDay)])return;
-  state[Number(target.dataset.workoutDay)].day=target.value;syncAdminWorkoutWeek(weekIndex);
+  const state=adminWorkoutEditorState.get(weekIndex),dayIndex=Number(target.dataset.workoutDay);if(!state?.[dayIndex])return;
+  if(target.value&&state.some((day,index)=>index!==dayIndex&&day.day===target.value)){target.value=state[dayIndex].day;setAdminProgramStatus("Этот день недели уже добавлен. Выбери другой.",true);return;}
+  state[dayIndex].day=target.value;syncAdminWorkoutWeek(weekIndex);
  }
 }
 function handleAdminWorkoutEditorClick(event){
@@ -770,8 +771,11 @@ function handleAdminWorkoutEditorClick(event){
  const state=adminWorkoutEditorState.get(weekIndex);if(!state)return;
  const dayIndex=Number(button.dataset.dayIndex),exerciseIndex=Number(button.dataset.exerciseIndex);
  if(action==="add-day"){
-  const used=new Set(state.map(x=>x.day)),next=adminWorkoutDayOptions.find(([value])=>value&&!used.has(value));
-  state.push({day:next?.[0]||"",exercises:[{name:"",target:""}]});
+  const used=new Set(state.map(x=>x.day));
+  const unassigned=state.find(x=>!x.day);
+  if(unassigned){const first=adminWorkoutDayOptions.find(([value])=>value&&!used.has(value));if(first){unassigned.day=first[0];used.add(first[0]);}}
+  const next=adminWorkoutDayOptions.find(([value])=>value&&!used.has(value));
+  if(next)state.push({day:next[0],exercises:[{name:"",target:""}]});else setAdminProgramStatus("Все дни недели уже добавлены.",true);
  }else if(action==="add-exercise"){state[dayIndex]?.exercises.push({name:"",target:""});
  }else if(action==="remove-day"){
   if(state.length<=1){setAdminProgramStatus("Оставь хотя бы один день в плане.",true);return}state.splice(dayIndex,1);
