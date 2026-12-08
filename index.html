@@ -714,9 +714,9 @@ const adminWorkoutDayOptions=[["","План недели"],["Пн","Понеде
 function parseAdminWorkoutText(raw){
  const days=getWorkoutDays(String(raw||""));
  return days.map(day=>{
-  const parts=day.text.split(/;\\s*/).map(x=>x.trim()).filter(Boolean);
+  const parts=day.text.split(/;\s*/).map(x=>x.trim()).filter(Boolean);
   return {day:day.day?({1:"Пн",2:"Вт",3:"Ср",4:"Чт",5:"Пт",6:"Сб",7:"Вс"})[day.day]:"",exercises:parts.map(part=>{
-   const match=part.match(/^(.*?)(\\s+\\d+(?:[–-]\\d+)?\\s*[×x]\\s*\\d+(?:[–-]\\d+)?(?:\\s*\\/сторона|\\/нога)?(?:.*)?)$/i);
+   const match=part.match(/^(.*?)(\s+\d+(?:[–-]\d+)?\s*[×x]\s*\d+(?:[–-]\d+)?(?:\s*\/сторона|\/нога)?(?:.*)?)$/i);
    return {name:(match?match[1]:part).trim(),target:match?match[2].trim():""};
   })};
  });
@@ -726,7 +726,7 @@ function serializeAdminWorkoutDays(days){
   const items=day.exercises.map(x=>(x.name||"").trim()+(x.target.trim()?" "+x.target.trim():"")).filter(x=>x.trim());
   const body=items.join("; ");
   return body?(day.day?day.day+": "+body:body):"";
- }).filter(Boolean).join("\\n");
+ }).filter(Boolean).join("\n");
 }
 function renderAdminWorkoutDayEditor(weekIndex){
  const host=document.querySelector('[data-workout-days="'+weekIndex+'"]'),days=adminWorkoutEditorState.get(weekIndex)||[];
