@@ -536,7 +536,7 @@ footer{border-color:#1e3554}
  <p class="journey-note"><strong>Важно:</strong> для оформления заказа нужен аккаунт. Полная программа открывается после подтверждения оплаты. Отметки тренировок и заметки сохраняются в браузере на этом устройстве.</p>
 </div></section>
 <section id="client-area"><div class="wrap"><div class="head"><div><div class="eyebrow">ТВОЯ СИСТЕМА</div><h2>Тренировочный кабинет</h2></div><p>Всё главное в одном месте: выбери программу, открой план и следи за своим движением к цели.</p></div><div class="client-grid"><a class="client-tile" href="#programs"><span>01 / ПЛАН</span><h3>Мои программы</h3><p>Выбери направление и открой план тренировок на 4 недели.</p><b>Открыть программы ↗</b></a><a class="client-tile" href="#progress"><span>02 / ДЕЙСТВИЕ</span><h3>Мои тренировки</h3><p>Отмечай занятия и смотри, сколько уже выполнено.</p><b>Перейти к тренировкам ↗</b></a><a class="client-tile" href="#progress"><span>03 / РЕЗУЛЬТАТ</span><h3>Мой прогресс</h3><p id="clientProgressSummary">Твой календарь и история выполнения программы.</p><b>Посмотреть прогресс ↗</b></a><a class="client-tile" href="#nutrition"><span>04 / БАЛАНС</span><h3>Питание</h3><p>Рассчитай ориентиры и выстраивай питание без крайностей.</p><b>Открыть раздел ↗</b></a></div><div class="aboutbox client-note" id="customerOrdersPanel"><div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h3 id="customerOrdersTitle">Мои заказы и программы</h3><div class="actions" style="margin:10px 0"><button class="btn alt" type="button" id="refreshCustomerOrders" hidden>Обновить мои заказы</button></div><p class="note" id="customerOrdersHint">Войди в аккаунт ниже, чтобы увидеть свои заказы и доступные программы.</p><div id="customerOrdersList" aria-live="polite"></div></div><p class="note client-note">История заказов и доступ к программам привязаны к аккаунту. Отметки тренировок и заметки пока сохраняются отдельно в браузере на этом устройстве.</p></div></section>
-<section id="account"><div class="wrap"><div class="head"><div><div class="eyebrow">Личный доступ</div><h2>Вход в кабинет</h2></div><p>Создай аккаунт или войди, чтобы оформлять заказы и получать доступ к купленным программам.</p></div><div class="aboutbox" style="max-width:620px"><form id="authForm"><label for="authEmail">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Не менее 6 символов" required><div class="actions"><button class="btn" type="submit" id="signInBtn">Войти</button><button class="btn alt" type="button" id="signUpBtn">Создать аккаунт</button><button class="btn alt" type="button" id="signOutBtn" hidden>Выйти</button></div><p class="note" id="authStatus" aria-live="polite">Войди или создай аккаунт. После регистрации может потребоваться подтверждение почты.</p><p class="note" id="authUser" hidden></p></form></div></div></section>
+<section id="account"><div class="wrap"><div class="head"><div><div class="eyebrow">Личный доступ</div><h2>Вход в кабинет</h2></div><p>Создай аккаунт или войди, чтобы оформлять заказы и получать доступ к купленным программам.</p></div><div class="aboutbox" style="max-width:620px"><form id="authForm"><label for="authEmail">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Не менее 6 символов" required><div class="actions"><button class="btn" type="submit" id="signInBtn">Войти</button><button class="btn alt" type="button" id="signUpBtn">Создать аккаунт</button><button class="btn alt" type="button" id="forgotPasswordBtn">Забыли пароль?</button><button class="btn" type="submit" id="saveNewPasswordBtn" hidden>Сохранить новый пароль</button><button class="btn alt" type="button" id="signOutBtn" hidden>Выйти</button></div><p class="note" id="authStatus" aria-live="polite">Войди или создай аккаунт. После регистрации может потребоваться подтверждение почты.</p><p class="note" id="authUser" hidden></p></form></div></div></section>
 <section id="adminPanel" hidden><div class="wrap"><div class="head"><div><div class="eyebrow">Управление</div><h2>Заказы клиентов</h2></div><p>Панель доступна только администратору. Подтверждай оплату после фактического поступления денег.</p></div><div class="aboutbox"><div class="actions" style="margin-bottom:16px"><button class="btn alt" type="button" id="refreshOrders">Обновить заказы</button><span class="note" id="adminStatus" aria-live="polite"></span></div><div id="ordersList"><p class="note">Загружаем заказы…</p></div></div><div class="aboutbox admin-program-editor" id="adminProgramEditor">
  <div class="head"><div><div class="eyebrow">Контент</div><h3>Редактор программ</h3></div><p>Обновляй содержание четырёхнедельных планов без правки кода. Изменения увидят пользователи с доступом к программе.</p></div>
  <div class="admin-program-toolbar"><label for="adminProgramSelect">Выбери программу<select id="adminProgramSelect"><option value="">Загружаем программы…</option></select></label><button class="btn alt" type="button" id="reloadAdminProgram">Загрузить содержание</button></div>
@@ -626,6 +626,9 @@ const authForm=document.getElementById("authForm");
 const authStatus=document.getElementById("authStatus");
 const authUser=document.getElementById("authUser");
 const signOutBtn=document.getElementById("signOutBtn");
+const forgotPasswordBtn=document.getElementById("forgotPasswordBtn");
+const saveNewPasswordBtn=document.getElementById("saveNewPasswordBtn");
+let recoveryMode=false;
 async function loadCustomerOrders(user){
  const title=document.getElementById("customerOrdersTitle");
  const hint=document.getElementById("customerOrdersHint");
@@ -681,14 +684,40 @@ function showAuthState(session){
  document.getElementById("refreshCustomerOrders").hidden=!user;
  document.getElementById("signInBtn").hidden=!!user;
  document.getElementById("signUpBtn").hidden=!!user;
- if(user)authStatus.textContent="Аккаунт подключён. Здесь отображаются твои заказы и купленные программы.";
+ forgotPasswordBtn.hidden=!!user||recoveryMode;
+ saveNewPasswordBtn.hidden=!recoveryMode;
+ if(user&&!recoveryMode)authStatus.textContent="Аккаунт подключён. Здесь отображаются твои заказы и купленные программы.";
+ if(recoveryMode)authStatus.textContent="Придумай новый пароль не короче 6 символов и сохрани его.";
 }
 formSupabase.auth.getSession().then(async({data,error})=>{if(error)authStatus.textContent="Не удалось проверить вход: "+error.message;else{showAuthState(data.session);if(data.session)await resumePendingProgramAfterAuth()}});
-formSupabase.auth.onAuthStateChange((_event,session)=>showAuthState(session));
+formSupabase.auth.onAuthStateChange((event,session)=>{
+ if(event==="PASSWORD_RECOVERY"){recoveryMode=true;showAuthState(session);document.getElementById("authPassword").value="";document.getElementById("authPassword").focus();authStatus.textContent="Письмо подтверждено. Придумай новый пароль не короче 6 символов.";}
+ else showAuthState(session);
+});
+forgotPasswordBtn.addEventListener("click",async()=>{
+ const email=document.getElementById("authEmail").value.trim();
+ if(!email){authStatus.textContent="Сначала укажи электронную почту, на которую зарегистрирован аккаунт.";document.getElementById("authEmail").focus();return}
+ forgotPasswordBtn.disabled=true;authStatus.textContent="Отправляем письмо…";
+ const {error}=await formSupabase.auth.resetPasswordForEmail(email);
+ forgotPasswordBtn.disabled=false;
+ authStatus.textContent=error?"Не удалось отправить письмо: "+error.message:"Если аккаунт с этой почтой существует, на неё придёт письмо со ссылкой для восстановления пароля. Проверь также папку «Спам».";
+});
 authForm.addEventListener("submit",async e=>{
- e.preventDefault();authStatus.textContent="Выполняется вход…";
+ e.preventDefault();
  const email=document.getElementById("authEmail").value.trim();
  const password=document.getElementById("authPassword").value;
+ if(recoveryMode){
+  if(password.length<6){authStatus.textContent="Новый пароль должен содержать не менее 6 символов.";return}
+  saveNewPasswordBtn.disabled=true;saveNewPasswordBtn.textContent="Сохраняем…";authStatus.textContent="Обновляем пароль…";
+  const {error}=await formSupabase.auth.updateUser({password});
+  saveNewPasswordBtn.disabled=false;saveNewPasswordBtn.textContent="Сохранить новый пароль";
+  if(error){authStatus.textContent="Не удалось обновить пароль: "+error.message;return}
+  recoveryMode=false;document.getElementById("authPassword").value="";
+  showAuthState((await formSupabase.auth.getSession()).data.session);
+  authStatus.textContent="Пароль успешно изменён. Теперь можно пользоваться аккаунтом с новым паролем.";
+  return;
+ }
+ authStatus.textContent="Выполняется вход…";
  const {data,error}=await formSupabase.auth.signInWithPassword({email,password});
  authStatus.textContent=error?"Ошибка входа: "+error.message:"Вход выполнен.";
  if(data.session){showAuthState(data.session);await resumePendingProgramAfterAuth()}
