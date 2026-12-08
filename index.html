@@ -395,6 +395,10 @@ footer{border-color:#1e3554}
 
 /* Mobile program modal: immersive, readable full-screen sheet */
 @media(max-width:600px){.modal{padding:0;align-items:stretch;justify-items:stretch;overscroll-behavior:contain}.modal.open{display:grid;place-items:stretch}.modalbox{width:100%;min-height:100vh;min-height:100dvh;max-height:100vh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;border:0;border-radius:0;padding:calc(76px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#101d2d 0%,#0b1421 100%);box-shadow:none}.modalbox h2{font-size:clamp(25px,7vw,32px);line-height:1.15;letter-spacing:-.7px;padding-right:24px}.modalbox>p{font-size:14px;line-height:1.6}.modalbox .week{padding:14px;margin:12px 0;border-radius:14px;background:#111f30;border-color:#29496a}.modalbox .week h4{font-size:15px}.modalbox .week p,.modalbox .week li{font-size:13px;line-height:1.55}.modalbox .close{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:12;width:44px;height:44px;border:1px solid #3b5f83;border-radius:50%;background:#172a40;color:#eaf5ff;box-shadow:0 6px 20px #0007;font-size:27px;display:grid;place-items:center}.modalbox .actions{display:grid;grid-template-columns:1fr;gap:9px}.modalbox .actions .btn,.modalbox>.btn{min-height:48px}.modalbox .session-controls{padding:14px;border:1px solid #29496a;border-radius:16px;background:#0d1928}.modalbox .session-controls select{min-height:44px}.modalbox .session-controls #markSession{width:100%;margin-top:12px}.modalbox .session-status,.modalbox .note{line-height:1.5}}
+
+/* Program catalogue: quick-scan cards with optional details */
+.program-card{min-height:0;gap:0;padding:20px;background:linear-gradient(155deg,#14243a,#101a2b 68%);border-color:#29476b}.program-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-height:34px}.program-duration{flex:0 0 auto;padding:5px 8px;border:1px solid #315b87;border-radius:999px;color:#9bcfff;font-size:9px;font-weight:800;letter-spacing:1px;white-space:nowrap}.program-card h3{margin:12px 0 8px}.program-card .program-description{margin:0 0 12px;line-height:1.55}.program-includes{margin:0 0 14px;border-top:1px solid #29415e;border-bottom:1px solid #29415e}.program-includes summary{position:relative;padding:11px 24px 11px 0;color:#9bcfff;font-size:12px;font-weight:800;cursor:pointer;list-style:none}.program-includes summary::-webkit-details-marker{display:none}.program-includes summary:after{content:"+";position:absolute;right:2px;top:7px;color:#65b3ff;font-size:20px}.program-includes[open] summary:after{content:"−"}.program-includes ul{margin:0 0 12px;padding-left:18px;color:#c5d5e8;font-size:12px;line-height:1.55}.program-includes li+li{margin-top:5px}.program-card-bottom{margin-top:auto}.program-card-bottom .price{margin:0 0 12px;font-size:27px}.program-card-bottom .btn{width:100%;min-height:46px;gap:6px}
+@media(max-width:600px){.program-card{padding:16px;border-radius:17px}.program-card h3{font-size:20px}.program-card .program-description{font-size:13px}.program-card-bottom .price{font-size:25px}.program-includes summary{min-height:42px;display:flex;align-items:center}}
 </style></head><body>
 <header class="top" id="top"><div class="wrap nav"><a class="logo" href="#top">SASHA ROMANOV<span> × FORM</span></a><nav class="navlinks app-nav" id="siteNav" aria-label="Основная навигация"><a href="#top" data-view="home" class="active">Главная</a><a href="#programs" data-view="programs">Программы</a><a href="#progress" data-view="training">Тренировки</a><a href="#nutrition" data-view="nutrition">Питание</a><a href="#client-area" data-view="profile">Кабинет</a><a href="#contact" data-view="contact">Связь</a></nav><button class="btn alt menu-toggle" id="menuToggle" type="button" aria-controls="siteNav" aria-expanded="false">Меню</button><a class="btn" href="#programs">Выбрать программу</a></div></header>
 <nav class="mobile-app-nav" id="mobileAppNav" aria-label="Нижняя навигация">
@@ -616,62 +620,8 @@ const programCardInfo={
  strength:{tag:"Сила и физическая форма · зал",desc:"Три занятия в неделю для развития силы и общей физической формы с контролем интенсивности и восстановления.",bullets:["3 тренировки в неделю: силовые базовые движения","Силовые диапазоны повторений + вспомогательная работа","Контроль интенсивности и восстановления"]}
 };
 function renderProgramCards(){
- document.getElementById("cards").innerHTML=data.map(p=>'<article class="card"><div class="tag">'+escapeAdminText(p.tag||"Программа на 4 недели")+'</div><h3>'+escapeAdminText(p.name)+'</h3><p>'+escapeAdminText(p.desc)+'</p><ul>'+(p.bullets||[]).map(x=>'<li>'+escapeAdminText(x)+'</li>').join("")+'</ul><p class="price">'+escapeAdminText(p.price)+' '+escapeAdminText(p.currency)+'</p><button class="btn alt" type="button" data-program="'+escapeAdminText(p.id)+'">Подробнее и заказать</button></article>').join("");
- document.querySelectorAll("[data-program]").forEach(b=>b.addEventListener("click",()=>showProgram(b.dataset.program)));
-}
-async function loadPrograms(){
- const {data:rows,error}=await formSupabase.from("programs").select("id,slug,title,description,price,currency,is_published").eq("is_published",true).order("created_at");
- if(error){document.getElementById("cards").innerHTML='<p class="note">Не удалось загрузить программы. Обнови страницу чуть позже.</p>';console.error("Supabase programs:",error);return}
- data=(rows||[]).map(row=>({...row,id:row.slug,dbId:row.id,name:row.title,desc:row.description,...(programCardInfo[row.slug]||{})}));
- renderProgramCards();
-}
-loadPrograms();
-document.querySelectorAll("[data-program]").forEach(b=>b.addEventListener("click",()=>showProgram(b.dataset.program)));
-const exerciseGuides={
-squat:["Приседание","Стопы примерно на ширине плеч. Отводи таз назад и сгибай колени, направляя их туда же, куда смотрят носки. Опускайся только на комфортную глубину, затем встань, упираясь всей стопой."],
-push:["Отжимание от стены или опоры","Поставь ладони немного шире плеч. Держи корпус ровно, не прогибай поясницу. Сгибай локти под контролем и отталкивайся от опоры. Чем выше опора, тем легче вариант."],
-bridge:["Ягодичный мост","Лёжа на спине, согни колени и поставь стопы на пол. Напряги ягодицы и подними таз до комфортной линии корпуса. Не переразгибай поясницу, опускайся медленно."],
-row:["Тяга гантели или резинки","Сохраняй ровную спину и устойчивое положение корпуса. Тяни локоть назад вдоль тела, своди лопатки без рывка. Медленно верни руку в исходное положение."],
-lunge:["Выпад с опорой","Держись за устойчивую опору. Сделай небольшой шаг назад и опускайся настолько, насколько комфортно. Переднее колено направляй по линии стопы. Если равновесие теряется, замени выпад приседанием к стулу."],
-hinge:["Наклон-таз назад / румынская тяга","Слегка согни колени и отводи таз назад, сохраняя спину нейтральной. Опускай корпус до ощущения растяжения задней поверхности бёдер, затем вернись за счёт движения таза вперёд."],
-bench:["Жим штанги лёжа","Ляг на скамью, сведи и опусти лопатки, стопы уверенно поставь на пол. Сними штангу, опускай её подконтрольно к нижней-средней части груди, затем выжимай вверх. Не отбивай гриф от груди и не теряй положение плеч.","3–4 подхода × 6–10 повторений · отдых 2–3 минуты"],
-inclinePress:["Жим гантелей на наклонной скамье","Установи спинку под небольшим наклоном. Держи гантели над верхней частью груди, опускай по сторонам без чрезмерного растяжения плеч и выжимай вверх по контролируемой траектории.","3 подхода × 8–12 повторений · отдых 90–120 секунд"],
-cableFly:["Сведение рук в кроссовере","Встань устойчиво между блоками, слегка согни локти. Своди руки перед грудью по дуге, не превращая движение в жим. Возвращай руки медленно, сохраняя натяжение троса.","2–3 подхода × 12–15 повторений · отдых 60–90 секунд"],
-pullup:["Подтягивания","Возьмись за перекладину чуть шире плеч. Начни движение с опускания лопаток, подтяни грудь к перекладине без раскачивания и плавно опустись. Если пока тяжело — используй гравитрон или резину.","3 подхода × 5–10 повторений · отдых 2–3 минуты"],
-latPulldown:["Тяга верхнего блока к груди","Зафиксируй бёдра под валиками, корпус слегка отклони назад. Потяни рукоять к верхней части груди, направляя локти вниз. Не тяни за голову и не раскачивай корпус.","3 подхода × 8–12 повторений · отдых 90–120 секунд"],
-cableRow:["Горизонтальная тяга блока","Сядь устойчиво, сохрани нейтральную спину. Потяни рукоять к нижним рёбрам, веди локти назад и своди лопатки без рывка. Возвращайся вперёд медленно, не округляя поясницу.","3 подхода × 8–12 повторений · отдых 90–120 секунд"],
-barbellRow:["Тяга штанги в наклоне","Отведи таз назад, слегка согни колени и наклони корпус с ровной спиной. Тяни штангу к нижней части живота, удерживая локти близко к корпусу. Не дёргай вес поясницей.","3 подхода × 6–10 повторений · отдых 2 минуты"],
-lateralRaise:["Махи гантелями в стороны","Слегка согни локти и поднимай гантели в стороны примерно до уровня плеч. Веди движение локтями, не раскачивай корпус и не поднимай плечи к ушам. Выбирай небольшой вес.","3 подхода × 12–20 повторений · отдых 60–90 секунд"],
-militaryPress:["Жим штанги стоя","Поставь стопы устойчиво, напряги ягодицы и живот. Выжми штангу вверх, проводя её близко к лицу, затем опусти к верхней части груди. Не переразгибай поясницу и не помогай себе рывком ног.","3 подхода × 6–10 повторений · отдых 2 минуты"],
-facePull:["Тяга каната к лицу","Установи блок примерно на уровне лица. Потяни канат к переносице, разводя кисти в стороны и направляя локти наружу. Не запрокидывай корпус и не поднимай плечи к ушам.","2–3 подхода × 12–15 повторений · отдых 60–90 секунд"],
-plank:["Планка","Опирайся на предплечья или ладони и держи тело ровной линией. Не провисай в пояснице и не задерживай дыхание. При необходимости выполняй планку с колен или от высокой опоры."],
-dead:["Dead bug","Лёжа на спине, удерживай поясницу в комфортном стабильном положении. Поочерёдно опускай противоположные руку и ногу, не торопясь. Уменьши амплитуду, если поясница начинает отрываться."],
-bird:["Bird-dog","Встань на четвереньки. Вытяни противоположные руку и ногу, сохраняя таз неподвижным. Не прогибай поясницу; вернись и поменяй сторону."],
-calf:["Подъёмы на носки","Держись за опору, поднимай пятки плавно, задержись на мгновение и медленно опустись. Не раскачивайся."],
-press:["Жим гантелей","Удерживай корпус устойчиво, не прогибай поясницу. Опускай гантели контролируемо и выжимай вверх без резкого выпрямления локтей. Используй вес, с которым сохраняется техника."],
-walk:["Ходьба на дорожке","Выбирай ровный темп, при котором можешь говорить короткими предложениями. Начинай спокойно и постепенно снижай темп в конце.","15–30 минут в комфортном темпе · новичкам начать с 10–15 минут"],
-treadmillRun:["Бег на беговой дорожке","Начни с ходьбы и постепенно перейди на лёгкий бег. Смотри вперёд, держи корпус ровно, приземляйся мягко под собой. Не держись за поручни во время обычного бега.","15–25 минут лёгкого бега или чередование 1–2 минут бега и ходьбы · интенсивность умеренная"],
-bike:["Велотренажёр","Настрой сиденье так, чтобы в нижней точке педали колено оставалось слегка согнутым. Педалируй плавно, не заваливай колени внутрь и не раскачивай корпус.","15–30 минут ровной работы · сопротивление такое, чтобы сохранялся разговорный темп"],
-elliptical:["Эллиптический тренажёр","Встань на платформы всей стопой, держи корпус вертикально. Двигай руками и ногами согласованно, не наваливайся всем весом на рукояти.","15–25 минут непрерывной работы · умеренный темп, без рывков"],
-rowingMachine:["Гребной тренажёр","Сначала оттолкнись ногами, затем слегка отклони корпус и в конце подтяни рукоять к нижним рёбрам. Возвращайся в обратном порядке: руки, корпус, ноги.","10–20 минут ровной работы · сначала техника и лёгкое сопротивление"],
-stairClimber:["Степпер / лестничный тренажёр","Ставь стопу на ступень полностью, держи корпус собранным и шагай ритмично. Не переноси весь вес на поручни и не торопись в ущерб контролю.","8–15 минут в начале, затем 15–20 минут · умеренный темп"]
-};
-function calculateNutrition(){
- const age=Number(document.getElementById("nutritionAge").value);
- const height=Number(document.getElementById("nutritionHeight").value);
- const weight=Number(document.getElementById("nutritionWeight").value);
- const sex=document.getElementById("nutritionSex").value;
- const activity=Number(document.getElementById("nutritionActivity").value);
- const goal=Number(document.getElementById("nutritionGoal").value);
- const valid=Number.isFinite(age)&&age>=18&&age<=90&&Number.isFinite(height)&&height>=130&&height<=220&&Number.isFinite(weight)&&weight>=35&&weight<=250;
- if(!valid){
-  document.getElementById("nutritionResultTitle").textContent="Проверь введённые данные";
-  document.getElementById("nutritionResultText").textContent="Укажи возраст от 18 до 90 лет, рост от 130 до 220 см и вес от 35 до 250 кг.";
-  document.getElementById("nutritionCalories").textContent="—";
-  document.getElementById("nutritionProtein").textContent="—";
-  document.getElementById("nutritionFat").textContent="—";
-  document.getElementById("nutritionCarbs").textContent="—";
-  return;
+ document.getElementById("cards").innerHTML=data.map(p=>'<article class="card program-card"><div class="program-card-top"><div class="tag">'+escapeAdminText(p.tag||"Программа на 4 недели")+'</div><span class="program-duration">4 НЕДЕЛИ</span></div><h3>'+escapeAdminText(p.name)+'</h3><p class="program-description">'+escapeAdminText(p.desc)+'</p><details class="program-includes"><summary>Что входит в программу</summary><ul>'+(p.bullets||[]).map(x=>'<li>'+escapeAdminText(x)+'</li>').join("")+'</ul></details><div class="program-card-bottom"><p class="price">'+escapeAdminText(p.price)+' '+escapeAdminText(p.currency)+'</p><button class="btn alt" type="button" data-program="'+escapeAdminText(p.id)+'">Подробнее и заказать <span aria-hidden="true">↗</span></button></div></article>').join("");
+ document.querySelectorAll("#cards [data-program]").forEach(b=>b.addEventListener("click",()=>showProgram(b.dataset.program)));
  }
  const bmr=10*weight+6.25*height-5*age+(sex==="male"?5:-161);
  const maintenance=bmr*activity;
