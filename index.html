@@ -690,7 +690,7 @@ function renderAdminProgramPreview(){
   if(!target||!select)return;
   const title=select.options[select.selectedIndex]?.textContent||"Программа";
   const tag=document.getElementById("adminProgramTag").value.trim();
-  const bullets=document.getElementById("adminProgramBullets").value.split("\\n").map(x=>x.trim()).filter(Boolean);
+  const bullets=document.getElementById("adminProgramBullets").value.split("\n").map(x=>x.trim()).filter(Boolean);
   const weeks=[...document.querySelectorAll("#adminProgramWeeks .admin-week-editor")].map(card=>[card.querySelector("[data-admin-week-title]").value.trim(),card.querySelector("[data-admin-week-body]").value.trim()]);
   target.innerHTML='<div class="preview-tag">'+escapeAdminText(tag||"Метка программы не заполнена")+'</div><h3>'+escapeAdminText(title)+'</h3><h4>Что входит в программу</h4>'+(bullets.length?'<ul>'+bullets.map(x=>'<li>'+escapeAdminText(x)+'</li>').join("")+'</ul>':'<p>Пункты пока не добавлены.</p>')+weeks.map((week,index)=>'<article class="preview-week"><h4>'+escapeAdminText(week[0]||("Неделя "+(index+1)))+'</h4><p>'+escapeAdminText(week[1]||"Содержание пока не заполнено.")+'</p></article>').join("");
  }
