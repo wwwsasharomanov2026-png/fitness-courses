@@ -835,8 +835,8 @@ function initializeAdminWorkoutEditors(){
   const editor=document.createElement("details");editor.className="admin-workout-editor";
   editor.innerHTML='<summary>Управлять упражнениями по дням</summary><p class="admin-workout-hint" style="padding:0 12px 10px">Изменения сразу переносятся в текст плана. Исходный текст можно поправить вручную ниже.</p><div class="admin-workout-days" data-workout-days="'+index+'"></div><div style="padding:0 12px 12px"><button class="admin-workout-add" type="button" data-workout-action="add-day" data-week-index="'+index+'">＋ Добавить день</button></div>';
   card.appendChild(editor);renderAdminWorkoutDayEditor(index);
-  renderAdminProgramQualityReport();
  });
+ renderAdminProgramQualityReport();
 }
 function handleAdminWorkoutEditorInput(event){
  const target=event.target,card=target.closest(".admin-week-editor");if(!card)return;
