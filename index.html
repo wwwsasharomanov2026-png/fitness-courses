@@ -1557,6 +1557,7 @@ async function showProgram(id,ownedOrderId=null){
   document.getElementById("sessionStatus").textContent=canMark?"Отмечай подходы по ходу занятия. После тренировки нажми кнопку ниже — выполнение сохранится в истории.":"Для этого плана нет отдельной отметки по дням. Отмечай подходы здесь, а занятие — в календаре прогресса.";
   stopRest();restLeft=60;paintClock();document.getElementById("startRest").textContent="Старт 60 сек";
  }
+ window.__formRefreshSessionProgress=()=>{if(document.getElementById("modal").classList.contains("open"))renderSession();};
  weekSelect.addEventListener("change",renderSession);daySelect.addEventListener("change",renderSession);renderSession();
  document.getElementById("printProgram").addEventListener("click",()=>{
   const printWindow=window.open("","_blank");
@@ -1629,6 +1630,11 @@ let progressSyncUserId=null;
 let progressSyncTimer=null;
 let workoutDiaryRows=[];
 function setProgressSyncStatus(message){const el=document.getElementById("progressSyncStatus");if(el)el.textContent=message;}
+function readLegacySessionChecks(){
+ const result={};
+ try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(!key||!key.startsWith("form-session-progress-v1:"))continue;try{const value=JSON.parse(localStorage.getItem(key)||"{}");if(value&&typeof value==="object"&&!Array.isArray(value))result[key]=value;}catch(error){}}}catch(error){}
+ return result;
+}
 function mergeProgressSnapshots(local,remote){
  const merged={...remote,...local,programs:{...(remote.programs||{})},sessionChecks:{...(remote.sessionChecks||{}),...(local.sessionChecks||{})}};
  Object.entries(local.programs||{}).forEach(([name,lp])=>{
@@ -1668,6 +1674,7 @@ async function setWorkoutProgressUser(user){
  progressSyncUserId=owner;setProgressSyncStatus("Загружаем аккаунт…");
  let localOwner=null,localSnapshot=progressData;
  try{localOwner=localStorage.getItem(progressOwnerKey);localSnapshot=JSON.parse(localStorage.getItem(progressKey)||"{}");}catch(error){}
+ localSnapshot.sessionChecks={...readLegacySessionChecks(),...(localSnapshot.sessionChecks||{})};
  const {data,error}=await formSupabase.from("workout_progress").select("progress_data,updated_at").eq("user_id",owner).maybeSingle();
  if(progressSyncUserId!==owner)return;
  if(error){
@@ -1691,6 +1698,7 @@ async function setWorkoutProgressUser(user){
  progressData.programs=progressData.programs||{};progressData.sessionChecks=progressData.sessionChecks||{};
  try{localStorage.setItem(progressKey,JSON.stringify(progressData));localStorage.setItem(progressOwnerKey,owner);}catch(error){console.warn("Could not cache synced progress:",error);}
  renderProgress();renderWorkoutHistory();
+ if(document.getElementById("modal").classList.contains("open")&&typeof window.__formRefreshSessionProgress==="function")window.__formRefreshSessionProgress();
  if(shouldUpload)await uploadWorkoutProgress(owner);
  else setProgressSyncStatus("Синхронизировано");
 }
