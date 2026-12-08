@@ -432,6 +432,18 @@ footer{border-color:#1e3554}
  .admin-program-editor #adminProgramEditorStatus{font-size:12px;line-height:1.5}
  .admin-program-editor>.note{font-size:11px;line-height:1.5}
 }
+.admin-program-preview{margin:16px 0;border:1px solid #315d83;border-radius:14px;background:#0e1926;overflow:hidden}
+ .admin-program-preview summary{min-height:48px;display:flex;align-items:center;padding:12px 42px 12px 14px;position:relative;cursor:pointer;color:#9bcfff;font-weight:800;list-style:none}
+ .admin-program-preview summary::-webkit-details-marker{display:none}
+ .admin-program-preview summary:after{content:"＋";position:absolute;right:14px;font-size:18px}
+ .admin-program-preview[open] summary:after{content:"−"}
+ .admin-program-preview #adminProgramPreviewContent{padding:0 14px 14px}
+ .admin-program-preview #adminProgramPreviewContent h4{margin:16px 0 7px;color:#9bcfff}
+ .admin-program-preview #adminProgramPreviewContent h3{margin:8px 0;font-size:21px}
+ .admin-program-preview #adminProgramPreviewContent p{margin:6px 0;color:#d2deeb;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+ .admin-program-preview #adminProgramPreviewContent ul{padding-left:20px;margin:8px 0;color:#d2deeb;line-height:1.6}
+ .admin-program-preview #adminProgramPreviewContent .preview-tag{color:#77baff;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+ .admin-program-preview #adminProgramPreviewContent .preview-week{padding:12px;margin-top:10px;border:1px solid #294766;border-radius:11px;background:#142236}
 </style></head><body>
 <header class="top" id="top"><div class="wrap nav"><a class="logo" href="#top">SASHA ROMANOV<span> × FORM</span></a><nav class="navlinks app-nav" id="siteNav" aria-label="Основная навигация"><a href="#top" data-view="home" class="active">Главная</a><a href="#programs" data-view="programs">Программы</a><a href="#progress" data-view="training">Тренировки</a><a href="#nutrition" data-view="nutrition">Питание</a><a href="#client-area" data-view="profile">Кабинет</a><a href="#contact" data-view="contact">Связь</a></nav><button class="btn alt menu-toggle" id="menuToggle" type="button" aria-controls="siteNav" aria-expanded="false">Меню</button><a class="btn" href="#programs">Выбрать программу</a></div></header>
 <nav class="mobile-app-nav" id="mobileAppNav" aria-label="Нижняя навигация">
@@ -452,6 +464,7 @@ footer{border-color:#1e3554}
  <div id="adminProgramEditorFields" hidden>
   <div class="admin-program-meta"><label for="adminProgramTag">Короткая метка программы<input id="adminProgramTag" maxlength="100" placeholder="Например: Набор мышечной массы · зал"></label><label for="adminProgramBullets">Что входит в программу <span class="note">Каждый пункт — с новой строки</span><textarea id="adminProgramBullets" rows="4" maxlength="1600" placeholder="3 тренировки в неделю&#10;Прогрессия нагрузки&#10;План на 4 недели"></textarea></label></div>
   <div class="admin-program-weeks" id="adminProgramWeeks"></div>
+  <details class="admin-program-preview" id="adminProgramPreview"><summary>Предпросмотр — как увидит клиент</summary><div id="adminProgramPreviewContent" aria-live="polite"></div></details>
   <div class="actions"><button class="btn" type="button" id="saveAdminProgram">Сохранить программу</button><button class="btn alt" type="button" id="discardAdminProgram">Отменить изменения</button></div>
  </div>
  <p class="note" id="adminProgramEditorStatus" role="status" aria-live="polite">Загрузка списка программ…</p>
@@ -672,6 +685,15 @@ async function loadAdminProgramList(){
  select.innerHTML=programs.map(p=>'<option value="'+escapeAdminText(p.id)+'">'+escapeAdminText(p.title||p.slug||"Программа")+'</option>').join("");
  adminProgramDirty=false;await loadAdminProgramContent(true);
 }
+function renderAdminProgramPreview(){
+  const target=document.getElementById("adminProgramPreviewContent"),select=document.getElementById("adminProgramSelect");
+  if(!target||!select)return;
+  const title=select.options[select.selectedIndex]?.textContent||"Программа";
+  const tag=document.getElementById("adminProgramTag").value.trim();
+  const bullets=document.getElementById("adminProgramBullets").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  const weeks=[...document.querySelectorAll("#adminProgramWeeks .admin-week-editor")].map(card=>[card.querySelector("[data-admin-week-title]").value.trim(),card.querySelector("[data-admin-week-body]").value.trim()]);
+  target.innerHTML='<div class="preview-tag">'+escapeAdminText(tag||"Метка программы не заполнена")+'</div><h3>'+escapeAdminText(title)+'</h3><h4>Что входит в программу</h4>'+(bullets.length?'<ul>'+bullets.map(x=>'<li>'+escapeAdminText(x)+'</li>').join("")+'</ul>':'<p>Пункты пока не добавлены.</p>')+weeks.map((week,index)=>'<article class="preview-week"><h4>'+escapeAdminText(week[0]||("Неделя "+(index+1)))+'</h4><p>'+escapeAdminText(week[1]||"Содержание пока не заполнено.")+'</p></article>').join("");
+ }
 function renderAdminProgramWeeks(weeks){
  document.getElementById("adminProgramWeeks").innerHTML=weeks.map((week,index)=>'<article class="admin-week-editor"><h4>Неделя '+(index+1)+'</h4><label>Название недели<input type="text" data-admin-week-title maxlength="120" value="'+escapeAdminText(week[0]||"")+'"></label><label>Описание и расписание<textarea data-admin-week-body maxlength="20000" rows="12">'+escapeAdminText(week[1]||"")+'</textarea></label></article>').join("");
 }
@@ -711,7 +733,7 @@ document.getElementById("adminProgramSelect").addEventListener("change",()=>load
 document.getElementById("reloadAdminProgram").addEventListener("click",()=>loadAdminProgramContent());
 document.getElementById("saveAdminProgram").addEventListener("click",saveAdminProgramContent);
 document.getElementById("discardAdminProgram").addEventListener("click",()=>loadAdminProgramContent(true));
-document.getElementById("adminProgramEditorFields").addEventListener("input",markAdminProgramDirty);
+document.getElementById("adminProgramEditorFields").addEventListener("input",()=>{markAdminProgramDirty();renderAdminProgramPreview()});
 
 document.getElementById("refreshCustomerOrders").addEventListener("click",async()=>{
  const button=document.getElementById("refreshCustomerOrders");
