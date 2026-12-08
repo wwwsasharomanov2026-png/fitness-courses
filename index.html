@@ -926,7 +926,7 @@ async function showProgram(id,ownedOrderId=null){
   document.getElementById("startRest").textContent="Идёт отдых…";
   document.getElementById("restStatus").textContent="Отдых идёт. Дыши спокойно и готовься к следующему подходу.";
  });
- document.getElementById("resetRest").addEventListener("click",()=>{stopRest();restLeft=60;paintClock();document.getElementById("startRest").textContent="Старт 60 сек";document.getElementById("restStatus").textContent="Нажми старт, чтобы включить минутный отдых.";document.getElementById("restStatus").textContent="Таймер сброшен. Готов к новому отдыху.";});
+ document.getElementById("resetRest").addEventListener("click",()=>{stopRest();restLeft=60;paintClock();document.getElementById("startRest").textContent="Старт 60 сек";document.getElementById("restStatus").textContent="Таймер сброшен. Готов к новому отдыху."});
  function renderSession(){
   const wi=Number(weekSelect.value),days=getWorkoutDays(p.weeks[wi][1]);
   daySelect.innerHTML=days.map((d,i)=>'<option value="'+i+'">'+escapeAdminText(d.label)+'</option>').join("");
