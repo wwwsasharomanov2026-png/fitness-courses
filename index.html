@@ -733,7 +733,7 @@ document.getElementById("adminProgramSelect").addEventListener("change",()=>load
 document.getElementById("reloadAdminProgram").addEventListener("click",()=>loadAdminProgramContent());
 document.getElementById("saveAdminProgram").addEventListener("click",saveAdminProgramContent);
 document.getElementById("discardAdminProgram").addEventListener("click",()=>loadAdminProgramContent(true));
-document.getElementById("adminProgramEditorFields").addEventListener("input",markAdminProgramDirty);
+document.getElementById("adminProgramEditorFields").addEventListener("input",()=>{markAdminProgramDirty();renderAdminProgramPreview()});
 
 document.getElementById("refreshCustomerOrders").addEventListener("click",async()=>{
  const button=document.getElementById("refreshCustomerOrders");
