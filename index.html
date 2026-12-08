@@ -480,6 +480,32 @@ footer{border-color:#1e3554}
  @media(max-width:600px){.admin-quality-content{padding:9px}.admin-quality-grid{grid-template-columns:minmax(0,1fr)}.admin-quality-week{padding:10px}}
 
  @media(max-width:600px){.admin-workout-days{padding:0 9px 10px;gap:10px}.admin-workout-day{padding:10px}.admin-workout-day-head{grid-template-columns:minmax(0,1fr)}.admin-workout-exercise{grid-template-columns:minmax(0,1fr);gap:8px}.admin-workout-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.admin-workout-actions button{width:100%;padding:8px 4px}.admin-workout-add{min-height:46px}}
+
+/* Clear first-visit guide */
+.start-journey{padding-top:12px}
+.journey-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.journey-step{position:relative;display:flex;flex-direction:column;min-height:270px;padding:24px;border:1px solid #294b72;border-radius:20px;background:linear-gradient(155deg,#102440,#091525 72%);overflow:hidden}
+.journey-number{position:absolute;right:17px;top:8px;font-size:58px;line-height:1;font-weight:900;color:#4d9dff20}
+.journey-step .eyebrow{position:relative;color:#82c5ff;font-size:10px}
+.journey-step h3{position:relative;margin:14px 0 7px;font-size:21px;line-height:1.15}
+.journey-step p{position:relative;color:#b8c9de;font-size:13px;line-height:1.6;margin:0 0 20px}
+.journey-step .btn{position:relative;margin-top:auto;align-self:flex-start;min-height:42px;padding:10px 15px;font-size:12px}
+.journey-tools{margin-top:42px}
+.journey-tools-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:16px}
+.journey-tools-head .eyebrow{color:#82c5ff}
+.journey-tools-head h3{font-size:clamp(22px,3vw,30px);margin:7px 0 0}
+.journey-tools-head p{max-width:390px;margin:0;color:var(--muted);font-size:13px}
+.journey-tool-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.journey-tool{display:flex;flex-direction:column;gap:9px;min-height:170px;padding:17px;border:1px solid #1e3a5b;border-radius:15px;background:#0b1728;transition:transform .18s,border-color .18s}
+.journey-tool:hover{transform:translateY(-3px);border-color:#4d9dff}
+.journey-tool span{color:#82c5ff;font-size:10px;font-weight:800;letter-spacing:1.2px}
+.journey-tool strong{font-size:16px;color:#f2f7ff}
+.journey-tool small{font-size:12px;line-height:1.5;color:#a8b8ce}
+.journey-tool b{margin-top:auto;color:#70baff;font-size:12px}
+.journey-note{margin-top:17px;padding:13px 16px;border:1px solid #203b5a;border-radius:12px;background:#0a1422;color:#aebfd4;font-size:12px;line-height:1.55}
+.journey-note strong{color:#d8eaff}
+@media(max-width:850px){.journey-grid{grid-template-columns:1fr 1fr}.journey-step:last-child{grid-column:1/-1;min-height:220px}.journey-tool-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.start-journey{padding-top:5px}.journey-grid{grid-template-columns:1fr;gap:9px}.journey-step,.journey-step:last-child{grid-column:auto;min-height:0;padding:19px}.journey-step h3{font-size:19px;margin:10px 0 6px}.journey-step p{margin-bottom:14px}.journey-tools{margin-top:28px}.journey-tools-head{display:block}.journey-tools-head p{margin-top:8px}.journey-tool-grid{gap:8px}.journey-tool{min-height:158px;padding:13px;gap:7px}.journey-tool strong{font-size:14px}.journey-tool small{font-size:11px}.journey-note{font-size:11px;padding:11px 12px}}
 </style></head><body>
 <header class="top" id="top"><div class="wrap nav"><a class="logo" href="#top">SASHA ROMANOV<span> × FORM</span></a><nav class="navlinks app-nav" id="siteNav" aria-label="Основная навигация"><a href="#top" data-view="home" class="active">Главная</a><a href="#programs" data-view="programs">Программы</a><a href="#progress" data-view="training">Тренировки</a><a href="#nutrition" data-view="nutrition">Питание</a><a href="#client-area" data-view="profile">Кабинет</a><a href="#contact" data-view="contact">Связь</a></nav><button class="btn alt menu-toggle" id="menuToggle" type="button" aria-controls="siteNav" aria-expanded="false">Меню</button><a class="btn" href="#programs">Выбрать программу</a></div></header>
 <nav class="mobile-app-nav" id="mobileAppNav" aria-label="Нижняя навигация">
@@ -491,7 +517,24 @@ footer{border-color:#1e3554}
  <a href="#contact" data-view="contact" aria-label="Связь"><span aria-hidden="true">✉</span><small>Связь</small></a>
 </nav>
 
-<main><div class="wrap hero"><div><div class="eyebrow">SASHA ROMANOV × FORM · ТРЕНЕР И НАСТАВНИК</div><h1>ТВОЯ ФОРМА.<br><em>ТВОИ ПРАВИЛА.</em><br>ТВОЙ РЕЗУЛЬТАТ.</h1><p>Неважно, с чего ты начинаешь. Важно, куда ты хочешь прийти. Онлайн-программы для дома и зала, индивидуальные планы, сопровождение и персональные тренировки по видеосвязи — понятная система с вниманием к твоей цели.</p><div class="actions"><a class="btn" href="#programs">Выбрать программу ↗</a><a class="btn alt" href="https://t.me/sanya_up" target="_blank" rel="noopener">Обсудить свою цель</a></div><div class="stats"><div class="stat"><b>7 лет</b><small>практического опыта</small></div><div class="stat"><b>100% онлайн</b><small>работа из любой точки</small></div><div class="stat"><b>4 недели</b><small>структура базовых программ</small></div></div></div><div class="art" aria-label="Визуальный блок SASHA ROMANOV FORM"><div><span>START WHERE YOU ARE · ONLINE TRAINING</span><strong>BUILD<br>YOUR<br>FORM.</strong><p style="max-width:230px;color:#c6d0c7;font-size:13px;margin:16px 0 0">Понятная система. Разумная нагрузка. Твой собственный темп.</p></div></div></div>
+<main><div class="wrap hero"><div><div class="eyebrow">SASHA ROMANOV × FORM · ТРЕНЕР И НАСТАВНИК</div><h1>ТВОЯ ФОРМА.<br><em>ТВОИ ПРАВИЛА.</em><br>ТВОЙ РЕЗУЛЬТАТ.</h1><p>Неважно, с чего ты начинаешь. Важно, куда ты хочешь прийти. Онлайн-программы для дома и зала, индивидуальные планы, сопровождение и персональные тренировки по видеосвязи — понятная система с вниманием к твоей цели.</p><div class="actions"><a class="btn" href="#programs">Выбрать программу ↗</a><a class="btn alt" href="#quick-start">Как начать ↘</a></div><div class="stats"><div class="stat"><b>7 лет</b><small>практического опыта</small></div><div class="stat"><b>100% онлайн</b><small>работа из любой точки</small></div><div class="stat"><b>4 недели</b><small>структура базовых программ</small></div></div></div><div class="art" aria-label="Визуальный блок SASHA ROMANOV FORM"><div><span>START WHERE YOU ARE · ONLINE TRAINING</span><strong>BUILD<br>YOUR<br>FORM.</strong><p style="max-width:230px;color:#c6d0c7;font-size:13px;margin:16px 0 0">Понятная система. Разумная нагрузка. Твой собственный темп.</p></div></div></div>
+<section id="quick-start" class="start-journey"><div class="wrap">
+ <div class="head"><div><div class="eyebrow">ПЕРВЫЙ РАЗ НА ПЛАТФОРМЕ?</div><h2>Начни с трёх простых шагов</h2></div><p>Не нужно разбираться во всём сразу. Выбери цель — дальше платформа подскажет, куда двигаться.</p></div>
+ <div class="journey-grid">
+  <article class="journey-step"><span class="journey-number">01</span><div class="eyebrow">ВЫБОР ЦЕЛИ</div><h3>Определи, чего хочешь</h3><p>Ответь на три коротких вопроса. Подбор поможет выбрать направление с учётом цели, опыта и расписания.</p><a class="btn" href="#programs">Подобрать программу ↗</a></article>
+  <article class="journey-step"><span class="journey-number">02</span><div class="eyebrow">ЛИЧНЫЙ ДОСТУП</div><h3>Создай аккаунт и оформи заказ</h3><p>Войди или зарегистрируйся. Затем открой выбранную программу и нажми «Оформить заказ».</p><a class="btn alt" href="#account">Войти / создать аккаунт ↗</a></article>
+  <article class="journey-step"><span class="journey-number">03</span><div class="eyebrow">СТАРТ</div><h3>Получи доступ и тренируйся</h3><p>После оформления заказа напиши в WhatsApp или Telegram, получи реквизиты и оплати. После подтверждения оплата откроет программу в кабинете.</p><a class="btn alt" href="#client-area">Открыть личный кабинет ↗</a></article>
+ </div>
+ <div class="journey-tools"><div class="journey-tools-head"><div><div class="eyebrow">ЧТО ЕСТЬ ВНУТРИ</div><h3>Всё необходимое для работы над формой</h3></div><p>Открывай нужный раздел в любой момент — не обязательно пользоваться всем сразу.</p></div>
+  <div class="journey-tool-grid">
+   <a class="journey-tool" href="#progress"><span>01 · ТРЕНИРОВКИ</span><strong>Планы и выполнение</strong><small>Расписание, подходы, таймер отдыха и отметки занятий.</small><b>Перейти ↗</b></a>
+   <a class="journey-tool" href="#exercise-library"><span>02 · ТЕХНИКА</span><strong>Упражнения и видео</strong><small>Фото, подсказки по технике и демонстрации движений.</small><b>Изучить ↗</b></a>
+   <a class="journey-tool" href="#nutrition"><span>03 · ПИТАНИЕ</span><strong>Еда и расчёты</strong><small>Калькулятор, продукты, сбор приёмов пищи и добавки.</small><b>Открыть ↗</b></a>
+   <a class="journey-tool" href="#progress"><span>04 · РЕЗУЛЬТАТ</span><strong>История и прогресс</strong><small>Календарь занятий, личные рекорды и динамика.</small><b>Посмотреть ↗</b></a>
+  </div>
+ </div>
+ <p class="journey-note"><strong>Важно:</strong> для оформления заказа нужен аккаунт. Полная программа открывается после подтверждения оплаты. Отметки тренировок и заметки сохраняются в браузере на этом устройстве.</p>
+</div></section>
 <section id="client-area"><div class="wrap"><div class="head"><div><div class="eyebrow">ТВОЯ СИСТЕМА</div><h2>Тренировочный кабинет</h2></div><p>Всё главное в одном месте: выбери программу, открой план и следи за своим движением к цели.</p></div><div class="client-grid"><a class="client-tile" href="#programs"><span>01 / ПЛАН</span><h3>Мои программы</h3><p>Выбери направление и открой план тренировок на 4 недели.</p><b>Открыть программы ↗</b></a><a class="client-tile" href="#progress"><span>02 / ДЕЙСТВИЕ</span><h3>Мои тренировки</h3><p>Отмечай занятия и смотри, сколько уже выполнено.</p><b>Перейти к тренировкам ↗</b></a><a class="client-tile" href="#progress"><span>03 / РЕЗУЛЬТАТ</span><h3>Мой прогресс</h3><p id="clientProgressSummary">Твой календарь и история выполнения программы.</p><b>Посмотреть прогресс ↗</b></a><a class="client-tile" href="#nutrition"><span>04 / БАЛАНС</span><h3>Питание</h3><p>Рассчитай ориентиры и выстраивай питание без крайностей.</p><b>Открыть раздел ↗</b></a></div><div class="aboutbox client-note" id="customerOrdersPanel"><div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h3 id="customerOrdersTitle">Мои заказы и программы</h3><div class="actions" style="margin:10px 0"><button class="btn alt" type="button" id="refreshCustomerOrders" hidden>Обновить мои заказы</button></div><p class="note" id="customerOrdersHint">Войди в аккаунт ниже, чтобы увидеть свои заказы и доступные программы.</p><div id="customerOrdersList" aria-live="polite"></div></div><p class="note client-note">История заказов и доступ к программам привязаны к аккаунту. Отметки тренировок и заметки пока сохраняются отдельно в браузере на этом устройстве.</p></div></section>
 <section id="account"><div class="wrap"><div class="head"><div><div class="eyebrow">Личный доступ</div><h2>Вход в кабинет</h2></div><p>Создай аккаунт или войди, чтобы оформлять заказы и получать доступ к купленным программам.</p></div><div class="aboutbox" style="max-width:620px"><form id="authForm"><label for="authEmail">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Не менее 6 символов" required><div class="actions"><button class="btn" type="submit" id="signInBtn">Войти</button><button class="btn alt" type="button" id="signUpBtn">Создать аккаунт</button><button class="btn alt" type="button" id="signOutBtn" hidden>Выйти</button></div><p class="note" id="authStatus" aria-live="polite">Войди или создай аккаунт. После регистрации может потребоваться подтверждение почты.</p><p class="note" id="authUser" hidden></p></form></div></div></section>
 <section id="adminPanel" hidden><div class="wrap"><div class="head"><div><div class="eyebrow">Управление</div><h2>Заказы клиентов</h2></div><p>Панель доступна только администратору. Подтверждай оплату после фактического поступления денег.</p></div><div class="aboutbox"><div class="actions" style="margin-bottom:16px"><button class="btn alt" type="button" id="refreshOrders">Обновить заказы</button><span class="note" id="adminStatus" aria-live="polite"></span></div><div id="ordersList"><p class="note">Загружаем заказы…</p></div></div><div class="aboutbox admin-program-editor" id="adminProgramEditor">
@@ -1771,14 +1814,14 @@ if ("serviceWorker" in navigator) {
 <script>
 (function(){
  const groups={
-  home:["hero","approach","my-path","outcomes","reviews","faq"],
+  home:["hero","quick-start","approach","my-path","outcomes","reviews","faq"],
   programs:["programs"],
   training:["exercise-library","progress"],
   nutrition:["nutrition"],
   profile:["client-area","account","adminPanel"],
   contact:["how-to-start","equipment","consult","online-support","contact"]
  };
- const allIds=["hero","client-area","account","adminPanel","programs","exercise-library","nutrition","approach","my-path","outcomes","how-to-start","equipment","consult","online-support","progress","reviews","faq","contact"];
+ const allIds=["hero","quick-start","client-area","account","adminPanel","programs","exercise-library","nutrition","approach","my-path","outcomes","how-to-start","equipment","consult","online-support","progress","reviews","faq","contact"];
  const byId=id=>document.getElementById(id);
  const hero=document.querySelector("main>.hero");if(hero)hero.id="hero";
  const sections=[...document.querySelectorAll("main>section")];
