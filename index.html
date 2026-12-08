@@ -140,9 +140,14 @@ section{padding:34px 0}
 .exercise-card{padding:14px;min-width:0}
 .exercise-card summary{align-items:center;font-size:14px}
 .exercise-open-label{flex:0 0 auto;color:var(--lime);font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
-.exercise-visual{margin-top:12px;padding:8px;border:1px solid var(--line);border-radius:14px;background:#0d120e}
-.exercise-visual svg{display:block;width:100%;height:auto}
-.exercise-visual-caption{display:flex;justify-content:space-between;gap:8px;padding:7px 3px 1px;color:#65b3ff;font-size:10px;font-weight:700}
+.exercise-visual{margin-top:12px;padding:9px;border:1px solid #29496a;border-radius:14px;background:linear-gradient(145deg,#0d1b2c,#091321)}
+.exercise-photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.exercise-photo-grid.single{grid-template-columns:minmax(0,1fr)}
+.exercise-photo{display:block;width:100%;height:clamp(115px,17vw,190px);object-fit:cover;object-position:center;border-radius:9px;background:#101b2b}
+.exercise-visual-caption{display:flex;justify-content:space-between;gap:8px;padding:7px 3px 1px;color:#78c5ff;font-size:10px;font-weight:700}
+.exercise-photo-credit{display:block;padding:6px 3px 0;color:#91a9c2;font-size:10px}
+.exercise-photo-credit a{color:#78c5ff;text-decoration:none}
+@media(max-width:680px){.exercise-photo{height:clamp(110px,34vw,165px)}}
 .exercise-instructions{display:grid;gap:8px}
 .exercise-instructions p{margin:9px 0 0;line-height:1.5}
 .exercise-card .exercise-tip{border-top:1px solid var(--line);padding-top:9px}
@@ -637,9 +642,28 @@ const exerciseVisuals={
  press:["ЖИМ","Руки вверх ↑","Рёбра не выпячивай"],
  walk:["ХОДЬБА","Шаг за шагом →","Комфортный темп"]
 };
+const exercisePhotoSets={
+ squat:{id:"Bodyweight_Squat",alt:"Приседание с собственным весом",source:"db"},
+ push:{id:"Pushups",alt:"Отжимание от пола",source:"db"},
+ bridge:{id:"Single_Leg_Glute_Bridge",alt:"Ягодичный мост, вариант на одной ноге",source:"db"},
+ row:{id:"Bent_Over_Two-Dumbbell_Row",alt:"Тяга двух гантелей в наклоне",source:"db"},
+ lunge:{id:"Bodyweight_Walking_Lunge",alt:"Выпад с собственным весом",source:"db"},
+ hinge:{id:"Romanian_Deadlift",alt:"Румынская тяга",source:"db"},
+ plank:{id:"Plank",alt:"Планка на предплечьях",source:"db"},
+ dead:{id:"Dead_Bug",alt:"Упражнение dead bug лёжа на спине",source:"db"},
+ bird:{images:["https://domf5oio6qrcr.cloudfront.net/medialibrary/18822/cc-i4-opposite-arm-and-leg-raise-0713.jpg"],alt:"Bird-dog: противоположные рука и нога вытянуты",source:"harvard"},
+ calf:{id:"Standing_Calf_Raises",alt:"Подъёмы на носки стоя",source:"db"},
+ press:{id:"Dumbbell_Shoulder_Press",alt:"Жим гантелей сидя",source:"db"},
+ walk:{id:"Walking_Treadmill",alt:"Ходьба на беговой дорожке",source:"db"}
+};
 function exerciseVisual(key){
- const v=exerciseVisuals[key]||["ТЕХНИКА","Двигайся плавно","Сохраняй контроль"];
- return '<div class="exercise-visual" role="img" aria-label="Схема движения: '+v[0]+'"><svg viewBox="0 0 320 132" aria-hidden="true"><defs><linearGradient id="evg-'+key+'" x1="0" x2="1"><stop stop-color="#65b3ff" stop-opacity=".16"/><stop offset="1" stop-color="#65b3ff" stop-opacity=".02"/></linearGradient></defs><rect x="1" y="1" width="318" height="130" rx="13" fill="url(#evg-'+key+')" stroke="#354235"/><path d="M22 104H298" stroke="#64745f" stroke-width="2" stroke-linecap="round"/><circle cx="87" cy="37" r="10" fill="none" stroke="#65b3ff" stroke-width="4"/><path d="M87 49L87 79M87 57L65 72M87 57L109 72M87 79L69 103M87 79L105 103" fill="none" stroke="#65b3ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M151 68H197M187 58L197 68L187 78" fill="none" stroke="#65b3ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="245" cy="37" r="10" fill="none" stroke="#65b3ff" stroke-width="4"/><path d="M245 49L245 79M245 57L223 72M245 57L267 72M245 79L227 103M245 79L263 103" fill="none" stroke="#65b3ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><text x="87" y="120" text-anchor="middle" fill="#aab4ac" font-size="9">СТАРТ</text><text x="245" y="120" text-anchor="middle" fill="#aab4ac" font-size="9">ДВИЖЕНИЕ</text></svg><div class="exercise-visual-caption"><span>'+v[1]+'</span><span>'+v[2]+'</span></div></div>';
+ const item=exercisePhotoSets[key];
+ if(!item)return "";
+ const base="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
+ const urls=item.images||[base+item.id+"/0.jpg",base+item.id+"/1.jpg"];
+ const images=urls.map((url,i)=>'<img class="exercise-photo" src="'+url+'" alt="'+item.alt.replace(/"/g,"&quot;")+'" loading="lazy" decoding="async">').join("");
+ const credit=item.source==="harvard"?'Фото: <a href="https://www.health.harvard.edu/exercise-and-fitness/bird-dog-exercise-for-your-core-how-to-do-it-safely" target="_blank" rel="noopener noreferrer">Harvard Health</a>':'Фото-примеры: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer">Free Exercise DB</a>';
+ return '<div class="exercise-visual" aria-label="Фотографии выполнения упражнения: '+item.alt.replace(/"/g,"&quot;")+'"><div class="exercise-photo-grid'+(urls.length===1?' single':'')+'">'+images+'</div><div class="exercise-visual-caption"><span>ПРИМЕР ТЕХНИКИ</span><span>ФОТО</span></div><small class="exercise-photo-credit">'+credit+'</small></div>';
 }
 const exerciseMuscles={
  squat:"legs",bridge:"legs",lunge:"legs",hinge:"legs",calf:"legs",
