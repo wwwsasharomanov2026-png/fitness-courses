@@ -774,7 +774,7 @@ function renderAdminProgramQualityReport(){
   const mappedDays=days.map(day=>{
    const exercises=day.exercises.map(ex=>{
     const key=resolveAdminExerciseKey(ex.name),muscle=key?exerciseMuscles[key]:null;
-    const setMatch=String(ex.target||"").match(/(?:^|\s)(\\d{1,2})(?:\s*[–-]\s*\\d{1,2})?\s*(?:подход(?:а|ов)?|сет(?:а|ов)?|[×x])/i);
+    const setMatch=String(ex.target||"").match(/(?:^|\s)(\d{1,2})(?:\s*[–-]\s*\d{1,2})?\s*(?:подход(?:а|ов)?|сет(?:а|ов)?|[×x])/i);
     const sets=setMatch?Number(setMatch[1]):0;
     if(!key){unmatched++;issues.push({type:"warning",text:"Неделя "+(weekIndex+1)+": не удалось распознать упражнение «"+ex.name+"». Проверь название и группу мышц вручную."});}
     if(!String(ex.target||"").trim()){unprescribed++;issues.push({type:"warning",text:"Неделя "+(weekIndex+1)+": для «"+ex.name+"» не указаны подходы и повторения или формат нагрузки."});}
