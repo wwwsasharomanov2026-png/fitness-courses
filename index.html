@@ -691,7 +691,7 @@ function showAuthState(session){
 }
 formSupabase.auth.getSession().then(async({data,error})=>{if(error)authStatus.textContent="Не удалось проверить вход: "+error.message;else{showAuthState(data.session);if(data.session)await resumePendingProgramAfterAuth()}});
 formSupabase.auth.onAuthStateChange((event,session)=>{
- if(event==="PASSWORD_RECOVERY"){recoveryMode=true;showAuthState(session);document.getElementById("authPassword").value="";document.getElementById("authPassword").focus();authStatus.textContent="Письмо подтверждено. Придумай новый пароль не короче 6 символов.";}
+ if(event==="PASSWORD_RECOVERY"){recoveryMode=true;showAuthState(session);document.getElementById("authEmail").value=session?.user?.email||document.getElementById("authEmail").value;document.getElementById("authEmail").readOnly=true;document.getElementById("authPassword").autocomplete="new-password";document.getElementById("authPassword").value="";document.getElementById("authPassword").focus();authStatus.textContent="Письмо подтверждено. Придумай новый пароль не короче 6 символов.";}
  else showAuthState(session);
 });
 forgotPasswordBtn.addEventListener("click",async()=>{
@@ -712,7 +712,7 @@ authForm.addEventListener("submit",async e=>{
   const {error}=await formSupabase.auth.updateUser({password});
   saveNewPasswordBtn.disabled=false;saveNewPasswordBtn.textContent="Сохранить новый пароль";
   if(error){authStatus.textContent="Не удалось обновить пароль: "+error.message;return}
-  recoveryMode=false;document.getElementById("authPassword").value="";
+  recoveryMode=false;document.getElementById("authPassword").value="";document.getElementById("authEmail").readOnly=false;document.getElementById("authPassword").autocomplete="current-password";
   showAuthState((await formSupabase.auth.getSession()).data.session);
   authStatus.textContent="Пароль успешно изменён. Теперь можно пользоваться аккаунтом с новым паролем.";
   return;
