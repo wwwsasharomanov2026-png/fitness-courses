@@ -589,7 +589,7 @@ footer{border-color:#1e3554}
 <div class="nutrition-block"><div class="nutrition-heading"><div><div class="eyebrow">Под разные задачи</div><h3>Как питаться под свою цель</h3></div><p>Выбери цель — покажем главные ориентиры без сложных схем.</p></div><div class="nutrition-goals" id="nutritionGoals"><button type="button" class="nutrition-goal active" data-goal="loss">Снижение жира</button><button type="button" class="nutrition-goal" data-goal="muscle">Набор мышц</button><button type="button" class="nutrition-goal" data-goal="maintain">Поддержание формы</button></div><div class="nutrition-goal-panel" id="nutritionGoalPanel" aria-live="polite"><div><strong>Умеренный дефицит, а не голод</strong><p>Начни примерно с 200–300 ккал ниже поддержания. Сохраняй силовые тренировки и достаточное количество белка.</p></div><ul><li>Белок: ориентир 1,6–2,2 г на кг массы тела в сутки.</li><li>Овощи или фрукты каждый день, гарнир не нужно убирать.</li><li>Если средний вес не меняется 2–3 недели, оцени порции и активность, затем корректируй постепенно.</li></ul></div></div>
 <div class="nutrition-block"><div class="nutrition-heading"><div><div class="eyebrow">База продуктов</div><h3>Что покупать и из чего собирать рацион</h3></div><p>Пищевая ценность примерная на 100 г съедобной части. Смотри состояние продукта: сухой, сырой или приготовленный.</p></div><div class="food-tools"><input id="foodSearch" type="search" placeholder="Найти продукт: яйца, гречка, курица..." aria-label="Поиск продуктов"><span class="note" id="foodCount">Продукты базы</span></div><div class="food-filters" id="foodFilters" aria-label="Категории продуктов"><button type="button" class="food-filter active" data-food-category="all">Все</button><button type="button" class="food-filter" data-food-category="protein">Белковые</button><button type="button" class="food-filter" data-food-category="dairy">Молочные</button><button type="button" class="food-filter" data-food-category="grains">Крупы и хлеб</button><button type="button" class="food-filter" data-food-category="vegetables">Овощи и фрукты</button><button type="button" class="food-filter" data-food-category="fats">Жиры</button></div><div class="food-grid" id="foodGrid"></div><p class="note">Цифры округлены и могут отличаться в зависимости от сорта, бренда, жирности и приготовления. Крупы указаны в сухом виде, бобовые — в готовом. Для точного подсчёта сверяй упаковку.</p></div>
 <div class="nutrition-block"><div class="nutrition-heading"><div><div class="eyebrow">Простая сборка</div><h3>Примеры приёмов пищи</h3></div><p>Не меню на каждый день, а простые сочетания из обычных продуктов.</p></div><div class="meal-grid"><article class="meal-card"><span>ЗАВТРАК</span><h4>Овсянка + яйца</h4><p>Овсяные хлопья, 2 яйца, банан или яблоко. При необходимости добавь творог или йогурт.</p></article><article class="meal-card"><span>ОБЕД</span><h4>Курица + гречка</h4><p>Курица или индейка, гречка, салат из капусты и моркови, немного растительного масла.</p></article><article class="meal-card"><span>УЖИН</span><h4>Рыба + картофель</h4><p>Недорогая рыба, запечённый картофель и сезонные или замороженные овощи.</p></article><article class="meal-card"><span>ПЕРЕКУС</span><h4>Творог или кефир</h4><p>Творог с фруктом либо кефир и бутерброд с яйцом. Подбирай порцию под общий рацион.</p></article></div><p class="note">Время ужина и перекусов само по себе не определяет набор или снижение веса. Важнее общий рацион и то, что удобно соблюдать.</p></div>
-<div class="nutrition-block" id="mealBuilder"><div class="nutrition-heading"><div><div class="eyebrow">Собери свой день</div><h3>Конструктор рациона</h3></div><p>Добавляй продукты и граммовку — калории и БЖУ посчитаются автоматически. Рацион сохраняется на этом устройстве.</p></div><div class="builder-history-controls"><button type="button" class="food-filter" id="builderPreviousDay" aria-label="Предыдущий день">←</button><label>Рацион за дату<input id="builderHistoryDate" type="date"></label><button type="button" class="food-filter" id="builderNextDay" aria-label="Следующий день">→</button><button type="button" class="food-filter" id="builderToday">Сегодня</button></div><div class="meal-builder-controls"><label>Приём пищи<select id="builderMeal"><option value="Завтрак">Завтрак</option><option value="Обед">Обед</option><option value="Ужин">Ужин</option><option value="Перекус">Перекус</option></select></label><label>Продукт<select id="builderFood"></select></label><label>Количество, г<input id="builderGrams" type="number" min="1" max="2000" step="1" value="100" inputmode="numeric"></label><button class="btn" type="button" id="builderAdd">Добавить продукт</button></div><div class="meal-builder-summary"><div><span>Калории</span><strong id="builderCalories">0</strong><small>ккал</small></div><div><span>Белки</span><strong id="builderProtein">0 г</strong></div><div><span>Жиры</span><strong id="builderFat">0 г</strong></div><div><span>Углеводы</span><strong id="builderCarbs">0 г</strong></div></div><div class="meal-goal-progress" id="mealGoalProgress" aria-live="polite"><div class="meal-goal-empty">Рассчитай дневной ориентир в калькуляторе выше — здесь появится сравнение с твоим рационом.</div></div><section class="nutrition-weekly" id="nutritionWeekly" aria-live="polite"><div class="nutrition-weekly-head"><div><span class="eyebrow">ДИНАМИКА</span><h4>7 дней до выбранной даты</h4></div><div class="weekly-report-actions"><span id="weeklyLoggedCount" class="note">Пока нет записей</span><button type="button" class="food-filter" id="downloadNutritionReport">Скачать PDF</button></div></div><div class="weekly-average-grid"><div><span>Средние калории</span><strong id="weeklyAvgCalories">—</strong><small>ккал / день с записями</small></div><div><span>Белки</span><strong id="weeklyAvgProtein">—</strong><small>г / день</small></div><div><span>Жиры</span><strong id="weeklyAvgFat">—</strong><small>г / день</small></div><div><span>Углеводы</span><strong id="weeklyAvgCarbs">—</strong><small>г / день</small></div></div><div class="weekly-chart" id="weeklyChart" aria-label="Калорийность по дням за неделю"></div><div class="weekly-goal-comparison" id="weeklyGoalComparison" aria-live="polite"><p class="note">Рассчитай дневной ориентир, чтобы сравнить его со средними значениями недели.</p></div><p class="note">Нажми на любой день графика, чтобы открыть его рацион. Средние значения считаются только по дням, в которые добавлены продукты.</p></section><section id="nutritionPrintReport" class="nutrition-print-report" aria-label="Отчёт по питанию"></section><div id="builderMeals" class="builder-meals" aria-live="polite"><p class="food-empty">Пока ничего не добавлено. Выбери продукт и добавь его в рацион.</p></div><div class="builder-actions"><button type="button" class="food-filter" id="builderClear">Очистить рацион</button><span class="note" id="builderSaveStatus">Рацион хранится только в этом браузере.</span></div></div><div class="nutrition-block"><div class="nutrition-heading"><div><div class="eyebrow">Добавки без маркетинга</div><h3>Спортивное питание: только по делу</h3></div><p>Добавки не заменяют питание и тренировки. Покупай только то, для чего есть понятная задача.</p></div><div class="supplement-grid"><article class="supplement-card supplement-primary"><div class="supplement-label">ПЕРВЫЙ ВЫБОР</div><h4>Креатин моногидрат</h4><p>Одна из наиболее изученных добавок для роста силы и работоспособности в коротких интенсивных усилиях. Может помочь улучшить тренировочный объём и адаптацию к силовым нагрузкам.</p><ul><li>Обычная схема для здоровых взрослых: 3–5 г ежедневно.</li><li>Принимай регулярно; время приёма не принципиально. Загрузка не обязательна.</li><li>Выбирай обычный creatine monohydrate без дорогих смесей.</li><li>Вес может немного вырасти из-за увеличения воды в мышцах — это не набор жира.</li></ul><p class="note">При заболеваниях почек, беременности, приёме лекарств или сомнениях сначала обсуди добавку с врачом.</p></article><article class="supplement-card"><div class="supplement-label">ПО НЕОБХОДИМОСТИ</div><h4>Сывороточный протеин</h4><p>Это обычный пищевой белок в удобной форме, а не обязательная добавка для роста мышц.</p><ul><li>Используй, только если не получается добрать белок обычной едой.</li><li>Порция часто даёт около 20–25 г белка — смотри этикетку.</li><li>Можно заменить творогом, яйцами, рыбой, мясом или бобовыми.</li></ul></article></div><div class="supplement-avoid"><strong>На чём не нужно тратить деньги без конкретной причины</strong><p>BCAA при достаточном белке, «тестостероновые бустеры», жиросжигатели, детокс-комплексы и дорогие предтренировочные смеси не являются обязательной базой. Витамины и минералы — по рациону, анализам или рекомендации врача, а не наугад.</p></div><p class="note">Информация для взрослых и общего ознакомления, не индивидуальное назначение. Выбирай добавки с независимой проверкой состава, если она доступна.</p><p class="source-note">Основа по добавкам: <a href="https://ods.od.nih.gov/factsheets/ExerciseandAthleticPerformance-HealthProfessional/" target="_blank" rel="noopener">NIH Office of Dietary Supplements — Exercise & Athletic Performance</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5469049/" target="_blank" rel="noopener">ISSN Position Stand — Creatine</a>.</p></div>
+<div class="nutrition-block" id="mealBuilder"><div class="nutrition-heading"><div><div class="eyebrow">Собери свой день</div><h3>Конструктор рациона</h3></div><p>Добавляй продукты и граммовку — калории и БЖУ посчитаются автоматически. Рацион сохраняется автоматически. После входа в аккаунт он будет доступен и на других устройствах.</p></div><div class="builder-history-controls"><button type="button" class="food-filter" id="builderPreviousDay" aria-label="Предыдущий день">←</button><label>Рацион за дату<input id="builderHistoryDate" type="date"></label><button type="button" class="food-filter" id="builderNextDay" aria-label="Следующий день">→</button><button type="button" class="food-filter" id="builderToday">Сегодня</button></div><div class="meal-builder-controls"><label>Приём пищи<select id="builderMeal"><option value="Завтрак">Завтрак</option><option value="Обед">Обед</option><option value="Ужин">Ужин</option><option value="Перекус">Перекус</option></select></label><label>Продукт<select id="builderFood"></select></label><label>Количество, г<input id="builderGrams" type="number" min="1" max="2000" step="1" value="100" inputmode="numeric"></label><button class="btn" type="button" id="builderAdd">Добавить продукт</button></div><div class="meal-builder-summary"><div><span>Калории</span><strong id="builderCalories">0</strong><small>ккал</small></div><div><span>Белки</span><strong id="builderProtein">0 г</strong></div><div><span>Жиры</span><strong id="builderFat">0 г</strong></div><div><span>Углеводы</span><strong id="builderCarbs">0 г</strong></div></div><div class="meal-goal-progress" id="mealGoalProgress" aria-live="polite"><div class="meal-goal-empty">Рассчитай дневной ориентир в калькуляторе выше — здесь появится сравнение с твоим рационом.</div></div><section class="nutrition-weekly" id="nutritionWeekly" aria-live="polite"><div class="nutrition-weekly-head"><div><span class="eyebrow">ДИНАМИКА</span><h4>7 дней до выбранной даты</h4></div><div class="weekly-report-actions"><span id="weeklyLoggedCount" class="note">Пока нет записей</span><button type="button" class="food-filter" id="downloadNutritionReport">Скачать PDF</button></div></div><div class="weekly-average-grid"><div><span>Средние калории</span><strong id="weeklyAvgCalories">—</strong><small>ккал / день с записями</small></div><div><span>Белки</span><strong id="weeklyAvgProtein">—</strong><small>г / день</small></div><div><span>Жиры</span><strong id="weeklyAvgFat">—</strong><small>г / день</small></div><div><span>Углеводы</span><strong id="weeklyAvgCarbs">—</strong><small>г / день</small></div></div><div class="weekly-chart" id="weeklyChart" aria-label="Калорийность по дням за неделю"></div><div class="weekly-goal-comparison" id="weeklyGoalComparison" aria-live="polite"><p class="note">Рассчитай дневной ориентир, чтобы сравнить его со средними значениями недели.</p></div><p class="note">Нажми на любой день графика, чтобы открыть его рацион. Средние значения считаются только по дням, в которые добавлены продукты.</p></section><section id="nutritionPrintReport" class="nutrition-print-report" aria-label="Отчёт по питанию"></section><div id="builderMeals" class="builder-meals" aria-live="polite"><p class="food-empty">Пока ничего не добавлено. Выбери продукт и добавь его в рацион.</p></div><div class="builder-actions"><button type="button" class="food-filter" id="builderClear">Очистить рацион</button><span class="note" id="builderSaveStatus">Рацион хранится на этом устройстве. После входа синхронизируется с аккаунтом.</span></div></div><div class="nutrition-block"><div class="nutrition-heading"><div><div class="eyebrow">Добавки без маркетинга</div><h3>Спортивное питание: только по делу</h3></div><p>Добавки не заменяют питание и тренировки. Покупай только то, для чего есть понятная задача.</p></div><div class="supplement-grid"><article class="supplement-card supplement-primary"><div class="supplement-label">ПЕРВЫЙ ВЫБОР</div><h4>Креатин моногидрат</h4><p>Одна из наиболее изученных добавок для роста силы и работоспособности в коротких интенсивных усилиях. Может помочь улучшить тренировочный объём и адаптацию к силовым нагрузкам.</p><ul><li>Обычная схема для здоровых взрослых: 3–5 г ежедневно.</li><li>Принимай регулярно; время приёма не принципиально. Загрузка не обязательна.</li><li>Выбирай обычный creatine monohydrate без дорогих смесей.</li><li>Вес может немного вырасти из-за увеличения воды в мышцах — это не набор жира.</li></ul><p class="note">При заболеваниях почек, беременности, приёме лекарств или сомнениях сначала обсуди добавку с врачом.</p></article><article class="supplement-card"><div class="supplement-label">ПО НЕОБХОДИМОСТИ</div><h4>Сывороточный протеин</h4><p>Это обычный пищевой белок в удобной форме, а не обязательная добавка для роста мышц.</p><ul><li>Используй, только если не получается добрать белок обычной едой.</li><li>Порция часто даёт около 20–25 г белка — смотри этикетку.</li><li>Можно заменить творогом, яйцами, рыбой, мясом или бобовыми.</li></ul></article></div><div class="supplement-avoid"><strong>На чём не нужно тратить деньги без конкретной причины</strong><p>BCAA при достаточном белке, «тестостероновые бустеры», жиросжигатели, детокс-комплексы и дорогие предтренировочные смеси не являются обязательной базой. Витамины и минералы — по рациону, анализам или рекомендации врача, а не наугад.</p></div><p class="note">Информация для взрослых и общего ознакомления, не индивидуальное назначение. Выбирай добавки с независимой проверкой состава, если она доступна.</p><p class="source-note">Основа по добавкам: <a href="https://ods.od.nih.gov/factsheets/ExerciseandAthleticPerformance-HealthProfessional/" target="_blank" rel="noopener">NIH Office of Dietary Supplements — Exercise & Athletic Performance</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5469049/" target="_blank" rel="noopener">ISSN Position Stand — Creatine</a>.</p></div>
 </div></section>
 <section id="approach"><div class="wrap"><div class="about"><div class="aboutbox"><div class="eyebrow">О тренере</div><h3>Саша Романов — тренер и наставник.</h3><p class="muted">У меня 7 лет практического опыта и работы с людьми. Я за понятный и реалистичный подход: разобраться в твоей цели, подобрать подходящую нагрузку и двигаться вперёд без гонки за быстрыми обещаниями.</p><p class="muted">Не бывает одной программы, которая одинаково подходит всем. Поэтому важно учитывать твой уровень, график, оборудование и самочувствие.</p><a class="btn" href="https://t.me/sanya_up" target="_blank" rel="noopener">Написать в Telegram</a></div><div><div class="eyebrow">Почему такой подход</div><h2>Тренировки должны вписываться в твою жизнь.</h2><div class="steps"><div class="step"><b>01</b><div><strong>Не шаблон для всех</strong><span>Учитываем твой опыт, цель и реальные возможности.</span></div></div><div class="step"><b>02</b><div><strong>Понятный план</strong><span>Ты понимаешь, что делать на каждой тренировке и зачем.</span></div></div><div class="step"><b>03</b><div><strong>Разумная нагрузка</strong><span>Постепенно развиваемся, уделяя внимание технике и восстановлению.</span></div></div><div class="step"><b>04</b><div><strong>Удобный формат</strong><span>Программы можно выполнять дома или в зале, а персональные занятия проходят по видеосвязи.</span></div></div></div></div></div><div class="trainer-photo"><img src="./IMG_0020.jpeg" alt="Портрет Саши Романова" loading="lazy"><div class="trainer-caption"><span class="eyebrow">SASHA ROMANOV × FORM</span><strong>Саша Романов</strong><p>7 лет практического опыта и работы с людьми</p></div></div></div></section>
 <section id="my-path"><div class="wrap"><div class="about"><div class="aboutbox"><div class="eyebrow">Мой путь</div><h2>Почему для меня важен не просто результат, а сам процесс.</h2><p class="muted">За 7 лет практики я понял одну простую вещь: человеку мало получить список упражнений. Важно понимать, что он делает, зачем ему это и как встроить тренировки в обычную жизнь.</p><p class="muted">Поэтому в работе я делаю акцент на понятном плане, разумной нагрузке и постепенном движении вперёд. Без универсальных обещаний и гонки за быстрыми изменениями — с вниманием к цели, уровню и возможностям конкретного человека.</p><p class="muted">Моя задача — помочь тебе выстроить систему, которой можно придерживаться, и поддержать на пути к своей цели.</p><a class="btn" href="#contact" data-service="Персональная консультация">Начать с разговора</a></div><div><div class="eyebrow">SASHA ROMANOV × FORM</div><h2>Стабильность важнее идеального старта.</h2><div class="steps"><div class="step"><b>01</b><div><strong>Начать с реальности</strong><span>Учитываем твой текущий уровень, график и условия.</span></div></div><div class="step"><b>02</b><div><strong>Двигаться постепенно</strong><span>Не гнаться за максимумом, а выстраивать нагрузку последовательно.</span></div></div><div class="step"><b>03</b><div><strong>Замечать изменения</strong><span>Смотреть не только на цифры, но и на самочувствие, привычки и регулярность.</span></div></div></div></div></div></div><figure class="path-photo"><img src="./IMG_0042.png" alt="Саша в спортивной форме в зале" loading="lazy"><figcaption>Форма — это результат регулярной работы, а не быстрых обещаний.</figcaption></figure></div></section>
@@ -678,6 +678,7 @@ function showAuthState(session){
  const user=session&&session.user;
  setWorkoutDiaryUser(user);
  setWorkoutProgressUser(user).catch(error=>{setProgressSyncStatus("Ошибка синхронизации");console.warn("Workout progress sync:",error)});
+ if(typeof setNutritionUser==="function")setNutritionUser(user).catch(error=>{const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Ошибка синхронизации питания. Локальные данные сохранены.";console.warn("Nutrition sync:",error)});
  checkFormAdmin(user).catch(error=>console.warn("Admin panel:",error));
  loadCustomerOrders(user).catch(error=>{document.getElementById("customerOrdersHint").textContent="Не удалось загрузить кабинет. Обнови страницу.";console.warn("Customer cabinet:",error)});
  authUser.hidden=!user;authUser.textContent=user?"Выполнен вход: "+user.email:"";
@@ -1081,7 +1082,7 @@ function calculateNutrition(){
   document.getElementById("nutritionProtein").textContent="—";
   document.getElementById("nutritionFat").textContent="—";
   document.getElementById("nutritionCarbs").textContent="—";
-  nutritionTargets=null;try{localStorage.removeItem("sashaFormNutritionProfileV1");}catch(error){}renderNutritionMealProgress();renderWeeklyNutritionSummary();
+  nutritionTargets=null;try{localStorage.removeItem("sashaFormNutritionProfileV1");}catch(error){}if(!nutritionSyncApplying)queueNutritionSync();renderNutritionMealProgress();renderWeeklyNutritionSummary();
   return;
  }
  const bmr=10*weight+6.25*height-5*age+(sex==="male"?5:-161);
@@ -1097,7 +1098,7 @@ function calculateNutrition(){
  document.getElementById("nutritionFat").textContent=fat+" г";
  document.getElementById("nutritionCarbs").textContent=carbs+" г";
  nutritionTargets={calories,protein,fat,carbs};
- try{localStorage.setItem("sashaFormNutritionProfileV1",JSON.stringify({age,height,weight,sex,activity,goal}));}catch(error){}
+ try{localStorage.setItem("sashaFormNutritionProfileV1",JSON.stringify({age,height,weight,sex,activity,goal}));}catch(error){} if(!nutritionSyncApplying)queueNutritionSync();
  renderNutritionMealProgress();
  renderWeeklyNutritionSummary();
 }
@@ -1121,6 +1122,9 @@ const builderFoodSelect=document.getElementById("builderFood");
 const builderMealNames=["Завтрак","Обед","Ужин","Перекус"];
 const builderStorageKey="sashaFormDailyMealPlanV1";
 const builderHistoryKey="sashaFormDailyMealHistoryV1";
+const nutritionOwnerKey="sashaFormNutritionOwnerV1";
+const nutritionUpdatedKey="sashaFormNutritionUpdatedAtV1";
+let nutritionSyncUserId=null,nutritionSyncTimer=null,nutritionSyncApplying=false;
 const builderTodayDate=localDateString(new Date());
 let builderActiveDate=builderTodayDate;
 let builderHistory={};
@@ -1145,7 +1149,8 @@ function saveBuilderEntries(){
  try{
   localStorage.setItem(builderHistoryKey,JSON.stringify(builderHistory));
   localStorage.setItem(builderStorageKey,JSON.stringify(builderEntries));
-  document.getElementById("builderSaveStatus").textContent="Рацион за "+builderActiveDate.split("-").reverse().join(".")+" сохранён на этом устройстве.";
+  document.getElementById("builderSaveStatus").textContent="Рацион за "+builderActiveDate.split("-").reverse().join(".")+" сохранён"+(nutritionSyncUserId?" · синхронизация с аккаунтом":" на этом устройстве");
+  if(!nutritionSyncApplying)queueNutritionSync();
  }catch(error){document.getElementById("builderSaveStatus").textContent="Не удалось сохранить автоматически — проверь свободное место в браузере.";}
 }
 function loadBuilderDate(date){
@@ -1203,6 +1208,111 @@ document.getElementById("builderAdd").addEventListener("click",()=>{const foodIn
 document.getElementById("builderMeals").addEventListener("click",event=>{const button=event.target.closest("[data-builder-remove]");if(!button)return;const index=Number(button.dataset.builderRemove);if(!Number.isInteger(index)||index<0||index>=builderEntries.length)return;builderEntries.splice(index,1);saveBuilderEntries();renderBuilder();});
 document.getElementById("builderClear").addEventListener("click",()=>{if(!builderEntries.length)return;builderEntries=[];saveBuilderEntries();renderBuilder();});
 renderBuilder();
+
+function readNutritionSnapshot(){
+ let profile=null,history={};
+ try{profile=JSON.parse(localStorage.getItem("sashaFormNutritionProfileV1")||"null");}catch(error){}
+ try{
+  const saved=JSON.parse(localStorage.getItem(builderHistoryKey)||"null");
+  if(saved&&typeof saved==="object"&&!Array.isArray(saved))Object.entries(saved).forEach(([date,rows])=>{if(/^\d{4}-\d{2}-\d{2}$/.test(date))history[date]=validBuilderRows(rows);});
+ }catch(error){}
+ return {profile,history};
+}
+function writeNutritionSnapshot(snapshot,owner){
+ const history=snapshot.history&&typeof snapshot.history==="object"&&!Array.isArray(snapshot.history)?snapshot.history:{};
+ try{
+  if(snapshot.profile)localStorage.setItem("sashaFormNutritionProfileV1",JSON.stringify(snapshot.profile));
+  else localStorage.removeItem("sashaFormNutritionProfileV1");
+  localStorage.setItem(builderHistoryKey,JSON.stringify(history));
+  localStorage.setItem(builderStorageKey,JSON.stringify(validBuilderRows(history[builderActiveDate]||[])));
+  if(owner)localStorage.setItem(nutritionOwnerKey,owner);
+  if(snapshot.updatedAt)localStorage.setItem(nutritionUpdatedKey,snapshot.updatedAt);
+ }catch(error){console.warn("Could not cache nutrition data:",error);}
+}
+function applyNutritionProfile(profile){
+ nutritionSyncApplying=true;
+ try{
+  if(profile&&Number.isFinite(profile.age)&&profile.age>=18&&profile.age<=90&&Number.isFinite(profile.height)&&profile.height>=130&&profile.height<=220&&Number.isFinite(profile.weight)&&profile.weight>=35&&profile.weight<=250&&["male","female"].includes(profile.sex)&&[1.2,1.375,1.55,1.725].includes(profile.activity)&&[0,-250,200].includes(profile.goal)){
+   document.getElementById("nutritionAge").value=profile.age;
+   document.getElementById("nutritionHeight").value=profile.height;
+   document.getElementById("nutritionWeight").value=profile.weight;
+   document.getElementById("nutritionSex").value=profile.sex;
+   document.getElementById("nutritionActivity").value=String(profile.activity);
+   document.getElementById("nutritionGoal").value=String(profile.goal);
+   calculateNutrition();
+  }else{
+   ["nutritionAge","nutritionHeight","nutritionWeight"].forEach(id=>document.getElementById(id).value="");document.getElementById("nutritionSex").value="male";document.getElementById("nutritionActivity").value="1.2";document.getElementById("nutritionGoal").value="0";
+   nutritionTargets=null;
+   document.getElementById("nutritionResultTitle").textContent="Рассчитай свою норму";
+   document.getElementById("nutritionResultText").textContent="Заполни параметры, чтобы получить примерный ориентир.";
+   ["nutritionCalories","nutritionProtein","nutritionFat","nutritionCarbs"].forEach(id=>document.getElementById(id).textContent="—");
+   renderNutritionMealProgress();renderWeeklyNutritionSummary();
+  }
+ }finally{nutritionSyncApplying=false;}
+}
+function queueNutritionSync(){
+ const owner=nutritionSyncUserId;if(!owner)return;
+ if(nutritionSyncTimer)clearTimeout(nutritionSyncTimer);
+ try{localStorage.setItem(nutritionUpdatedKey,new Date().toISOString());}catch(error){}
+ nutritionSyncTimer=setTimeout(()=>{nutritionSyncTimer=null;uploadNutritionSnapshot(owner).catch(error=>{const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Ошибка синхронизации питания. Локальная копия сохранена.";console.warn("Nutrition sync upload:",error)});},700);
+ const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Сохраняем питание в аккаунт…";
+}
+async function uploadNutritionSnapshot(owner){
+ if(!owner||owner!==nutritionSyncUserId)return;
+ const local=readNutritionSnapshot();
+ const snapshot={profile:local.profile,history:local.history,updatedAt:new Date().toISOString()};
+ const {error}=await formSupabase.from("nutrition_data").upsert({user_id:owner,nutrition_data:snapshot},{onConflict:"user_id"});
+ if(owner!==nutritionSyncUserId)return;
+ if(error){const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Не удалось синхронизировать питание. Локальная копия сохранена.";console.warn("Nutrition sync upload:",error);return;}
+ localStorage.setItem(nutritionUpdatedKey,snapshot.updatedAt);
+ const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Питание синхронизировано с аккаунтом.";
+}
+async function setNutritionUser(user){
+ const owner=user&&user.id;
+ if(!owner){
+  if(nutritionSyncTimer){clearTimeout(nutritionSyncTimer);nutritionSyncTimer=null;}
+  nutritionSyncUserId=null;
+  const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Рацион хранится на этом устройстве. Войди, чтобы синхронизировать его.";
+  return;
+ }
+ if(nutritionSyncUserId===owner)return;
+ if(nutritionSyncTimer){clearTimeout(nutritionSyncTimer);nutritionSyncTimer=null;}
+ nutritionSyncUserId=owner;
+ const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Загружаем питание из аккаунта…";
+ const localOwner=localStorage.getItem(nutritionOwnerKey);
+ const local=readNutritionSnapshot();
+ const localUpdated=Date.parse(localStorage.getItem(nutritionUpdatedKey)||"")||0;
+ const {data,error}=await formSupabase.from("nutrition_data").select("nutrition_data,updated_at").eq("user_id",owner).maybeSingle();
+ if(owner!==nutritionSyncUserId)return;
+ if(error){if(status)status.textContent="Не удалось загрузить питание. Локальные данные не изменены.";console.warn("Nutrition sync load:",error);return;}
+ let snapshot={profile:null,history:{}},shouldUpload=false;
+ if(data&&data.nutrition_data&&typeof data.nutrition_data==="object"&&!Array.isArray(data.nutrition_data)){
+  const remote=data.nutrition_data;
+  if(localOwner===owner&&localUpdated>(Date.parse(remote.updatedAt||data.updated_at||"")||0)){
+   snapshot=local;shouldUpload=true;
+  }else if(!localOwner){
+   snapshot={profile:remote.profile||local.profile||null,history:{...(remote.history||{}),...(local.history||{})}};
+   shouldUpload=true;
+  }else snapshot={profile:remote.profile||null,history:remote.history||{}};
+ }else if(!localOwner||localOwner===owner){
+  snapshot=local;shouldUpload=true;
+ }
+ snapshot.history=snapshot.history&&typeof snapshot.history==="object"&&!Array.isArray(snapshot.history)?snapshot.history:{};
+ Object.keys(snapshot.history).forEach(date=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(date))delete snapshot.history[date];else snapshot.history[date]=validBuilderRows(snapshot.history[date]);});
+ builderHistory=snapshot.history;
+ builderActiveDate=builderTodayDate;
+ if(!Object.prototype.hasOwnProperty.call(builderHistory,builderActiveDate))builderHistory[builderActiveDate]=[];
+ builderEntries=validBuilderRows(builderHistory[builderActiveDate]);
+ document.getElementById("builderHistoryDate").value=builderActiveDate;
+ renderBuilder();
+ applyNutritionProfile(snapshot.profile);
+ snapshot.updatedAt=new Date().toISOString();
+ writeNutritionSnapshot(snapshot,owner);
+ if(shouldUpload)await uploadNutritionSnapshot(owner);
+ else if(status)status.textContent="Питание синхронизировано с аккаунтом.";
+}
+formSupabase.auth.getSession().then(({data,error})=>{if(!error)setNutritionUser(data.session&&data.session.user||null);});
+
 try{const savedNutrition=JSON.parse(localStorage.getItem("sashaFormNutritionProfileV1")||"null");if(savedNutrition&&Number.isFinite(savedNutrition.age)&&savedNutrition.age>=18&&savedNutrition.age<=90&&Number.isFinite(savedNutrition.height)&&savedNutrition.height>=130&&savedNutrition.height<=220&&Number.isFinite(savedNutrition.weight)&&savedNutrition.weight>=35&&savedNutrition.weight<=250&&["male","female"].includes(savedNutrition.sex)&&[1.2,1.375,1.55,1.725].includes(savedNutrition.activity)&&[0,-250,200].includes(savedNutrition.goal)){document.getElementById("nutritionAge").value=savedNutrition.age;document.getElementById("nutritionHeight").value=savedNutrition.height;document.getElementById("nutritionWeight").value=savedNutrition.weight;document.getElementById("nutritionSex").value=savedNutrition.sex;document.getElementById("nutritionActivity").value=String(savedNutrition.activity);document.getElementById("nutritionGoal").value=String(savedNutrition.goal);calculateNutrition();}}catch(error){}
 Object.assign(exerciseGuides,{
 gobletSquat:["Гоблет-присед","Держи одну гантель вертикально у груди. Отводи таз назад и сгибай колени, сохраняя всю стопу на полу. Поднимайся без рывка, не округляй спину.","2–3 подхода × 8–12 повторений · отдых 90–120 секунд"],
