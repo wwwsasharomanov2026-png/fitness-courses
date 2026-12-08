@@ -734,11 +734,20 @@ document.getElementById("signUpBtn").addEventListener("click",async()=>{
  if(data.session){showAuthState(data.session);await resumePendingProgramAfterAuth()}
 });
 signOutBtn.addEventListener("click",async()=>{const {error}=await formSupabase.auth.signOut();authStatus.textContent=error?"Не удалось выйти: "+error.message:"Вы вышли из аккаунта.";if(!error)showAuthState(null)});
+let adminCheckVersion=0;
 async function checkFormAdmin(user){
  const panel=document.getElementById("adminPanel");
+ const version=++adminCheckVersion;
  panel.hidden=true;
  if(!user)return false;
  const {data,error}=await formSupabase.rpc("is_form_admin");
+ // Ignore a delayed result if the account changed while the request was in flight.
+ if(version!==adminCheckVersion)return false;
+ const {data:currentData,error:currentError}=await formSupabase.auth.getUser();
+ if(currentError||!currentData.user||currentData.user.id!==user.id){
+  panel.hidden=true;
+  return false;
+ }
  if(error){console.warn("Admin check:",error);return false}
  if(data===true){panel.hidden=false;loadAdminOrders();loadAdminProgramList();return true}
  return false;
