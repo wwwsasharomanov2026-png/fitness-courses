@@ -808,7 +808,7 @@ async function showProgram(id,ownedOrderId=null){
  const p=data.find(x=>x.id===id);if(!p)return;
  const {data:userResult,error:userError}=await formSupabase.auth.getUser();
  if(userError||!userResult.user){
-  document.getElementById("modalContent").innerHTML='<h2>Войди в личный кабинет</h2><p>Полная программа доступна после входа в аккаунт. Если оплата уже подтверждена, войди под тем же адресом почты.</p><button class="btn" type="button" id="goToAccount">Перейти ко входу</button>';
+  document.getElementById("modalContent").innerHTML='<div class="eyebrow">'+escapeAdminText(p.tag||"Программа на 4 недели")+'</div><h2 id="modalTitle">'+escapeAdminText(p.name)+'</h2><p>'+escapeAdminText(p.desc)+'</p><div class="week"><h4>Что входит в программу</h4><ul>'+(p.bullets||[]).map(x=>'<li>'+escapeAdminText(x)+'</li>').join("")+'</ul><p class="price">'+escapeAdminText(p.price)+' '+escapeAdminText(p.currency)+'</p><p class="note">План рассчитан на 4 недели. Полное содержание тренировок откроется после оформления заказа и подтверждения оплаты.</p></div><div class="actions"><button class="btn" type="button" id="goToAccount">Войти или создать аккаунт</button><a class="btn alt" href="https://t.me/sanya_up" target="_blank" rel="noopener">Задать вопрос</a></div><p class="note">Аккаунт нужен для оформления заказа и хранения доступа к купленной программе. Оплата производится вручную после согласования.</p>';
   document.getElementById("modal").classList.add("open");
   document.getElementById("goToAccount").addEventListener("click",()=>{closeModal();location.hash="account"});
   return;
