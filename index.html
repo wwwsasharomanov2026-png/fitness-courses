@@ -753,7 +753,8 @@ const adminQualityMuscleLabels={legs:"Ноги и ягодицы",chest:"Гру�
 function resolveAdminExerciseKey(name){
  const normalized=String(name||"").toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/\\s+/g," ").trim();
  if(!normalized)return null;
- const alias=Object.entries(exerciseGuideAliases||{}).find(([label])=>normalized===label||normalized.includes(label));
+ const knownAliases={"приседания":"squat","присед":"squat","отжимания":"push","ягодичный мост":"bridge","выпады":"lunge","планка":"plank","становая тяга":"hinge","румынская тяга":"hinge","подтягивания":"pullup","жим лежа":"bench","жим лежа со штангой":"bench","махи в стороны":"lateralRaise","разведение гантелей в стороны":"lateralRaise","скручивания":"cableCrunch","ходьба":"walk","бег":"treadmillRun","велотренажер":"bike"};
+ const alias=Object.entries({...exerciseGuideAliases,...knownAliases}).find(([label])=>normalized===label||normalized.includes(label));
  if(alias)return alias[1];
  return Object.keys(exerciseGuides).find(key=>{
   const title=String(exerciseGuides[key]?.[0]||"").toLocaleLowerCase("ru").replace(/ё/g,"е");
@@ -919,7 +920,7 @@ document.getElementById("adminProgramEditorFields").addEventListener("input",eve
   const index=[...document.querySelectorAll("#adminProgramWeeks .admin-week-editor")].indexOf(event.target.closest(".admin-week-editor"));
   if(index>=0){adminWorkoutEditorState.set(index,parseAdminWorkoutText(event.target.value));renderAdminWorkoutDayEditor(index)}
  }
- markAdminProgramDirty();renderAdminProgramPreview();
+ markAdminProgramDirty();renderAdminProgramPreview();renderAdminProgramQualityReport();
 });
 document.getElementById("adminProgramWeeks").addEventListener("input",handleAdminWorkoutEditorInput);
 document.getElementById("adminProgramWeeks").addEventListener("change",handleAdminWorkoutEditorInput);
