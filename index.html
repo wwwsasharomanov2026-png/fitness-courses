@@ -937,7 +937,7 @@ async function showProgram(id,ownedOrderId=null){
    const normalized=name.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/g," ").trim();
    const guideKey=exerciseKeys.find(key=>{
     const title=exerciseGuides[key][0].toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/g," ").trim();
-    return normalized===title||normalized.includes(title)||title.includes(normalized);
+    return normalized===title||normalized.startsWith(title+" ");
    });
    const guide=guideKey?exerciseGuides[guideKey]:null;
    const technique=guide?'<details class="session-exercise-guide"><summary>Техника'+(exercisePhotoSets[guideKey]?' и фото':'')+'</summary>'+exerciseVisual(guideKey)+'<p>'+escapeAdminText(guide[1])+'</p>'+(guide[2]?'<p><strong>'+escapeAdminText(guide[2])+'</strong></p>':'')+'</details>':'';
