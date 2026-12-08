@@ -1180,7 +1180,7 @@ if ("serviceWorker" in navigator) {
   const ids=groups[name]?groups[name]:groups.home;
   allIds.forEach(id=>{const el=byId(id);if(!el)return;el.classList.toggle("screen-hidden",!ids.includes(id));});
   document.querySelectorAll("[data-view]").forEach(a=>a.classList.toggle("active",a.dataset.view===name));
-  if(updateHash){const target=ids[0];history.replaceState(null,"",target==="hero"?"#top":"#"+target);}
+  if(updateHash){const target=ids[0],nextHash=target==="hero"?"#top":"#"+target;if(location.hash!==nextHash)history.pushState({screen:name},"",nextHash);}
   window.scrollTo({top:0,behavior:"smooth"});
   const nav=document.getElementById("siteNav");if(nav)nav.classList.remove("open");
   const toggle=document.getElementById("menuToggle");if(toggle)toggle.setAttribute("aria-expanded","false");
@@ -1192,6 +1192,7 @@ if ("serviceWorker" in navigator) {
   const screen=screenForHash(id);
   if(groups[screen]){e.preventDefault();showScreen(screen,true);setTimeout(()=>{const target=byId(id);if(target&&id!=="hero")target.scrollIntoView({behavior:"smooth",block:"start"});},80);}
  });
+ window.addEventListener("popstate",()=>showScreen(screenForHash(location.hash),false));
  const initial=screenForHash(location.hash);showScreen(initial,false);
 })();
 </script>
