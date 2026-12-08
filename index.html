@@ -753,6 +753,7 @@ try{
  }
 }catch(error){builderHistory={};}
 if(!Object.keys(builderHistory).length)builderHistory[builderTodayDate]=[];
+builderEntries=validBuilderRows(builderHistory[builderTodayDate]||[]);
 function saveBuilderEntries(){
  builderHistory[builderActiveDate]=builderEntries.slice(0,100);
  const dates=Object.keys(builderHistory).sort();
