@@ -1214,7 +1214,7 @@ function readNutritionSnapshot(){
  try{profile=JSON.parse(localStorage.getItem("sashaFormNutritionProfileV1")||"null");}catch(error){}
  try{
   const saved=JSON.parse(localStorage.getItem(builderHistoryKey)||"null");
-  if(saved&&typeof saved==="object"&&!Array.isArray(saved))Object.entries(saved).forEach(([date,rows])=>{if(/^\\d{4}-\\d{2}-\\d{2}$/.test(date))history[date]=validBuilderRows(rows);});
+  if(saved&&typeof saved==="object"&&!Array.isArray(saved))Object.entries(saved).forEach(([date,rows])=>{if(/^\d{4}-\\d{2}-\\d{2}$/.test(date))history[date]=validBuilderRows(rows);});
  }catch(error){}
  return {profile,history};
 }
@@ -1298,7 +1298,7 @@ async function setNutritionUser(user){
   snapshot=local;shouldUpload=true;
  }
  snapshot.history=snapshot.history&&typeof snapshot.history==="object"&&!Array.isArray(snapshot.history)?snapshot.history:{};
- Object.keys(snapshot.history).forEach(date=>{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))delete snapshot.history[date];else snapshot.history[date]=validBuilderRows(snapshot.history[date]);});
+ Object.keys(snapshot.history).forEach(date=>{if(!/^\d{4}-\\d{2}-\\d{2}$/.test(date))delete snapshot.history[date];else snapshot.history[date]=validBuilderRows(snapshot.history[date]);});
  builderHistory=snapshot.history;
  builderActiveDate=builderTodayDate;
  if(!Object.prototype.hasOwnProperty.call(builderHistory,builderActiveDate))builderHistory[builderActiveDate]=[];
