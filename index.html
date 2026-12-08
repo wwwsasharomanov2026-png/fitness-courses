@@ -1241,7 +1241,7 @@ function applyNutritionProfile(profile){
    document.getElementById("nutritionGoal").value=String(profile.goal);
    calculateNutrition();
   }else{
-   ["nutritionAge","nutritionHeight","nutritionWeight"].forEach(id=>document.getElementById(id).value="");
+   ["nutritionAge","nutritionHeight","nutritionWeight"].forEach(id=>document.getElementById(id).value="");document.getElementById("nutritionSex").value="male";document.getElementById("nutritionActivity").value="1.2";document.getElementById("nutritionGoal").value="0";
    nutritionTargets=null;
    document.getElementById("nutritionResultTitle").textContent="Рассчитай свою норму";
    document.getElementById("nutritionResultText").textContent="Заполни параметры, чтобы получить примерный ориентир.";
@@ -1253,7 +1253,8 @@ function applyNutritionProfile(profile){
 function queueNutritionSync(){
  const owner=nutritionSyncUserId;if(!owner)return;
  if(nutritionSyncTimer)clearTimeout(nutritionSyncTimer);
- nutritionSyncTimer=setTimeout(()=>{nutritionSyncTimer=null;uploadNutritionSnapshot(owner);},700);
+ try{localStorage.setItem(nutritionUpdatedKey,new Date().toISOString());}catch(error){}
+ nutritionSyncTimer=setTimeout(()=>{nutritionSyncTimer=null;uploadNutritionSnapshot(owner).catch(error=>{const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Ошибка синхронизации питания. Локальная копия сохранена.";console.warn("Nutrition sync upload:",error)});},700);
  const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Сохраняем питание в аккаунт…";
 }
 async function uploadNutritionSnapshot(owner){
@@ -1287,7 +1288,7 @@ async function setNutritionUser(user){
  let snapshot={profile:null,history:{}},shouldUpload=false;
  if(data&&data.nutrition_data&&typeof data.nutrition_data==="object"&&!Array.isArray(data.nutrition_data)){
   const remote=data.nutrition_data;
-  if(localOwner===owner&&localUpdated>(Date.parse(data.updated_at||"")||0)){
+  if(localOwner===owner&&localUpdated>(Date.parse(remote.updatedAt||data.updated_at||"")||0)){
    snapshot=local;shouldUpload=true;
   }else if(!localOwner){
    snapshot={profile:remote.profile||local.profile||null,history:{...(remote.history||{}),...(local.history||{})}};
