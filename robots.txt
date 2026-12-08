@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wwwsasharomanov2026-png.github.io/fitness-courses/sitemap.xml
