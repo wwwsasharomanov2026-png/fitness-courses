@@ -35,6 +35,13 @@ def require_order(source: str, fragments: list[str], label: str) -> None:
 
 
 app = read("index.html")
+sw = read("sw.js")
+
+# Offline navigation may use the app shell, but missing assets must never receive HTML.
+require(sw, 'const CACHE_NAME = "sasha-form-shell-v70";', "offline shell cache version is advanced")
+require(sw, 'if (event.request.mode === "navigate") return cache.match(APP_SCOPE.href);', "offline app-shell fallback is navigation-only")
+require(sw, "return Response.error();", "uncached offline assets fail without receiving HTML")
+
 admin_sql = read("supabase/admin-program-editor.sql")
 security_sql = read("supabase/security-hardening.sql")
 performance_sql = read("supabase/performance-hardening.sql")
