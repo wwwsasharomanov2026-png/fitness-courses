@@ -635,7 +635,9 @@ const signOutBtn=document.getElementById("signOutBtn");
 const forgotPasswordBtn=document.getElementById("forgotPasswordBtn");
 const saveNewPasswordBtn=document.getElementById("saveNewPasswordBtn");
 let recoveryMode=false;
+let customerOrdersLoadVersion=0;
 async function loadCustomerOrders(user){
+ const loadVersion=++customerOrdersLoadVersion;
  const title=document.getElementById("customerOrdersTitle");
  const hint=document.getElementById("customerOrdersHint");
  const list=document.getElementById("customerOrdersList");
@@ -645,6 +647,7 @@ async function loadCustomerOrders(user){
   formSupabase.from("orders").select("id,program_id,amount,currency,status,created_at,confirmed_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50),
   formSupabase.from("programs").select("id,slug,title")
  ]);
+ if(loadVersion!==customerOrdersLoadVersion)return;
  if(ordersError){hint.textContent="Не удалось загрузить заказы: "+ordersError.message;return}
  if(programsError){hint.textContent="Не удалось загрузить названия программ. Обнови страницу позже.";return}
  const byId=Object.fromEntries((programs||[]).map(p=>[p.id,p]));

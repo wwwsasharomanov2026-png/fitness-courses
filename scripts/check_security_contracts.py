@@ -59,6 +59,10 @@ for fragment, label in [
 ]:
     require(auth_state, fragment, label)
 
+# Customer order history must always be scoped to the current account and ignore stale async responses.
+require(app, "let customerOrdersLoadVersion=0;", "customer order request version")
+require(app, "const loadVersion=++customerOrdersLoadVersion;", "customer order request sequence")
+require(app, "if(loadVersion!==customerOrdersLoadVersion)return;", "stale customer order response guard")
 # Customer order history must always be scoped to the current account.
 require(app, '.from("orders").select("id,program_id,amount,currency,status,created_at,confirmed_at").eq("user_id",user.id)', "customer order ownership filter")
 
