@@ -141,6 +141,15 @@ require(admin_sql, "revoke all on function public.admin_save_program_content(uui
 require(admin_sql, "grant execute on function public.admin_get_program_content(uuid) to authenticated", "admin read RPC authenticated grant")
 require(admin_sql, "grant execute on function public.admin_save_program_content(uuid, jsonb) to authenticated", "admin write RPC authenticated grant")
 
+# Personal-data export must fetch only the current account's rows and reject stale account sessions.
+require(app, 'async function fetchOwnedRowsForExport(table,columns,owner,orderColumn){', "account export pagination helper")
+require(app, '.eq("user_id",owner).order(orderColumn,{ascending:false}).range(offset,offset+pageSize-1)', "account export owner-filtered pagination")
+require(app, 'formSupabase.from("workout_progress").select("progress_data,updated_at").eq("user_id",owner).maybeSingle()', "account export owner-filtered workout progress")
+require(app, 'formSupabase.from("nutrition_data").select("nutrition_data,updated_at").eq("user_id",owner).maybeSingle()', "account export owner-filtered nutrition")
+require(app, 'if(authVersion!==adminCheckVersion||authStateUserId!==owner)throw new Error("Аккаунт изменился во время экспорта. Файл не создан.");', "account export stale session guard")
+require(app, 'document.getElementById("exportAccountDataBtn").hidden=!user;', "account export button only visible when signed in")
+require(app, 'format:"sasha-romanov-form-account-export"', "versioned account export format")
+
 # Workout diary mutations must not update a different account's UI after an account switch.
 require(app, "diaryMutationVersion=0;", "diary mutation request version")
 require(app, "const owner=diaryUserId,mutationVersion=diaryMutationVersion;", "diary mutation owner/version snapshot")
