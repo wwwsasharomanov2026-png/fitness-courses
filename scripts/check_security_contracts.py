@@ -292,9 +292,9 @@ require(app, '.range(offset,offset);', "account export exact-limit overflow prob
 require(app, 'if(overflow&&overflow.length)throw new Error("Слишком много записей для одного экспорта. Напиши владельцу сайта.");', "account export rejects only data beyond exact limit")
 require(app, 'formSupabase.from("workout_progress").select("progress_data,updated_at").eq("user_id",owner).maybeSingle()', "account export owner-filtered workout progress")
 require(app, 'formSupabase.from("nutrition_data").select("nutrition_data,updated_at").eq("user_id",owner).maybeSingle()', "account export owner-filtered nutrition")
-require(app, 'if(authVersion!==adminCheckVersion||authStateUserId!==owner)throw new Error("Аккаунт изменился во время экспорта. Файл не создан.");', "account export stale session guard")
+require(app, 'if(verified.error||!verified.data.user||verified.data.user.id!==user.id||authStateUserId!==user.id)', "account export stale session guard")
 require(app, 'document.getElementById("exportAccountDataBtn").hidden=!user;', "account export button only visible when signed in")
-require(app, 'format:"sasha-romanov-form-account-export"', "versioned account export format")
+require(app, 'format:"SASHA ROMANOV × FORM account data export"', "account export format identifier")
 
 # Dynamic database/admin content must be HTML-escaped before reaching innerHTML.
 require(app, 'function escapeAdminText(value){', "shared HTML escaping helper")
