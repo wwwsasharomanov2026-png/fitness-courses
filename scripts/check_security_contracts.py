@@ -156,6 +156,13 @@ require_order(
     "paid content gate",
 )
 
+# Admin payment confirmation must recover safely from network failures and reconcile uncertain writes.
+require(app, 'console.warn("Admin orders load:",error);', "admin order list network failure")
+require(app, 'console.warn("Admin payment auth check:",error);', "admin payment auth lookup network failure")
+require(app, 'console.warn("Admin payment update:",requestError);', "admin payment update network failure")
+require(app, "Обновляю список заказов для проверки статуса.", "admin payment update timeout triggers reconciliation")
+require(app, 'button.disabled=true;button.textContent="Проверяем статус…";', "admin payment uncertain result locks repeat action until refresh")
+
 # Admin payment confirmation is guarded in UI and the database function checks admin identity.
 require(app, "const authVersion=adminCheckVersion;", "admin order mutation session version")
 require(app, "if(authVersion!==adminCheckVersion||panel.hidden||authError||!authData.user)", "admin order mutation pre-write session guard")

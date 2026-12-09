@@ -887,10 +887,18 @@ async function loadAdminOrders(){
  const status=document.getElementById("adminStatus");
  const list=document.getElementById("ordersList");
  status.textContent="Загружаем…";
- const [{data:orders,error:ordersError},{data:programs,error:programsError}]=await Promise.all([
-  formSupabase.from("orders").select("id,user_id,program_id,amount,currency,status,created_at,confirmed_at").order("created_at",{ascending:false}).limit(100),
-  formSupabase.from("programs").select("id,title")
- ]);
+ let results;
+ try{
+  results=await Promise.all([
+   formSupabase.from("orders").select("id,user_id,program_id,amount,currency,status,created_at,confirmed_at").order("created_at",{ascending:false}).limit(100),
+   formSupabase.from("programs").select("id,title")
+  ]);
+ }catch(error){
+  if(loadVersion!==adminOrdersLoadVersion||authVersion!==adminCheckVersion||panel.hidden)return;
+  status.textContent="Не удалось загрузить заказы из-за ошибки соединения. Попробуй обновить список.";
+  console.warn("Admin orders load:",error);return;
+ }
+ const [{data:orders,error:ordersError},{data:programs,error:programsError}]=results;
  if(loadVersion!==adminOrdersLoadVersion||authVersion!==adminCheckVersion||panel.hidden)return;
  if(ordersError){status.textContent="Не удалось загрузить заказы: "+ordersError.message;list.innerHTML="";return}
  if(programsError){status.textContent="Не удалось загрузить названия программ: "+programsError.message;return}
@@ -908,9 +916,26 @@ async function loadAdminOrders(){
   const authVersion=adminCheckVersion;
   const panel=document.getElementById("adminPanel");
   const orderId=button.dataset.confirmOrder;
-  const {data:authData,error:authError}=await formSupabase.auth.getUser();
+  let authData,authError;
+  try{const result=await formSupabase.auth.getUser();authData=result.data;authError=result.error;}
+  catch(error){
+   if(authVersion!==adminCheckVersion||panel.hidden)return;
+   status.textContent="Не удалось проверить сессию администратора. Оплата не подтверждена.";
+   button.disabled=false;button.textContent="Повторить проверку";
+   console.warn("Admin payment auth check:",error);return;
+  }
   if(authVersion!==adminCheckVersion||panel.hidden||authError||!authData.user){if(authVersion===adminCheckVersion){status.textContent="Сессия администратора завершилась. Войди снова.";button.disabled=false;button.textContent="Подтвердить оплату"}return}
-  const {data:updatedOrder,error}=await formSupabase.from("orders").update({status:"paid",confirmed_at:new Date().toISOString(),confirmed_by:authData.user.id}).eq("id",orderId).eq("status","pending").select("id,status").maybeSingle();
+  let updatedOrder,error;
+  try{
+   const result=await formSupabase.from("orders").update({status:"paid",confirmed_at:new Date().toISOString(),confirmed_by:authData.user.id}).eq("id",orderId).eq("status","pending").select("id,status").maybeSingle();
+   updatedOrder=result.data;error=result.error;
+  }catch(requestError){
+   if(authVersion!==adminCheckVersion||panel.hidden)return;
+   status.textContent="Не удалось подтвердить результат запроса. Обновляю список заказов для проверки статуса.";
+   button.disabled=true;button.textContent="Проверяем статус…";
+   console.warn("Admin payment update:",requestError);
+   await loadAdminOrders();return;
+  }
   if(authVersion!==adminCheckVersion||panel.hidden)return;
   if(error){status.textContent="Не удалось подтвердить: "+error.message;button.disabled=false;button.textContent="Подтвердить оплату";return}
   if(!updatedOrder){status.textContent="Заказ уже изменён или не найден. Обновляю список.";await loadAdminOrders();return}
