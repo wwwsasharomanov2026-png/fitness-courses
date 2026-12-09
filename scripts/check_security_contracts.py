@@ -52,6 +52,22 @@ progress_sql = read("supabase/workout-progress-sync.sql")
 nutrition_sql = read("supabase/nutrition-sync.sql")
 order_idempotency_sql = read("supabase/migrations/20261209210000_prevent_duplicate_active_orders.sql")
 order_state_sql = read("supabase/migrations/20261209220000_guard_order_payment_state.sql")
+historical_migrations = [
+    read("supabase/migrations/20261209134853_harden_admin_role_checks_and_rpcs.sql"),
+    read("supabase/migrations/20261209135024_optimize_owner_rls_and_order_indexes.sql"),
+    read("supabase/migrations/20261209135142_consolidate_permissive_rls_policies.sql"),
+    read("supabase/migrations/20261209135654_preserve_access_to_purchased_unpublished_programs.sql"),
+]
+for migration, label in zip(
+    historical_migrations,
+    [
+        "admin hardening migration archive",
+        "owner RLS and index migration archive",
+        "RLS policy consolidation migration archive",
+        "purchased unpublished program access migration archive",
+    ],
+):
+    require(migration, "begin;", label + " is not empty")
 
 # Authentication actions must recover from rejected network requests and restore controls.
 for fragment, label in [
