@@ -10,10 +10,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: site-quality-\${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   smoke-check:
     name: Static site smoke checks
