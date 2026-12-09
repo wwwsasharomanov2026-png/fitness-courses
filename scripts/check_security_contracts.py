@@ -168,7 +168,7 @@ require(app, "if(owner!==nutritionSyncUserId||loadVersion!==nutritionSyncRequest
 require(app, "progressSyncRequestVersion=0;", "progress request version")
 require(app, "const loadVersion=++progressSyncRequestVersion;", "progress request sequence")
 require(app, "if(progressSyncUserId!==owner||loadVersion!==progressSyncRequestVersion)return;", "stale progress response guard")
-require(app, "workoutDiaryLoadVersion=0;", "diary request version")
+require(app, "workoutDiaryLoadVersion=0,diaryMutationVersion=0;", "diary request and mutation versions")
 require(app, "const loadVersion=++workoutDiaryLoadVersion;", "diary request sequence")
 require(app, "if(owner!==diaryUserId||loadVersion!==workoutDiaryLoadVersion)return;", "stale diary response guard")
 
