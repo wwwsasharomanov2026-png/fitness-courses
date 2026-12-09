@@ -207,8 +207,8 @@ def check_exercise_catalog() -> None:
         sw_source = sw_path.read_text(encoding="utf-8")
         if '"./exercise-catalog.js"' not in sw_source:
             fail("Exercise catalog: external catalog is missing from the PWA app shell.")
-        if not re.search(r'sasha-form-shell-v67', sw_source):
-            fail("Exercise catalog: PWA cache version must advance to v67 after service-worker cache isolation changes.")
+        if not re.search(r'sasha-form-shell-v68', sw_source):
+            fail("Exercise catalog: PWA cache version must advance to v68 after cache lookup isolation changes.")
 
     node = shutil.which("node")
     if not node:
@@ -413,6 +413,18 @@ node = shutil.which("node")
 if not node:
     fail("Node.js is required for inline JavaScript syntax checks.")
 else:
+    service_worker_file = ROOT / "sw.js"
+    if service_worker_file.is_file():
+        result = subprocess.run(
+            [node, "--check", str(service_worker_file)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if result.returncode:
+            details = (result.stderr or result.stdout).strip()
+            fail(f"sw.js syntax check failed: {details}")
+
     with tempfile.TemporaryDirectory(prefix="form-inline-js-") as tmp:
         for page, parser in parsed.items():
             for index, source in enumerate(parser.inline_scripts, start=1):
@@ -472,12 +484,18 @@ if not service_worker_path.is_file():
     fail("sw.js is missing.")
 else:
     service_worker = service_worker_path.read_text(encoding="utf-8")
-    if 'const CACHE_NAME = "sasha-form-shell-v67";' not in service_worker:
-        fail("Service worker cache version must be v67.")
+    if 'const CACHE_NAME = "sasha-form-shell-v68";' not in service_worker:
+        fail("Service worker cache version must be v68.")
     if 'key.startsWith("sasha-form-shell-") && key !== CACHE_NAME' not in service_worker:
         fail("Service worker must only delete older caches owned by this app.")
     if 'keys.filter(key => key !== CACHE_NAME)' in service_worker:
         fail("Service worker must not delete unrelated origin caches.")
+    if 'requestUrl.pathname.startsWith(APP_SCOPE.pathname)' not in service_worker:
+        fail("Service worker must only intercept requests inside its app scope.")
+    if 'caches.open(CACHE_NAME).then(cache =>' not in service_worker:
+        fail("Service worker offline lookups must use this app's cache only.")
+    if 'caches.match(event.request)' in service_worker or 'caches.match("./")' in service_worker:
+        fail("Service worker must not search unrelated origin caches.")
 
 
 public_files = sorted({*ROOT.rglob("*.html"), *ROOT.rglob("*.js"), *ROOT.rglob("*.mjs")})
