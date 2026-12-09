@@ -1225,7 +1225,14 @@ function renderProgramCards(){
  document.querySelectorAll("#cards [data-program]").forEach(b=>b.addEventListener("click",()=>showProgram(b.dataset.program)));
 }
 async function loadPrograms(){
- const {data:rows,error}=await formSupabase.from("programs").select("id,slug,title,description,price,currency,is_published").eq("is_published",true).order("created_at");
+ let result;
+ try{
+  result=await formSupabase.from("programs").select("id,slug,title,description,price,currency,is_published").eq("is_published",true).order("created_at");
+ }catch(error){
+  document.getElementById("cards").innerHTML='<p class="note">Не удалось загрузить программы из-за ошибки соединения. Обнови страницу чуть позже.</p>';
+  console.error("Supabase programs:",error);return;
+ }
+ const {data:rows,error}=result;
  if(error){document.getElementById("cards").innerHTML='<p class="note">Не удалось загрузить программы. Обнови страницу чуть позже.</p>';console.error("Supabase programs:",error);return}
  data=(rows||[]).map(row=>({...row,id:row.slug,dbId:row.id,name:row.title,desc:row.description,...(programCardInfo[row.slug]||{})}));
  renderProgramCards();
