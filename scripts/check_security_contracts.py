@@ -52,6 +52,12 @@ for fragment, label in [
 
 auth_state = app[app.find("function showAuthState(session)"):app.find("function showAuthState(session)") + 2400]
 for fragment, label in [
+    ("authStateInitialized&&authStateUserId!==nextUserId", "close paid-content modal after account change"),
+    ("closeModal()", "clear modal on account change"),
+]:
+    require(auth_state, fragment, label)
+
+for fragment, label in [
     ("setWorkoutDiaryUser(user)", "diary account isolation"),
     ("setWorkoutProgressUser(user)", "progress account isolation"),
     ("setNutritionUser(user)", "nutrition account isolation"),
@@ -91,6 +97,24 @@ require_order(
         '.from("orders").insert({user_id:authData.user.id,program_id:p.dbId,amount:p.price,currency:p.currency,status:"pending"})',
     ],
     "order creation",
+)
+
+# Paid program opening must ignore delayed responses after account changes.
+show_program_start = app.find("async function showProgram(")
+show_program_end = app.find("\\nfunction closeModal", show_program_start)
+show_program = app[show_program_start:show_program_end] if show_program_start >= 0 and show_program_end > show_program_start else ""
+require(show_program, "const authVersion=adminCheckVersion;", "paid-program session version snapshot")
+require_order(
+    show_program,
+    [
+        "await formSupabase.auth.getUser();",
+        "if(authVersion!==adminCheckVersion)return;",
+        "await paidOrderQuery.eq(",
+        "if(authVersion!==adminCheckVersion)return;",
+        '.from("program_content").select("content")',
+        "if(authVersion!==adminCheckVersion)return;",
+    ],
+    "paid-program stale response guards",
 )
 
 # Paid content lookup must be scoped by owner and program and require paid status before content fetch.
