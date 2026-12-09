@@ -38,6 +38,7 @@ app = read("index.html")
 admin_sql = read("supabase/admin-program-editor.sql")
 security_sql = read("supabase/security-hardening.sql")
 performance_sql = read("supabase/performance-hardening.sql")
+rls_consolidation_sql = read("supabase/rls-policy-consolidation.sql")
 diary_sql = read("supabase/workout-diary.sql")
 progress_sql = read("supabase/workout-progress-sync.sql")
 nutrition_sql = read("supabase/nutrition-sync.sql")
@@ -206,6 +207,14 @@ for fragment, label in [
 ]:
     require(performance_sql, fragment, label)
 require(admin_sql, "revoke all on function public.admin_get_program_content(uuid) from public, anon", "admin read RPC anon revoke")
+for fragment, label in [
+    ('create policy "users and admins read orders"', "single owner/admin orders read policy"),
+    ('create policy "admins and paid users read program content"', "single paid/admin program content read policy"),
+    ('create policy "published programs visible to guests"', "public catalog guest policy"),
+    ('create policy "published programs and admin programs visible"', "admin draft visibility policy"),
+    ('create policy "admins update orders"', "admin order update remains explicit"),
+]:
+    require(rls_consolidation_sql, fragment, label)
 require(admin_sql, "revoke all on function public.admin_save_program_content(uuid, jsonb) from public, anon", "admin write RPC anon revoke")
 require(admin_sql, "grant execute on function public.admin_get_program_content(uuid) to authenticated", "admin read RPC authenticated grant")
 require(admin_sql, "grant execute on function public.admin_save_program_content(uuid, jsonb) to authenticated", "admin write RPC authenticated grant")
