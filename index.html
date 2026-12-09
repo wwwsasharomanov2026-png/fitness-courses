@@ -673,6 +673,23 @@ async function loadCustomerOrders(user){
  }).join("");
  list.querySelectorAll("[data-open-owned]").forEach(button=>button.addEventListener("click",()=>showProgram(button.dataset.openOwned,button.dataset.orderId)));
 }
+async function fetchOwnedRowsForExport(table,columns,owner,orderColumn){
+ const rows=[],pageSize=500;let offset=0;
+ while(true){
+  const {data,error}=await formSupabase.from(table).select(columns).eq("user_id",owner).order(orderColumn,{ascending:false}).order("id",{ascending:false}).range(offset,offset+pageSize-1);
+  if(error)throw error;
+  const batch=data||[];rows.push(...batch);
+  if(batch.length<pageSize)break;
+  offset+=pageSize;
+  if(offset>=20000){
+   const {data:overflow,error:overflowError}=await formSupabase.from(table).select(columns).eq("user_id",owner).order(orderColumn,{ascending:false}).order("id",{ascending:false}).range(offset,offset);
+   if(overflowError)throw overflowError;
+   if(overflow&&overflow.length)throw new Error("Слишком много записей для одного экспорта. Напиши владельцу сайта.");
+   break;
+  }
+ }
+ return rows;
+}
 let pendingProgramAfterAuth=null;
 function rememberPendingProgram(id){
  pendingProgramAfterAuth=id;
