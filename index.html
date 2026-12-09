@@ -643,10 +643,18 @@ async function loadCustomerOrders(user){
  const list=document.getElementById("customerOrdersList");
  if(!user){title.textContent="Мои заказы и программы";hint.textContent="Войди в аккаунт ниже, чтобы увидеть свои заказы и доступные программы.";list.innerHTML="";return}
  title.textContent="Мои заказы и программы";hint.textContent="Загружаем историю заказов…";list.innerHTML="";
- const [{data:orders,error:ordersError},{data:programs,error:programsError}]=await Promise.all([
-  formSupabase.from("orders").select("id,program_id,amount,currency,status,created_at,confirmed_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50),
-  formSupabase.from("programs").select("id,slug,title")
- ]);
+ let results;
+ try{
+  results=await Promise.all([
+   formSupabase.from("orders").select("id,program_id,amount,currency,status,created_at,confirmed_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50),
+   formSupabase.from("programs").select("id,slug,title")
+  ]);
+ }catch(error){
+  if(loadVersion!==customerOrdersLoadVersion)return;
+  hint.textContent="Не удалось загрузить заказы из-за ошибки соединения. Обнови страницу позже.";
+  console.warn("Customer orders load:",error);return;
+ }
+ const [{data:orders,error:ordersError},{data:programs,error:programsError}]=results;
  if(loadVersion!==customerOrdersLoadVersion)return;
  if(ordersError){hint.textContent="Не удалось загрузить заказы: "+ordersError.message;return}
  if(programsError){hint.textContent="Не удалось загрузить названия программ. Обнови страницу позже.";return}
@@ -1492,7 +1500,15 @@ function openFormModal(){
 async function showProgram(id,ownedOrderId=null){
  const p=data.find(x=>x.id===id);if(!p)return;
  const authVersion=adminCheckVersion;
- const {data:userResult,error:userError}=await formSupabase.auth.getUser();
+ let userResult,errorUser;
+ try{
+  const result=await formSupabase.auth.getUser();userResult=result.data;errorUser=result.error;
+ }catch(error){
+  if(authVersion!==adminCheckVersion)return;
+  document.getElementById("modalContent").innerHTML='<h2>Не удалось проверить вход</h2><p>Проверь соединение и попробуй открыть программу ещё раз.</p>';
+  openFormModal();console.warn("Program auth check:",error);return;
+ }
+ const userError=errorUser;
  if(authVersion!==adminCheckVersion)return;
  if(userError||!userResult.user){
   rememberPendingProgram(id);
@@ -1502,9 +1518,17 @@ async function showProgram(id,ownedOrderId=null){
   return;
  }
  const paidOrderQuery=formSupabase.from("orders").select("id,status,program_id").eq("user_id",userResult.user.id);
- const {data:paidOrder,error:paidOrderError}=ownedOrderId
-  ?await paidOrderQuery.eq("id",ownedOrderId).maybeSingle()
-  :await paidOrderQuery.eq("status","paid").eq("program_id",p.dbId).order("confirmed_at",{ascending:false}).limit(1).maybeSingle();
+ let paidOrder,paidOrderError;
+ try{
+  const result=ownedOrderId
+   ?await paidOrderQuery.eq("id",ownedOrderId).maybeSingle()
+   :await paidOrderQuery.eq("status","paid").eq("program_id",p.dbId).order("confirmed_at",{ascending:false}).limit(1).maybeSingle();
+  paidOrder=result.data;paidOrderError=result.error;
+ }catch(error){
+  if(authVersion!==adminCheckVersion)return;
+  document.getElementById("modalContent").innerHTML='<h2>Не удалось проверить заказ</h2><p>Ошибка соединения. Обнови страницу и попробуй снова.</p>';
+  openFormModal();console.warn("Program order check:",error);return;
+ }
  if(authVersion!==adminCheckVersion)return;
  if(paidOrderError){
   document.getElementById("modalContent").innerHTML='<h2>Не удалось проверить заказ</h2><p>'+escapeAdminText(paidOrderError.message)+'</p><p>Код: '+escapeAdminText(paidOrderError.code||"не указан")+'</p>';
@@ -1521,13 +1545,17 @@ async function showProgram(id,ownedOrderId=null){
    const btn=document.getElementById("previewOrder"),status=document.getElementById("previewStatus");
    btn.disabled=true;btn.textContent="Создаём заказ…";
    const authVersion=adminCheckVersion;
-   const {data:authData,error:authError}=await formSupabase.auth.getUser();
+   let authData,authError;
+   try{const result=await formSupabase.auth.getUser();authData=result.data;authError=result.error;}
+   catch(error){if(authVersion!==adminCheckVersion)return;btn.disabled=false;btn.textContent="Оформить заказ";status.textContent="Не удалось проверить вход из-за ошибки соединения. Попробуй ещё раз.";console.warn("Checkout auth check:",error);return}
    if(authVersion!==adminCheckVersion){btn.disabled=false;btn.textContent="Оформить заказ";status.textContent="Сессия аккаунта изменилась. Обнови окно программы перед оформлением.";return}
    if(authError||!authData.user){
     btn.disabled=false;btn.textContent="Оформить заказ";
     status.textContent="Не удалось проверить вход. Выйди из аккаунта и войди снова.";return;
    }
-   const {data:existingOrder,error:existingError}=await formSupabase.from("orders").select("id,status").eq("user_id",authData.user.id).eq("program_id",p.dbId).in("status",["pending","paid"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
+   let existingOrder,existingError;
+   try{const result=await formSupabase.from("orders").select("id,status").eq("user_id",authData.user.id).eq("program_id",p.dbId).in("status",["pending","paid"]).order("created_at",{ascending:false}).limit(1).maybeSingle();existingOrder=result.data;existingError=result.error;}
+   catch(error){if(authVersion!==adminCheckVersion)return;btn.disabled=false;btn.textContent="Повторить оформление";status.textContent="Не удалось проверить существующий заказ из-за ошибки соединения. Обнови личный кабинет перед повтором.";console.warn("Checkout existing order:",error);return}
    if(authVersion!==adminCheckVersion){btn.disabled=false;btn.textContent="Оформить заказ";status.textContent="Сессия аккаунта изменилась. Проверь личный кабинет перед повторной попыткой.";return}
    if(existingError){
     btn.disabled=false;btn.textContent="Повторить оформление";
@@ -1541,7 +1569,9 @@ async function showProgram(id,ownedOrderId=null){
    }
    let order=existingOrder;
    if(!order){
-    const {data:newOrder,error:orderError}=await formSupabase.from("orders").insert({user_id:authData.user.id,program_id:p.dbId,amount:p.price,currency:p.currency,status:"pending"}).select("id,status").single();
+    let newOrder,orderError;
+    try{const result=await formSupabase.from("orders").insert({user_id:authData.user.id,program_id:p.dbId,amount:p.price,currency:p.currency,status:"pending"}).select("id,status").single();newOrder=result.data;orderError=result.error;}
+    catch(error){if(authVersion!==adminCheckVersion)return;btn.disabled=false;btn.textContent="Проверить заказ";status.textContent="Не удалось подтвердить создание заказа. Обнови личный кабинет перед повтором, чтобы не создать дубликат.";console.warn("Checkout order creation:",error);return}
     if(authVersion!==adminCheckVersion){btn.disabled=false;btn.textContent="Оформить заказ";status.textContent="Сессия аккаунта изменилась во время оформления. Проверь личный кабинет перед повторной попыткой.";return}
     if(orderError){
      btn.disabled=false;btn.textContent="Повторить оформление";
@@ -1557,7 +1587,9 @@ async function showProgram(id,ownedOrderId=null){
   });
   return;
  }
- const {data:contentRow,error:contentError}=await formSupabase.from("program_content").select("content").eq("program_id",p.dbId).single();
+ let contentRow,contentError;
+ try{const result=await formSupabase.from("program_content").select("content").eq("program_id",p.dbId).single();contentRow=result.data;contentError=result.error;}
+ catch(error){if(authVersion!==adminCheckVersion)return;document.getElementById("modalContent").innerHTML='<h2>Не удалось загрузить программу</h2><p>Проверь соединение и попробуй открыть её позже.</p>';openFormModal();console.warn("Program content load:",error);return}
  if(authVersion!==adminCheckVersion)return;
  if(contentError||!contentRow||!contentRow.content){
   document.getElementById("modalContent").innerHTML='<h2>Заказ найден, но содержание недоступно</h2><p>Оплата подтверждена, однако не удалось прочитать содержание программы.</p><p>Ошибка: '+escapeAdminText(contentError?.message||"запись program_content не найдена")+'</p><p>Код: '+escapeAdminText(contentError?.code||"не указан")+'</p>';
