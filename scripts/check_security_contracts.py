@@ -183,6 +183,16 @@ for fragment, label in [
 ]:
     require(nutrition_sql, fragment, label)
 
+# Guest edits must never overwrite a signed-in account's local offline cache.
+require(app, 'function progressAccountStorageKey(owner){return progressKey+":account:"+owner;}', "per-account workout progress cache key")
+require(app, 'localStorage.setItem(progressOwnerKey,"guest")', "mark workout progress cache as guest on logout")
+require(app, 'localStorage.setItem(progressAccountStorageKey(owner),serialized)', "persist workout progress in owner cache")
+require(app, "if(!localOwner)localSnapshot.sessionChecks={...readLegacySessionChecks(),...(localSnapshot.sessionChecks||{})};", "legacy progress import only without an account owner")
+require(app, 'function nutritionAccountStorageKey(owner){return "sashaFormNutritionAccountV1:"+owner;}', "per-account nutrition cache key")
+require(app, "cacheNutritionSnapshotForOwner(previousOwner,snapshot);", "preserve nutrition cache on logout")
+require(app, 'localStorage.setItem(nutritionOwnerKey,"guest")', "mark nutrition cache as guest on logout")
+require(app, "const accountCache=readNutritionAccountSnapshot(owner);", "restore account-specific nutrition cache")
+
 # Per-session set completion keys must be scoped to the signed-in account; legacy keys are read only from that account's cloud snapshot.
 require(app, 'sessionStorageKey="form-session-progress-v2:"+String(progressSyncUserId||"guest")+":"+String(p.id)+":"+wi+":"+String(daySelect.value);', "account-scoped exercise set progress key")
 require(app, 'const legacySessionStorageKey="form-session-progress-v1:"+String(p.id)+":"+wi+":"+String(daySelect.value);', "legacy session progress migration key")
