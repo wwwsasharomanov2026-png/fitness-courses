@@ -36,6 +36,7 @@ def require_order(source: str, fragments: list[str], label: str) -> None:
 
 app = read("index.html")
 sw = read("sw.js")
+require(app, 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0', "Supabase browser SDK version is pinned")
 
 # Offline navigation may use the app shell, but missing assets must never receive HTML.
 require(sw, 'const CACHE_NAME = "sasha-form-shell-v70";', "offline shell cache version is advanced")
