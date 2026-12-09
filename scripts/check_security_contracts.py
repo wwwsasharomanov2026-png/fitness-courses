@@ -43,6 +43,7 @@ purchased_access_sql = read("supabase/purchased-program-access.sql")
 diary_sql = read("supabase/workout-diary.sql")
 progress_sql = read("supabase/workout-progress-sync.sql")
 nutrition_sql = read("supabase/nutrition-sync.sql")
+order_idempotency_sql = read("supabase/migrations/20261209210000_prevent_duplicate_active_orders.sql")
 
 # Authentication actions must recover from rejected network requests and restore controls.
 for fragment, label in [
@@ -417,6 +418,16 @@ require(app, 'fetchOwnedRowsForExport("workout_logs","id,program_name,exercise,s
 require(app, "reportRows=await fetchOwnedRowsForExport(", "training report awaits full diary pagination")
 require(app, "if(verifyError||!verifyData.user||verifyData.user.id!==owner||diaryUserId!==owner)", "training report rejects account changes during export")
 require(app, "полная загруженная история дневника (до 20 000 записей; при превышении отчёт не создаётся).", "training report states full-history limit")
+
+
+# Checkout idempotency: the database prevents duplicate active purchases across tabs/retries.
+require(order_idempotency_sql, "create unique index if not exists orders_one_active_purchase_per_user_program_idx", "unique active order index")
+require(order_idempotency_sql, "on public.orders (user_id, program_id)", "unique order index scopes by account and program")
+require(order_idempotency_sql, "archived_at is null", "archived orders do not block repurchase")
+require(order_idempotency_sql, "status in ('pending', 'paid')", "only pending/paid orders are protected from duplicates")
+require(app, 'if(orderError?.code==="23505")', "checkout recovers from concurrent duplicate order insert")
+require(app, 'racedOrder=result.data;racedError=result.error;', "checkout re-reads the order created by a concurrent request")
+require(app, 'if(racedOrder.status==="paid")', "checkout does not offer payment for an already paid order")
 
 if failures:
     print(f"\nCritical user-flow contract checks failed: {failures}.")
