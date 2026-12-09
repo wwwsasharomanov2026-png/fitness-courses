@@ -61,6 +61,181 @@ def fail(message: str) -> None:
     failures += 1
 
 
+def extract_js_object_entries(source: str, marker: str) -> dict[str, str]:
+    """Read top-level key/value entries from a simple JavaScript object literal."""
+    marker_at = source.find(marker)
+    if marker_at < 0:
+        fail(f"Exercise catalog: missing JavaScript declaration: {marker}")
+        return {}
+    opening = source.find("{", marker_at + len(marker))
+    if opening < 0:
+        fail(f"Exercise catalog: no object literal after {marker}")
+        return {}
+
+    entries: dict[str, str] = {}
+    segment = ""
+    curly = 1
+    square = 0
+    paren = 0
+    quote: str | None = None
+    escaped = False
+    line_comment = False
+    block_comment = False
+
+    def save_segment(value: str) -> None:
+        match = re.match(
+            r"""^\s*(?:([A-Za-z_$][\w$]*)|(["'])(.*?)\2)\s*:\s*(.*)$""",
+            value,
+            re.DOTALL,
+        )
+        if match:
+            key = match.group(1) or match.group(3)
+            entries[key] = match.group(4)
+
+    index = opening + 1
+    while index < len(source):
+        char = source[index]
+        next_char = source[index + 1] if index + 1 < len(source) else ""
+
+        if line_comment:
+            if char == "\n":
+                line_comment = False
+            index += 1
+            continue
+        if block_comment:
+            if char == "*" and next_char == "/":
+                block_comment = False
+                index += 2
+                continue
+            index += 1
+            continue
+        if quote:
+            segment += char
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == quote:
+                quote = None
+            index += 1
+            continue
+        if char == "/" and next_char == "/":
+            line_comment = True
+            index += 2
+            continue
+        if char == "/" and next_char == "*":
+            block_comment = True
+            index += 2
+            continue
+        if char in ("'", '"') or ord(char) == 96:
+            quote = char
+            segment += char
+        elif char == "{":
+            curly += 1
+            segment += char
+        elif char == "}":
+            curly -= 1
+            if curly == 0:
+                save_segment(segment)
+                return entries
+            segment += char
+        elif char == "[":
+            square += 1
+            segment += char
+        elif char == "]":
+            square -= 1
+            segment += char
+        elif char == "(":
+            paren += 1
+            segment += char
+        elif char == ")":
+            paren -= 1
+            segment += char
+        elif char == "," and curly == 1 and square == 0 and paren == 0:
+            save_segment(segment)
+            segment = ""
+        else:
+            segment += char
+        index += 1
+
+    fail(f"Exercise catalog: unterminated object literal after {marker}")
+    return entries
+
+
+def merged_js_object(source: str, name: str) -> dict[str, str]:
+    result: dict[str, str] = {}
+    markers = [f"const {name}=", f"Object.assign({name},"]
+    for marker in markers:
+        if marker in source:
+            result.update(extract_js_object_entries(source, marker))
+    return result
+
+
+def check_exercise_catalog() -> None:
+    page = ROOT / "index.html"
+    if not page.exists():
+        fail("Exercise catalog: index.html is missing.")
+        return
+    source = page.read_text(encoding="utf-8")
+
+    guides = merged_js_object(source, "exerciseGuides")
+    if not guides:
+        fail("Exercise catalog: no exercise guide records were found.")
+        return
+
+    required_maps = (
+        "exerciseMuscles",
+        "exerciseStart",
+        "exerciseErrors",
+        "exercisePhotoSets",
+    )
+    for map_name in required_maps:
+        records = merged_js_object(source, map_name)
+        missing = sorted(set(guides) - set(records))
+        extra = sorted(set(records) - set(guides))
+        if missing:
+            fail(f"Exercise catalog: {map_name} is missing: {', '.join(missing)}")
+        if extra:
+            fail(f"Exercise catalog: {map_name} contains unknown IDs: {', '.join(extra)}")
+
+    muscles = merged_js_object(source, "exerciseMuscles")
+    allowed_muscles = {"legs", "chest", "back", "shoulders", "core", "cardio"}
+    for key, value in muscles.items():
+        match = re.match(r"""^\s*(['"])(.*?)\1""", value, re.DOTALL)
+        if not match or match.group(2) not in allowed_muscles:
+            fail(f"Exercise catalog: invalid muscle group for {key}.")
+
+    aliases = {}
+    aliases.update(extract_js_object_entries(source, "const exerciseGuideAliases="))
+    aliases.update(extract_js_object_entries(source, "const knownAliases="))
+    for alias, value in aliases.items():
+        match = re.match(r"""^\s*(['"])([A-Za-z_$][\w$]*)\1""", value, re.DOTALL)
+        if not match or match.group(2) not in guides:
+            fail(f"Exercise catalog: alias {alias} points to an unknown exercise ID.")
+
+    video_match = re.search(
+        r"const verifiedVideoExerciseKeys\s*=\s*new Set\(\[(.*?)\]\)",
+        source,
+        re.DOTALL,
+    )
+    if not video_match:
+        fail("Exercise catalog: verified video exercise set was not found.")
+    else:
+        video_keys = set(re.findall(r"""["']([A-Za-z_$][\w$]*)["']""", video_match.group(1)))
+        unknown_video_keys = sorted(video_keys - set(guides))
+        if unknown_video_keys:
+            fail(
+                "Exercise catalog: video set contains unknown IDs: "
+                + ", ".join(unknown_video_keys)
+            )
+
+    if not failures:
+        print(
+            "Exercise catalog integrity passed: "
+            f"{len(guides)} exercise IDs and {len(required_maps)} complete metadata maps."
+        )
+
+
 failures = 0
 pages = sorted(ROOT.rglob("*.html"))
 if not pages:
@@ -133,6 +308,8 @@ else:
                 if result.returncode:
                     details = (result.stderr or result.stdout).strip()
                     fail(f"{page.relative_to(ROOT)} inline script #{index}: {details}")
+
+check_exercise_catalog()
 
 public_files = [ROOT / "index.html", ROOT / "script.js"]
 secret_patterns = [
