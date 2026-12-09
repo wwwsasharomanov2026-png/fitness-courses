@@ -1591,9 +1591,13 @@ document.getElementById("menuToggle").addEventListener("click",()=>{const nav=do
 document.querySelectorAll("#siteNav a").forEach(a=>a.addEventListener("click",()=>{document.getElementById("siteNav").classList.remove("open");document.getElementById("menuToggle").setAttribute("aria-expanded","false")}));
 document.addEventListener("keydown",e=>{
  const modal=document.getElementById("modal");
- if(!modal.classList.contains("open"))return;
- if(e.key==="Escape"){closeModal();return;}
- if(e.key!=="Tab")return;
+ if(e.key==="Escape"){
+  if(modal.classList.contains("open"))closeModal();
+  document.getElementById("siteNav").classList.remove("open");
+  document.getElementById("menuToggle").setAttribute("aria-expanded","false");
+  return;
+ }
+ if(!modal.classList.contains("open")||e.key!=="Tab")return;
  const focusable=[...modal.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetWidth||el.offsetHeight||el===document.activeElement);
  if(!focusable.length){e.preventDefault();document.getElementById("modalCloseButton")?.focus();return;}
  const first=focusable[0],last=focusable[focusable.length-1];
