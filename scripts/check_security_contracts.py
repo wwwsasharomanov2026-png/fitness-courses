@@ -351,6 +351,11 @@ require(app, "let data=[],programsLoadVersion=0;", "program catalog request vers
 require(app, "data.filter(p=>p.is_published).map(p=>", "public catalog hides unpublished programs")
 require(app, 'result=await formSupabase.from("programs").select("id,slug,title,description,price,currency,is_published").order("created_at");', "program loader uses RLS rather than a published-only client filter")
 require(app, "if(accountChanged)loadPrograms()", "program list refreshes when the account changes")
+require_order(
+    app,
+    ["showAuthState(data.session);", "await loadPrograms();", "await resumePendingProgramAfterAuth()"],
+    "restore account-owned program metadata after session hydration",
+)
 require(app, "data=data.filter(program=>program.is_published);", "clear prior account-only program metadata on account switch")
 require(purchased_access_sql, 'create policy "published programs and paid owners visible"', "paid buyers can read purchased unpublished program metadata")
 require(purchased_access_sql, "orders.user_id = (select auth.uid())", "unpublished program access is owner-scoped")
