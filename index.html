@@ -787,9 +787,13 @@ forgotPasswordBtn.addEventListener("click",async()=>{
  const email=document.getElementById("authEmail").value.trim();
  if(!email){authStatus.textContent="Сначала укажи электронную почту, на которую зарегистрирован аккаунт.";document.getElementById("authEmail").focus();return}
  forgotPasswordBtn.disabled=true;authStatus.textContent="Отправляем письмо…";
- const {error}=await formSupabase.auth.resetPasswordForEmail(email);
- forgotPasswordBtn.disabled=false;
- authStatus.textContent=error?"Не удалось отправить письмо: "+error.message:"Если аккаунт с этой почтой существует, на неё придёт письмо со ссылкой для восстановления пароля. Проверь также папку «Спам».";
+ try{
+  const {error}=await formSupabase.auth.resetPasswordForEmail(email);
+  authStatus.textContent=error?"Не удалось отправить письмо: "+error.message:"Если аккаунт с этой почтой существует, на неё придёт письмо со ссылкой для восстановления пароля. Проверь также папку «Спам».";
+ }catch(error){
+  authStatus.textContent="Не удалось отправить письмо из-за ошибки соединения. Попробуй ещё раз.";
+  console.warn("Password recovery request:",error);
+ }finally{forgotPasswordBtn.disabled=false;}
 });
 authForm.addEventListener("submit",async e=>{
  e.preventDefault();
@@ -798,29 +802,62 @@ authForm.addEventListener("submit",async e=>{
  if(recoveryMode){
   if(password.length<6){authStatus.textContent="Новый пароль должен содержать не менее 6 символов.";return}
   saveNewPasswordBtn.disabled=true;saveNewPasswordBtn.textContent="Сохраняем…";authStatus.textContent="Обновляем пароль…";
-  const {error}=await formSupabase.auth.updateUser({password});
-  saveNewPasswordBtn.disabled=false;saveNewPasswordBtn.textContent="Сохранить новый пароль";
-  if(error){authStatus.textContent="Не удалось обновить пароль: "+error.message;return}
-  recoveryMode=false;document.getElementById("authPassword").value="";document.getElementById("authEmail").readOnly=false;document.getElementById("authPassword").autocomplete="current-password";
-  showAuthState((await formSupabase.auth.getSession()).data.session);
-  authStatus.textContent="Пароль успешно изменён. Теперь можно пользоваться аккаунтом с новым паролем.";
+  try{
+   const {error}=await formSupabase.auth.updateUser({password});
+   if(error){authStatus.textContent="Не удалось обновить пароль: "+error.message;return}
+   recoveryMode=false;document.getElementById("authPassword").value="";document.getElementById("authEmail").readOnly=false;document.getElementById("authPassword").autocomplete="current-password";
+   try{
+    const sessionResult=await formSupabase.auth.getSession();
+    showAuthState(sessionResult.data.session);
+    authStatus.textContent="Пароль успешно изменён. Теперь можно пользоваться аккаунтом с новым паролем.";
+   }catch(error){
+    authStatus.textContent="Пароль изменён, но не удалось обновить состояние входа. Войди снова.";
+    console.warn("Password recovery session refresh:",error);
+   }
+  }catch(error){
+   authStatus.textContent="Не удалось подтвердить обновление пароля из-за ошибки соединения. Проверь вход перед повторной попыткой.";
+   console.warn("Password update:",error);
+  }finally{saveNewPasswordBtn.disabled=false;saveNewPasswordBtn.textContent="Сохранить новый пароль";}
   return;
  }
- authStatus.textContent="Выполняется вход…";
- const {data,error}=await formSupabase.auth.signInWithPassword({email,password});
- authStatus.textContent=error?"Ошибка входа: "+error.message:"Вход выполнен.";
- if(data.session){showAuthState(data.session);await resumePendingProgramAfterAuth()}
+ const signInBtn=document.getElementById("signInBtn");
+ signInBtn.disabled=true;authStatus.textContent="Выполняется вход…";
+ try{
+  const {data,error}=await formSupabase.auth.signInWithPassword({email,password});
+  authStatus.textContent=error?"Ошибка входа: "+error.message:"Вход выполнен.";
+  if(data.session){showAuthState(data.session);await resumePendingProgramAfterAuth()}
+ }catch(error){
+  authStatus.textContent="Не удалось выполнить вход из-за ошибки соединения. Проверь данные и попробуй ещё раз.";
+  console.warn("Sign in:",error);
+ }finally{signInBtn.disabled=false;}
 });
 document.getElementById("signUpBtn").addEventListener("click",async()=>{
  authStatus.textContent="Создаём аккаунт…";
  const email=document.getElementById("authEmail").value.trim();
  const password=document.getElementById("authPassword").value;
  if(!email||password.length<6){authStatus.textContent="Укажи почту и пароль не короче 6 символов.";return}
- const {data,error}=await formSupabase.auth.signUp({email,password});
- authStatus.textContent=error?"Ошибка регистрации: "+error.message:(data.session?"Аккаунт создан, вход выполнен.":"Аккаунт создан. Проверь почту и подтверди регистрацию, затем войди.");
- if(data.session){showAuthState(data.session);await resumePendingProgramAfterAuth()}
+ const signUpBtn=document.getElementById("signUpBtn");
+ signUpBtn.disabled=true;
+ try{
+  const {data,error}=await formSupabase.auth.signUp({email,password});
+  authStatus.textContent=error?"Ошибка регистрации: "+error.message:(data.session?"Аккаунт создан, вход выполнен.":"Аккаунт создан. Проверь почту и подтверди регистрацию, затем войди.");
+  if(data.session){showAuthState(data.session);await resumePendingProgramAfterAuth()}
+ }catch(error){
+  authStatus.textContent="Не удалось создать аккаунт из-за ошибки соединения. Попробуй ещё раз.";
+  console.warn("Sign up:",error);
+ }finally{signUpBtn.disabled=false;}
 });
-signOutBtn.addEventListener("click",async()=>{const {error}=await formSupabase.auth.signOut();authStatus.textContent=error?"Не удалось выйти: "+error.message:"Вы вышли из аккаунта.";if(!error)showAuthState(null)});
+signOutBtn.addEventListener("click",async()=>{
+ signOutBtn.disabled=true;
+ try{
+  const {error}=await formSupabase.auth.signOut();
+  authStatus.textContent=error?"Не удалось выйти: "+error.message:"Вы вышли из аккаунта.";
+  if(!error)showAuthState(null);
+ }catch(error){
+  authStatus.textContent="Не удалось завершить выход из-за ошибки соединения. Проверь состояние аккаунта.";
+  console.warn("Sign out:",error);
+ }finally{signOutBtn.disabled=false;}
+});
 let adminCheckVersion=0,adminOrdersLoadVersion=0;
 async function checkFormAdmin(user){
  const panel=document.getElementById("adminPanel");
