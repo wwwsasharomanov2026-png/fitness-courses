@@ -1487,7 +1487,7 @@ function uploadNutritionSnapshot(owner){
  nutritionUploadQueue=task;
  return task;
 }
-async function setNutritionUser(user){
+async function setNutritionUser(user,force=false){
  const owner=user&&user.id;
  if(!owner){
   const previousOwner=nutritionSyncUserId;
@@ -1506,7 +1506,7 @@ async function setNutritionUser(user){
   const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Войди в аккаунт, чтобы открыть свой сохранённый рацион.";
   return;
  }
- if(nutritionSyncUserId===owner)return;
+ if(nutritionSyncUserId===owner&&!force)return;
  const previousOwner=nutritionSyncUserId;
  if(previousOwner){const previousSnapshot=readNutritionSnapshot();cacheNutritionSnapshotForOwner(previousOwner,previousSnapshot);}
  const loadVersion=++nutritionSyncRequestVersion;
@@ -1939,7 +1939,7 @@ function queueWorkoutProgressSync(){
  setProgressSyncStatus("Сохранение…");
  progressSyncTimer=setTimeout(()=>{progressSyncTimer=null;uploadWorkoutProgress(owner);},650);
 }
-async function setWorkoutProgressUser(user){
+async function setWorkoutProgressUser(user,force=false){
  const owner=user&&user.id;
  if(!owner){
   const previousOwner=progressSyncUserId;
@@ -1954,7 +1954,7 @@ async function setWorkoutProgressUser(user){
   document.getElementById("progressMessage").textContent="Данные прогресса появятся после входа в аккаунт.";
   return;
  }
- if(progressSyncUserId===owner)return;
+ if(progressSyncUserId===owner&&!force)return;
  const previousOwner=progressSyncUserId;
  if(previousOwner){try{localStorage.setItem(progressAccountStorageKey(previousOwner),localStorage.getItem(progressKey)||JSON.stringify(progressData));}catch(error){console.warn("Could not preserve previous account progress cache:",error);}}
  const loadVersion=++progressSyncRequestVersion;
@@ -2020,6 +2020,22 @@ async function setWorkoutProgressUser(user){
  if(shouldUpload)await uploadWorkoutProgress(owner);
  else setProgressSyncStatus("Синхронизировано");
 }
+let accountReconnectSyncInFlight=false;
+async function retryAccountSyncAfterReconnect(){
+ if(accountReconnectSyncInFlight||!navigator.onLine)return;
+ accountReconnectSyncInFlight=true;
+ try{
+  const {data,error}=await formSupabase.auth.getUser();
+  const user=data&&data.user;
+  if(error||!user||authStateUserId!==user.id||progressSyncUserId!==user.id||nutritionSyncUserId!==user.id)return;
+  await Promise.all([setWorkoutProgressUser(user,true),setNutritionUser(user,true)]);
+ }catch(error){
+  console.warn("Account sync reconnect:",error);
+ }finally{
+  accountReconnectSyncInFlight=false;
+ }
+}
+window.addEventListener("online",()=>{retryAccountSyncAfterReconnect();});
 let workoutCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let workoutCalendarSelected=localDateString(new Date());
 function activeProgress(){
