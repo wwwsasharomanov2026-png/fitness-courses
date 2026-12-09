@@ -144,6 +144,8 @@ require(admin_sql, "grant execute on function public.admin_save_program_content(
 # Personal-data export must fetch only the current account's rows and reject stale account sessions.
 require(app, 'async function fetchOwnedRowsForExport(table,columns,owner,orderColumn){', "account export pagination helper")
 require(app, '.eq("user_id",owner).order(orderColumn,{ascending:false}).range(offset,offset+pageSize-1)', "account export owner-filtered pagination")
+require(app, '.range(offset,offset);', "account export exact-limit overflow probe")
+require(app, 'if(overflow&&overflow.length)throw new Error("Слишком много записей для одного экспорта. Напиши владельцу сайта.");', "account export rejects only data beyond exact limit")
 require(app, 'formSupabase.from("workout_progress").select("progress_data,updated_at").eq("user_id",owner).maybeSingle()', "account export owner-filtered workout progress")
 require(app, 'formSupabase.from("nutrition_data").select("nutrition_data,updated_at").eq("user_id",owner).maybeSingle()', "account export owner-filtered nutrition")
 require(app, 'if(authVersion!==adminCheckVersion||authStateUserId!==owner)throw new Error("Аккаунт изменился во время экспорта. Файл не создан.");', "account export stale session guard")
