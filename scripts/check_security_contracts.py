@@ -146,6 +146,7 @@ require(app, "diaryMutationVersion=0;", "diary mutation request version")
 require(app, "const owner=diaryUserId,mutationVersion=diaryMutationVersion;", "diary mutation owner/version snapshot")
 require(app, "if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;", "stale diary mutation response guard")
 require(app, "diaryMutationVersion++;diaryUserId=user.id;", "diary mutation invalidation on account switch")
+require(app, "workoutDiaryRows=[];renderWorkoutCalendar();renderWorkoutDiary();", "clear previous account diary before loading next account")
 require(app, "saveButton.disabled=false;saveButton.textContent=\"Сохранить результат\";", "diary form reset on account switch")
 require(app, '.eq("id",button.dataset.deleteDiary).eq("user_id",owner)', "diary delete captured-owner filter")
 
