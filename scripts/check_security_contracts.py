@@ -37,6 +37,7 @@ def require_order(source: str, fragments: list[str], label: str) -> None:
 app = read("index.html")
 admin_sql = read("supabase/admin-program-editor.sql")
 security_sql = read("supabase/security-hardening.sql")
+performance_sql = read("supabase/performance-hardening.sql")
 diary_sql = read("supabase/workout-diary.sql")
 progress_sql = read("supabase/workout-progress-sync.sql")
 nutrition_sql = read("supabase/nutrition-sync.sql")
@@ -196,6 +197,14 @@ require(security_sql, "grant execute on function public.is_form_admin() to authe
 require(security_sql, "alter function public.admin_get_program_content(uuid) security invoker", "admin read RPC invoker")
 require(security_sql, "alter function public.admin_save_program_content(uuid, jsonb) security invoker", "admin write RPC invoker")
 require(security_sql, "alter table public.orders alter column status set default 'pending'", "orders pending default")
+for fragment, label in [
+    ('using ((select auth.uid()) = user_id)', "RLS owner checks use cached auth uid"),
+    ('orders_user_program_status_idx', "order ownership and paid status index"),
+    ('orders_user_created_idx', "customer order history index"),
+    ('orders_program_id_idx', "program foreign-key index"),
+    ('orders_confirmed_by_idx', "admin confirmer foreign-key index"),
+]:
+    require(performance_sql, fragment, label)
 require(admin_sql, "revoke all on function public.admin_get_program_content(uuid) from public, anon", "admin read RPC anon revoke")
 require(admin_sql, "revoke all on function public.admin_save_program_content(uuid, jsonb) from public, anon", "admin write RPC anon revoke")
 require(admin_sql, "grant execute on function public.admin_get_program_content(uuid) to authenticated", "admin read RPC authenticated grant")
