@@ -1695,12 +1695,36 @@ async function showProgram(id,ownedOrderId=null){
     try{const result=await formSupabase.from("orders").insert({user_id:authData.user.id,program_id:p.dbId,amount:p.price,currency:p.currency,status:"pending"}).select("id,status").single();newOrder=result.data;orderError=result.error;}
     catch(error){if(authVersion!==adminCheckVersion)return;btn.disabled=false;btn.textContent="Проверить заказ";status.textContent="Не удалось подтвердить создание заказа. Обнови личный кабинет перед повтором, чтобы не создать дубликат.";console.warn("Checkout order creation:",error);return}
     if(authVersion!==adminCheckVersion){btn.disabled=false;btn.textContent="Оформить заказ";status.textContent="Сессия аккаунта изменилась во время оформления. Проверь личный кабинет перед повторной попыткой.";return}
-    if(orderError){
+    if(orderError?.code==="23505"){
+     let racedOrder,racedError;
+     try{
+      const result=await formSupabase.from("orders").select("id,status").eq("user_id",authData.user.id).eq("program_id",p.dbId).is("archived_at",null).in("status",["pending","paid"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
+      racedOrder=result.data;racedError=result.error;
+     }catch(error){
+      if(authVersion!==adminCheckVersion)return;
+      btn.disabled=false;btn.textContent="Проверить заказ";
+      status.textContent="Заказ мог быть создан в другой вкладке, но проверить его не удалось. Обнови личный кабинет.";
+      console.warn("Supabase duplicate order recovery:",error);return;
+     }
+     if(authVersion!==adminCheckVersion)return;
+     if(racedError||!racedOrder){
+      btn.disabled=false;btn.textContent="Повторить оформление";
+      status.textContent="Не удалось проверить уже созданный заказ. Обнови личный кабинет перед повтором.";
+      console.warn("Supabase duplicate order lookup:",racedError);return;
+     }
+     if(racedOrder.status==="paid"){
+      btn.textContent="Уже куплено";
+      status.textContent="Эта программа уже оплачена. Обнови страницу и открой её из личного кабинета.";
+      return;
+     }
+     order=racedOrder;
+    }else if(orderError){
      btn.disabled=false;btn.textContent="Повторить оформление";
      status.textContent="Не удалось создать заказ. Попробуй ещё раз или напиши мне в WhatsApp.";
      console.error("Supabase order:",orderError);return;
+    }else{
+     order=newOrder;
     }
-    order=newOrder;
    }
    btn.textContent="Заказ оформлен";
    status.textContent="Заказ создан и ожидает оплаты. Доступ откроется после подтверждения оплаты.";
