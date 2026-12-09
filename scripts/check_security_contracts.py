@@ -54,6 +54,7 @@ nutrition_sql = read("supabase/nutrition-sync.sql")
 order_idempotency_sql = read("supabase/migrations/20261209210000_prevent_duplicate_active_orders.sql")
 order_state_sql = read("supabase/migrations/20261209220000_guard_order_payment_state.sql")
 public_table_privileges_sql = read("supabase/migrations/20261209161556_revoke_rls_bypass_table_privileges.sql")
+order_trigger_search_path_sql = read("supabase/migrations/20261209162000_harden_order_trigger_search_path.sql")
 historical_migrations = [
     read("supabase/migrations/20261209134853_harden_admin_role_checks_and_rpcs.sql"),
     read("supabase/migrations/20261209135024_optimize_owner_rls_and_order_indexes.sql"),
@@ -489,6 +490,10 @@ for fragment, label in [
     ("from anon, authenticated", "public client roles lose dangerous table privileges"),
 ]:
     require(public_table_privileges_sql, fragment, label)
+
+# The order-insert trigger uses fully qualified application objects and needs no writable search path.
+require(order_trigger_search_path_sql, "alter function public.form_set_order_amount_from_program()", "order trigger search-path migration targets the intended function")
+require(order_trigger_search_path_sql, "set search_path = ''", "order trigger runs with an empty search path")
 
 
 if failures:
