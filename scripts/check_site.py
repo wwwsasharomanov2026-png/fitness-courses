@@ -463,7 +463,9 @@ if main_page.is_file():
         (line for line in main_source.splitlines() if 'getSession().then(({data,error})=>{if(!error)setNutritionUser' in line),
         "",
     )
-    if nutrition_session and ").catch(error=>" not in nutrition_session:
+    if not nutrition_session:
+        fail("Nutrition initial session lookup must remain present.")
+    elif ").catch(error=>" not in nutrition_session:
         fail("Nutrition initial session lookup must handle rejected promises.")
 if main_page.is_file():
     main_source = main_page.read_text(encoding="utf-8")
