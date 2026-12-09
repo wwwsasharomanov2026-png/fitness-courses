@@ -415,3 +415,11 @@ if failures:
     sys.exit(1)
 
 print("Critical user-flow contracts passed: authentication, account scoping, pending/paid order flow, admin guards, diary RLS, and cloud-progress RLS.")
+ 
+# Training PDF report must fetch the complete owner-scoped diary, not only the UI's first 100 rows.
+require(app, "function buildTrainingPrintReport(logRows=workoutDiaryRows){", "training report accepts a complete diary snapshot")
+require(app, "const logs=Array.isArray(logRows)?logRows:[];", "training report uses the supplied complete diary")
+require(app, 'fetchOwnedRowsForExport("workout_logs","id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at",owner,"workout_date")', "training report loads all owner-scoped diary pages")
+require(app, "reportRows=await fetchOwnedRowsForExport(", "training report awaits full diary pagination")
+require(app, "if(verifyError||!verifyData.user||verifyData.user.id!==owner||diaryUserId!==owner)", "training report rejects account changes during export")
+require(app, "полная загруженная история дневника (до 20 000 записей; при превышении отчёт не создаётся).", "training report states full-history limit")
