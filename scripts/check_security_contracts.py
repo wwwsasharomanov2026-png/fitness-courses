@@ -130,7 +130,7 @@ require(app, '.from("orders").select("id,program_id,amount,currency,status,creat
 
 # Account data export must remain owner-scoped and verify the session before creating a file.
 for fragment, label in [
-    ('exportAccountDataBtn.addEventListener("click",async()=>{', "account data export action is wired"),
+    ('getElementById("exportAccountDataBtn").addEventListener("click",async()=>{', "account data export action is wired"),
     ('formSupabase.from("orders").select("id,program_id,amount,currency,status,created_at,confirmed_at,archived_at").eq("user_id",user.id)', "account export orders are owner-scoped"),
     ('formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at").eq("user_id",user.id)', "account export diary is owner-scoped"),
     ('formSupabase.from("workout_progress").select("progress_data,updated_at").eq("user_id",user.id)', "account export progress is owner-scoped"),
