@@ -429,6 +429,13 @@ require(app, 'if(orderError?.code==="23505")', "checkout recovers from concurren
 require(app, 'racedOrder=result.data;racedError=result.error;', "checkout re-reads the order created by a concurrent request")
 require(app, 'if(racedOrder.status==="paid")', "checkout does not offer payment for an already paid order")
 
+
+# Payment messages and admin queue must share the exact order identifier for reliable matching.
+require(app, '"Здравствуйте! Мой номер заказа: "+o.id+". Заказ на программу «"+p.title+"». Пришлите, пожалуйста, реквизиты для перевода."', "customer payment request includes the order ID")
+require(app, "Номер заказа:</b> '+escapeAdminText(o.id)", "admin active order row displays the order ID")
+require(app, "Пользователь:</b> '+escapeAdminText(o.user_id)", "admin active order row displays the account owner ID")
+require(app, '"Здравствуйте! Мой номер заказа: "+order.id+". Я оформил(а) заказ на программу', "checkout payment request includes the created order ID")
+
 if failures:
     print(f"\nCritical user-flow contract checks failed: {failures}.")
     sys.exit(1)

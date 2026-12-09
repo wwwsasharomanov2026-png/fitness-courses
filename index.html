@@ -667,7 +667,7 @@ async function loadCustomerOrders(user){
   const p=byId[o.program_id]||{};
   const date=o.created_at?new Date(o.created_at).toLocaleDateString("ru-RU"):"—";
   const openButton=o.status==="paid"&&p.slug?'<button class="btn" type="button" data-open-owned="'+escapeAdminText(p.slug)+'" data-order-id="'+escapeAdminText(o.id)+'">Открыть программу</button>':"";
-  const paymentButton=o.status==="pending"&&p.title?'<div class="actions"><a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/375256302262?text='+encodeURIComponent("Здравствуйте! Я оформил(а) заказ на программу «"+p.title+"». Пришлите, пожалуйста, реквизиты для перевода.")+'">WhatsApp · реквизиты</a><a class="btn alt" target="_blank" rel="noopener" href="https://t.me/sanya_up">Telegram · написать</a></div>':"";
+  const paymentButton=o.status==="pending"&&p.title?'<div class="actions"><a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/375256302262?text='+encodeURIComponent("Здравствуйте! Мой номер заказа: "+o.id+". Заказ на программу «"+p.title+"». Пришлите, пожалуйста, реквизиты для перевода.")+'">WhatsApp · реквизиты</a><a class="btn alt" target="_blank" rel="noopener" href="https://t.me/sanya_up">Telegram · написать</a></div>':"";
   const statusText=labels[o.status]||("Статус: "+o.status);
   return '<article class="week" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h4>'+escapeAdminText(p.title||"Программа")+'</h4><b>'+escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)+'</b></div><p><b>'+escapeAdminText(statusText)+'</b> · Заказ от '+escapeAdminText(date)+'</p>'+openButton+paymentButton+'</article>';
  }).join("");
@@ -934,12 +934,12 @@ async function loadAdminOrders(){
  else list.innerHTML=orders.map(o=>{
   const date=o.created_at?new Date(o.created_at).toLocaleString("ru-RU"):"—",paid=o.status==="paid";
   const action=o.status==="pending"?'<button class="btn" type="button" data-confirm-order="'+escapeAdminText(o.id)+'">Подтвердить оплату</button>':(paid?'<p class="note">Оплата подтверждена '+escapeAdminText(o.confirmed_at?new Date(o.confirmed_at).toLocaleString("ru-RU"):"")+'</p>':'<p class="note">Для этого статуса подтверждение оплаты недоступно.</p>');
-  return '<article class="week" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h4>'+escapeAdminText(names[o.program_id]||"Программа")+'</h4><b>'+escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)+'</b></div><p><b>Статус:</b> '+escapeAdminText(o.status)+' · <b>Создан:</b> '+escapeAdminText(date)+'</p>'+action+'</article>';
+  return '<article class="week" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h4>'+escapeAdminText(names[o.program_id]||"Программа")+'</h4><b>'+escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)+'</b></div><p><b>Номер заказа:</b> '+escapeAdminText(o.id)+'</p><p><b>Пользователь:</b> '+escapeAdminText(o.user_id)+'</p><p><b>Статус:</b> '+escapeAdminText(o.status)+' · <b>Создан:</b> '+escapeAdminText(date)+'</p>'+action+'</article>';
  }).join("");
  if(!archivedOrders?.length)archiveList.innerHTML='<p class="note">В истории пока нет заказов.</p>';
  else archiveList.innerHTML=archivedOrders.map(o=>{
   const date=o.created_at?new Date(o.created_at).toLocaleString("ru-RU"):"—",archived=o.archived_at?new Date(o.archived_at).toLocaleString("ru-RU"):"—";
-  return '<article class="week" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h4>'+escapeAdminText(names[o.program_id]||"Программа")+'</h4><b>'+escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)+'</b></div><p><b>Статус на момент архивации:</b> '+escapeAdminText(o.status)+' · <b>Создан:</b> '+escapeAdminText(date)+'</p><p class="note">Тестовая запись · перенесена в историю '+escapeAdminText(archived)+'</p></article>';
+  return '<article class="week" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h4>'+escapeAdminText(names[o.program_id]||"Программа")+'</h4><b>'+escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)+'</b></div><p><b>Номер заказа:</b> '+escapeAdminText(o.id)+'</p><p><b>Статус на момент архивации:</b> '+escapeAdminText(o.status)+' · <b>Создан:</b> '+escapeAdminText(date)+'</p><p class="note">Тестовая запись · перенесена в историю '+escapeAdminText(archived)+'</p></article>';
  }).join("");
  list.querySelectorAll("[data-confirm-order]").forEach(button=>button.addEventListener("click",async()=>{
   if(!confirm("Подтвердить получение оплаты по этому заказу? Доступ к программе будет открыт."))return;
@@ -1728,7 +1728,7 @@ async function showProgram(id,ownedOrderId=null){
    }
    btn.textContent="Заказ оформлен";
    status.textContent="Заказ создан и ожидает оплаты. Доступ откроется после подтверждения оплаты.";
-   const msg=encodeURIComponent("Здравствуйте! Я оформил(а) заказ на программу «"+p.name+"». Подскажите, пожалуйста, реквизиты для перевода.");
+   const msg=encodeURIComponent("Здравствуйте! Мой номер заказа: "+order.id+". Я оформил(а) заказ на программу «"+p.name+"». Подскажите, пожалуйста, реквизиты для перевода.");
    const contacts=document.createElement("div");contacts.className="actions";const wa=document.createElement("a");wa.className="btn";wa.href="https://wa.me/375256302262?text="+msg;wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp · получить реквизиты";const tg=document.createElement("a");tg.className="btn alt";tg.href="https://t.me/sanya_up";tg.target="_blank";tg.rel="noopener";tg.textContent="Telegram · написать";contacts.append(wa,tg);btn.insertAdjacentElement("afterend",contacts);
   });
   return;
