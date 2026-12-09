@@ -117,6 +117,7 @@ for fragment, label in [
     require(auth_state, fragment, label)
 
 # Customer order history must always be scoped to the current account and ignore stale async responses.
+require(app, 'rejected:"Отклонён"', "customer order rejected status label")
 require(app, "let customerOrdersLoadVersion=0;", "customer order request version")
 require(app, "const loadVersion=++customerOrdersLoadVersion;", "customer order request sequence")
 require(app, "if(loadVersion!==customerOrdersLoadVersion)return;", "stale customer order response guard")

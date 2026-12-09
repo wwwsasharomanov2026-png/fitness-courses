@@ -660,7 +660,7 @@ async function loadCustomerOrders(user){
  if(programsError){hint.textContent="Не удалось загрузить названия программ. Обнови страницу позже.";return}
  const byId=Object.fromEntries((programs||[]).map(p=>[p.id,p]));
  if(!orders?.length){hint.textContent="Пока заказов нет. Выбери программу в каталоге — она появится здесь.";return}
- const labels={pending:"Ожидает оплаты",paid:"Оплачено · доступ открыт",cancelled:"Отменён",failed:"Не завершён"};
+ const labels={pending:"Ожидает оплаты",paid:"Оплачено · доступ открыт",rejected:"Отклонён",cancelled:"Отменён",failed:"Не завершён"};
  const pendingCount=orders.filter(o=>o.status==="pending").length;
  hint.textContent="Твои последние "+orders.length+" заказ(ов)."+(pendingCount?" Ожидают оплаты: "+pendingCount+".":"");
  list.innerHTML=orders.map(o=>{
