@@ -40,6 +40,21 @@ diary_sql = read("supabase/workout-diary.sql")
 progress_sql = read("supabase/workout-progress-sync.sql")
 nutrition_sql = read("supabase/nutrition-sync.sql")
 
+# Authentication actions must recover from rejected network requests and restore controls.
+for fragment, label in [
+    ('console.warn("Password recovery request:",error);', "password recovery network failure"),
+    ('console.warn("Password update:",error);', "password update network failure"),
+    ('console.warn("Sign in:",error);', "sign-in network failure"),
+    ('console.warn("Sign up:",error);', "sign-up network failure"),
+    ('console.warn("Sign out:",error);', "sign-out network failure"),
+]:
+    require(app, fragment, label)
+require(app, "finally{forgotPasswordBtn.disabled=false;}", "password recovery button restored")
+require(app, "finally{signInBtn.disabled=false;}", "sign-in button restored")
+require(app, "finally{signUpBtn.disabled=false;}", "sign-up button restored")
+require(app, "finally{signOutBtn.disabled=false;}", "sign-out button restored")
+require(app, "finally{saveNewPasswordBtn.disabled=false;saveNewPasswordBtn.textContent=\"Сохранить новый пароль\";}", "password update button restored")
+
 # Authentication entry points and account-state propagation.
 for fragment, label in [
     ('signInWithPassword({email,password})', "password sign-in"),
