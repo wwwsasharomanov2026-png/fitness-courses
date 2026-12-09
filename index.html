@@ -1409,12 +1409,15 @@ async function showProgram(id,ownedOrderId=null){
   document.getElementById("previewOrder").addEventListener("click",async()=>{
    const btn=document.getElementById("previewOrder"),status=document.getElementById("previewStatus");
    btn.disabled=true;btn.textContent="Создаём заказ…";
+   const authVersion=adminCheckVersion;
    const {data:authData,error:authError}=await formSupabase.auth.getUser();
+   if(authVersion!==adminCheckVersion){btn.disabled=false;btn.textContent="Оформить заказ";status.textContent="Сессия аккаунта изменилась. Обнови окно программы перед оформлением.";return}
    if(authError||!authData.user){
     btn.disabled=false;btn.textContent="Оформить заказ";
     status.textContent="Не удалось проверить вход. Выйди из аккаунта и войди снова.";return;
    }
    const {data:existingOrder,error:existingError}=await formSupabase.from("orders").select("id,status").eq("user_id",authData.user.id).eq("program_id",p.dbId).in("status",["pending","paid"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
+   if(authVersion!==adminCheckVersion){btn.disabled=false;btn.textContent="Оформить заказ";status.textContent="Сессия аккаунта изменилась. Проверь личный кабинет перед повторной попыткой.";return}
    if(existingError){
     btn.disabled=false;btn.textContent="Повторить оформление";
     status.textContent="Не удалось проверить существующий заказ. Попробуй ещё раз.";
@@ -1428,6 +1431,7 @@ async function showProgram(id,ownedOrderId=null){
    let order=existingOrder;
    if(!order){
     const {data:newOrder,error:orderError}=await formSupabase.from("orders").insert({user_id:authData.user.id,program_id:p.dbId,amount:p.price,currency:p.currency,status:"pending"}).select("id,status").single();
+    if(authVersion!==adminCheckVersion){btn.disabled=false;btn.textContent="Оформить заказ";status.textContent="Сессия аккаунта изменилась во время оформления. Проверь личный кабинет перед повторной попыткой.";return}
     if(orderError){
      btn.disabled=false;btn.textContent="Повторить оформление";
      status.textContent="Не удалось создать заказ. Попробуй ещё раз или напиши мне в WhatsApp.";
