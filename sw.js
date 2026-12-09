@@ -1,4 +1,4 @@
-const CACHE_NAME = "sasha-form-shell-v69";
+const CACHE_NAME = "sasha-form-shell-v70";
 const APP_SHELL = ["./", "./index.html", "./exercise-catalog.js", "./manifest.webmanifest", "./icon.svg"];
 const APP_SCOPE = new URL("./", self.location.href);
 
@@ -27,7 +27,11 @@ self.addEventListener("fetch", event => {
       }
       return response;
     }).catch(() => caches.open(CACHE_NAME).then(cache =>
-      cache.match(event.request).then(cached => cached || cache.match(APP_SCOPE.href))
+      cache.match(event.request).then(cached => {
+        if (cached) return cached;
+        if (event.request.mode === "navigate") return cache.match(APP_SCOPE.href);
+        return Response.error();
+      })
     ))
   );
 });
