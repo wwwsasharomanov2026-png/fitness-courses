@@ -1731,7 +1731,8 @@ async function setWorkoutProgressUser(user){
    if(accountCache){localSnapshot=JSON.parse(accountCache);localOwner=owner;}
   }
  }catch(error){}
- localSnapshot.sessionChecks={...readLegacySessionChecks(),...(localSnapshot.sessionChecks||{})};
+ if(!localOwner)localSnapshot.sessionChecks={...readLegacySessionChecks(),...(localSnapshot.sessionChecks||{})};
+ else localSnapshot.sessionChecks={...(localSnapshot.sessionChecks||{})};
  const {data,error}=await formSupabase.from("workout_progress").select("progress_data,updated_at").eq("user_id",owner).maybeSingle();
  if(progressSyncUserId!==owner||loadVersion!==progressSyncRequestVersion)return;
  if(error){
