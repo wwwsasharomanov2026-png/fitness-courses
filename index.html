@@ -2278,7 +2278,7 @@ document.getElementById("diaryForm").addEventListener("submit",async e=>{
   if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
   btn.disabled=false;btn.textContent="Сохранить результат";
   document.getElementById("diarySyncStatus").textContent="Не сохранено";
-  document.getElementById("diaryAccessHint").textContent="Не удалось сохранить запись из-за ошибки соединения. Данные формы не очищены — попробуй ещё раз.";
+  document.getElementById("diaryAccessHint").textContent="Не удалось подтвердить сохранение из-за ошибки соединения. Поля оставлены — обнови дневник перед повторной отправкой, чтобы не создать дубликат.";
   console.warn("Workout diary insert:",error);return;
  }
  if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
@@ -2301,7 +2301,7 @@ document.getElementById("diaryEntries").addEventListener("click",async e=>{
  }catch(error){
   if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
   button.disabled=false;
-  document.getElementById("diaryAccessHint").textContent="Не удалось удалить запись из-за ошибки соединения. Запись осталась в дневнике.";
+  document.getElementById("diaryAccessHint").textContent="Не удалось подтвердить удаление из-за ошибки соединения. Обнови дневник перед повторной попыткой.";
   console.warn("Workout diary delete:",error);return;
  }
  if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
