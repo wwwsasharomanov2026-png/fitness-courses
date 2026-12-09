@@ -341,8 +341,9 @@ def check_program_seo() -> None:
             fail(f"SEO: {relative} canonical and Open Graph URLs must match {expected_url}.")
         if "index" not in robots_match.group(1).lower() or "follow" not in robots_match.group(1).lower():
             fail(f"SEO: {relative} must allow indexing and link following.")
-        if og_title_match.group(1).strip() != title:
-            fail(f"SEO: {relative} Open Graph title must match its page title.")
+        og_title = og_title_match.group(1).strip()
+        if not og_title or not title.startswith(og_title):
+            fail(f"SEO: {relative} Open Graph title must match the descriptive page-title prefix.")
         if og_description_match.group(1).strip() != description:
             fail(f"SEO: {relative} Open Graph description must match its meta description.")
         if title in seen_titles:
