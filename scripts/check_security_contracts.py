@@ -137,6 +137,8 @@ for fragment, label in [
     ('formSupabase.from("nutrition_data").select("nutrition_data,updated_at").eq("user_id",user.id)', "account export nutrition is owner-scoped"),
     ("range(offset,offset+499)", "account export paginates the full workout diary"),
     ("range(orderOffset,orderOffset+499)", "account export paginates all account orders"),
+    ('.from("orders").select("id").eq("user_id",user.id).order("created_at",{ascending:false}).order("id",{ascending:false}).range(orderOffset,orderOffset)', "account export probes beyond the exact order limit"),
+    ('.from("workout_logs").select("id").eq("user_id",user.id).order("workout_date",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset)', "account export probes beyond the exact diary limit"),
     ("orders,\n   workout_diary:diary", "account export includes all paginated orders"),
     ("authStateUserId!==user.id", "account export verifies the active user"),
     ("new Blob([JSON.stringify(exportData,null,2)]", "account export creates a JSON download"),
