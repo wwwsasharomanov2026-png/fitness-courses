@@ -53,6 +53,7 @@ progress_sql = read("supabase/workout-progress-sync.sql")
 nutrition_sql = read("supabase/nutrition-sync.sql")
 order_idempotency_sql = read("supabase/migrations/20261209210000_prevent_duplicate_active_orders.sql")
 order_state_sql = read("supabase/migrations/20261209220000_guard_order_payment_state.sql")
+public_table_privileges_sql = read("supabase/migrations/20261209230000_revoke_rls_bypass_table_privileges.sql")
 historical_migrations = [
     read("supabase/migrations/20261209134853_harden_admin_role_checks_and_rpcs.sql"),
     read("supabase/migrations/20261209135024_optimize_owner_rls_and_order_indexes.sql"),
@@ -478,6 +479,17 @@ require(app, '"Здравствуйте! Мой номер заказа: "+o.id+
 require(app, "Номер заказа:</b> '+escapeAdminText(o.id)", "admin active order row displays the order ID")
 require(app, "Пользователь:</b> '+escapeAdminText(o.user_id)", "admin active order row displays the account owner ID")
 require(app, '"Здравствуйте! Мой номер заказа: "+order.id+". Я оформил(а) заказ на программу', "checkout payment request includes the created order ID")
+
+# Table-level TRUNCATE bypasses row-level security; strip non-application privileges.
+for fragment, label in [
+    ("revoke truncate, references, trigger, maintain", "dangerous table privileges revoked from existing public tables"),
+    ("on all tables in schema public", "revocation covers every current public table"),
+    ("alter default privileges for role postgres in schema public", "future postgres-owned tables retain safe defaults"),
+    ("alter default privileges for role supabase_admin in schema public", "future supabase-admin-owned tables retain safe defaults"),
+    ("from anon, authenticated", "public client roles lose dangerous table privileges"),
+]:
+    require(public_table_privileges_sql, fragment, label)
+
 
 if failures:
     print(f"\nCritical user-flow contract checks failed: {failures}.")
