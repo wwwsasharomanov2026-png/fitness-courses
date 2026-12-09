@@ -54,14 +54,34 @@ const exerciseCatalog=Object.freeze({
 "legCurlLying":Object.freeze({id:"legCurlLying",name:"Сгибание ног лёжа",instructions:"Настрой валик чуть выше пяток и прижми таз к скамье. Согни колени, подтягивая валик вверх, затем медленно опусти. Не поднимай таз и не ускоряй опускание веса.",workoutHint:"2–3 подхода × 10–15 повторений · отдых 60–90 секунд",muscleGroup:"legs",startingPosition:"Ляг на тренажёр животом вниз, совмести колени с осью вращения и расположи валик чуть выше пяток.",commonErrors:"Таз отрывается от скамьи, движение выполняется рывком, вес падает вниз.",media:dbPhotos("Lying_Leg_Curls","Сгибание ног лёжа в тренажёре"),visual:["СГИБАНИЕ НОГ","Пятки вверх ↑","Таз на скамье"],aliases:Object.freeze([]),hasVerifiedVideo:false,guide:Object.freeze(["Сгибание ног лёжа","Настрой валик чуть выше пяток и прижми таз к скамье. Согни колени, подтягивая валик вверх, затем медленно опусти. Не поднимай таз и не ускоряй опускание веса.","2–3 подхода × 10–15 повторений · отдых 60–90 секунд"])}),
 "cardioChoice":Object.freeze({id:"cardioChoice",name:"Дорожка или эллипс",instructions:"Выбери один тренажёр и начни с лёгкого темпа. Увеличивай нагрузку постепенно, сохраняя возможность говорить короткими предложениями. В конце снизь скорость и спокойно заверши занятие.",workoutHint:"8–18 минут в умеренном темпе · ориентир — разговорное дыхание",muscleGroup:"cardio",startingPosition:"Выбери дорожку или эллипс, проверь устойчивую постановку стоп и начни с минимальной скорости.",commonErrors:"Скорость или сопротивление слишком высокие, дыхание становится неконтролируемым, человек держится на поручнях всем весом.",media:{images:[dbBase+"Walking_Treadmill/0.jpg",dbBase+"Elliptical_Trainer/0.jpg"],alt:"Кардио на беговой дорожке и эллиптическом тренажёре",source:"db"},visual:["КАРДИО","Ровный темп →","Дыши комфортно"],aliases:Object.freeze([]),hasVerifiedVideo:false,guide:Object.freeze(["Дорожка или эллипс","Выбери один тренажёр и начни с лёгкого темпа. Увеличивай нагрузку постепенно, сохраняя возможность говорить короткими предложениями. В конце снизь скорость и спокойно заверши занятие.","8–18 минут в умеренном темпе · ориентир — разговорное дыхание"])})
 });
+function escapeExerciseHtml(value){
+ return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function safeExerciseHttpsUrl(value,allowedHosts){
+ try{
+  const url=new URL(String(value));
+  if(url.protocol!=="https:"||!allowedHosts.has(url.hostname)||url.username||url.password||url.port)return "";
+  return url.href;
+ }catch(error){return ""}
+}
 function exerciseVisual(key){
  const item=exerciseCatalog[key]?.media;
  if(!item)return "";
  const base="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
- const urls=item.images||[base+item.id+"/0.jpg",base+item.id+"/1.jpg"];
- const images=urls.map((url,i)=>'<img class="exercise-photo" src="'+url+'" alt="'+item.alt.replace(/"/g,"&quot;")+'" loading="lazy" decoding="async">').join("");
- const credit=item.source==="harvard"?'Фото: <a href="https://www.health.harvard.edu/exercise-and-fitness/bird-dog-exercise-for-your-core-how-to-do-it-safely" target="_blank" rel="noopener noreferrer">Harvard Health</a>':item.source==="pexels"?'Фото: <a href="'+item.creditUrl+'" target="_blank" rel="noopener noreferrer">Pexels</a>':'Фото-примеры: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer">Free Exercise DB</a>';
- return '<div class="exercise-visual" aria-label="Фотографии выполнения упражнения: '+item.alt.replace(/"/g,"&quot;")+'"><div class="exercise-photo-grid'+(urls.length===1?' single':'')+'">'+images+'</div><div class="exercise-visual-caption"><span>ПРИМЕР ТЕХНИКИ</span><span>ФОТО</span></div><small class="exercise-photo-credit">'+credit+'</small></div>';
+ const allowedImageHosts=new Set(["raw.githubusercontent.com","domf5oio6qrcr.cloudfront.net","images.pexels.com"]);
+ const urls=(item.images||[base+item.id+"/0.jpg",base+item.id+"/1.jpg"])
+  .map(url=>safeExerciseHttpsUrl(url,allowedImageHosts)).filter(Boolean);
+ if(!urls.length)return "";
+ const alt=escapeExerciseHtml(item.alt||"Фотография упражнения");
+ const images=urls.map(url=>'<img class="exercise-photo" src="'+escapeExerciseHtml(url)+'" alt="'+alt+'" loading="lazy" decoding="async">').join("");
+ let credit='Фото-примеры: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer">Free Exercise DB</a>';
+ if(item.source==="harvard"){
+  credit='Фото: <a href="https://www.health.harvard.edu/exercise-and-fitness/bird-dog-exercise-for-your-core-how-to-do-it-safely" target="_blank" rel="noopener noreferrer">Harvard Health</a>';
+ }else if(item.source==="pexels"){
+  const creditUrl=safeExerciseHttpsUrl(item.creditUrl,new Set(["www.pexels.com"]));
+  credit=creditUrl?'Фото: <a href="'+escapeExerciseHtml(creditUrl)+'" target="_blank" rel="noopener noreferrer">Pexels</a>':"Фото: Pexels";
+ }
+ return '<div class="exercise-visual" aria-label="Фотографии выполнения упражнения: '+alt+'"><div class="exercise-photo-grid'+(urls.length===1?' single':'')+'">'+images+'</div><div class="exercise-visual-caption"><span>ПРИМЕР ТЕХНИКИ</span><span>ФОТО</span></div><small class="exercise-photo-credit">'+credit+'</small></div>';
 }
 window.FORM_EXERCISE_CATALOG=exerciseCatalog;
 window.FORM_EXERCISE_KEYS=Object.freeze(Object.keys(exerciseCatalog));
