@@ -120,7 +120,7 @@ require_order(
         "const result=await formSupabase.auth.getUser();userResult=result.data;errorUser=result.error;",
         "const userError=errorUser;\n if(authVersion!==adminCheckVersion)return;",
         "await paidOrderQuery.eq(",
-        "paidOrder=result.data;paidOrderError=result.error;\n }catch(error){",
+        "paidOrder=result.data;paidOrderError=result.error;\n }catch(error){",\n        "if(authVersion!==adminCheckVersion)return;\\n if(paidOrderError){",
         '.from("program_content").select("content")',
         "contentRow=result.data;contentError=result.error;}",
         "if(authVersion!==adminCheckVersion)return;",
