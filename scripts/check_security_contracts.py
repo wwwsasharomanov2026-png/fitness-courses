@@ -39,6 +39,7 @@ admin_sql = read("supabase/admin-program-editor.sql")
 security_sql = read("supabase/security-hardening.sql")
 performance_sql = read("supabase/performance-hardening.sql")
 rls_consolidation_sql = read("supabase/rls-policy-consolidation.sql")
+purchased_access_sql = read("supabase/purchased-program-access.sql")
 diary_sql = read("supabase/workout-diary.sql")
 progress_sql = read("supabase/workout-progress-sync.sql")
 nutrition_sql = read("supabase/nutrition-sync.sql")
@@ -344,6 +345,18 @@ for fragment, label in [
     ('grant select, insert, update on public.workout_progress to authenticated', "progress authenticated grants"),
 ]:
     require(progress_sql, fragment, label)
+
+# Existing buyers must retain access to unpublished program metadata without exposing drafts to others.
+require(app, "let data=[],programsLoadVersion=0;", "program catalog request version")
+require(app, "data.filter(p=>p.is_published).map(p=>", "public catalog hides unpublished programs")
+require(app, 'result=await formSupabase.from("programs").select("id,slug,title,description,price,currency,is_published").order("created_at");', "program loader uses RLS rather than a published-only client filter")
+require(app, "if(accountChanged)loadPrograms()", "program list refreshes when the account changes")
+require(app, "data=data.filter(program=>program.is_published);", "clear prior account-only program metadata on account switch")
+require(purchased_access_sql, 'create policy "published programs and paid owners visible"', "paid buyers can read purchased unpublished program metadata")
+require(purchased_access_sql, "orders.user_id = (select auth.uid())", "unpublished program access is owner-scoped")
+require(purchased_access_sql, "orders.program_id = programs.id", "unpublished program access is program-scoped")
+require(purchased_access_sql, "orders.status = 'paid'", "unpublished program access requires paid status")
+require(purchased_access_sql, "is_published = true", "published programs remain publicly visible")
 
 if failures:
     print(f"\nCritical user-flow contract checks failed: {failures}.")
