@@ -242,8 +242,8 @@ def check_exercise_catalog() -> None:
         sw_source = sw_path.read_text(encoding="utf-8")
         if '"./exercise-catalog.js"' not in sw_source:
             fail("Exercise catalog: external catalog is missing from the PWA app shell.")
-        if not re.search(r'sasha-form-shell-v68', sw_source):
-            fail("Exercise catalog: PWA cache version must advance to v68 after cache lookup isolation changes.")
+        if not re.search(r'sasha-form-shell-v69', sw_source):
+            fail("Exercise catalog: PWA cache version must advance to v69 after app-shell changes.")
 
     node = shutil.which("node")
     if not node:
@@ -416,7 +416,23 @@ def check_program_seo() -> None:
 
     print("Program SEO checks passed: unique titles, descriptions, canonical URLs, index directives, social metadata, robots sitemap reference, and all four sitemap entries.")
 
+def check_account_sync_copy() -> None:
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    required = (
+        "После входа отметки тренировок и заметки синхронизируются с аккаунтом",
+        "Календарь, заметки и отметки подходов синхронизируются после входа",
+        "После входа данные синхронизируются с аккаунтом",
+        "После входа календарь и заметки синхронизируются с аккаунтом",
+    )
+    for phrase in required:
+        if phrase not in html:
+            fail(f"Account sync guidance is missing or outdated: {phrase!r}.")
+    print("Account sync guidance checks passed.")
+
+
 failures = 0
+
+check_account_sync_copy()
 pages = sorted(ROOT.rglob("*.html"))
 if not pages:
     fail("No HTML pages found.")
@@ -543,8 +559,8 @@ if not service_worker_path.is_file():
     fail("sw.js is missing.")
 else:
     service_worker = service_worker_path.read_text(encoding="utf-8")
-    if 'const CACHE_NAME = "sasha-form-shell-v68";' not in service_worker:
-        fail("Service worker cache version must be v68.")
+    if 'const CACHE_NAME = "sasha-form-shell-v69";' not in service_worker:
+        fail("Service worker cache version must be v69.")
     if 'key.startsWith("sasha-form-shell-") && key !== CACHE_NAME' not in service_worker:
         fail("Service worker must only delete older caches owned by this app.")
     if 'keys.filter(key => key !== CACHE_NAME)' in service_worker:
