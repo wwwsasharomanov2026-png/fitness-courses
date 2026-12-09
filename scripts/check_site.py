@@ -413,6 +413,18 @@ node = shutil.which("node")
 if not node:
     fail("Node.js is required for inline JavaScript syntax checks.")
 else:
+    service_worker_file = ROOT / "sw.js"
+    if service_worker_file.is_file():
+        result = subprocess.run(
+            [node, "--check", str(service_worker_file)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if result.returncode:
+            details = (result.stderr or result.stdout).strip()
+            fail(f"sw.js syntax check failed: {details}")
+
     with tempfile.TemporaryDirectory(prefix="form-inline-js-") as tmp:
         for page, parser in parsed.items():
             for index, source in enumerate(parser.inline_scripts, start=1):
@@ -473,7 +485,7 @@ if not service_worker_path.is_file():
 else:
     service_worker = service_worker_path.read_text(encoding="utf-8")
     if 'const CACHE_NAME = "sasha-form-shell-v68";' not in service_worker:
-        fail("Service worker cache version must be v67.")
+        fail("Service worker cache version must be v68.")
     if 'key.startsWith("sasha-form-shell-") && key !== CACHE_NAME' not in service_worker:
         fail("Service worker must only delete older caches owned by this app.")
     if 'keys.filter(key => key !== CACHE_NAME)' in service_worker:
