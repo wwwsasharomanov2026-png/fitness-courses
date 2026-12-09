@@ -2194,7 +2194,16 @@ async function loadWorkoutDiary(){
  if(!diaryUserId)return;
  const owner=diaryUserId;
  const loadVersion=++workoutDiaryLoadVersion;
- const {data,error}=await formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at").eq("user_id",owner).order("workout_date",{ascending:false}).order("created_at",{ascending:false}).limit(100);
+ let result;
+ try{
+  result=await formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at").eq("user_id",owner).order("workout_date",{ascending:false}).order("created_at",{ascending:false}).limit(100);
+ }catch(error){
+  if(owner!==diaryUserId||loadVersion!==workoutDiaryLoadVersion)return;
+  document.getElementById("diarySyncStatus").textContent="Ошибка загрузки";
+  document.getElementById("diaryAccessHint").textContent="Не удалось загрузить дневник. Проверь соединение и попробуй обновить.";
+  console.warn("Workout diary load:",error);return;
+ }
+ const {data,error}=result;
  if(owner!==diaryUserId||loadVersion!==workoutDiaryLoadVersion)return;
  if(error){document.getElementById("diarySyncStatus").textContent="Ошибка загрузки";document.getElementById("diaryAccessHint").textContent="Не удалось загрузить дневник: "+error.message;return}
  workoutDiaryRows=data||[];document.getElementById("diarySyncStatus").textContent="Синхронизировано";renderWorkoutDiary();renderWorkoutCalendar();
@@ -2262,9 +2271,19 @@ document.getElementById("diaryForm").addEventListener("submit",async e=>{
  const btn=document.getElementById("diarySaveBtn");btn.disabled=true;btn.textContent="Сохраняем…";
  const weight=document.getElementById("diaryWeight").value;
  const payload={user_id:owner,program_name:document.getElementById("diaryProgram").value,exercise:document.getElementById("diaryExercise").value.trim(),sets:Number(document.getElementById("diarySets").value),reps:Number(document.getElementById("diaryReps").value),weight_kg:weight===""?null:Number(weight),workout_date:document.getElementById("diaryDate").value,notes:document.getElementById("diaryNotes").value.trim()||null};
- const {error}=await formSupabase.from("workout_logs").insert(payload);
+ let result;
+ try{
+  result=await formSupabase.from("workout_logs").insert(payload);
+ }catch(error){
+  if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
+  btn.disabled=false;btn.textContent="Сохранить результат";
+  document.getElementById("diarySyncStatus").textContent="Не сохранено";
+  document.getElementById("diaryAccessHint").textContent="Не удалось сохранить запись из-за ошибки соединения. Данные формы не очищены — попробуй ещё раз.";
+  console.warn("Workout diary insert:",error);return;
+ }
  if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
  btn.disabled=false;btn.textContent="Сохранить результат";
+ const {error}=result;
  if(error){document.getElementById("diarySyncStatus").textContent="Не сохранено";document.getElementById("diaryAccessHint").textContent="Не удалось сохранить запись: "+error.message;return}
  document.getElementById("diaryExercise").value="";document.getElementById("diaryWeight").value="";document.getElementById("diaryNotes").value="";
  document.getElementById("diarySets").value="3";document.getElementById("diaryReps").value="10";
@@ -2276,8 +2295,17 @@ document.getElementById("diaryEntries").addEventListener("click",async e=>{
  if(!confirm("Удалить эту запись из дневника?"))return;
  const owner=diaryUserId,mutationVersion=diaryMutationVersion;
  button.disabled=true;
- const {error}=await formSupabase.from("workout_logs").delete().eq("id",button.dataset.deleteDiary).eq("user_id",owner);
+ let result;
+ try{
+  result=await formSupabase.from("workout_logs").delete().eq("id",button.dataset.deleteDiary).eq("user_id",owner);
+ }catch(error){
+  if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
+  button.disabled=false;
+  document.getElementById("diaryAccessHint").textContent="Не удалось удалить запись из-за ошибки соединения. Запись осталась в дневнике.";
+  console.warn("Workout diary delete:",error);return;
+ }
  if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
+ const {error}=result;
  if(error){button.disabled=false;document.getElementById("diaryAccessHint").textContent="Не удалось удалить запись: "+error.message;return}
  await loadWorkoutDiary();
 });
