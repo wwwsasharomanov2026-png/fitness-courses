@@ -120,7 +120,7 @@ for fragment, label in [
 
 
 # Nutrition, progress, and diary requests must not apply results after account changes or newer loads.
-require(app, "nutritionSyncRequestVersion=0;", "nutrition request version")
+require(app, "nutritionSyncRequestVersion=0,", "nutrition request version")
 require(app, "const loadVersion=++nutritionSyncRequestVersion;", "nutrition request sequence")
 require(app, "if(owner!==nutritionSyncUserId||loadVersion!==nutritionSyncRequestVersion)return;", "stale nutrition response guard")
 require(app, "progressSyncRequestVersion=0;", "progress request version")
