@@ -161,7 +161,7 @@ require(app, 'console.warn("Admin orders load:",error);', "admin order list netw
 require(app, 'console.warn("Admin payment auth check:",error);', "admin payment auth lookup network failure")
 require(app, 'console.warn("Admin payment update:",requestError);', "admin payment update network failure")
 require(app, "Обновляю список заказов для проверки статуса.", "admin payment update timeout triggers reconciliation")
-require(app, 'button.textContent="Проверить статус";', "admin payment uncertain result offers status check")
+require(app, 'button.disabled=true;button.textContent="Проверяем статус…";', "admin payment uncertain result locks repeat action until refresh")
 
 # Admin payment confirmation is guarded in UI and the database function checks admin identity.
 require(app, "const authVersion=adminCheckVersion;", "admin order mutation session version")
