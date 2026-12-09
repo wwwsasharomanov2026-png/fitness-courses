@@ -864,11 +864,22 @@ async function checkFormAdmin(user){
  const version=++adminCheckVersion;
  panel.hidden=true;
  if(!user)return false;
- const {data,error}=await formSupabase.rpc("is_form_admin");
- // Ignore a delayed result if the account changed while the request was in flight.
+ let data,error,currentData,currentError;
+ try{
+  const rpcResult=await formSupabase.rpc("is_form_admin");
+  data=rpcResult.data;error=rpcResult.error;
+  // Ignore a delayed result if the account changed while the request was in flight.
+  if(version!==adminCheckVersion)return false;
+  const authResult=await formSupabase.auth.getUser();
+  currentData=authResult.data;currentError=authResult.error;
+ }catch(requestError){
+  if(version!==adminCheckVersion)return false;
+  panel.hidden=true;
+  console.warn("Admin check:",requestError);
+  return false;
+ }
  if(version!==adminCheckVersion)return false;
- const {data:currentData,error:currentError}=await formSupabase.auth.getUser();
- if(currentError||!currentData.user||currentData.user.id!==user.id){
+ if(currentError||!currentData?.user||currentData.user.id!==user.id){
   panel.hidden=true;
   return false;
  }

@@ -94,6 +94,14 @@ require(app, 'console.warn("Admin program content:",error);', "admin program con
 require(app, "Не удалось загрузить программы из-за ошибки соединения.", "admin program list recovery message")
 require(app, "Не удалось загрузить содержание из-за ошибки соединения.", "admin program content recovery message")
 
+# Admin role checks must recover from rejected network requests without exposing the admin panel.
+admin_check_start = app.find("async function checkFormAdmin(user){")
+admin_check_end = app.find("function escapeAdminText", admin_check_start)
+admin_check = app[admin_check_start:admin_check_end] if admin_check_start >= 0 and admin_check_end > admin_check_start else ""
+require(admin_check, "try{", "admin role lookup catches rejected network requests")
+require(admin_check, 'console.warn("Admin check:",requestError);', "admin role lookup logs network failures")
+require(admin_check, "panel.hidden=true;", "admin panel remains hidden after role lookup failure")
+
 # Admin lists and editor content must ignore stale responses after account/program changes.
 require(app, "let adminCheckVersion=0,adminOrdersLoadVersion=0;", "admin order request version")
 require(app, "const loadVersion=++adminOrdersLoadVersion;", "admin order request sequence")
