@@ -131,6 +131,7 @@ require(app, '.from("orders").select("id,program_id,amount,currency,status,creat
 # Account data export must remain owner-scoped and verify the session before creating a file.
 for fragment, label in [
     ('getElementById("exportAccountDataBtn").addEventListener("click",async()=>{', "account data export action is wired"),
+    ('getElementById("exportAccountDataBtn").addEventListener("click",async()=>{', "single account export action is wired"),
     ('formSupabase.from("orders").select("id,program_id,amount,currency,status,created_at,confirmed_at,archived_at").eq("user_id",user.id)', "account export orders are owner-scoped"),
     ('formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at").eq("user_id",user.id)', "account export diary is owner-scoped"),
     ('formSupabase.from("workout_progress").select("progress_data,updated_at").eq("user_id",user.id)', "account export progress is owner-scoped"),
@@ -146,6 +147,13 @@ for fragment, label in [
     ('localStorage.getItem(nutritionOwnerKey)===user.id', "account export includes local nutrition only for its owner"),
 ]:
     require(app, fragment, label)
+
+
+if app.count('getElementById("exportAccountDataBtn").addEventListener') != 1:
+    print("ERROR: account export button must have exactly one click handler.")
+    failures += 1
+require(app, "const verified=await formSupabase.auth.getUser();", "account export re-verifies session before creating file")
+require(app, "if(verified.error||!verified.data.user||verified.data.user.id!==user.id||authStateUserId!==user.id)", "account export rejects account changes during collection")
 
 # Admin program editor reads must handle rejected requests and retain session/program guards.
 require(app, 'console.warn("Admin program list:",error);', "admin program list network failure")
