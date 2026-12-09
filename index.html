@@ -743,7 +743,7 @@ document.getElementById("signUpBtn").addEventListener("click",async()=>{
  if(data.session){showAuthState(data.session);await resumePendingProgramAfterAuth()}
 });
 signOutBtn.addEventListener("click",async()=>{const {error}=await formSupabase.auth.signOut();authStatus.textContent=error?"Не удалось выйти: "+error.message:"Вы вышли из аккаунта.";if(!error)showAuthState(null)});
-let adminCheckVersion=0;
+let adminCheckVersion=0,adminOrdersLoadVersion=0;
 async function checkFormAdmin(user){
  const panel=document.getElementById("adminPanel");
  const version=++adminCheckVersion;
@@ -765,6 +765,10 @@ function escapeAdminText(value){
  return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
 async function loadAdminOrders(){
+ const panel=document.getElementById("adminPanel");
+ const loadVersion=++adminOrdersLoadVersion;
+ const authVersion=adminCheckVersion;
+ if(panel.hidden)return;
  const status=document.getElementById("adminStatus");
  const list=document.getElementById("ordersList");
  status.textContent="Загружаем…";
@@ -772,6 +776,7 @@ async function loadAdminOrders(){
   formSupabase.from("orders").select("id,user_id,program_id,amount,currency,status,created_at,confirmed_at").order("created_at",{ascending:false}).limit(100),
   formSupabase.from("programs").select("id,title")
  ]);
+ if(loadVersion!==adminOrdersLoadVersion||authVersion!==adminCheckVersion||panel.hidden)return;
  if(ordersError){status.textContent="Не удалось загрузить заказы: "+ordersError.message;list.innerHTML="";return}
  if(programsError){status.textContent="Не удалось загрузить названия программ: "+programsError.message;return}
  const names=Object.fromEntries((programs||[]).map(p=>[p.id,p.title]));
@@ -805,10 +810,13 @@ function setAdminProgramStatus(message,isError=false){
 }
 function markAdminProgramDirty(){adminProgramDirty=true;setAdminProgramStatus("Есть несохранённые изменения. Не забудь сохранить программу.");}
 async function loadAdminProgramList(){
+ const authVersion=adminCheckVersion;
+ const panel=document.getElementById("adminPanel");
  const select=document.getElementById("adminProgramSelect");
- if(!select)return;
+ if(!select||panel.hidden)return;
  setAdminProgramStatus("Загружаем список программ…");
  const {data:programs,error}=await formSupabase.from("programs").select("id,slug,title").order("created_at");
+ if(authVersion!==adminCheckVersion||panel.hidden)return;
  if(error){select.innerHTML='<option value="">Не удалось загрузить</option>';setAdminProgramStatus("Не удалось загрузить программы: "+error.message,true);return}
  if(!programs?.length){select.innerHTML='<option value="">Программ пока нет</option>';setAdminProgramStatus("В таблице programs пока нет программ.",true);return}
  select.innerHTML=programs.map(p=>'<option value="'+escapeAdminText(p.id)+'">'+escapeAdminText(p.title||p.slug||"Программа")+'</option>').join("");

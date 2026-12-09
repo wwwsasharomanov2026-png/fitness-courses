@@ -66,6 +66,12 @@ require(app, "if(loadVersion!==customerOrdersLoadVersion)return;", "stale custom
 # Customer order history must always be scoped to the current account.
 require(app, '.from("orders").select("id,program_id,amount,currency,status,created_at,confirmed_at").eq("user_id",user.id)', "customer order ownership filter")
 
+# Admin lists must ignore stale responses after a newer account-state transition.
+require(app, "let adminCheckVersion=0,adminOrdersLoadVersion=0;", "admin order request version")
+require(app, "const loadVersion=++adminOrdersLoadVersion;", "admin order request sequence")
+require(app, "if(loadVersion!==adminOrdersLoadVersion||authVersion!==adminCheckVersion||panel.hidden)return;", "stale admin order response guard")
+require(app, "if(authVersion!==adminCheckVersion||panel.hidden)return;", "stale admin program-list response guard")
+
 # Order creation: check existing orders for this account, then create a pending order for that same account.
 require_order(
     app,
