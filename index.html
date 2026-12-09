@@ -760,13 +760,20 @@ let authStateInitialized=false,authStateUserId=null;
 function showAuthState(session){
  const user=session&&session.user;
  const nextUserId=user?.id||null;
- if(authStateInitialized&&authStateUserId!==nextUserId)closeModal();
+ const accountChanged=authStateInitialized&&authStateUserId!==nextUserId;
+ if(accountChanged){
+  closeModal();
+  // Remove account-only program metadata before loading the new account's RLS view.
+  data=data.filter(program=>program.is_published);
+  renderProgramCards();
+ }
  authStateInitialized=true;authStateUserId=nextUserId;
  setWorkoutDiaryUser(user);
  setWorkoutProgressUser(user).catch(error=>{setProgressSyncStatus("Ошибка синхронизации");console.warn("Workout progress sync:",error)});
  if(typeof setNutritionUser==="function")setNutritionUser(user).catch(error=>{const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Ошибка синхронизации питания. Локальные данные сохранены.";console.warn("Nutrition sync:",error)});
  checkFormAdmin(user).catch(error=>console.warn("Admin panel:",error));
  loadCustomerOrders(user).catch(error=>{document.getElementById("customerOrdersHint").textContent="Не удалось загрузить кабинет. Обнови страницу.";console.warn("Customer cabinet:",error)});
+ if(accountChanged)loadPrograms().catch(error=>console.warn("Programs after account change:",error));
  authUser.hidden=!user;authUser.textContent=user?"Выполнен вход: "+user.email:"";
  signOutBtn.hidden=!user;
  document.getElementById("refreshCustomerOrders").hidden=!user;
@@ -1224,7 +1231,7 @@ document.getElementById("refreshCustomerOrders").addEventListener("click",async(
  }
 });
 
-let data=[];
+let data=[],programsLoadVersion=0;
 const programCardInfo={
  fat:{tag:"Жиросжигание · тренажёрный зал",desc:"Силовая программа для снижения жировой массы с сохранением мышц: три занятия в неделю и дозированное кардио.",bullets:["3 силовые тренировки в неделю + дозированное кардио","Тренажёры, свободные веса и упражнения на корпус","План нагрузки на 4 недели"]},
  mass:{tag:"Гипертрофия · тренажёрный зал",desc:"Четырёхдневный сплит верх/низ для набора мышечной массы с рабочими подходами и плановой прогрессией.",bullets:["4 тренировки: верх / низ тела","Рабочие подходы, диапазоны повторений и RIR","Плановая прогрессия нагрузки на 4 недели"]},
@@ -1232,17 +1239,21 @@ const programCardInfo={
  strength:{tag:"Сила и физическая форма · зал",desc:"Три занятия в неделю для развития силы и общей физической формы с контролем интенсивности и восстановления.",bullets:["3 тренировки в неделю: силовые базовые движения","Силовые диапазоны повторений + вспомогательная работа","Контроль интенсивности и восстановления"]}
 };
 function renderProgramCards(){
- document.getElementById("cards").innerHTML=data.map(p=>'<article class="card program-card"><div class="program-card-top"><div class="tag">'+escapeAdminText(p.tag||"Программа на 4 недели")+'</div><span class="program-duration">4 НЕДЕЛИ</span></div><h3>'+escapeAdminText(p.name)+'</h3><p class="program-description">'+escapeAdminText(p.desc)+'</p><details class="program-includes"><summary>Что входит в программу</summary><ul>'+(p.bullets||[]).map(x=>'<li>'+escapeAdminText(x)+'</li>').join("")+'</ul></details><div class="program-card-bottom"><p class="price">'+escapeAdminText(p.price)+' '+escapeAdminText(p.currency)+'</p><button class="btn alt" type="button" data-program="'+escapeAdminText(p.id)+'">Подробнее и заказать <span aria-hidden="true">↗</span></button><a class="program-page-link" href="./programs/'+encodeURIComponent(p.id)+'/">Отдельная страница программы ↗</a></div></article>').join("");
+ document.getElementById("cards").innerHTML=data.filter(p=>p.is_published).map(p=>'<article class="card program-card"><div class="program-card-top"><div class="tag">'+escapeAdminText(p.tag||"Программа на 4 недели")+'</div><span class="program-duration">4 НЕДЕЛИ</span></div><h3>'+escapeAdminText(p.name)+'</h3><p class="program-description">'+escapeAdminText(p.desc)+'</p><details class="program-includes"><summary>Что входит в программу</summary><ul>'+(p.bullets||[]).map(x=>'<li>'+escapeAdminText(x)+'</li>').join("")+'</ul></details><div class="program-card-bottom"><p class="price">'+escapeAdminText(p.price)+' '+escapeAdminText(p.currency)+'</p><button class="btn alt" type="button" data-program="'+escapeAdminText(p.id)+'">Подробнее и заказать <span aria-hidden="true">↗</span></button><a class="program-page-link" href="./programs/'+encodeURIComponent(p.id)+'/">Отдельная страница программы ↗</a></div></article>').join("");
  document.querySelectorAll("#cards [data-program]").forEach(b=>b.addEventListener("click",()=>showProgram(b.dataset.program)));
 }
 async function loadPrograms(){
+ const loadVersion=++programsLoadVersion;
  let result;
  try{
-  result=await formSupabase.from("programs").select("id,slug,title,description,price,currency,is_published").eq("is_published",true).order("created_at");
+  // RLS returns published programs plus unpublished programs already purchased by this account.
+  result=await formSupabase.from("programs").select("id,slug,title,description,price,currency,is_published").order("created_at");
  }catch(error){
+  if(loadVersion!==programsLoadVersion)return;
   document.getElementById("cards").innerHTML='<p class="note">Не удалось загрузить программы из-за ошибки соединения. Обнови страницу чуть позже.</p>';
   console.error("Supabase programs:",error);return;
  }
+ if(loadVersion!==programsLoadVersion)return;
  const {data:rows,error}=result;
  if(error){document.getElementById("cards").innerHTML='<p class="note">Не удалось загрузить программы. Обнови страницу чуть позже.</p>';console.error("Supabase programs:",error);return}
  data=(rows||[]).map(row=>({...row,id:row.slug,dbId:row.id,name:row.title,desc:row.description,...(programCardInfo[row.slug]||{})}));
