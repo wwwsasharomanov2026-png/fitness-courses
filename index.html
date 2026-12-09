@@ -690,54 +690,6 @@ async function fetchOwnedRowsForExport(table,columns,owner,orderColumn){
  }
  return rows;
 }
-function readLocalExportCopy(key){
- try{return JSON.parse(localStorage.getItem(key)||"null")}catch(error){return null}
-}
-async function exportAccountData(){
- const button=document.getElementById("exportAccountDataBtn"),status=document.getElementById("accountExportStatus");
- const authVersion=adminCheckVersion;
- button.disabled=true;button.textContent="Готовим архив…";status.textContent="Собираем данные только этого аккаунта.";
- try{
-  const {data:authData,error:authError}=await formSupabase.auth.getUser();
-  if(authError||!authData.user)throw new Error("Сначала войди в аккаунт.");
-  const owner=authData.user.id;
-  if(authVersion!==adminCheckVersion||authStateUserId!==owner)throw new Error("Аккаунт изменился. Обнови страницу и повтори экспорт.");
-  const [orders,progressResult,nutritionResult,diary]=await Promise.all([
-   fetchOwnedRowsForExport("orders","id,program_id,amount,currency,status,created_at,confirmed_at",owner,"created_at"),
-   formSupabase.from("workout_progress").select("progress_data,updated_at").eq("user_id",owner).maybeSingle(),
-   formSupabase.from("nutrition_data").select("nutrition_data,updated_at").eq("user_id",owner).maybeSingle(),
-   fetchOwnedRowsForExport("workout_logs","id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at",owner,"workout_date")
-  ]);
-  if(authVersion!==adminCheckVersion||authStateUserId!==owner)throw new Error("Аккаунт изменился во время экспорта. Файл не создан.");
-  if(progressResult.error)throw progressResult.error;
-  if(nutritionResult.error)throw nutritionResult.error;
-  const localProgress=localStorage.getItem(progressOwnerKey)===owner
-   ?readLocalExportCopy(progressKey):readLocalExportCopy(progressAccountStorageKey(owner));
-  const localNutrition=localStorage.getItem(nutritionOwnerKey)===owner
-   ?readNutritionSnapshot():readNutritionAccountSnapshot(owner);
-  const backup={
-   format:"sasha-romanov-form-account-export",
-   version:1,
-   exportedAt:new Date().toISOString(),
-   account:{id:owner,email:authData.user.email||null},
-   orders,
-   workoutProgress:{cloud:progressResult.data||null,localCopy:localProgress},
-   nutrition:{cloud:nutritionResult.data||null,localCopy:localNutrition},
-   workoutDiary:diary
-  };
-  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json;charset=utf-8"});
-  const url=URL.createObjectURL(blob),link=document.createElement("a");
-  link.href=url;link.download="sasha-form-account-data-"+new Date().toISOString().slice(0,10)+".json";
-  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  status.textContent="Готово. JSON-копия данных этого аккаунта скачана. Храни файл в безопасном месте.";
- }catch(error){
-  status.textContent="Не удалось подготовить копию: "+(error?.message||"ошибка загрузки");
-  console.warn("Account data export:",error);
- }finally{
-  button.disabled=false;button.textContent="Скачать копию моих данных";
- }
-}
-document.getElementById("exportAccountDataBtn").addEventListener("click",exportAccountData);
 let pendingProgramAfterAuth=null;
 function rememberPendingProgram(id){
  pendingProgramAfterAuth=id;
