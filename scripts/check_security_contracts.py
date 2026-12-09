@@ -204,6 +204,14 @@ require(app, "workoutDiaryLoadVersion=0,diaryMutationVersion=0;", "diary request
 require(app, "const loadVersion=++workoutDiaryLoadVersion;", "diary request sequence")
 require(app, "if(owner!==diaryUserId||loadVersion!==workoutDiaryLoadVersion)return;", "stale diary response guard")
 
+# Account data uploads are serialized so an older in-flight write cannot finish after a newer snapshot.
+require(app, "progressUploadQueue.catch(()=>{}).then(async()=>{", "serialized workout progress uploads")
+require(app, "nutritionUploadQueue.catch(()=>{}).then(async()=>{", "serialized nutrition uploads")
+require(app, "progressUploadQueue=task;", "workout progress upload queue advances")
+require(app, "nutritionUploadQueue=task;", "nutrition upload queue advances")
+require(app, "const snapshot=JSON.parse(JSON.stringify(progressData));", "progress snapshot captured inside serialized upload")
+require(app, "const local=readNutritionSnapshot();", "nutrition snapshot captured inside serialized upload")
+
 # Nutrition records are protected by owner-only RLS just like workout diary and progress.
 for fragment, label in [
     ("alter table public.nutrition_data enable row level security", "nutrition RLS enabled"),
