@@ -96,7 +96,7 @@ require(app, "Не удалось загрузить содержание из-�
 
 # Admin role checks must recover from rejected network requests without exposing the admin panel.
 admin_check_start = app.find("async function checkFormAdmin(user){")
-admin_check_end = app.find("\\nfunction escapeAdminText", admin_check_start)
+admin_check_end = app.find("function escapeAdminText", admin_check_start)
 admin_check = app[admin_check_start:admin_check_end] if admin_check_start >= 0 and admin_check_end > admin_check_start else ""
 require(admin_check, "try{", "admin role lookup catches rejected network requests")
 require(admin_check, 'console.warn("Admin check:",requestError);', "admin role lookup logs network failures")
