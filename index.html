@@ -1571,7 +1571,7 @@ async function setNutritionUser(user,force=false){
  if(shouldUpload)await uploadNutritionSnapshot(owner);
  else if(status)status.textContent="Питание синхронизировано с аккаунтом.";
 }
-formSupabase.auth.getSession().then(({data,error})=>{if(!error)setNutritionUser(data.session&&data.session.user||null);});
+formSupabase.auth.getSession().then(({data,error})=>{if(!error)setNutritionUser(data.session&&data.session.user||null);}).catch(error=>{console.warn("Nutrition initial session:",error);});
 
 try{const savedNutrition=JSON.parse(localStorage.getItem("sashaFormNutritionProfileV1")||"null");if(savedNutrition&&Number.isFinite(savedNutrition.age)&&savedNutrition.age>=18&&savedNutrition.age<=90&&Number.isFinite(savedNutrition.height)&&savedNutrition.height>=130&&savedNutrition.height<=220&&Number.isFinite(savedNutrition.weight)&&savedNutrition.weight>=35&&savedNutrition.weight<=250&&["male","female"].includes(savedNutrition.sex)&&[1.2,1.375,1.55,1.725].includes(savedNutrition.activity)&&[0,-250,200].includes(savedNutrition.goal)){document.getElementById("nutritionAge").value=savedNutrition.age;document.getElementById("nutritionHeight").value=savedNutrition.height;document.getElementById("nutritionWeight").value=savedNutrition.weight;document.getElementById("nutritionSex").value=savedNutrition.sex;document.getElementById("nutritionActivity").value=String(savedNutrition.activity);document.getElementById("nutritionGoal").value=String(savedNutrition.goal);calculateNutrition();}}catch(error){}
 
