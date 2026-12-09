@@ -44,6 +44,7 @@ diary_sql = read("supabase/workout-diary.sql")
 progress_sql = read("supabase/workout-progress-sync.sql")
 nutrition_sql = read("supabase/nutrition-sync.sql")
 order_idempotency_sql = read("supabase/migrations/20261209210000_prevent_duplicate_active_orders.sql")
+order_state_sql = read("supabase/migrations/20261209220000_guard_order_payment_state.sql")
 
 # Authentication actions must recover from rejected network requests and restore controls.
 for fragment, label in [
@@ -429,6 +430,22 @@ require(app, 'if(orderError?.code==="23505")', "checkout recovers from concurren
 require(app, 'racedOrder=result.data;racedError=result.error;', "checkout re-reads the order created by a concurrent request")
 require(app, 'if(racedOrder.status==="paid")', "checkout does not offer payment for an already paid order")
 
+
+# Payment state transitions and immutable order fields are enforced in the database, not only by the admin UI.
+for fragment, label in [
+    ("create or replace function public.form_guard_order_update()", "database order update guard function"),
+    ("if old.archived_at is not null then", "archived orders cannot be changed"),
+    ("new.amount is distinct from old.amount", "order amount is immutable after creation"),
+    ("new.currency is distinct from old.currency", "order currency is immutable after creation"),
+    ("if old.status <> 'pending' then", "only pending orders can transition"),
+    ("if new.status not in ('paid', 'rejected') then", "pending orders have explicit terminal transitions"),
+    ("new.confirmed_by is distinct from auth.uid()", "paid order confirmation is tied to the acting administrator"),
+    ("create trigger orders_guard_update", "database order update trigger"),
+]:
+    require(order_state_sql, fragment, label)
+require(app, '.eq("id",orderId).eq("status","pending").is("archived_at",null)', "admin confirms only the exact pending non-archived order")
+require(app, 'button.disabled=true;button.textContent="Сохраняем…";', "admin confirmation blocks double-clicks")
+require(app, 'status.textContent="Не удалось подтвердить результат запроса. Обновляю список заказов для проверки статуса."', "admin confirmation timeout triggers a status refresh")
 
 # Payment messages and admin queue must share the exact order identifier for reliable matching.
 require(app, '"Здравствуйте! Мой номер заказа: "+o.id+". Заказ на программу «"+p.title+"». Пришлите, пожалуйста, реквизиты для перевода."', "customer payment request includes the order ID")
