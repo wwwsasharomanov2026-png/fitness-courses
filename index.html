@@ -959,7 +959,16 @@ async function loadAdminProgramList(){
  const select=document.getElementById("adminProgramSelect");
  if(!select||panel.hidden)return;
  setAdminProgramStatus("Загружаем список программ…");
- const {data:programs,error}=await formSupabase.from("programs").select("id,slug,title").order("created_at");
+ let result;
+ try{
+  result=await formSupabase.from("programs").select("id,slug,title").order("created_at");
+ }catch(error){
+  if(authVersion!==adminCheckVersion||panel.hidden)return;
+  select.innerHTML='<option value="">Не удалось загрузить</option>';
+  setAdminProgramStatus("Не удалось загрузить программы из-за ошибки соединения. Попробуй обновить список.",true);
+  console.warn("Admin program list:",error);return;
+ }
+ const {data:programs,error}=result;
  if(authVersion!==adminCheckVersion||panel.hidden)return;
  if(error){select.innerHTML='<option value="">Не удалось загрузить</option>';setAdminProgramStatus("Не удалось загрузить программы: "+error.message,true);return}
  if(!programs?.length){select.innerHTML='<option value="">Программ пока нет</option>';setAdminProgramStatus("В таблице programs пока нет программ.",true);return}
@@ -1132,7 +1141,16 @@ async function loadAdminProgramContent(force=false){
  if(!programId||panel.hidden)return;
  if(adminProgramDirty&&!force&&!confirm("Есть несохранённые изменения. Загрузить другую версию и потерять их?")){select.value=adminProgramLoadedId;return}
  setAdminProgramStatus("Загружаем содержание из базы…");
- const {data,error}=await formSupabase.rpc("admin_get_program_content",{p_program_id:programId});
+ let result;
+ try{
+  result=await formSupabase.rpc("admin_get_program_content",{p_program_id:programId});
+ }catch(error){
+  if(loadVersion!==adminProgramContentLoadVersion||authVersion!==adminCheckVersion||panel.hidden||select.value!==programId)return;
+  fields.hidden=true;
+  setAdminProgramStatus("Не удалось загрузить содержание из-за ошибки соединения. Попробуй загрузить программу ещё раз.",true);
+  console.warn("Admin program content:",error);return;
+ }
+ const {data,error}=result;
  if(loadVersion!==adminProgramContentLoadVersion||authVersion!==adminCheckVersion||panel.hidden||select.value!==programId)return;
  if(error){fields.hidden=true;setAdminProgramStatus("Редактор ещё не подключён к базе. Один раз выполни файл supabase/admin-program-editor.sql в Supabase → SQL Editor. Детали: "+error.message,true);return}
  if(!data||!Array.isArray(data.weeks)||data.weeks.length!==4||!Array.isArray(data.bullets)){fields.hidden=true;setAdminProgramStatus("Содержание программы не найдено или имеет неверную структуру. Проверь запись program_content.",true);return}
