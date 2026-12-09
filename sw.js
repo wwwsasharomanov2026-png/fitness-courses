@@ -1,4 +1,4 @@
-const CACHE_NAME = "sasha-form-shell-v65";
+const CACHE_NAME = "sasha-form-shell-v66";
 const APP_SHELL = ["./", "./index.html", "./exercise-catalog.js", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
