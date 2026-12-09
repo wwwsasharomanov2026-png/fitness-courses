@@ -207,7 +207,7 @@ def check_exercise_catalog() -> None:
         sw_source = sw_path.read_text(encoding="utf-8")
         if '"./exercise-catalog.js"' not in sw_source:
             fail("Exercise catalog: external catalog is missing from the PWA app shell.")
-        if not re.search(r'sasha-form-shell-v66', sw_source):
+        if not re.search(r'sasha-form-shell-v67', sw_source):
             fail("Exercise catalog: PWA cache version must advance to v67 after service-worker cache isolation changes.")
 
     node = shutil.which("node")
