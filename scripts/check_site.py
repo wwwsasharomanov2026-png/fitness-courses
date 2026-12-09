@@ -174,118 +174,104 @@ def merged_js_object(source: str, name: str) -> dict[str, str]:
 def check_exercise_catalog() -> None:
     page = ROOT / "index.html"
     catalog_path = ROOT / "exercise-catalog.js"
-    if not page.exists():
-        fail("Exercise catalog: index.html is missing.")
-        return
-    if not catalog_path.exists():
-        fail("Exercise catalog: exercise-catalog.js is missing.")
+    if not page.exists() or not catalog_path.exists():
+        fail("Exercise catalog: index.html or exercise-catalog.js is missing.")
         return
 
     page_source = page.read_text(encoding="utf-8")
     source = catalog_path.read_text(encoding="utf-8")
-
-    guides = merged_js_object(source, "exerciseGuides")
-    if not guides:
-        fail("Exercise catalog: no exercise guide records were found in exercise-catalog.js.")
+    if "const exerciseCatalog=Object.freeze({" not in source:
+        fail("Exercise catalog: canonical record object is missing.")
         return
 
-    required_maps = (
-        "exerciseMuscles",
-        "exerciseStart",
-        "exerciseErrors",
-        "exercisePhotoSets",
-    )
-    for map_name in required_maps:
-        records = merged_js_object(source, map_name)
-        missing = sorted(set(guides) - set(records))
-        extra = sorted(set(records) - set(guides))
-        if missing:
-            fail(f"Exercise catalog: {map_name} is missing: {', '.join(missing)}")
-        if extra:
-            fail(f"Exercise catalog: {map_name} contains unknown IDs: {', '.join(extra)}")
-
-    muscles = merged_js_object(source, "exerciseMuscles")
-    allowed_muscles = {"legs", "chest", "back", "shoulders", "core", "cardio"}
-    for key, value in muscles.items():
-        match = re.match(r"""^\s*(['"])(.*?)\1""", value, re.DOTALL)
-        if not match or match.group(2) not in allowed_muscles:
-            fail(f"Exercise catalog: invalid muscle group for {key}.")
-
-    aliases = {}
-    aliases.update(extract_js_object_entries(source, "const exerciseGuideAliases="))
-    aliases.update(extract_js_object_entries(source, "const adminExerciseAliases="))
-    for alias, value in aliases.items():
-        match = re.match(r"""^\s*(['"])([A-Za-z_$][\w$]*)\1""", value, re.DOTALL)
-        if not match or match.group(2) not in guides:
-            fail(f"Exercise catalog: alias {alias} points to an unknown exercise ID.")
-
-    video_match = re.search(
-        r"const verifiedVideoExerciseKeys\s*=\s*new Set\(\[(.*?)\]\)",
-        source,
-        re.DOTALL,
-    )
-    if not video_match:
-        fail("Exercise catalog: verified video exercise set was not found.")
-    else:
-        video_keys = set(re.findall(r"""["']([A-Za-z_$][\w$]*)["']""", video_match.group(1)))
-        unknown_video_keys = sorted(video_keys - set(guides))
-        if unknown_video_keys:
-            fail(
-                "Exercise catalog: video set contains unknown IDs: "
-                + ", ".join(unknown_video_keys)
-            )
-
-    catalog_marker = "const exerciseCatalog=Object.freeze(Object.fromEntries(exerciseKeys.map(id=>{"
-    catalog_at = source.find(catalog_marker)
-    if catalog_at < 0:
-        fail("Exercise catalog: centralized runtime registry was not found.")
-    else:
-        catalog_tail = source[catalog_at:]
-        required_fields = (
-            "id,",
-            "name:guide[0],",
-            "instructions:guide[1],",
-            'workoutHint:guide[2]||"",',
-            "muscleGroup:exerciseMuscles[id],",
-            "startingPosition:exerciseStart[id],",
-            "commonErrors:exerciseErrors[id],",
-            "media,",
-            "aliases:Object.freeze(",
-            "hasVerifiedVideo:verifiedVideoExerciseKeys.has(id),",
-        )
-        for field in required_fields:
-            if field not in catalog_tail:
-                fail(f"Exercise catalog: centralized record is missing field mapping {field!r}.")
-
     legacy_maps = (
-        "exerciseGuides",
-        "exerciseMuscles",
-        "exerciseStart",
-        "exerciseErrors",
-        "exercisePhotoSets",
-        "exerciseGuideAliases",
-        "adminExerciseAliases",
-        "verifiedVideoExerciseKeys",
-        "exerciseVisuals",
+        "exerciseGuides", "exerciseMuscles", "exerciseStart", "exerciseErrors",
+        "exercisePhotoSets", "exerciseGuideAliases", "adminExerciseAliases",
+        "verifiedVideoExerciseKeys", "exerciseVisuals",
     )
-    for map_name in legacy_maps:
-        if re.search(rf"\b{map_name}\b", page_source):
-            fail(
-                "Exercise catalog: index.html still contains or reads legacy data map "
-                f"{map_name}; data must stay in exercise-catalog.js."
-            )
+    for name in legacy_maps:
+        if re.search(rf"\\b{name}\\b", source):
+            fail(f"Exercise catalog: legacy parallel map remains: {name}.")
+        if re.search(rf"\\b{name}\\b", page_source):
+            fail(f"Exercise catalog: index.html references legacy map: {name}.")
 
     catalog_script = page_source.find('<script src="./exercise-catalog.js"></script>')
-    app_script = page_source.find("<script>\nconst exerciseCatalog=window.FORM_EXERCISE_CATALOG;")
+    app_script = page_source.find("<script>\\nconst exerciseCatalog=window.FORM_EXERCISE_CATALOG;")
     if catalog_script < 0 or app_script < 0 or catalog_script > app_script:
-        fail("Exercise catalog: synchronous catalog script must load before app initialization.")
+        fail("Exercise catalog: catalog must load synchronously before app initialization.")
 
-    if not failures:
-        print(
-            "Exercise catalog integrity passed: "
-            f"{len(guides)} exercise IDs, {len(required_maps)} complete metadata maps, "
-            "central runtime registry, and external module loading."
+    sw_path = ROOT / "sw.js"
+    if not sw_path.exists():
+        fail("Exercise catalog: service worker is missing.")
+    else:
+        sw_source = sw_path.read_text(encoding="utf-8")
+        if '"./exercise-catalog.js"' not in sw_source:
+            fail("Exercise catalog: external catalog is missing from the PWA app shell.")
+        if not re.search(r'sasha-form-shell-v65', sw_source):
+            fail("Exercise catalog: PWA cache version must be v65 after catalog restructuring.")
+
+    node = shutil.which("node")
+    if not node:
+        fail("Node.js is required for exercise catalog runtime checks.")
+        return
+    with tempfile.TemporaryDirectory(prefix="form-exercise-catalog-") as tmp:
+        catalog_file = Path(tmp) / "exercise-catalog.js"
+        catalog_file.write_text(source, encoding="utf-8")
+        syntax = subprocess.run(
+            [node, "--check", str(catalog_file)],
+            capture_output=True, text=True, check=False,
         )
+        if syntax.returncode:
+            fail("exercise-catalog.js syntax check failed: " + (syntax.stderr or syntax.stdout).strip())
+            return
+        smoke = r"""
+global.window = {};
+require(process.argv[1]);
+const catalog = window.FORM_EXERCISE_CATALOG;
+const keys = window.FORM_EXERCISE_KEYS;
+const aliases = window.FORM_EXERCISE_ALIASES;
+const allowed = new Set(["legs", "chest", "back", "shoulders", "core", "cardio"]);
+if (!catalog || !Array.isArray(keys) || keys.length !== 48 || Object.keys(catalog).length !== 48)
+  throw new Error("Expected exactly 48 canonical exercise records");
+if (!Object.isFrozen(catalog) || !Object.isFrozen(keys) || !Object.isFrozen(aliases))
+  throw new Error("Catalog exports must be immutable");
+if (new Set(keys).size !== 48) throw new Error("Exercise IDs must be unique");
+for (const id of keys) {
+  const x = catalog[id];
+  if (!x || x.id !== id || !x.name || !x.instructions || !x.startingPosition || !x.commonErrors)
+    throw new Error("Missing required field: " + id);
+  if (!allowed.has(x.muscleGroup)) throw new Error("Invalid muscle group: " + id);
+  if (!Array.isArray(x.guide) || x.guide[0] !== x.name || x.guide[1] !== x.instructions)
+    throw new Error("Legacy guide compatibility mismatch: " + id);
+  if (!Array.isArray(x.aliases) || typeof x.hasVerifiedVideo !== "boolean")
+    throw new Error("Invalid aliases/video flag: " + id);
+  if (!x.media || !x.media.alt || !x.media.source)
+    throw new Error("Missing media metadata: " + id);
+  if (x.media.images && (!Array.isArray(x.media.images) || !x.media.images.length ||
+      x.media.images.some(url => !/^https:\/\//.test(url))))
+    throw new Error("Invalid media image URLs: " + id);
+  if (x.media.id && typeof x.media.id !== "string")
+    throw new Error("Invalid media ID: " + id);
+  if (x.visual !== null && (!Array.isArray(x.visual) || x.visual.length !== 3))
+    throw new Error("Invalid visual hints: " + id);
+  if (!Object.isFrozen(x) || !Object.isFrozen(x.aliases) || !Object.isFrozen(x.guide))
+    throw new Error("Record arrays must be immutable: " + id);
+}
+for (const [alias, id] of Object.entries(aliases))
+  if (!alias.trim() || !catalog[id]) throw new Error("Alias points to unknown ID: " + alias);
+if (keys.filter(id => catalog[id].hasVerifiedVideo).length !== 12)
+  throw new Error("Verified video flags changed unexpectedly");
+if (!window.FORM_EXERCISE_VISUAL("squat").includes("Приседание"))
+  throw new Error("Visual renderer smoke test failed");
+"""
+        result = subprocess.run(
+            [node, "-e", smoke, str(catalog_file)],
+            capture_output=True, text=True, check=False,
+        )
+        if result.returncode:
+            fail("exercise catalog runtime smoke check failed: " + (result.stderr or result.stdout).strip())
+        else:
+            print("Exercise catalog integrity passed: 48 canonical records, metadata, aliases, media, visuals, video flags, and frozen exports.")
 
 
 failures = 0
