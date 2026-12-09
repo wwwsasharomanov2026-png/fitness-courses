@@ -17,7 +17,7 @@ create policy "published programs and paid owners visible"
       from public.orders
       where orders.user_id = (select auth.uid())
         and orders.program_id = programs.id
-        and orders.status = 'paid'
+        and orders.status = 'paid' and orders.archived_at is null
     )
   );
 
