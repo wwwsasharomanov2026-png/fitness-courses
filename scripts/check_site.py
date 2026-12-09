@@ -279,7 +279,7 @@ const allowedCreditHosts = new Set([
 for (const id of keys) {
   const html = window.FORM_EXERCISE_VISUAL(id);
   if (!html) throw new Error("Missing exercise visual output: " + id);
-  if (/\\bonerror\\s*=|javascript:/i.test(html))
+  if (/\bonerror\s*=|javascript:/i.test(html))
     throw new Error("Unsafe markup in exercise visual: " + id);
   const imageUrls = [...html.matchAll(/src="([^"]+)"/g)].map(match => match[1]);
   if (!imageUrls.length) throw new Error("Exercise visual has no image: " + id);
