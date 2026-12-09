@@ -616,7 +616,7 @@ footer{border-color:#1e3554}
 <section><div class="wrap faq"><div class="head"><div><div class="eyebrow">Частые вопросы</div><h2>Перед началом</h2></div></div><details><summary>Подойдут ли программы новичкам?</summary><p>Для начинающих есть отдельный план. При травмах, хронических заболеваниях, боли или ограничениях сначала обсуди нагрузку с медицинским специалистом.</p></details><details><summary>Нужно ли оборудование?</summary><p>Для домашнего плана достаточно устойчивого стула, коврика и собственного веса. В силовой программе предполагаются гантели или тренажёры.</p></details><details><summary>Можно ли изменить программу?</summary><p>Да. Готовые планы — базовый пример. Подбор упражнений и нагрузок нужно адаптировать под опыт и самочувствие.</p></details></div></section>
 <section id="contact"><div class="wrap"><div class="contact"><div><div class="eyebrow">Первый шаг</div><h2>Расскажи, к чему хочешь прийти.</h2><p>Оставь заявку — сайт подготовит текст, который можно отправить тренеру.</p><p><a class="btn alt" href="https://t.me/sanya_up" target="_blank" rel="noopener">Telegram @sanya_up</a> <a class="btn alt" href="https://wa.me/375256302262" target="_blank" rel="noopener">WhatsApp</a></p><p class="note">Email: <a href="mailto:www.sasharomanov2026@gmail.com">www.sasharomanov2026@gmail.com</a></p><div class="payment-info"><div class="eyebrow">Удобный способ оплаты</div><h3>Как можно оплатить</h3><div class="payment-methods"><div class="payment-method"><strong>Банковский перевод</strong><span>Белорусские рубли (BYN) или российские рубли (RUB)</span></div></div><p class="note">После согласования программы и стоимости я лично отправлю актуальные реквизиты и инструкцию. Не переводите деньги до подтверждения заказа. Оплата на сайте не производится.</p><a class="btn alt" href="https://wa.me/375256302262?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%83%D0%B7%D0%BD%D0%B0%D1%82%D1%8C%20%D1%81%D1%82%D0%BE%D0%B8%D0%BC%D0%BE%D1%81%D1%82%D1%8C%20%D0%B8%20%D1%80%D0%B5%D0%BA%D0%B2%D0%B8%D0%B7%D0%B8%D1%82%D1%8B%20%D0%B4%D0%BB%D1%8F%20%D0%BE%D0%BF%D0%BB%D0%B0%D1%82%D1%8B." target="_blank" rel="noopener">Запросить реквизиты в WhatsApp ↗</a></div><p class="note">Заявка не является оплатой или подтверждением записи. Время онлайн-тренировки согласуем заранее.</p></div><form id="form"><input id="name" required placeholder="Как к тебе обращаться"><input id="way" required placeholder="Telegram / WhatsApp / телефон"><select id="service"><option>Пока не определился</option><option>Похудение — 4 недели</option><option>Набор мышечной массы — 4 недели</option><option>Тело с нуля — 4 недели</option><option>Сила и выносливость — 4 недели</option><option>Персональная консультация</option><option>Персональное сопровождение</option><option>Персональные видеотренировки — абонемент на месяц</option></select><select id="level"><option>Уровень: не определился</option><option>Новичок</option><option>Средний</option><option>Продвинутый</option></select><select id="format"><option>Формат: не определился</option><option>Самостоятельно дома без оборудования</option><option>Самостоятельно дома с гантелями / резинками</option><option>Самостоятельно в тренажёрном зале</option><option>Персональные тренировки по видеосвязи</option></select><textarea id="goal" placeholder="Твоя цель, опыт, ограничения и пожелания"></textarea><label class="consent"><input id="privacyConsent" type="checkbox" required><span>Я даю согласие на обработку данных, указанных в заявке, для ответа на обращение и ознакомился(лась) с <a href="./privacy.html" target="_blank" rel="noopener">политикой обработки персональных данных</a>.</span></label><button class="btn" type="submit">Подготовить заявку ↗</button><div class="note" id="msg">Заявка отправится через WhatsApp. Никакой оплаты на сайте нет.</div></form></div></div></section></main>
 <footer><div class="wrap">© <span id="year"></span> SASHA ROMANOV × FORM. Тренируйся разумно. Уважай своё тело. · <a href="./privacy.html">Персональные данные</a> · <a href="./terms.html">Условия использования</a> · Оплата на сайте не подключена.</div></footer>
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modalbox"><button class="close" type="button" aria-label="Закрыть программу" onclick="closeModal()">×</button><div id="modalContent"></div></div></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modalbox"><button class="close" id="modalCloseButton" type="button" aria-label="Закрыть программу" onclick="closeModal()">×</button><div id="modalContent"></div></div></div>
 <script src="./exercise-catalog.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -1385,6 +1385,13 @@ function getWorkoutDays(text){
  if(!found.length)return [{label:"План недели",text:text,day:0}];
  return found.map((m,i)=>({label:({Пн:"Понедельник",Вт:"Вторник",Ср:"Среда",Чт:"Четверг",Пт:"Пятница",Сб:"Суббота",Вс:"Воскресенье"})[m[1]],day:({Пн:1,Вт:2,Ср:3,Чт:4,Пт:5,Сб:6,Вс:7})[m[1]],text:text.slice(m.index+m[0].length,found[i+1]?.index??text.length).trim().replace(/[.;]\s*$/,"")}));
 }
+let formModalOpener=null;
+function openFormModal(){
+ const modal=document.getElementById("modal");
+ if(!modal.classList.contains("open"))formModalOpener=document.activeElement instanceof HTMLElement?document.activeElement:null;
+ modal.classList.add("open");
+ document.getElementById("modalCloseButton")?.focus();
+}
 async function showProgram(id,ownedOrderId=null){
  const p=data.find(x=>x.id===id);if(!p)return;
  const authVersion=adminCheckVersion;
@@ -1393,7 +1400,7 @@ async function showProgram(id,ownedOrderId=null){
  if(userError||!userResult.user){
   rememberPendingProgram(id);
   document.getElementById("modalContent").innerHTML='<div class="eyebrow">'+escapeAdminText(p.tag||"Программа на 4 недели")+'</div><h2 id="modalTitle">'+escapeAdminText(p.name)+'</h2><p>'+escapeAdminText(p.desc)+'</p><div class="week"><h4>Что входит в программу</h4><ul>'+(p.bullets||[]).map(x=>'<li>'+escapeAdminText(x)+'</li>').join("")+'</ul><p class="price">'+escapeAdminText(p.price)+' '+escapeAdminText(p.currency)+'</p><p class="note">План рассчитан на 4 недели. Полное содержание тренировок откроется после оформления заказа и подтверждения оплаты.</p></div><div class="actions"><button class="btn" type="button" id="goToAccount">Войти или создать аккаунт</button><a class="btn alt" href="https://t.me/sanya_up" target="_blank" rel="noopener">Задать вопрос</a></div><p class="note">Аккаунт нужен для оформления заказа и хранения доступа к купленной программе. Оплата производится вручную после согласования.</p>';
-  document.getElementById("modal").classList.add("open");
+  openFormModal();
   document.getElementById("goToAccount").addEventListener("click",()=>{closeModal();location.hash="account"});
   return;
  }
@@ -1404,7 +1411,7 @@ async function showProgram(id,ownedOrderId=null){
  if(authVersion!==adminCheckVersion)return;
  if(paidOrderError){
   document.getElementById("modalContent").innerHTML='<h2>Не удалось проверить заказ</h2><p>'+escapeAdminText(paidOrderError.message)+'</p><p>Код: '+escapeAdminText(paidOrderError.code||"не указан")+'</p>';
-  document.getElementById("modal").classList.add("open");return;
+  openFormModal();return;
  }
  let accessProblem="";
  if(!paidOrder) accessProblem="Заказ не найден в заказах этого аккаунта. Возможно, заказ принадлежит другому аккаунту или не виден из-за настроек доступа.";
@@ -1412,7 +1419,7 @@ async function showProgram(id,ownedOrderId=null){
  else if(paidOrder.program_id!==p.dbId) accessProblem="Заказ найден и оплачен, но он привязан к другой программе. Нужно исправить привязку заказа, не создавая новую оплату.";
  if(accessProblem){
   document.getElementById("modalContent").innerHTML='<div class="eyebrow">Программа на 4 недели</div><h2>'+escapeAdminText(p.name)+'</h2><p>'+escapeAdminText(p.desc)+'</p><div class="week"><h4>Что входит</h4><ul>'+(p.bullets||[]).map(x=>'<li>'+escapeAdminText(x)+'</li>').join("")+'</ul><p class="price">'+escapeAdminText(p.price)+' '+escapeAdminText(p.currency)+'</p><p class="note">Полное содержание тренировок откроется после подтверждения оплаты.</p></div><button class="btn" type="button" id="previewOrder">Оформить заказ</button><p class="note" id="previewStatus">Можно сначала ознакомиться с программой, а затем оформить покупку.</p>';
-  document.getElementById("modal").classList.add("open");
+  openFormModal();
   document.getElementById("previewOrder").addEventListener("click",async()=>{
    const btn=document.getElementById("previewOrder"),status=document.getElementById("previewStatus");
    btn.disabled=true;btn.textContent="Создаём заказ…";
@@ -1457,12 +1464,12 @@ async function showProgram(id,ownedOrderId=null){
  if(authVersion!==adminCheckVersion)return;
  if(contentError||!contentRow||!contentRow.content){
   document.getElementById("modalContent").innerHTML='<h2>Заказ найден, но содержание недоступно</h2><p>Оплата подтверждена, однако не удалось прочитать содержание программы.</p><p>Ошибка: '+escapeAdminText(contentError?.message||"запись program_content не найдена")+'</p><p>Код: '+escapeAdminText(contentError?.code||"не указан")+'</p>';
-  document.getElementById("modal").classList.add("open");return;
+  openFormModal();return;
  }
  p.weeks=contentRow.content.weeks||[];
  p.tag=contentRow.content.tag||p.tag||"Программа на 4 недели";
  p.bullets=contentRow.content.bullets||p.bullets||[];
- if(!p.weeks.length){document.getElementById("modalContent").innerHTML='<p>Содержание программы пока не заполнено.</p>';document.getElementById("modal").classList.add("open");return;}
+ if(!p.weeks.length){document.getElementById("modalContent").innerHTML='<p>Содержание программы пока не заполнено.</p>';openFormModal();return;}
  const guide=(programGuides[p.id]||[]).map(key=>{const item=exerciseCatalog[key];return '<div class="week"><h4>'+escapeAdminText(item.name)+'</h4><p>'+escapeAdminText(item.instructions)+'</p></div>'}).join("");
  const weekOptions=p.weeks.map((w,i)=>'<option value="'+i+'">'+escapeAdminText(w[0])+'</option>').join("");
  document.getElementById("modalContent").innerHTML='<div class="eyebrow">4 недели · '+escapeAdminText(p.tag)+'</div><h2 id="modalTitle">'+escapeAdminText(p.name)+'</h2><p>'+escapeAdminText(p.desc)+'</p><div class="actions" style="margin:14px 0"><button class="btn alt" type="button" id="printProgram">Сохранить программу в PDF</button><span class="note" id="printProgramStatus" aria-live="polite">Откроется версия для печати — выбери «Сохранить как PDF».</span></div><div class="week"><h4>Тренировка по шагам</h4><p>Выбери неделю и день. Выполняй упражнения в указанном порядке, соблюдай повторы и подходы. Соблюдай отдых, указанный у каждого упражнения: обычно 60–90 секунд для изоляции и 2–3 минуты для тяжёлых базовых движений. Рабочий вес подбирай так, чтобы сохранять технику и оставлять указанный запас повторов (RIR).</p><div class="session-controls"><label for="sessionWeek">Неделя</label><select id="sessionWeek">'+weekOptions+'</select><label for="sessionDay">Занятие</label><select id="sessionDay"></select><div id="sessionContent" class="session-content" aria-live="polite"></div><div class="rest-panel" id="restPanel"><strong>Таймер отдыха</strong><div id="restClock" class="rest-clock" role="timer" aria-label="Оставшееся время отдыха" aria-live="off">01:00</div><p id="restStatus" class="note" aria-live="polite">Нажми старт, чтобы включить минутный отдых.</p><div class="rest-actions"><button class="btn" type="button" id="startRest">Старт 60 сек</button><button class="btn alt" type="button" id="resetRest">Сбросить</button></div><button class="session-back" type="button" id="backToExercises">↑ К упражнениям</button></div><button class="btn" type="button" id="markSession">Отметить тренировку выполненной</button><p class="note" id="sessionStatus">После занятия отметь его выполнение — оно попадёт в календарь.</p></div></div><div class="week"><h4>Техника и безопасность</h4><p>Перед началом: 5–8 минут лёгкой общей разминки, затем 2–4 разминочных подхода первого базового упражнения с постепенным повышением веса (они не считаются рабочими). Рабочие подходы выполняй с запасом 1–3 повтора (RIR), если в плане не указано иначе; не нужно доводить каждый подход до отказа. Между тяжёлыми базовыми подходами отдыхай 2–3 минуты, между изолирующими — 60–90 секунд. При резкой боли, головокружении или необычном ухудшении самочувствия остановись.</p>'+guide+'</div>'+p.weeks.map(w=>'<div class="week"><h4>'+escapeAdminText(w[0])+'</h4><p>'+escapeAdminText(w[1])+'</p></div>').join("")+'<p class="note">Это общий базовый шаблон, а не индивидуальное назначение. Подбирай варианты упражнений под свой уровень, оборудование и самочувствие. При травмах, боли или медицинских ограничениях сначала согласуй тренировки со специалистом.</p>';
@@ -1570,14 +1577,33 @@ async function showProgram(id,ownedOrderId=null){
   if(document.getElementById("progressProgram").value===name)renderProgress();
   if(typeof updateClientArea==="function")updateClientArea();
  });
- document.getElementById("modal").classList.add("open");
+ openFormModal();
  const priorClose=window.__formModalClose;
  window.__formModalClose=stopRest;
 }
-function closeModal(){if(window.__formModalClose)window.__formModalClose();document.getElementById("modal").classList.remove("open")}
+function closeModal(){
+ if(window.__formModalClose)window.__formModalClose();
+ document.getElementById("modal").classList.remove("open");
+ const opener=formModalOpener;formModalOpener=null;
+ if(opener?.isConnected)opener.focus();
+}
 document.getElementById("menuToggle").addEventListener("click",()=>{const nav=document.getElementById("siteNav");const open=nav.classList.toggle("open");document.getElementById("menuToggle").setAttribute("aria-expanded",String(open))});
 document.querySelectorAll("#siteNav a").forEach(a=>a.addEventListener("click",()=>{document.getElementById("siteNav").classList.remove("open");document.getElementById("menuToggle").setAttribute("aria-expanded","false")}));
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();document.getElementById("siteNav").classList.remove("open");document.getElementById("menuToggle").setAttribute("aria-expanded","false")}});
+document.addEventListener("keydown",e=>{
+ const modal=document.getElementById("modal");
+ if(e.key==="Escape"){
+  if(modal.classList.contains("open"))closeModal();
+  document.getElementById("siteNav").classList.remove("open");
+  document.getElementById("menuToggle").setAttribute("aria-expanded","false");
+  return;
+ }
+ if(!modal.classList.contains("open")||e.key!=="Tab")return;
+ const focusable=[...modal.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetWidth||el.offsetHeight||el===document.activeElement);
+ if(!focusable.length){e.preventDefault();document.getElementById("modalCloseButton")?.focus();return;}
+ const first=focusable[0],last=focusable[focusable.length-1];
+ if(e.shiftKey&&(document.activeElement===first||!modal.contains(document.activeElement))){e.preventDefault();last.focus();}
+ else if(!e.shiftKey&&(document.activeElement===last||!modal.contains(document.activeElement))){e.preventDefault();first.focus();}
+});
 document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
 document.getElementById("year").textContent=new Date().getFullYear();
 const progressKey="sashaRomanovFormProgressV1";
