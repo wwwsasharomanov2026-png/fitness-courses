@@ -114,7 +114,7 @@ require(admin_check, "panel.hidden=true;", "admin panel remains hidden after rol
 
 # Admin lists and editor content must ignore stale responses after account/program changes.
 require(app, "let adminCheckVersion=0,adminOrdersLoadVersion=0;", "admin order request version")
-require(app, "const loadVersion=++adminOrdersLoadVersion;", "admin order request sequence")
+require(app, "loadVersion=++adminOrdersLoadVersion", "admin order request sequence")
 require(app, "if(loadVersion!==adminOrdersLoadVersion||authVersion!==adminCheckVersion||panel.hidden)return;", "stale admin order response guard")
 require(app, "if(authVersion!==adminCheckVersion||panel.hidden)return;", "stale admin program-list response guard")
 require(app, 'adminProgramContentLoadVersion=0;', "admin editor content request version")
@@ -371,6 +371,11 @@ require(purchased_access_sql, "orders.user_id = (select auth.uid())", "unpublish
 require(purchased_access_sql, "orders.program_id = programs.id", "unpublished program access is program-scoped")
 require(purchased_access_sql, "orders.status = 'paid'", "unpublished program access requires paid status")
 require(purchased_access_sql, "is_published = true", "published programs remain publicly visible")
+
+# Archived test orders are separated from live purchases and admin queue.
+require(app, "archived_at", "order archive field is used by the client")
+require(app, "archivedOrdersList", "admin test-order history panel")
+require(purchased_access_sql, "archived_at is null", "archived orders do not grant program access")
 
 if failures:
     print(f"\nCritical user-flow contract checks failed: {failures}.")

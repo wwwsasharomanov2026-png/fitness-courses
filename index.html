@@ -537,7 +537,7 @@ footer{border-color:#1e3554}
 </div></section>
 <section id="client-area"><div class="wrap"><div class="head"><div><div class="eyebrow">ТВОЯ СИСТЕМА</div><h2>Тренировочный кабинет</h2></div><p>Всё главное в одном месте: выбери программу, открой план и следи за своим движением к цели.</p></div><div class="client-grid"><a class="client-tile" href="#programs"><span>01 / ПЛАН</span><h3>Мои программы</h3><p>Выбери направление и открой план тренировок на 4 недели.</p><b>Открыть программы ↗</b></a><a class="client-tile" href="#progress"><span>02 / ДЕЙСТВИЕ</span><h3>Мои тренировки</h3><p>Отмечай занятия и смотри, сколько уже выполнено.</p><b>Перейти к тренировкам ↗</b></a><a class="client-tile" href="#progress"><span>03 / РЕЗУЛЬТАТ</span><h3>Мой прогресс</h3><p id="clientProgressSummary">Твой календарь и история выполнения программы.</p><b>Посмотреть прогресс ↗</b></a><a class="client-tile" href="#nutrition"><span>04 / БАЛАНС</span><h3>Питание</h3><p>Рассчитай ориентиры и выстраивай питание без крайностей.</p><b>Открыть раздел ↗</b></a></div><div class="aboutbox client-note" id="customerOrdersPanel"><div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h3 id="customerOrdersTitle">Мои заказы и программы</h3><div class="actions" style="margin:10px 0"><button class="btn alt" type="button" id="refreshCustomerOrders" hidden>Обновить мои заказы</button><button class="btn alt" type="button" id="exportAccountDataBtn" hidden>Скачать копию моих данных</button></div><p class="note" id="customerOrdersHint">Войди в аккаунт ниже, чтобы увидеть свои заказы и доступные программы.</p><p class="note" id="accountExportStatus" aria-live="polite"></p><div id="customerOrdersList" aria-live="polite"></div></div><p class="note client-note">История заказов и доступ к программам привязаны к аккаунту. Календарь, заметки и отметки подходов синхронизируются после входа; без входа сохраняются только на этом устройстве.</p></div></section>
 <section id="account"><div class="wrap"><div class="head"><div><div class="eyebrow">Личный доступ</div><h2>Вход в кабинет</h2></div><p>Создай аккаунт или войди, чтобы оформлять заказы и получать доступ к купленным программам.</p></div><div class="aboutbox" style="max-width:620px"><form id="authForm"><label for="authEmail">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Не менее 6 символов" required><div class="actions"><button class="btn" type="submit" id="signInBtn">Войти</button><button class="btn alt" type="button" id="signUpBtn">Создать аккаунт</button><button class="btn alt" type="button" id="forgotPasswordBtn">Забыли пароль?</button><button class="btn" type="submit" id="saveNewPasswordBtn" hidden>Сохранить новый пароль</button><button class="btn alt" type="button" id="signOutBtn" hidden>Выйти</button></div><p class="note" id="authStatus" aria-live="polite">Войди или создай аккаунт. После регистрации может потребоваться подтверждение почты.</p><p class="note" id="authUser" hidden></p></form></div></div></section>
-<section id="adminPanel" hidden><div class="wrap"><div class="head"><div><div class="eyebrow">Управление</div><h2>Заказы клиентов</h2></div><p>Панель доступна только администратору. Подтверждай оплату после фактического поступления денег.</p></div><div class="aboutbox"><div class="actions" style="margin-bottom:16px"><button class="btn alt" type="button" id="refreshOrders">Обновить заказы</button><span class="note" id="adminStatus" aria-live="polite"></span></div><div id="ordersList"><p class="note">Загружаем заказы…</p></div></div><div class="aboutbox admin-program-editor" id="adminProgramEditor">
+<section id="adminPanel" hidden><div class="wrap"><div class="head"><div><div class="eyebrow">Управление</div><h2>Заказы клиентов</h2></div><p>Панель доступна только администратору. Подтверждай оплату после фактического поступления денег.</p></div><div class="aboutbox"><div class="actions" style="margin-bottom:16px"><button class="btn alt" type="button" id="refreshOrders">Обновить заказы</button><span class="note" id="adminStatus" aria-live="polite"></span></div><div id="ordersList"><p class="note">Загружаем заказы…</p></div></div><div class="aboutbox" style="margin-top:16px"><details><summary style="cursor:pointer;font-weight:800">История тестовых заказов</summary><p class="note">Архивные записи сохранены для истории и не открывают доступ к программам.</p><div id="archivedOrdersList"><p class="note">Загружаем историю…</p></div></details></div><div class="aboutbox admin-program-editor" id="adminProgramEditor">
  <div class="head"><div><div class="eyebrow">Контент</div><h3>Редактор программ</h3></div><p>Обновляй содержание четырёхнедельных планов без правки кода. Изменения увидят пользователи с доступом к программе.</p></div>
  <div class="admin-program-toolbar"><label for="adminProgramSelect">Выбери программу<select id="adminProgramSelect"><option value="">Загружаем программы…</option></select></label><button class="btn alt" type="button" id="reloadAdminProgram">Загрузить содержание</button></div>
  <div id="adminProgramEditorFields" hidden>
@@ -646,7 +646,7 @@ async function loadCustomerOrders(user){
  let results;
  try{
   results=await Promise.all([
-   formSupabase.from("orders").select("id,program_id,amount,currency,status,created_at,confirmed_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(50),
+   formSupabase.from("orders").select("id,program_id,amount,currency,status,created_at,confirmed_at").eq("user_id",user.id).is("archived_at",null).order("created_at",{ascending:false}).limit(50),
    formSupabase.from("programs").select("id,slug,title")
   ]);
  }catch(error){
@@ -913,70 +913,52 @@ function escapeAdminText(value){
  return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
 async function loadAdminOrders(){
- const panel=document.getElementById("adminPanel");
- const loadVersion=++adminOrdersLoadVersion;
- const authVersion=adminCheckVersion;
+ const panel=document.getElementById("adminPanel"),loadVersion=++adminOrdersLoadVersion,authVersion=adminCheckVersion;
  if(panel.hidden)return;
- const status=document.getElementById("adminStatus");
- const list=document.getElementById("ordersList");
- status.textContent="Загружаем…";
+ const status=document.getElementById("adminStatus"),list=document.getElementById("ordersList"),archiveList=document.getElementById("archivedOrdersList");
+ status.textContent="Загружаем заказы…";
  let results;
  try{
   results=await Promise.all([
-   formSupabase.from("orders").select("id,user_id,program_id,amount,currency,status,created_at,confirmed_at").order("created_at",{ascending:false}).limit(100),
+   formSupabase.from("orders").select("id,user_id,program_id,amount,currency,status,created_at,confirmed_at").is("archived_at",null).order("created_at",{ascending:false}).limit(100),
+   formSupabase.from("orders").select("id,program_id,amount,currency,status,created_at,confirmed_at,archived_at").not("archived_at","is",null).order("created_at",{ascending:false}).limit(200),
    formSupabase.from("programs").select("id,title")
   ]);
- }catch(error){
-  if(loadVersion!==adminOrdersLoadVersion||authVersion!==adminCheckVersion||panel.hidden)return;
-  status.textContent="Не удалось загрузить заказы из-за ошибки соединения. Попробуй обновить список.";
-  console.warn("Admin orders load:",error);return;
- }
- const [{data:orders,error:ordersError},{data:programs,error:programsError}]=results;
+ }catch(error){if(loadVersion!==adminOrdersLoadVersion||authVersion!==adminCheckVersion||panel.hidden)return;status.textContent="Не удалось загрузить заказы из-за ошибки соединения.";console.warn("Admin orders load:",error);return}
+ const [{data:orders,error:ordersError},{data:archivedOrders,error:archiveError},{data:programs,error:programsError}]=results;
  if(loadVersion!==adminOrdersLoadVersion||authVersion!==adminCheckVersion||panel.hidden)return;
- if(ordersError){status.textContent="Не удалось загрузить заказы: "+ordersError.message;list.innerHTML="";return}
+ if(ordersError||archiveError){status.textContent="Не удалось загрузить заказы: "+(ordersError||archiveError).message;list.innerHTML="";archiveList.innerHTML="";return}
  if(programsError){status.textContent="Не удалось загрузить названия программ: "+programsError.message;return}
  const names=Object.fromEntries((programs||[]).map(p=>[p.id,p.title]));
- if(!orders?.length){list.innerHTML='<p class="note">Заказов пока нет.</p>';status.textContent="";return}
- list.innerHTML=orders.map(o=>{
-  const date=o.created_at?new Date(o.created_at).toLocaleString("ru-RU"):"—";
-  const paid=o.status==="paid";
+ if(!orders?.length)list.innerHTML='<p class="note">Активных заказов пока нет.</p>';
+ else list.innerHTML=orders.map(o=>{
+  const date=o.created_at?new Date(o.created_at).toLocaleString("ru-RU"):"—",paid=o.status==="paid";
   const action=o.status==="pending"?'<button class="btn" type="button" data-confirm-order="'+escapeAdminText(o.id)+'">Подтвердить оплату</button>':(paid?'<p class="note">Оплата подтверждена '+escapeAdminText(o.confirmed_at?new Date(o.confirmed_at).toLocaleString("ru-RU"):"")+'</p>':'<p class="note">Для этого статуса подтверждение оплаты недоступно.</p>');
   return '<article class="week" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h4>'+escapeAdminText(names[o.program_id]||"Программа")+'</h4><b>'+escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)+'</b></div><p><b>Статус:</b> '+escapeAdminText(o.status)+' · <b>Создан:</b> '+escapeAdminText(date)+'</p>'+action+'</article>';
+ }).join("");
+ if(!archivedOrders?.length)archiveList.innerHTML='<p class="note">В истории пока нет заказов.</p>';
+ else archiveList.innerHTML=archivedOrders.map(o=>{
+  const date=o.created_at?new Date(o.created_at).toLocaleString("ru-RU"):"—",archived=o.archived_at?new Date(o.archived_at).toLocaleString("ru-RU"):"—";
+  return '<article class="week" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h4>'+escapeAdminText(names[o.program_id]||"Программа")+'</h4><b>'+escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)+'</b></div><p><b>Статус на момент архивации:</b> '+escapeAdminText(o.status)+' · <b>Создан:</b> '+escapeAdminText(date)+'</p><p class="note">Тестовая запись · перенесена в историю '+escapeAdminText(archived)+'</p></article>';
  }).join("");
  list.querySelectorAll("[data-confirm-order]").forEach(button=>button.addEventListener("click",async()=>{
   if(!confirm("Подтвердить получение оплаты по этому заказу? Доступ к программе будет открыт."))return;
   button.disabled=true;button.textContent="Сохраняем…";
-  const authVersion=adminCheckVersion;
-  const panel=document.getElementById("adminPanel");
-  const orderId=button.dataset.confirmOrder;
+  const authVersion=adminCheckVersion;const panel=document.getElementById("adminPanel");const orderId=button.dataset.confirmOrder;
   let authData,authError;
   try{const result=await formSupabase.auth.getUser();authData=result.data;authError=result.error;}
-  catch(error){
-   if(authVersion!==adminCheckVersion||panel.hidden)return;
-   status.textContent="Не удалось проверить сессию администратора. Оплата не подтверждена.";
-   button.disabled=false;button.textContent="Повторить проверку";
-   console.warn("Admin payment auth check:",error);return;
-  }
-  if(authVersion!==adminCheckVersion||panel.hidden||authError||!authData.user){if(authVersion===adminCheckVersion){status.textContent="Сессия администратора завершилась. Войди снова.";button.disabled=false;button.textContent="Подтвердить оплату"}return}
+  catch(error){if(authVersion!==adminCheckVersion||panel.hidden)return;status.textContent="Не удалось проверить сессию администратора.";button.disabled=false;button.textContent="Повторить проверку";console.warn("Admin payment auth check:",error);return}
+  if(authVersion!==adminCheckVersion||panel.hidden||authError||!authData.user){if(currentAuthVersion===adminCheckVersion){status.textContent="Сессия администратора завершилась. Войди снова.";button.disabled=false;button.textContent="Подтвердить оплату"}return}
   let updatedOrder,error;
-  try{
-   const result=await formSupabase.from("orders").update({status:"paid",confirmed_at:new Date().toISOString(),confirmed_by:authData.user.id}).eq("id",orderId).eq("status","pending").select("id,status").maybeSingle();
-   updatedOrder=result.data;error=result.error;
-  }catch(requestError){
-   if(authVersion!==adminCheckVersion||panel.hidden)return;
-   status.textContent="Не удалось подтвердить результат запроса. Обновляю список заказов для проверки статуса.";
-   button.disabled=true;button.textContent="Проверяем статус…";
-   console.warn("Admin payment update:",requestError);
-   await loadAdminOrders();return;
-  }
+  try{const result=await formSupabase.from("orders").update({status:"paid",confirmed_at:new Date().toISOString(),confirmed_by:authData.user.id}).eq("id",orderId).eq("status","pending").is("archived_at",null).select("id,status").maybeSingle();updatedOrder=result.data;error=result.error;}
+  catch(requestError){if(authVersion!==adminCheckVersion||panel.hidden)return;status.textContent="Не удалось подтвердить результат запроса. Обновляю список заказов для проверки статуса.";button.disabled=true;button.textContent="Проверяем статус…";console.warn("Admin payment update:",requestError);await loadAdminOrders();return}
   if(authVersion!==adminCheckVersion||panel.hidden)return;
   if(error){status.textContent="Не удалось подтвердить: "+error.message;button.disabled=false;button.textContent="Подтвердить оплату";return}
   if(!updatedOrder){status.textContent="Заказ уже изменён или не найден. Обновляю список.";await loadAdminOrders();return}
-  status.textContent="Оплата по заказу подтверждена. Доступ открыт.";
-  await loadAdminOrders();
+  status.textContent="Оплата подтверждена. Доступ открыт.";await loadAdminOrders();
  }));
  const pendingCount=orders.filter(o=>o.status==="pending").length;
- status.textContent="Всего показано: "+orders.length+". Ожидают оплаты: "+pendingCount+".";
+ status.textContent="Активных: "+orders.length+". Ожидают оплаты: "+pendingCount+". В истории: "+archivedOrders.length+".";
 }
 document.getElementById("refreshOrders").addEventListener("click",loadAdminOrders);
 
@@ -1657,7 +1639,7 @@ async function showProgram(id,ownedOrderId=null){
   document.getElementById("goToAccount").addEventListener("click",()=>{closeModal();location.hash="account"});
   return;
  }
- const paidOrderQuery=formSupabase.from("orders").select("id,status,program_id").eq("user_id",userResult.user.id);
+ const paidOrderQuery=formSupabase.from("orders").select("id,status,program_id").eq("user_id",userResult.user.id).is("archived_at",null);
  let paidOrder,paidOrderError;
  try{
   const result=ownedOrderId
@@ -1694,7 +1676,7 @@ async function showProgram(id,ownedOrderId=null){
     status.textContent="Не удалось проверить вход. Выйди из аккаунта и войди снова.";return;
    }
    let existingOrder,existingError;
-   try{const result=await formSupabase.from("orders").select("id,status").eq("user_id",authData.user.id).eq("program_id",p.dbId).in("status",["pending","paid"]).order("created_at",{ascending:false}).limit(1).maybeSingle();existingOrder=result.data;existingError=result.error;}
+   try{const result=await formSupabase.from("orders").select("id,status").eq("user_id",authData.user.id).eq("program_id",p.dbId).is("archived_at",null).in("status",["pending","paid"]).order("created_at",{ascending:false}).limit(1).maybeSingle();existingOrder=result.data;existingError=result.error;}
    catch(error){if(authVersion!==adminCheckVersion)return;btn.disabled=false;btn.textContent="Повторить оформление";status.textContent="Не удалось проверить существующий заказ из-за ошибки соединения. Обнови личный кабинет перед повтором.";console.warn("Checkout existing order:",error);return}
    if(authVersion!==adminCheckVersion){btn.disabled=false;btn.textContent="Оформить заказ";status.textContent="Сессия аккаунта изменилась. Проверь личный кабинет перед повторной попыткой.";return}
    if(existingError){
