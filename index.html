@@ -2211,22 +2211,46 @@ document.getElementById("clearProgress").addEventListener("click",()=>{
   renderProgress();
  }
 });
-function buildTrainingPrintReport(){
+function buildTrainingPrintReport(logRows=workoutDiaryRows){
  const current=activeProgress(),checks=current.checks||{},done=Object.values(checks).filter(Boolean).length;
  const program=document.getElementById("progressProgram").value;
  const total=progressSessionTotal(program),percent=Math.round(done/total*100);
  const safe=value=>escapeAdminText(String(value??""));
  const dateLabel=value=>{const d=localDateFromKey(dateKey(value));return d.toLocaleDateString("ru-RU")};
  const schedule=[],config=progressScheduleConfig(program);for(let week=1;week<=4;week++){for(let day=1;day<=config.sessionsPerWeek;day++){const key="w"+week+"d"+day,date=current.dates[key]||addDays(current.startDate,(week-1)*7+config.dayOffsets[day-1]);schedule.push({week,day,date,done:!!checks[key]});}}
- const logs=Array.isArray(workoutDiaryRows)?workoutDiaryRows.slice(0,100):[];
+ const logs=Array.isArray(logRows)?logRows:[];
  const sortedLogs=logs.slice().sort((a,b)=>String(b.workout_date||"").localeCompare(String(a.workout_date||"")));
  const uniqueDays=new Set(sortedLogs.map(row=>row.workout_date).filter(Boolean)).size;
  const totalVolume=sortedLogs.reduce((sum,row)=>sum+(row.weight_kg===null||row.weight_kg===undefined?0:Number(row.weight_kg)*Number(row.sets||0)*Number(row.reps||0)),0);
  const maxWeight=sortedLogs.reduce((max,row)=>row.weight_kg===null||row.weight_kg===undefined?max:Math.max(max,Number(row.weight_kg)||0),0);
  const report=document.getElementById("trainingPrintReport");
- report.innerHTML='<h1>Мой тренировочный прогресс</h1><p>'+dateLabel(localDateString(new Date()))+' · SASHA ROMANOV × FORM</p><div class="report-summary"><div><span>Программа</span><strong>'+safe(program)+'</strong></div><div><span>Выполнено по календарю</span><strong>'+done+' из '+total+' · '+percent+'%</strong></div><div><span>Дата начала</span><strong>'+safe(current.startDate||"Не указана")+'</strong></div><div><span>Дней с записями в дневнике</span><strong>'+uniqueDays+'</strong></div><div><span>Общий тренировочный объём*</span><strong>'+(totalVolume/1000).toLocaleString("ru-RU",{maximumFractionDigits:2})+' т</strong></div><div><span>Максимальный записанный вес</span><strong>'+(maxWeight?maxWeight.toLocaleString("ru-RU")+" кг":"—")+'</strong></div></div><h2>Календарь программы</h2><table><thead><tr><th>Неделя</th><th>Занятие</th><th>Дата</th><th>Статус</th></tr></thead><tbody>'+schedule.map(item=>'<tr><td>'+item.week+'</td><td>'+item.day+'</td><td>'+dateLabel(item.date)+'</td><td>'+(item.done?"Выполнено":"Не отмечено")+'</td></tr>').join("")+'</tbody></table><h2>Записи дневника тренировок</h2><p>'+(diaryUserId?"Показаны последние "+sortedLogs.length+" записей из загруженной истории аккаунта.":"Войди в аккаунт, чтобы добавить в отчёт синхронизированный дневник упражнений.")+'</p>'+(sortedLogs.length?'<table><thead><tr><th>Дата</th><th>Программа</th><th>Упражнение</th><th>Подходы × повторы</th><th>Вес</th><th>Заметка</th></tr></thead><tbody>'+sortedLogs.map(row=>'<tr><td>'+dateLabel(row.workout_date)+'</td><td>'+safe(row.program_name||"—")+'</td><td>'+safe(row.exercise||"—")+'</td><td>'+safe(row.sets)+' × '+safe(row.reps)+'</td><td>'+(row.weight_kg===null||row.weight_kg===undefined?"—":safe(row.weight_kg)+" кг")+'</td><td>'+safe(row.notes||"—")+'</td></tr>').join("")+'</tbody></table>':'<p>Записей пока нет.</p>')+'<h2>Личные заметки</h2><p>'+safe(current.notes||"Заметки не добавлены.")+'</p><p class="report-foot">*Объём рассчитан как вес × подходы × повторения для записей, где указан вес. Отчёт собран из локального календаря и загруженных записей дневника; максимум 100 последних записей дневника. Данные не отправляются тренеру или сторонним сервисам.</p>';
+ report.innerHTML='<h1>Мой тренировочный прогресс</h1><p>'+dateLabel(localDateString(new Date()))+' · SASHA ROMANOV × FORM</p><div class="report-summary"><div><span>Программа</span><strong>'+safe(program)+'</strong></div><div><span>Выполнено по календарю</span><strong>'+done+' из '+total+' · '+percent+'%</strong></div><div><span>Дата начала</span><strong>'+safe(current.startDate||"Не указана")+'</strong></div><div><span>Дней с записями в дневнике</span><strong>'+uniqueDays+'</strong></div><div><span>Общий тренировочный объём*</span><strong>'+(totalVolume/1000).toLocaleString("ru-RU",{maximumFractionDigits:2})+' т</strong></div><div><span>Максимальный записанный вес</span><strong>'+(maxWeight?maxWeight.toLocaleString("ru-RU")+" кг":"—")+'</strong></div></div><h2>Календарь программы</h2><table><thead><tr><th>Неделя</th><th>Занятие</th><th>Дата</th><th>Статус</th></tr></thead><tbody>'+schedule.map(item=>'<tr><td>'+item.week+'</td><td>'+item.day+'</td><td>'+dateLabel(item.date)+'</td><td>'+(item.done?"Выполнено":"Не отмечено")+'</td></tr>').join("")+'</tbody></table><h2>Записи дневника тренировок</h2><p>'+(diaryUserId?"В отчёт включено "+sortedLogs.length+" записей из дневника аккаунта.":"Войди в аккаунт, чтобы добавить в отчёт синхронизированный дневник упражнений.")+'</p>'+(sortedLogs.length?'<table><thead><tr><th>Дата</th><th>Программа</th><th>Упражнение</th><th>Подходы × повторы</th><th>Вес</th><th>Заметка</th></tr></thead><tbody>'+sortedLogs.map(row=>'<tr><td>'+dateLabel(row.workout_date)+'</td><td>'+safe(row.program_name||"—")+'</td><td>'+safe(row.exercise||"—")+'</td><td>'+safe(row.sets)+' × '+safe(row.reps)+'</td><td>'+(row.weight_kg===null||row.weight_kg===undefined?"—":safe(row.weight_kg)+" кг")+'</td><td>'+safe(row.notes||"—")+'</td></tr>').join("")+'</tbody></table>':'<p>Записей пока нет.</p>')+'<h2>Личные заметки</h2><p>'+safe(current.notes||"Заметки не добавлены.")+'</p><p class="report-foot">*Объём рассчитан как вес × подходы × повторения для записей, где указан вес. Отчёт собран из локального календаря и загруженных записей дневника; полная загруженная история дневника (до 20 000 записей; при превышении отчёт не создаётся). Данные не отправляются тренеру или сторонним сервисам.</p>';
 }
-document.getElementById("downloadProgress").addEventListener("click",()=>{buildTrainingPrintReport();window.print();document.getElementById("progressMessage").textContent="Отчёт подготовлен. В окне печати выбери «Сохранить как PDF».";});
+document.getElementById("downloadProgress").addEventListener("click",async()=>{
+ const button=document.getElementById("downloadProgress"),message=document.getElementById("progressMessage");
+ if(button.disabled)return;
+ button.disabled=true;button.textContent="Готовим отчёт…";
+ try{
+  const {data:authData,error:authError}=await formSupabase.auth.getUser();
+  if(authError)throw authError;
+  let reportRows=[];
+  if(authData.user){
+   const owner=authData.user.id;
+   if(diaryUserId!==owner)throw new Error("Дневник ещё не загружен для текущего аккаунта. Обнови страницу и повтори попытку.");
+   reportRows=await fetchOwnedRowsForExport("workout_logs","id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at",owner,"workout_date");
+   const {data:verifyData,error:verifyError}=await formSupabase.auth.getUser();
+   if(verifyError||!verifyData.user||verifyData.user.id!==owner||diaryUserId!==owner)throw new Error("Аккаунт изменился во время подготовки отчёта. Повтори попытку.");
+  }
+  buildTrainingPrintReport(reportRows);
+  message.textContent="Отчёт подготовлен. В окне печати выбери «Сохранить как PDF».";
+  window.print();
+ }catch(error){
+  message.textContent="Не удалось подготовить полный отчёт: "+(error?.message||"ошибка загрузки");
+  console.warn("Training PDF report:",error);
+ }finally{
+  button.disabled=false;button.textContent="Скачать отчёт PDF";
+ }
+});
 renderProgress();
 function updateClientArea(){const current=activeProgress();const done=Object.values(current.checks||{}).filter(Boolean).length;const total=progressSessionTotal(document.getElementById("progressProgram").value);document.getElementById("clientProgressSummary").textContent="Выполнено "+done+" из "+total+" занятий по выбранной программе.";}updateClientArea();document.getElementById("progressWeeks").addEventListener("change",updateClientArea);document.getElementById("progressProgram").addEventListener("change",updateClientArea);
 
