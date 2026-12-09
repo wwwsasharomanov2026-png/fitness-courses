@@ -38,6 +38,7 @@ app = read("index.html")
 admin_sql = read("supabase/admin-program-editor.sql")
 diary_sql = read("supabase/workout-diary.sql")
 progress_sql = read("supabase/workout-progress-sync.sql")
+nutrition_sql = read("supabase/nutrition-sync.sql")
 
 # Authentication entry points and account-state propagation.
 for fragment, label in [
@@ -116,6 +117,29 @@ for fragment, label in [
     ('grant select, insert, delete on public.workout_logs to authenticated', "diary authenticated grants"),
 ]:
     require(diary_sql, fragment, label)
+
+
+# Nutrition, progress, and diary requests must not apply results after account changes or newer loads.
+require(app, "nutritionSyncRequestVersion=0,", "nutrition request version")
+require(app, "const loadVersion=++nutritionSyncRequestVersion;", "nutrition request sequence")
+require(app, "if(owner!==nutritionSyncUserId||loadVersion!==nutritionSyncRequestVersion)return;", "stale nutrition response guard")
+require(app, "progressSyncRequestVersion=0;", "progress request version")
+require(app, "const loadVersion=++progressSyncRequestVersion;", "progress request sequence")
+require(app, "if(progressSyncUserId!==owner||loadVersion!==progressSyncRequestVersion)return;", "stale progress response guard")
+require(app, "workoutDiaryLoadVersion=0;", "diary request version")
+require(app, "const loadVersion=++workoutDiaryLoadVersion;", "diary request sequence")
+require(app, "if(owner!==diaryUserId||loadVersion!==workoutDiaryLoadVersion)return;", "stale diary response guard")
+
+# Nutrition records are protected by owner-only RLS just like workout diary and progress.
+for fragment, label in [
+    ("alter table public.nutrition_data enable row level security", "nutrition RLS enabled"),
+    ("using ((select auth.uid()) = user_id)", "nutrition select/update owner policy"),
+    ("with check ((select auth.uid()) = user_id)", "nutrition insert/update owner policy"),
+    ("revoke all on table public.nutrition_data from public, anon", "nutrition public/anon revoke"),
+    ("grant select, insert, update on table public.nutrition_data to authenticated", "nutrition authenticated grants"),
+    ("revoke all on function public.set_nutrition_data_updated_at() from public, anon, authenticated", "nutrition trigger function execute revoke"),
+]:
+    require(nutrition_sql, fragment, label)
 
 # Cloud progress: owner-only policies, bounded payload, no anonymous/public access.
 require(app, '.from("workout_progress").upsert({user_id:owner,progress_data:snapshot},{onConflict:"user_id"})', "progress upsert owner key")
