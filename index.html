@@ -1356,9 +1356,9 @@ function queueNutritionSync(){
 function uploadNutritionSnapshot(owner){
  const task=nutritionUploadQueue.catch(()=>{}).then(async()=>{
   if(!owner||owner!==nutritionSyncUserId)return;
-  const local=readNutritionSnapshot();
-  const snapshot={profile:local.profile,history:local.history,updatedAt:new Date().toISOString()};
   try{
+   const local=readNutritionSnapshot();
+   const snapshot={profile:local.profile,history:local.history,updatedAt:new Date().toISOString()};
    const {error}=await formSupabase.from("nutrition_data").upsert({user_id:owner,nutrition_data:snapshot},{onConflict:"user_id"});
    if(owner!==nutritionSyncUserId)return;
    if(error){const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Не удалось синхронизировать питание. Локальная копия сохранена.";console.warn("Nutrition sync upload:",error);return;}
@@ -1761,8 +1761,8 @@ function mergeProgressSnapshots(local,remote){
 function uploadWorkoutProgress(owner){
  const task=progressUploadQueue.catch(()=>{}).then(async()=>{
   if(!owner||owner!==progressSyncUserId)return;
-  const snapshot=JSON.parse(JSON.stringify(progressData));
   try{
+   const snapshot=JSON.parse(JSON.stringify(progressData));
    const {error}=await formSupabase.from("workout_progress").upsert({user_id:owner,progress_data:snapshot},{onConflict:"user_id"});
    if(owner!==progressSyncUserId)return;
    if(error){setProgressSyncStatus("Не синхронизировано");document.getElementById("progressMessage").textContent="Не удалось синхронизировать прогресс. Локальная копия сохранена.";console.warn("Workout progress sync:",error);return;}
