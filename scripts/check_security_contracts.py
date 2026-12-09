@@ -238,8 +238,10 @@ for fragment, label in [
 # Account sync reads must handle rejected requests without leaking another account's local cache.
 require(app, 'console.warn("Nutrition sync load:",error);return;', "nutrition cloud read network failure recovery")
 require(app, 'console.warn("Workout progress load:",error);return;', "workout progress cloud read network failure recovery")
-require(app, "if(localOwner===owner){\n   builderHistory=local.history", "nutrition restores only the matching account cache")
-require(app, "if(!localOwner||localOwner===owner){\n   progressData=localSnapshot", "progress restores only legacy or matching account cache")
+require(app, "if(localOwner!==owner)return;\n  builderHistory=local.history", "nutrition restores only the matching account cache")
+require(app, "restoreLocalNutrition();", "nutrition restores local data for thrown and returned cloud errors")
+require(app, "if(localOwner&&localOwner!==owner)return;\n  progressData=localSnapshot", "progress restores only legacy or matching account cache")
+require(app, "restoreLocalProgress();", "progress restores local data for thrown and returned cloud errors")
 require(app, "Доступна только сохранённая копия этого аккаунта на устройстве.", "progress offline fallback is explicit")
 
 # Nutrition, progress, and diary requests must not apply results after account changes or newer loads.
