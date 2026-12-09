@@ -88,6 +88,12 @@ require(app, "if(loadVersion!==customerOrdersLoadVersion)return;", "stale custom
 # Customer order history must always be scoped to the current account.
 require(app, '.from("orders").select("id,program_id,amount,currency,status,created_at,confirmed_at").eq("user_id",user.id)', "customer order ownership filter")
 
+# Admin program editor reads must handle rejected requests and retain session/program guards.
+require(app, 'console.warn("Admin program list:",error);', "admin program list network failure")
+require(app, 'console.warn("Admin program content:",error);', "admin program content network failure")
+require(app, "Не удалось загрузить программы из-за ошибки соединения.", "admin program list recovery message")
+require(app, "Не удалось загрузить содержание из-за ошибки соединения.", "admin program content recovery message")
+
 # Admin lists and editor content must ignore stale responses after account/program changes.
 require(app, "let adminCheckVersion=0,adminOrdersLoadVersion=0;", "admin order request version")
 require(app, "const loadVersion=++adminOrdersLoadVersion;", "admin order request sequence")
