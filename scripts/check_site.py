@@ -418,6 +418,19 @@ def check_program_seo() -> None:
 
     print("Program SEO checks passed: unique titles, descriptions, canonical URLs, index directives, social metadata, robots sitemap reference, and all four sitemap entries.")
 
+def check_privacy_export_description() -> None:
+    privacy = (ROOT / "privacy.html").read_text(encoding="utf-8")
+    required = (
+        "может скачать JSON-копию своих заказов",
+        "Файл формируется в браузере и не отправляется сайтом сторонним сервисам",
+        "храни его в безопасном месте",
+    )
+    for phrase in required:
+        if phrase not in privacy:
+            fail(f"Privacy export description is missing: {phrase!r}.")
+    print("Privacy export description checks passed.")
+
+
 def check_account_sync_copy() -> None:
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     required = (
@@ -435,6 +448,7 @@ def check_account_sync_copy() -> None:
 failures = 0
 
 check_account_sync_copy()
+check_privacy_export_description()
 pages = sorted(ROOT.rglob("*.html"))
 if not pages:
     fail("No HTML pages found.")
