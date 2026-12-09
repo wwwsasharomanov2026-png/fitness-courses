@@ -795,6 +795,9 @@ formSupabase.auth.getSession().then(async({data,error})=>{
    await resumePendingProgramAfterAuth();
   }
  }
+}).catch(error=>{
+ authStatus.textContent="Не удалось проверить вход из-за ошибки соединения. Локальные функции доступны; попробуй обновить страницу.";
+ console.warn("Initial auth session:",error);
 });
 formSupabase.auth.onAuthStateChange((event,session)=>{
  // Token refresh keeps the same account; do not reload orders, diary, or admin data.

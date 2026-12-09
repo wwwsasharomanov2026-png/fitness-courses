@@ -456,6 +456,17 @@ pages = sorted(ROOT.rglob("*.html"))
 if not pages:
     fail("No HTML pages found.")
 
+main_page = ROOT / "index.html"
+if main_page.is_file():
+    main_source = main_page.read_text(encoding="utf-8")
+    session_start = main_source.find("formSupabase.auth.getSession().then(")
+    auth_listener = main_source.find("formSupabase.auth.onAuthStateChange", session_start)
+    if session_start < 0 or auth_listener < 0:
+        fail("Initial Supabase session restoration must remain present.")
+    elif "}).catch(error=>" not in main_source[session_start:auth_listener]:
+        fail("Initial Supabase session restoration must handle rejected promises.")
+
+
 parsed: dict[Path, PageParser] = {}
 for page in pages:
     parser = PageParser()
