@@ -204,6 +204,20 @@ def check_exercise_catalog() -> None:
         if fragment not in source:
             fail(f"Exercise catalog: missing {label}.")
 
+    safe_render_fragments = [
+        ("escapeAdminText(item.name)", "escaped exercise library and guide names"),
+        ("escapeAdminText(item.startingPosition)", "escaped exercise starting position"),
+        ("escapeAdminText(item.instructions)", "escaped exercise instructions"),
+        ("escapeAdminText(item.workoutHint)", "escaped exercise workout hint"),
+        ("escapeAdminText(item.commonErrors)", "escaped exercise common errors"),
+        ("data-exercise-video=\"'+escapeAdminText(key)", "escaped exercise video data attribute"),
+    ]
+    for fragment, label in safe_render_fragments:
+        if fragment not in page_source:
+            fail(f"Exercise catalog: missing {label}.")
+    if ">'+item.startingPosition+'</p>" in page_source or ">'+item.commonErrors+'</p>" in page_source:
+        fail("Exercise catalog: unescaped exercise text is rendered as HTML.")
+
     catalog_script = page_source.find('<script src="./exercise-catalog.js"></script>')
     app_script = page_source.find("<script>\nconst exerciseCatalog=window.FORM_EXERCISE_CATALOG;")
     if catalog_script < 0 or app_script < 0 or catalog_script > app_script:
