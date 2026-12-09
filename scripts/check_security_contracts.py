@@ -320,6 +320,17 @@ require(app, "nutritionUploadQueue=task;", "nutrition upload queue advances")
 require(app, "const snapshot=JSON.parse(JSON.stringify(progressData));", "progress snapshot captured inside serialized upload")
 require(app, "const local=readNutritionSnapshot();", "nutrition snapshot captured inside serialized upload")
 
+# Reconnect retries re-run the existing owner-scoped cloud/local timestamp reconciliation.
+require(app, "async function retryAccountSyncAfterReconnect(){", "account sync reconnect retry handler")
+require(app, 'window.addEventListener("online",()=>{retryAccountSyncAfterReconnect();});', "account sync retries after network reconnect")
+require(app, "if(accountReconnectSyncInFlight||!navigator.onLine)return;", "reconnect sync is online-only and deduplicated")
+require(app, "if(error||!user||authStateUserId!==user.id||progressSyncUserId!==user.id||nutritionSyncUserId!==user.id)return;", "reconnect sync verifies current account identity")
+require(app, "setWorkoutProgressUser(user,true),setNutritionUser(user,true)", "reconnect sync forces safe timestamp reconciliation")
+require(app, "async function setNutritionUser(user,force=false){", "nutrition supports explicit safe reconciliation")
+require(app, "if(nutritionSyncUserId===owner&&!force)return;", "nutrition skips redundant ordinary reloads")
+require(app, "async function setWorkoutProgressUser(user,force=false){", "progress supports explicit safe reconciliation")
+require(app, "if(progressSyncUserId===owner&&!force)return;", "progress skips redundant ordinary reloads")
+
 # Sync conflict resolution must prefer the newest account-owned snapshot and refresh server timestamps.
 require(app, 'const localTime=Date.parse(localSnapshot.updatedAt||"")||0,remoteTime=Date.parse(data.updated_at||"")||0;', "progress compares local and server timestamps")
 require(app, "if(localTime>remoteTime){progressData=localSnapshot;shouldUpload=true;}else progressData=remote;", "progress does not replace newer cloud data with an older local copy")
