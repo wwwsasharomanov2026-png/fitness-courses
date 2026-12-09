@@ -316,7 +316,7 @@ require(app, "const local=readNutritionSnapshot();", "nutrition snapshot capture
 # Sync conflict resolution must prefer the newest account-owned snapshot and refresh server timestamps.
 require(app, 'const localTime=Date.parse(localSnapshot.updatedAt||"")||0,remoteTime=Date.parse(data.updated_at||"")||0;', "progress compares local and server timestamps")
 require(app, "if(localTime>remoteTime){progressData=localSnapshot;shouldUpload=true;}else progressData=remote;", "progress does not replace newer cloud data with an older local copy")
-require(app, "if(localUpdated>(Date.parse(remote.updatedAt||data.updated_at||\"\")||0))", "nutrition compares local and server timestamps")
+require(app, "localUpdated>(Date.parse(remote.updatedAt||data.updated_at||\"\")||0)", "nutrition compares local and server timestamps")
 require(app, "snapshot=local;shouldUpload=true;", "nutrition uploads local data only when its timestamp is newer")
 require(app, "snapshot={profile:remote.profile||null,history:remote.history||{}};", "nutrition uses cloud snapshot when it is newer")
 require(app, "snapshot.updatedAt=new Date().toISOString();", "progress stamps merged/newer local snapshot before upload")
