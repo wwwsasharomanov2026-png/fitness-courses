@@ -838,10 +838,10 @@ function resolveAdminExerciseKey(name){
  const normalized=String(name||"").toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/\s+/g," ").trim();
  if(!normalized)return null;
  const knownAliases={"приседания":"squat","присед":"squat","отжимания":"push","ягодичный мост":"bridge","выпады":"lunge","планка":"plank","становая тяга":"hinge","румынская тяга":"hinge","подтягивания":"pullup","жим лежа":"bench","жим лежа со штангой":"bench","махи в стороны":"lateralRaise","разведение гантелей в стороны":"lateralRaise","скручивания":"cableCrunch","ходьба":"walk","бег":"treadmillRun","велотренажер":"bike"};
- const alias=Object.entries({...exerciseGuideAliases,...knownAliases}).find(([label])=>normalized===label||normalized.includes(label));
+ const alias=Object.entries({...exerciseCatalogAliases,...knownAliases}).find(([label])=>normalized===label||normalized.includes(label));
  if(alias)return alias[1];
- return Object.keys(exerciseGuides).find(key=>{
-  const title=String(exerciseGuides[key]?.[0]||"").toLocaleLowerCase("ru").replace(/ё/g,"е");
+ return Object.keys(exerciseCatalog).find(key=>{
+  const title=String(exerciseCatalog[key]?.name||"").toLocaleLowerCase("ru").replace(/ё/g,"е");
   return title&&(normalized===title||normalized.includes(title)||title.includes(normalized));
  })||null;
 }
@@ -857,7 +857,7 @@ function renderAdminProgramQualityReport(){
   const days=parseAdminWorkoutText(raw);
   const mappedDays=days.map(day=>{
    const exercises=day.exercises.map(ex=>{
-    const key=resolveAdminExerciseKey(ex.name),muscle=key?exerciseMuscles[key]:null;
+    const key=resolveAdminExerciseKey(ex.name),muscle=key?exerciseCatalog[key]?.muscleGroup:null;
     const setMatch=String(ex.target||"").match(/(?:^|\s)(\d{1,2})(?:\s*[–-]\s*\d{1,2})?\s*(?:подход(?:а|ов)?|сет(?:а|ов)?|[×x])/i);
     const sets=setMatch?Number(setMatch[1]):0;
     if(!key){unmatched++;issues.push({type:"warning",text:"Неделя "+(weekIndex+1)+": не удалось распознать упражнение «"+ex.name+"». Проверь название и группу мышц вручную."});}
@@ -1413,7 +1413,7 @@ rowingMachine:{images:["https://images.pexels.com/photos/4162481/pexels-photo-41
 stairClimber:{images:["https://images.pexels.com/photos/31012859/free-photo-of-black-and-white-fitness-training-on-stairmaster.jpeg?auto=compress&dpr=1&h=750&w=1260"],alt:"Подъём по ступеням на тренажёре StairMaster",source:"pexels",creditUrl:"https://www.pexels.com/photo/black-and-white-fitness-training-on-stairmaster-31012859/"}
 };
 function exerciseVisual(key){
- const item=exercisePhotoSets[key];
+ const item=exerciseCatalog[key]?.media;
  if(!item)return "";
  const base="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
  const urls=item.images||[base+item.id+"/0.jpg",base+item.id+"/1.jpg"];
@@ -1501,16 +1501,15 @@ let activeExerciseMuscle="all";
 function renderExerciseLibrary(query=""){
  const q=query.trim().toLocaleLowerCase("ru");
  const matches=exerciseKeys.filter(key=>{
-  const item=exerciseGuides[key];
-  const muscleOk=activeExerciseMuscle==="all"||exerciseMuscles[key]===activeExerciseMuscle;
-  return muscleOk&&(item[0]+" "+item[1]).toLocaleLowerCase("ru").includes(q);
+  const item=exerciseCatalog[key];
+  const muscleOk=activeExerciseMuscle==="all"||item.muscleGroup===activeExerciseMuscle;
+  return muscleOk&&(item.name+" "+item.instructions).toLocaleLowerCase("ru").includes(q);
  });
  document.getElementById("exerciseCount").textContent=matches.length+" из "+exerciseKeys.length+" упражнений";
  document.getElementById("exerciseLibrary").innerHTML=matches.length?matches.map(key=>{
-  const item=exerciseGuides[key];
+  const item=exerciseCatalog[key];
   const visual=exerciseVisual(key);
-  const videoQuery=encodeURIComponent(item[0]+" правильная техника упражнения shorts");
-  return '<details class="exercise-card"><summary><span>'+item[0]+'</span><span class="exercise-open-label">Открыть технику +</span></summary>'+visual+'<div class="exercise-instructions"><p><span class="exercise-detail-label">Исходное положение</span>'+exerciseStart[key]+'</p><p><span class="exercise-detail-label">Как выполнять</span>'+item[1]+'</p>'+(item[2]?'<p class="exercise-tip"><span class="exercise-detail-label">Рабочий ориентир</span>'+item[2]+'</p>':'')+'<p class="exercise-tip"><span class="exercise-detail-label">Контроль техники</span>Двигайся плавно, дыши свободно и сохраняй контроль на всём протяжении повторения. Не гонись за скоростью или количеством повторений.</p><p class="exercise-error"><span class="exercise-detail-label">Частые ошибки</span>'+exerciseErrors[key]+'</p>'+(verifiedVideoExerciseKeys.has(key)?'<button class="exercise-video-link" type="button" data-exercise-video="'+key+'">▶ Смотреть демонстрацию</button><p class="exercise-video-note">Видео откроется здесь, прямо в карточке упражнения.</p>':'<p class="exercise-video-note">Проверенная видеодемонстрация пока не добавлена. Используй фото и пошаговую технику выше.</p>')+'</div></details>';
+  return '<details class="exercise-card"><summary><span>'+item.name+'</span><span class="exercise-open-label">Открыть технику +</span></summary>'+visual+'<div class="exercise-instructions"><p><span class="exercise-detail-label">Исходное положение</span>'+item.startingPosition+'</p><p><span class="exercise-detail-label">Как выполнять</span>'+item.instructions+'</p>'+(item.workoutHint?'<p class="exercise-tip"><span class="exercise-detail-label">Рабочий ориентир</span>'+item.workoutHint+'</p>':'')+'<p class="exercise-tip"><span class="exercise-detail-label">Контроль техники</span>Двигайся плавно, дыши свободно и сохраняй контроль на всём протяжении повторения. Не гонись за скоростью или количеством повторений.</p><p class="exercise-error"><span class="exercise-detail-label">Частые ошибки</span>'+item.commonErrors+'</p>'+(item.hasVerifiedVideo?'<button class="exercise-video-link" type="button" data-exercise-video="'+key+'">▶ Смотреть демонстрацию</button><p class="exercise-video-note">Видео откроется здесь, прямо в карточке упражнения.</p>':'<p class="exercise-video-note">Проверенная видеодемонстрация пока не добавлена. Используй фото и пошаговую технику выше.</p>')+'</div></details>';
  }).join(""):'<div class="exercise-empty">Ничего не найдено. Попробуй другое название или категорию.</div>';
 }
 document.getElementById("exerciseSearch").addEventListener("input",e=>renderExerciseLibrary(e.target.value));
@@ -1521,7 +1520,6 @@ document.getElementById("exerciseFilters").addEventListener("click",e=>{
  document.querySelectorAll(".exercise-filter").forEach(el=>el.classList.toggle("active",el===button));
  renderExerciseLibrary(document.getElementById("exerciseSearch").value);
 });
-renderExerciseLibrary();
 const programGuides={
 fat:["squat","push","bridge","row","lunge","dead","bird","plank","walk"],
 mass:["squat","push","row","hinge","press","bridge","lunge","plank","dead"],
@@ -1541,6 +1539,26 @@ const exerciseGuideAliases={
 "тяга горизонтального блока":"cableRow",
 "face pull":"facePull"
 };
+const exerciseCatalogAliases=Object.freeze({...exerciseGuideAliases});
+const exerciseCatalog=Object.freeze(Object.fromEntries(exerciseKeys.map(id=>{
+ const guide=exerciseGuides[id];
+ const media=exercisePhotoSets[id]||null;
+ return [id,Object.freeze({
+  id,
+  name:guide[0],
+  instructions:guide[1],
+  workoutHint:guide[2]||"",
+  muscleGroup:exerciseMuscles[id],
+  startingPosition:exerciseStart[id],
+  commonErrors:exerciseErrors[id],
+  media,
+  visual:exerciseVisuals[id]||null,
+  aliases:Object.freeze(Object.entries(exerciseCatalogAliases).filter(([,target])=>target===id).map(([alias])=>alias)),
+  hasVerifiedVideo:verifiedVideoExerciseKeys.has(id),
+  guide:Object.freeze([...guide])
+ })];
+})));
+renderExerciseLibrary();
 function getWorkoutDays(text){
  const re=/(Пн|Вт|Ср|Чт|Пт|Сб|Вс):\s*/g;
  const found=[...text.matchAll(re)];
@@ -1617,7 +1635,7 @@ async function showProgram(id,ownedOrderId=null){
  p.tag=contentRow.content.tag||p.tag||"Программа на 4 недели";
  p.bullets=contentRow.content.bullets||p.bullets||[];
  if(!p.weeks.length){document.getElementById("modalContent").innerHTML='<p>Содержание программы пока не заполнено.</p>';document.getElementById("modal").classList.add("open");return;}
- const guide=(programGuides[p.id]||[]).map(key=>{const item=exerciseGuides[key];return '<div class="week"><h4>'+item[0]+'</h4><p>'+item[1]+'</p></div>'}).join("");
+ const guide=(programGuides[p.id]||[]).map(key=>{const item=exerciseCatalog[key];return '<div class="week"><h4>'+item.name+'</h4><p>'+item.instructions+'</p></div>'}).join("");
  const weekOptions=p.weeks.map((w,i)=>'<option value="'+i+'">'+escapeAdminText(w[0])+'</option>').join("");
  document.getElementById("modalContent").innerHTML='<div class="eyebrow">4 недели · '+escapeAdminText(p.tag)+'</div><h2 id="modalTitle">'+escapeAdminText(p.name)+'</h2><p>'+escapeAdminText(p.desc)+'</p><div class="actions" style="margin:14px 0"><button class="btn alt" type="button" id="printProgram">Сохранить программу в PDF</button><span class="note" id="printProgramStatus" aria-live="polite">Откроется версия для печати — выбери «Сохранить как PDF».</span></div><div class="week"><h4>Тренировка по шагам</h4><p>Выбери неделю и день. Выполняй упражнения в указанном порядке, соблюдай повторы и подходы. Соблюдай отдых, указанный у каждого упражнения: обычно 60–90 секунд для изоляции и 2–3 минуты для тяжёлых базовых движений. Рабочий вес подбирай так, чтобы сохранять технику и оставлять указанный запас повторов (RIR).</p><div class="session-controls"><label for="sessionWeek">Неделя</label><select id="sessionWeek">'+weekOptions+'</select><label for="sessionDay">Занятие</label><select id="sessionDay"></select><div id="sessionContent" class="session-content" aria-live="polite"></div><div class="rest-panel" id="restPanel"><strong>Таймер отдыха</strong><div id="restClock" class="rest-clock" role="timer" aria-label="Оставшееся время отдыха" aria-live="off">01:00</div><p id="restStatus" class="note" aria-live="polite">Нажми старт, чтобы включить минутный отдых.</p><div class="rest-actions"><button class="btn" type="button" id="startRest">Старт 60 сек</button><button class="btn alt" type="button" id="resetRest">Сбросить</button></div><button class="session-back" type="button" id="backToExercises">↑ К упражнениям</button></div><button class="btn" type="button" id="markSession">Отметить тренировку выполненной</button><p class="note" id="sessionStatus">После занятия отметь его выполнение — оно попадёт в календарь.</p></div></div><div class="week"><h4>Техника и безопасность</h4><p>Перед началом: 5–8 минут лёгкой общей разминки, затем 2–4 разминочных подхода первого базового упражнения с постепенным повышением веса (они не считаются рабочими). Рабочие подходы выполняй с запасом 1–3 повтора (RIR), если в плане не указано иначе; не нужно доводить каждый подход до отказа. Между тяжёлыми базовыми подходами отдыхай 2–3 минуты, между изолирующими — 60–90 секунд. При резкой боли, головокружении или необычном ухудшении самочувствия остановись.</p>'+guide+'</div>'+p.weeks.map(w=>'<div class="week"><h4>'+escapeAdminText(w[0])+'</h4><p>'+escapeAdminText(w[1])+'</p></div>').join("")+'<p class="note">Это общий базовый шаблон, а не индивидуальное назначение. Подбирай варианты упражнений под свой уровень, оборудование и самочувствие. При травмах, боли или медицинских ограничениях сначала согласуй тренировки со специалистом.</p>';
  const weekSelect=document.getElementById("sessionWeek"),daySelect=document.getElementById("sessionDay");
@@ -1673,12 +1691,12 @@ async function showProgram(id,ownedOrderId=null){
    const setMatch=target.match(/^(\d+)(?:[–-](\d+))?\s*[×x]/i);
    const setCount=setMatch?Math.max(1,Math.min(20,Number(setMatch[1]))):1;
    const normalized=name.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/g," ").trim();
-   const guideKey=exerciseGuideAliases[normalized]||exerciseKeys.find(key=>{
-    const title=exerciseGuides[key][0].toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/g," ").trim();
+   const guideKey=exerciseCatalogAliases[normalized]||exerciseKeys.find(key=>{
+    const title=exerciseCatalog[key].name.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/g," ").trim();
     return normalized===title||normalized.startsWith(title+" ");
    });
-   const guide=guideKey?exerciseGuides[guideKey]:null;
-   const technique=guide?'<details class="session-exercise-guide"><summary>Техника'+(exercisePhotoSets[guideKey]?' и фото':'')+'</summary>'+exerciseVisual(guideKey)+'<p>'+escapeAdminText(guide[1])+'</p>'+(guide[2]?'<p><strong>'+escapeAdminText(guide[2])+'</strong></p>':'')+'</details>':'';
+   const guide=guideKey?exerciseCatalog[guideKey]:null;
+   const technique=guide?'<details class="session-exercise-guide"><summary>Техника'+(guide.media?' и фото':'')+'</summary>'+exerciseVisual(guideKey)+'<p>'+escapeAdminText(guide.instructions)+'</p>'+(guide.workoutHint?'<p><strong>'+escapeAdminText(guide.workoutHint)+'</strong></p>':'')+'</details>':'';
    const checks=Array.isArray(sessionChecks[i])?sessionChecks[i]:[];
    const setButtons=Array.from({length:setCount},(_,si)=>'<button type="button" class="session-set-btn'+(checks.includes(si)?' is-done':'')+'" data-session-set="'+i+':'+si+'" aria-pressed="'+String(checks.includes(si))+'">'+(setMatch?'Подход '+(si+1):'Упражнение выполнено')+'</button>').join("");
    return '<div class="workout-item"><span class="workout-number">'+(i+1)+'</span><div><strong>'+escapeAdminText(name)+'</strong><small>'+escapeAdminText(target)+'</small><div class="session-set-tracker"><div class="session-set-head"><strong>Отметь выполненные подходы</strong><span>'+checks.length+' / '+setCount+'</span></div><div class="session-set-buttons">'+setButtons+'</div>'+(setMatch?'':'<span class="session-set-note">В плане не указано число подходов — отметь упражнение целиком</span>')+'</div>'+technique+'</div></div>';
