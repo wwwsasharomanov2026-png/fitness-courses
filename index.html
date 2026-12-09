@@ -1479,23 +1479,25 @@ async function setNutritionUser(user){
  document.getElementById("builderHistoryDate").value=builderTodayDate;
  renderBuilder();applyNutritionProfile(null);
  const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Загружаем питание из аккаунта…";
+ const restoreLocalNutrition=()=>{
+  if(localOwner!==owner)return;
+  builderHistory=local.history&&typeof local.history==="object"&&!Array.isArray(local.history)?local.history:{};
+  builderEntries=validBuilderRows(builderHistory[builderTodayDate]||[]);
+  renderBuilder();applyNutritionProfile(local.profile);
+  writeNutritionSnapshot({...local,history:builderHistory},owner);
+ };
  let result;
  try{
   result=await formSupabase.from("nutrition_data").select("nutrition_data,updated_at").eq("user_id",owner).maybeSingle();
  }catch(error){
   if(owner!==nutritionSyncUserId||loadVersion!==nutritionSyncRequestVersion)return;
-  if(localOwner===owner){
-   builderHistory=local.history&&typeof local.history==="object"&&!Array.isArray(local.history)?local.history:{};
-   builderEntries=validBuilderRows(builderHistory[builderTodayDate]||[]);
-   renderBuilder();applyNutritionProfile(local.profile);
-   writeNutritionSnapshot({...local,history:builderHistory},owner);
-  }
+  restoreLocalNutrition();
   if(status)status.textContent="Облако недоступно. Показана сохранённая копия этого аккаунта.";
   console.warn("Nutrition sync load:",error);return;
  }
  const {data,error}=result;
  if(owner!==nutritionSyncUserId||loadVersion!==nutritionSyncRequestVersion)return;
- if(error){if(status)status.textContent="Не удалось загрузить питание. Локальные данные не изменены.";console.warn("Nutrition sync load:",error);return}
+ if(error){restoreLocalNutrition();if(status)status.textContent="Облако недоступно. Показана сохранённая копия этого аккаунта.";console.warn("Nutrition sync load:",error);return}
  let snapshot={profile:null,history:{}},shouldUpload=false;
  if(data&&data.nutrition_data&&typeof data.nutrition_data==="object"&&!Array.isArray(data.nutrition_data)){
   const remote=data.nutrition_data;
@@ -1928,17 +1930,19 @@ async function setWorkoutProgressUser(user){
  }catch(error){}
  if(!localOwner)localSnapshot.sessionChecks={...readLegacySessionChecks(),...(localSnapshot.sessionChecks||{})};
  else localSnapshot.sessionChecks={...(localSnapshot.sessionChecks||{})};
+ const restoreLocalProgress=()=>{
+  if(localOwner&&localOwner!==owner)return;
+  progressData=localSnapshot&&typeof localSnapshot==="object"&&!Array.isArray(localSnapshot)?localSnapshot:{program:defaultProgram,programs:{},sessionChecks:{}};
+  progressData.programs=progressData.programs||{};progressData.sessionChecks=progressData.sessionChecks||{};
+  try{const serialized=JSON.stringify(progressData);localStorage.setItem(progressKey,serialized);localStorage.setItem(progressOwnerKey,owner);localStorage.setItem(progressAccountStorageKey(owner),serialized);}catch(cacheError){console.warn("Could not cache local progress after network failure:",cacheError);}
+  renderProgress();renderWorkoutHistory();
+ };
  let result;
  try{
   result=await formSupabase.from("workout_progress").select("progress_data,updated_at").eq("user_id",owner).maybeSingle();
  }catch(error){
   if(progressSyncUserId!==owner||loadVersion!==progressSyncRequestVersion)return;
-  if(!localOwner||localOwner===owner){
-   progressData=localSnapshot&&typeof localSnapshot==="object"&&!Array.isArray(localSnapshot)?localSnapshot:{program:defaultProgram,programs:{},sessionChecks:{}};
-   progressData.programs=progressData.programs||{};progressData.sessionChecks=progressData.sessionChecks||{};
-   try{const serialized=JSON.stringify(progressData);localStorage.setItem(progressKey,serialized);localStorage.setItem(progressOwnerKey,owner);localStorage.setItem(progressAccountStorageKey(owner),serialized);}catch(cacheError){console.warn("Could not cache local progress after network failure:",cacheError);}
-   renderProgress();renderWorkoutHistory();
-  }
+  restoreLocalProgress();
   setProgressSyncStatus("Облако недоступно");
   document.getElementById("progressMessage").textContent="Не удалось загрузить облачный прогресс. Доступна только сохранённая копия этого аккаунта на устройстве.";
   console.warn("Workout progress load:",error);return;
@@ -1946,8 +1950,9 @@ async function setWorkoutProgressUser(user){
  const {data,error}=result;
  if(progressSyncUserId!==owner||loadVersion!==progressSyncRequestVersion)return;
  if(error){
-  setProgressSyncStatus("Ошибка синхронизации");
-  document.getElementById("progressMessage").textContent="Не удалось загрузить облачный прогресс. Текущие данные на устройстве сохранены.";
+  restoreLocalProgress();
+  setProgressSyncStatus("Облако недоступно");
+  document.getElementById("progressMessage").textContent="Не удалось загрузить облачный прогресс. Доступна только сохранённая копия этого аккаунта на устройстве.";
   console.warn("Workout progress load:",error);return;
  }
  let shouldUpload=false;
