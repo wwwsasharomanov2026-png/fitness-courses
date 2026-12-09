@@ -337,6 +337,9 @@ if (!window.FORM_EXERCISE_VISUAL("squat").includes("Приседание"))
 
 def check_program_seo() -> None:
     """Keep the four public program landing pages discoverable and self-consistent."""
+    # The public program catalog must render a useful state when the initial network request rejects.
+    if 'console.error("Supabase programs:",error);return;' not in (ROOT / "index.html").read_text(encoding="utf-8"):
+        fail("Program catalog network failure handling is missing.")
     base_url = "https://wwwsasharomanov2026-png.github.io/fitness-courses/"
     slugs = ("fat", "mass", "start", "strength")
     sitemap_path = ROOT / "sitemap.xml"
