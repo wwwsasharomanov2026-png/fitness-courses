@@ -223,7 +223,7 @@ def check_exercise_catalog() -> None:
         ("function openFormModal()", "program modal focus entry point"),
         ('document.getElementById("modalCloseButton")?.focus()', "program modal initial focus"),
         ("if(opener?.isConnected)opener.focus();", "program modal focus restoration"),
-        ('if(e.key!=="Tab")return;', "program modal keyboard focus trap"),
+        ('if(!modal.classList.contains("open")||e.key!=="Tab")return;', "program modal keyboard focus trap"),
     ]:
         if fragment not in page_source:
             fail(f"Accessibility: missing {label}.")
