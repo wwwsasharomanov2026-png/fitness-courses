@@ -141,9 +141,17 @@ require(admin_sql, "revoke all on function public.admin_save_program_content(uui
 require(admin_sql, "grant execute on function public.admin_get_program_content(uuid) to authenticated", "admin read RPC authenticated grant")
 require(admin_sql, "grant execute on function public.admin_save_program_content(uuid, jsonb) to authenticated", "admin write RPC authenticated grant")
 
+# Workout diary mutations must not update a different account's UI after an account switch.
+require(app, "diaryMutationVersion=0;", "diary mutation request version")
+require(app, "const owner=diaryUserId,mutationVersion=diaryMutationVersion;", "diary mutation owner/version snapshot")
+require(app, "if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;", "stale diary mutation response guard")
+require(app, "diaryMutationVersion++;diaryUserId=user.id;", "diary mutation invalidation on account switch")
+require(app, "saveButton.disabled=false;saveButton.textContent=\"Сохранить результат\";", "diary form reset on account switch")
+require(app, '.eq("id",button.dataset.deleteDiary).eq("user_id",owner)', "diary delete captured-owner filter")
+
 # Workout diary: client ownership fields are backed by RLS owner checks.
 require(app, '.from("workout_logs").insert(payload)', "diary insert")
-require(app, '.eq("id",button.dataset.deleteDiary).eq("user_id",diaryUserId)', "diary delete owner filter")
+require(app, '.eq("id",button.dataset.deleteDiary).eq("user_id",owner)', "diary delete owner filter")
 for fragment, label in [
     ('alter table public.workout_logs enable row level security', "diary RLS enabled"),
     ('using (auth.uid() = user_id)', "diary select/delete owner policy"),
@@ -160,7 +168,7 @@ require(app, "if(owner!==nutritionSyncUserId||loadVersion!==nutritionSyncRequest
 require(app, "progressSyncRequestVersion=0;", "progress request version")
 require(app, "const loadVersion=++progressSyncRequestVersion;", "progress request sequence")
 require(app, "if(progressSyncUserId!==owner||loadVersion!==progressSyncRequestVersion)return;", "stale progress response guard")
-require(app, "workoutDiaryLoadVersion=0;", "diary request version")
+require(app, "workoutDiaryLoadVersion=0,diaryMutationVersion=0;", "diary request and mutation versions")
 require(app, "const loadVersion=++workoutDiaryLoadVersion;", "diary request sequence")
 require(app, "if(owner!==diaryUserId||loadVersion!==workoutDiaryLoadVersion)return;", "stale diary response guard")
 

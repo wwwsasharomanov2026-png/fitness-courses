@@ -2034,15 +2034,16 @@ if ("serviceWorker" in navigator) {
 })();
 
 /* Account-backed workout diary */
-let diaryUserId=null,workoutDiaryLoadVersion=0;
+let diaryUserId=null,workoutDiaryLoadVersion=0,diaryMutationVersion=0;
 function setWorkoutDiaryUser(user){
  const form=document.getElementById("diaryForm"),hint=document.getElementById("diaryAccessHint"),status=document.getElementById("diarySyncStatus");
  if(!user){
-  workoutDiaryLoadVersion++;
+  workoutDiaryLoadVersion++;diaryMutationVersion++;
   diaryUserId=null;workoutDiaryRows=[];renderWorkoutCalendar();form.hidden=true;hint.textContent="Войди в аккаунт выше, чтобы сохранять результаты тренировок в своём профиле.";status.textContent="Нужен вход";renderWorkoutDiary();return;
  }
  if(diaryUserId===user.id)return;
- diaryUserId=user.id;form.hidden=false;hint.textContent="Каждая запись сохранится в твоём аккаунте и будет доступна после входа с другого устройства.";status.textContent="Загружаем…";
+ diaryMutationVersion++;diaryUserId=user.id;
+ const saveButton=document.getElementById("diarySaveBtn");saveButton.disabled=false;saveButton.textContent="Сохранить результат";form.hidden=false;hint.textContent="Каждая запись сохранится в твоём аккаунте и будет доступна после входа с другого устройства.";status.textContent="Загружаем…";
  document.getElementById("diaryDate").value=localDateString(new Date());
  loadWorkoutDiary();
 }
@@ -2114,10 +2115,12 @@ document.getElementById("diaryExerciseTrend").addEventListener("change",renderDi
 document.getElementById("diaryForm").addEventListener("submit",async e=>{
  e.preventDefault();
  if(!diaryUserId){document.getElementById("diaryAccessHint").textContent="Сначала войди в аккаунт.";return}
+ const owner=diaryUserId,mutationVersion=diaryMutationVersion;
  const btn=document.getElementById("diarySaveBtn");btn.disabled=true;btn.textContent="Сохраняем…";
  const weight=document.getElementById("diaryWeight").value;
- const payload={user_id:diaryUserId,program_name:document.getElementById("diaryProgram").value,exercise:document.getElementById("diaryExercise").value.trim(),sets:Number(document.getElementById("diarySets").value),reps:Number(document.getElementById("diaryReps").value),weight_kg:weight===""?null:Number(weight),workout_date:document.getElementById("diaryDate").value,notes:document.getElementById("diaryNotes").value.trim()||null};
+ const payload={user_id:owner,program_name:document.getElementById("diaryProgram").value,exercise:document.getElementById("diaryExercise").value.trim(),sets:Number(document.getElementById("diarySets").value),reps:Number(document.getElementById("diaryReps").value),weight_kg:weight===""?null:Number(weight),workout_date:document.getElementById("diaryDate").value,notes:document.getElementById("diaryNotes").value.trim()||null};
  const {error}=await formSupabase.from("workout_logs").insert(payload);
+ if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
  btn.disabled=false;btn.textContent="Сохранить результат";
  if(error){document.getElementById("diarySyncStatus").textContent="Не сохранено";document.getElementById("diaryAccessHint").textContent="Не удалось сохранить запись: "+error.message;return}
  document.getElementById("diaryExercise").value="";document.getElementById("diaryWeight").value="";document.getElementById("diaryNotes").value="";
@@ -2128,8 +2131,10 @@ document.getElementById("diaryForm").addEventListener("submit",async e=>{
 document.getElementById("diaryEntries").addEventListener("click",async e=>{
  const button=e.target.closest("[data-delete-diary]");if(!button||!diaryUserId)return;
  if(!confirm("Удалить эту запись из дневника?"))return;
+ const owner=diaryUserId,mutationVersion=diaryMutationVersion;
  button.disabled=true;
- const {error}=await formSupabase.from("workout_logs").delete().eq("id",button.dataset.deleteDiary).eq("user_id",diaryUserId);
+ const {error}=await formSupabase.from("workout_logs").delete().eq("id",button.dataset.deleteDiary).eq("user_id",owner);
+ if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
  if(error){button.disabled=false;document.getElementById("diaryAccessHint").textContent="Не удалось удалить запись: "+error.message;return}
  await loadWorkoutDiary();
 });
