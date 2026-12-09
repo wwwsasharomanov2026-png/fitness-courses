@@ -498,6 +498,25 @@ else:
         fail("Service worker must not search unrelated origin caches.")
 
 
+
+# Check every standalone JavaScript asset, not only scripts embedded in HTML.
+node = shutil.which("node")
+if not node:
+    fail("Node.js is required for JavaScript asset syntax checks.")
+else:
+    javascript_assets = sorted({*ROOT.rglob("*.js"), *ROOT.rglob("*.mjs")})
+    for path in javascript_assets:
+        result = subprocess.run(
+            [node, "--check", str(path)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if result.returncode:
+            details = (result.stderr or result.stdout).strip()
+            fail(f"{path.relative_to(ROOT)} syntax check failed: {details}")
+
+
 public_files = sorted({*ROOT.rglob("*.html"), *ROOT.rglob("*.js"), *ROOT.rglob("*.mjs")})
 secret_patterns = [
     re.compile(r"sb_secret_[A-Za-z0-9_-]+"),
