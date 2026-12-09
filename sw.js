@@ -1,5 +1,6 @@
-const CACHE_NAME = "sasha-form-shell-v67";
+const CACHE_NAME = "sasha-form-shell-v68";
 const APP_SHELL = ["./", "./index.html", "./exercise-catalog.js", "./manifest.webmanifest", "./icon.svg"];
+const APP_SCOPE = new URL("./", self.location.href);
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
@@ -16,7 +17,8 @@ self.addEventListener("activate", event => {
 });
 
 self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET" || new URL(event.request.url).origin !== self.location.origin) return;
+  const requestUrl = new URL(event.request.url);
+  if (event.request.method !== "GET" || requestUrl.origin !== self.location.origin || !requestUrl.pathname.startsWith(APP_SCOPE.pathname)) return;
   event.respondWith(
     fetch(event.request).then(response => {
       if (response && response.ok) {
@@ -24,6 +26,8 @@ self.addEventListener("fetch", event => {
         caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
       }
       return response;
-    }).catch(() => caches.match(event.request).then(cached => cached || caches.match("./")))
+    }).catch(() => caches.open(CACHE_NAME).then(cache =>
+      cache.match(event.request).then(cached => cached || cache.match(APP_SCOPE.href))
+    ))
   );
 });
