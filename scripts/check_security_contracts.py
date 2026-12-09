@@ -372,6 +372,11 @@ require(purchased_access_sql, "orders.program_id = programs.id", "unpublished pr
 require(purchased_access_sql, "orders.status = 'paid'", "unpublished program access requires paid status")
 require(purchased_access_sql, "is_published = true", "published programs remain publicly visible")
 
+# Archived test orders are separated from live purchases and admin queue.
+require("archived_at" in app, "order archive field is used by the client")
+require("archivedOrdersList" in app, "admin test-order history panel")
+require("archived_at is null" in purchased_access_sql, "archived orders do not grant program access")
+
 if failures:
     print(f"\nCritical user-flow contract checks failed: {failures}.")
     sys.exit(1)
