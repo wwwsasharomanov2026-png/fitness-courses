@@ -207,7 +207,7 @@ def check_exercise_catalog() -> None:
 
     aliases = {}
     aliases.update(extract_js_object_entries(source, "const exerciseGuideAliases="))
-    aliases.update(extract_js_object_entries(source, "const knownAliases="))
+    aliases.update(extract_js_object_entries(source, "const adminExerciseAliases="))
     for alias, value in aliases.items():
         match = re.match(r"""^\s*(['"])([A-Za-z_$][\w$]*)\1""", value, re.DOTALL)
         if not match or match.group(2) not in guides:
@@ -229,10 +229,56 @@ def check_exercise_catalog() -> None:
                 + ", ".join(unknown_video_keys)
             )
 
+    catalog_marker = "const exerciseCatalog=Object.freeze(Object.fromEntries(exerciseKeys.map(id=>{"
+    catalog_at = source.find(catalog_marker)
+    if catalog_at < 0:
+        fail("Exercise catalog: centralized runtime registry was not found.")
+    else:
+        catalog_tail = source[catalog_at:]
+        required_fields = (
+            "id,",
+            "name:guide[0],",
+            "instructions:guide[1],",
+            'workoutHint:guide[2]||"",',
+            "muscleGroup:exerciseMuscles[id],",
+            "startingPosition:exerciseStart[id],",
+            "commonErrors:exerciseErrors[id],",
+            "media,",
+            "aliases:Object.freeze(",
+            "hasVerifiedVideo:verifiedVideoExerciseKeys.has(id),",
+        )
+        for field in required_fields:
+            if field not in catalog_tail:
+                fail(f"Exercise catalog: centralized record is missing field mapping {field!r}.")
+
+        consumer_start = source.find("function getWorkoutDays(text){", catalog_at)
+        if consumer_start < 0:
+            fail("Exercise catalog: could not locate the post-registry consumer section.")
+        else:
+            consumer_source = source[consumer_start:]
+            legacy_maps = (
+                "exerciseGuides",
+                "exerciseMuscles",
+                "exerciseStart",
+                "exerciseErrors",
+                "exercisePhotoSets",
+                "exerciseGuideAliases",
+                "adminExerciseAliases",
+                "verifiedVideoExerciseKeys",
+                "exerciseVisuals",
+            )
+            for map_name in legacy_maps:
+                if re.search(rf"\\b{map_name}\\b", consumer_source):
+                    fail(
+                        "Exercise catalog: application consumers still read legacy map "
+                        f"{map_name} after registry initialization."
+                    )
+
     if not failures:
         print(
             "Exercise catalog integrity passed: "
-            f"{len(guides)} exercise IDs and {len(required_maps)} complete metadata maps."
+            f"{len(guides)} exercise IDs, {len(required_maps)} complete metadata maps, "
+            "and centralized runtime consumers."
         )
 
 
