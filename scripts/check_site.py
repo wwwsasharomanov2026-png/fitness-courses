@@ -242,8 +242,8 @@ def check_exercise_catalog() -> None:
         sw_source = sw_path.read_text(encoding="utf-8")
         if '"./exercise-catalog.js"' not in sw_source:
             fail("Exercise catalog: external catalog is missing from the PWA app shell.")
-        if not re.search(r'sasha-form-shell-v68', sw_source):
-            fail("Exercise catalog: PWA cache version must advance to v68 after cache lookup isolation changes.")
+        if not re.search(r'sasha-form-shell-v69', sw_source):
+            fail("Exercise catalog: PWA cache version must advance to v69 after app-shell changes.")
 
     node = shutil.which("node")
     if not node:
@@ -559,8 +559,8 @@ if not service_worker_path.is_file():
     fail("sw.js is missing.")
 else:
     service_worker = service_worker_path.read_text(encoding="utf-8")
-    if 'const CACHE_NAME = "sasha-form-shell-v68";' not in service_worker:
-        fail("Service worker cache version must be v68.")
+    if 'const CACHE_NAME = "sasha-form-shell-v69";' not in service_worker:
+        fail("Service worker cache version must be v69.")
     if 'key.startsWith("sasha-form-shell-") && key !== CACHE_NAME' not in service_worker:
         fail("Service worker must only delete older caches owned by this app.")
     if 'keys.filter(key => key !== CACHE_NAME)' in service_worker:
