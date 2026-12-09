@@ -335,7 +335,10 @@ if (!window.FORM_EXERCISE_VISUAL("squat").includes("Приседание"))
             print("Exercise catalog integrity passed: 48 canonical records, metadata, aliases, media, visuals, video flags, and frozen exports.")
 
 
-def check_program_seo() -> None:
+# The public program catalog must render a useful state when the initial network request rejects.
+if 'console.error("Supabase programs:",error);return;' not in (ROOT / "index.html").read_text(encoding="utf-8"):
+    failures.append("Program catalog network failure handling is missing.")
+\ndef check_program_seo() -> None:
     """Keep the four public program landing pages discoverable and self-consistent."""
     base_url = "https://wwwsasharomanov2026-png.github.io/fitness-courses/"
     slugs = ("fat", "mass", "start", "strength")
