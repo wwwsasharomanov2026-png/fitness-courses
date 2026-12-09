@@ -100,7 +100,12 @@ require_order(
 )
 
 # Admin payment confirmation is guarded in UI and the database function checks admin identity.
-require(app, '.update({status:"paid",confirmed_at:new Date().toISOString(),confirmed_by:authData.user.id}).eq("id",button.dataset.confirmOrder).eq("status","pending")', "admin pending-order transition")
+require(app, "const authVersion=adminCheckVersion;", "admin order mutation session version")
+require(app, "if(authVersion!==adminCheckVersion||panel.hidden||authError||!authData.user)", "admin order mutation pre-write session guard")
+require(app, '.update({status:"paid",confirmed_at:new Date().toISOString(),confirmed_by:authData.user.id}).eq("id",orderId).eq("status","pending")', "admin pending-order transition")
+require(app, "if(authVersion!==adminCheckVersion||panel.hidden)return;", "stale admin order mutation response guard")
+require(app, "const authVersion=adminCheckVersion,panel=document.getElementById(\"adminPanel\"),programId=select.value;", "admin program save session snapshot")
+require(app, "if(authVersion!==adminCheckVersion||panel.hidden||select.value!==programId)return;", "stale admin program save response guard")
 require(admin_sql, "auth.uid() is null or not public.is_form_admin()", "admin RPC role guard")
 require(admin_sql, "revoke all on function public.admin_get_program_content(uuid) from public, anon", "admin read RPC anon revoke")
 require(admin_sql, "revoke all on function public.admin_save_program_content(uuid, jsonb) from public, anon", "admin write RPC anon revoke")
