@@ -416,7 +416,23 @@ def check_program_seo() -> None:
 
     print("Program SEO checks passed: unique titles, descriptions, canonical URLs, index directives, social metadata, robots sitemap reference, and all four sitemap entries.")
 
+def check_account_sync_copy() -> None:
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    required = (
+        "После входа отметки тренировок и заметки синхронизируются с аккаунтом",
+        "Календарь, заметки и отметки подходов синхронизируются после входа",
+        "После входа данные синхронизируются с аккаунтом",
+        "После входа календарь и заметки синхронизируются с аккаунтом",
+    )
+    for phrase in required:
+        if phrase not in html:
+            fail(f"Account sync guidance is missing or outdated: {phrase!r}.")
+    print("Account sync guidance checks passed.")
+
+
 failures = 0
+
+check_account_sync_copy()
 pages = sorted(ROOT.rglob("*.html"))
 if not pages:
     fail("No HTML pages found.")
