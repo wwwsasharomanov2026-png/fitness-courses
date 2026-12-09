@@ -127,6 +127,22 @@ require(app, "if(loadVersion!==customerOrdersLoadVersion)return;", "stale custom
 # Customer order history must always be scoped to the current account.
 require(app, '.from("orders").select("id,program_id,amount,currency,status,created_at,confirmed_at").eq("user_id",user.id)', "customer order ownership filter")
 
+
+# Account data export must remain owner-scoped and verify the session before creating a file.
+for fragment, label in [
+    ('getElementById("exportAccountDataBtn").addEventListener("click",async()=>{', "account data export action is wired"),
+    ('formSupabase.from("orders").select("id,program_id,amount,currency,status,created_at,confirmed_at,archived_at").eq("user_id",user.id)', "account export orders are owner-scoped"),
+    ('formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at").eq("user_id",user.id)', "account export diary is owner-scoped"),
+    ('formSupabase.from("workout_progress").select("progress_data,updated_at").eq("user_id",user.id)', "account export progress is owner-scoped"),
+    ('formSupabase.from("nutrition_data").select("nutrition_data,updated_at").eq("user_id",user.id)', "account export nutrition is owner-scoped"),
+    ("range(offset,offset+499)", "account export paginates the full workout diary"),
+    ("authStateUserId!==user.id", "account export verifies the active user"),
+    ("new Blob([JSON.stringify(exportData,null,2)]", "account export creates a JSON download"),
+    ('localStorage.getItem(progressOwnerKey)===user.id', "account export includes local progress only for its owner"),
+    ('localStorage.getItem(nutritionOwnerKey)===user.id', "account export includes local nutrition only for its owner"),
+]:
+    require(app, fragment, label)
+
 # Admin program editor reads must handle rejected requests and retain session/program guards.
 require(app, 'console.warn("Admin program list:",error);', "admin program list network failure")
 require(app, 'console.warn("Admin program content:",error);', "admin program content network failure")

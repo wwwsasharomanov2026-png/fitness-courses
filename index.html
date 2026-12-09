@@ -1231,6 +1231,78 @@ document.getElementById("refreshCustomerOrders").addEventListener("click",async(
  }
 });
 
+
+document.getElementById("exportAccountDataBtn").addEventListener("click",async()=>{
+ const button=document.getElementById("exportAccountDataBtn");
+ const status=document.getElementById("accountExportStatus");
+ button.disabled=true;button.textContent="Готовим копию…";status.textContent="Проверяем аккаунт и собираем данные…";
+ try{
+  const authResult=await formSupabase.auth.getUser();
+  const user=authResult.data&&authResult.data.user;
+  if(authResult.error||!user||authStateUserId!==user.id)throw new Error("Сессия аккаунта изменилась. Войди снова и повтори экспорт.");
+  const [ordersResult,progressResult,nutritionResult]=await Promise.all([
+   formSupabase.from("orders").select("id,program_id,amount,currency,status,created_at,confirmed_at,archived_at").eq("user_id",user.id).order("created_at",{ascending:false}),
+   formSupabase.from("workout_progress").select("progress_data,updated_at").eq("user_id",user.id).maybeSingle(),
+   formSupabase.from("nutrition_data").select("nutrition_data,updated_at").eq("user_id",user.id).maybeSingle()
+  ]);
+  if(ordersResult.error)throw ordersResult.error;
+  if(progressResult.error)throw progressResult.error;
+  if(nutritionResult.error)throw nutritionResult.error;
+  const diary=[];
+  let offset=0;
+  while(true){
+   const pageResult=await formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at").eq("user_id",user.id).order("workout_date",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+499);
+   if(pageResult.error)throw pageResult.error;
+   const page=pageResult.data||[];
+   diary.push(...page);
+   if(page.length<500)break;
+   offset+=500;
+   if(diary.length>=50000)throw new Error("Слишком много записей для одного экспорта. Обратись за помощью, чтобы получить полный архив.");
+  }
+  const verified=await formSupabase.auth.getUser();
+  if(verified.error||!verified.data.user||verified.data.user.id!==user.id||authStateUserId!==user.id)throw new Error("Аккаунт изменился во время экспорта. Файл не создан — повтори запрос после входа.");
+  const localDeviceCache={};
+  try{
+   if(localStorage.getItem(progressOwnerKey)===user.id){
+    localDeviceCache.workout_progress=JSON.parse(localStorage.getItem(progressKey)||"null");
+   }
+   if(localStorage.getItem(nutritionOwnerKey)===user.id){
+    localDeviceCache.nutrition=readNutritionSnapshot();
+   }
+   const savedProgress=localStorage.getItem(progressAccountStorageKey(user.id));
+   if(savedProgress)localDeviceCache.workout_progress_account_copy=JSON.parse(savedProgress);
+   const savedNutrition=localStorage.getItem(nutritionAccountStorageKey(user.id));
+   if(savedNutrition)localDeviceCache.nutrition_account_copy=JSON.parse(savedNutrition);
+  }catch(cacheError){
+   console.warn("Account export local cache:",cacheError);
+  }
+  const exportData={
+   format:"SASHA ROMANOV × FORM account data export",
+   exported_at:new Date().toISOString(),
+   account:{id:user.id,email:user.email||null,created_at:user.created_at||null},
+   orders:ordersResult.data||[],
+   workout_diary:diary,
+   workout_progress:progressResult.data||null,
+   nutrition_data:nutritionResult.data||null,
+   local_device_cache:localDeviceCache,
+   notes:["Cloud records are exported from the signed-in account using owner-scoped queries.","Local device cache is included only when its stored owner matches this account.","This file contains personal information; keep it private."]
+  };
+  const blob=new Blob([JSON.stringify(exportData,null,2)],{type:"application/json;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;link.download="sasha-form-account-"+new Date().toISOString().slice(0,10)+".json";
+  link.hidden=true;document.body.appendChild(link);link.click();link.remove();
+  window.setTimeout(()=>URL.revokeObjectURL(url),1500);
+  status.textContent="Копия данных подготовлена. Сохрани файл в надёжном месте.";
+ }catch(error){
+  status.textContent="Не удалось подготовить копию: "+(error&&error.message?error.message:"ошибка соединения")+". Данные на сайте не изменены.";
+  console.warn("Account data export:",error);
+ }finally{
+  button.disabled=false;button.textContent="Скачать копию моих данных";
+ }
+});
+
+
 let data=[],programsLoadVersion=0;
 const programCardInfo={
  fat:{tag:"Жиросжигание · тренажёрный зал",desc:"Силовая программа для снижения жировой массы с сохранением мышц: три занятия в неделю и дозированное кардио.",bullets:["3 силовые тренировки в неделю + дозированное кардио","Тренажёры, свободные веса и упражнения на корпус","План нагрузки на 4 недели"]},
