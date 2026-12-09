@@ -101,7 +101,7 @@ require_order(
 
 # Paid program opening must ignore delayed responses after account changes.
 show_program_start = app.find("async function showProgram(")
-show_program_end = app.find("\\nfunction closeModal", show_program_start)
+show_program_end = app.find("\nfunction closeModal", show_program_start)
 show_program = app[show_program_start:show_program_end] if show_program_start >= 0 and show_program_end > show_program_start else ""
 require(show_program, "const authVersion=adminCheckVersion;", "paid-program session version snapshot")
 require_order(
