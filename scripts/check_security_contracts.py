@@ -187,6 +187,7 @@ for fragment, label in [
 require(app, 'function progressAccountStorageKey(owner){return progressKey+":account:"+owner;}', "per-account workout progress cache key")
 require(app, 'localStorage.setItem(progressOwnerKey,"guest")', "mark workout progress cache as guest on logout")
 require(app, 'localStorage.setItem(progressAccountStorageKey(owner),serialized)', "persist workout progress in owner cache")
+require(app, "if(!localOwner)localSnapshot.sessionChecks={...readLegacySessionChecks(),...(localSnapshot.sessionChecks||{})};", "legacy progress import only without an account owner")
 require(app, 'function nutritionAccountStorageKey(owner){return "sashaFormNutritionAccountV1:"+owner;}', "per-account nutrition cache key")
 require(app, "cacheNutritionSnapshotForOwner(previousOwner,snapshot);", "preserve nutrition cache on logout")
 require(app, 'localStorage.setItem(nutritionOwnerKey,"guest")', "mark nutrition cache as guest on logout")
