@@ -466,7 +466,7 @@ else:
 check_exercise_catalog()
 check_program_seo()
 
-public_files = [ROOT / "index.html", ROOT / "script.js"]
+public_files = sorted({*ROOT.rglob("*.html"), *ROOT.rglob("*.js"), *ROOT.rglob("*.mjs")})
 secret_patterns = [
     re.compile(r"sb_secret_[A-Za-z0-9_-]+"),
     re.compile(r"SUPABASE_SERVICE_ROLE_KEY"),
