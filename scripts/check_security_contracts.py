@@ -114,7 +114,7 @@ require(admin_check, "panel.hidden=true;", "admin panel remains hidden after rol
 
 # Admin lists and editor content must ignore stale responses after account/program changes.
 require(app, "let adminCheckVersion=0,adminOrdersLoadVersion=0;", "admin order request version")
-require(app, "const loadVersion=++adminOrdersLoadVersion;", "admin order request sequence")
+require(app, "loadVersion=++adminOrdersLoadVersion", "admin order request sequence")
 require(app, "if(loadVersion!==adminOrdersLoadVersion||authVersion!==adminCheckVersion||panel.hidden)return;", "stale admin order response guard")
 require(app, "if(authVersion!==adminCheckVersion||panel.hidden)return;", "stale admin program-list response guard")
 require(app, 'adminProgramContentLoadVersion=0;', "admin editor content request version")
