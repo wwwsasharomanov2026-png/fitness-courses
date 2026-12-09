@@ -1132,7 +1132,7 @@ const builderStorageKey="sashaFormDailyMealPlanV1";
 const builderHistoryKey="sashaFormDailyMealHistoryV1";
 const nutritionOwnerKey="sashaFormNutritionOwnerV1";
 const nutritionUpdatedKey="sashaFormNutritionUpdatedAtV1";
-let nutritionSyncUserId=null,nutritionSyncTimer=null,nutritionSyncApplying=false;
+let nutritionSyncUserId=null,nutritionSyncRequestVersion=0,nutritionSyncTimer=null,nutritionSyncApplying=false;
 const builderTodayDate=localDateString(new Date());
 let builderActiveDate=builderTodayDate;
 let builderHistory={};
@@ -1278,6 +1278,7 @@ async function uploadNutritionSnapshot(owner){
 async function setNutritionUser(user){
  const owner=user&&user.id;
  if(!owner){
+  nutritionSyncRequestVersion++;
   if(nutritionSyncTimer){clearTimeout(nutritionSyncTimer);nutritionSyncTimer=null;}
   nutritionSyncUserId=null;
   builderHistory={};builderActiveDate=builderTodayDate;builderEntries=[];
@@ -1288,6 +1289,7 @@ async function setNutritionUser(user){
   return;
  }
  if(nutritionSyncUserId===owner)return;
+ const loadVersion=++nutritionSyncRequestVersion;
  if(nutritionSyncTimer){clearTimeout(nutritionSyncTimer);nutritionSyncTimer=null;}
  const localOwner=localStorage.getItem(nutritionOwnerKey);
  const local=readNutritionSnapshot();
@@ -1300,7 +1302,7 @@ async function setNutritionUser(user){
  const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Загружаем питание из аккаунта…";
  const localUpdated=Date.parse(localStorage.getItem(nutritionUpdatedKey)||"")||0;
  const {data,error}=await formSupabase.from("nutrition_data").select("nutrition_data,updated_at").eq("user_id",owner).maybeSingle();
- if(owner!==nutritionSyncUserId)return;
+ if(owner!==nutritionSyncUserId||loadVersion!==nutritionSyncRequestVersion)return;
  if(error){if(status)status.textContent="Не удалось загрузить питание. Локальные данные не изменены.";console.warn("Nutrition sync load:",error);return;}
  let snapshot={profile:null,history:{}},shouldUpload=false;
  if(data&&data.nutrition_data&&typeof data.nutrition_data==="object"&&!Array.isArray(data.nutrition_data)){
@@ -1585,7 +1587,7 @@ function loadProgress(){
 }
 let progressData=loadProgress();
 const progressOwnerKey=progressKey+"OwnerV1";
-let progressSyncUserId=null;
+let progressSyncUserId=null,progressSyncRequestVersion=0;
 let progressSyncTimer=null;
 let workoutDiaryRows=[];
 function setProgressSyncStatus(message){const el=document.getElementById("progressSyncStatus");if(el)el.textContent=message;}
@@ -1625,6 +1627,7 @@ function queueWorkoutProgressSync(){
 async function setWorkoutProgressUser(user){
  const owner=user&&user.id;
  if(!owner){
+  progressSyncRequestVersion++;
   if(progressSyncTimer){clearTimeout(progressSyncTimer);progressSyncTimer=null;}
   progressSyncUserId=null;
   progressData={program:defaultProgram,programs:{},sessionChecks:{}};
@@ -1634,13 +1637,14 @@ async function setWorkoutProgressUser(user){
   return;
  }
  if(progressSyncUserId===owner)return;
+ const loadVersion=++progressSyncRequestVersion;
  if(progressSyncTimer){clearTimeout(progressSyncTimer);progressSyncTimer=null;}
  progressSyncUserId=owner;setProgressSyncStatus("Загружаем аккаунт…");
  let localOwner=null,localSnapshot=progressData;
  try{localOwner=localStorage.getItem(progressOwnerKey);localSnapshot=JSON.parse(localStorage.getItem(progressKey)||"{}");}catch(error){}
  localSnapshot.sessionChecks={...readLegacySessionChecks(),...(localSnapshot.sessionChecks||{})};
  const {data,error}=await formSupabase.from("workout_progress").select("progress_data,updated_at").eq("user_id",owner).maybeSingle();
- if(progressSyncUserId!==owner)return;
+ if(progressSyncUserId!==owner||loadVersion!==progressSyncRequestVersion)return;
  if(error){
   setProgressSyncStatus("Ошибка синхронизации");
   document.getElementById("progressMessage").textContent="Не удалось загрузить облачный прогресс. Текущие данные на устройстве сохранены.";
@@ -1985,10 +1989,11 @@ if ("serviceWorker" in navigator) {
 })();
 
 /* Account-backed workout diary */
-let diaryUserId=null;
+let diaryUserId=null,workoutDiaryLoadVersion=0;
 function setWorkoutDiaryUser(user){
  const form=document.getElementById("diaryForm"),hint=document.getElementById("diaryAccessHint"),status=document.getElementById("diarySyncStatus");
  if(!user){
+  workoutDiaryLoadVersion++;
   diaryUserId=null;workoutDiaryRows=[];renderWorkoutCalendar();form.hidden=true;hint.textContent="Войди в аккаунт выше, чтобы сохранять результаты тренировок в своём профиле.";status.textContent="Нужен вход";renderWorkoutDiary();return;
  }
  if(diaryUserId===user.id)return;
@@ -1999,8 +2004,9 @@ function setWorkoutDiaryUser(user){
 async function loadWorkoutDiary(){
  if(!diaryUserId)return;
  const owner=diaryUserId;
+ const loadVersion=++workoutDiaryLoadVersion;
  const {data,error}=await formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at").eq("user_id",owner).order("workout_date",{ascending:false}).order("created_at",{ascending:false}).limit(100);
- if(owner!==diaryUserId)return;
+ if(owner!==diaryUserId||loadVersion!==workoutDiaryLoadVersion)return;
  if(error){document.getElementById("diarySyncStatus").textContent="Ошибка загрузки";document.getElementById("diaryAccessHint").textContent="Не удалось загрузить дневник: "+error.message;return}
  workoutDiaryRows=data||[];document.getElementById("diarySyncStatus").textContent="Синхронизировано";renderWorkoutDiary();renderWorkoutCalendar();
 }
