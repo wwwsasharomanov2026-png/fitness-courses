@@ -152,6 +152,23 @@ require(app, 'if(authVersion!==adminCheckVersion||authStateUserId!==owner)throw 
 require(app, 'document.getElementById("exportAccountDataBtn").hidden=!user;', "account export button only visible when signed in")
 require(app, 'format:"sasha-romanov-form-account-export"', "versioned account export format")
 
+# Dynamic database/admin content must be HTML-escaped before reaching innerHTML.
+require(app, 'function escapeAdminText(value){', "shared HTML escaping helper")
+require(app, '.replace(/[&<>"\']/', "HTML escaping covers markup delimiters")
+require(app, "escapeAdminText(p.title||\"Программа\")", "customer order program title escaping")
+require(app, "escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)", "customer order amount and currency escaping")
+require(app, "escapeAdminText(statusText)", "customer order status escaping")
+require(app, "escapeAdminText(p.slug)", "customer order program action attribute escaping")
+require(app, "escapeAdminText(exercise.name)", "admin workout editor exercise-name escaping")
+require(app, "escapeAdminText(exercise.target)", "admin workout editor prescription escaping")
+require(app, "escapeAdminText(tag||\"Метка программы не заполнена\")", "admin preview tag escaping")
+require(app, "bullets.map(x=>'<li>'+escapeAdminText(x)", "admin preview bullet escaping")
+require(app, "escapeAdminText(week[1]||\"Содержание пока не заполнено.\")", "admin preview week content escaping")
+require(app, "escapeAdminText(guide.instructions)", "exercise guide instructions escaping")
+require(app, "escapeAdminText(row.notes)", "workout diary note escaping")
+require(app, "escapeAdminText(row.id)", "workout diary delete attribute escaping")
+require(app, "escapeAdminText(item.text)", "admin quality issue text escaping")
+
 # Workout diary mutations must not update a different account's UI after an account switch.
 require(app, "diaryMutationVersion=0;", "diary mutation request version")
 require(app, "const owner=diaryUserId,mutationVersion=diaryMutationVersion;", "diary mutation owner/version snapshot")
