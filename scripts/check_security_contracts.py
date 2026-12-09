@@ -117,11 +117,13 @@ require(show_program, "const authVersion=adminCheckVersion;", "paid-program sess
 require_order(
     show_program,
     [
-        'await formSupabase.auth.getUser();\n if(authVersion!==adminCheckVersion)return;',
+        "const result=await formSupabase.auth.getUser();userResult=result.data;errorUser=result.error;",
+        "const userError=errorUser;\n if(authVersion!==adminCheckVersion)return;",
         "await paidOrderQuery.eq(",
-        'maybeSingle();\n if(authVersion!==adminCheckVersion)return;',
+        "paidOrder=result.data;paidOrderError=result.error;\n }catch(error){",
         '.from("program_content").select("content")',
-        '.single();\n if(authVersion!==adminCheckVersion)return;',
+        "contentRow=result.data;contentError=result.error;}",
+        "if(authVersion!==adminCheckVersion)return;",
     ],
     "paid-program stale response guards",
 )
