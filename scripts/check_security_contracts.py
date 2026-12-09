@@ -432,8 +432,8 @@ require(app, 'if(racedOrder.status==="paid")', "checkout does not offer payment 
 
 # Payment messages and admin queue must share the exact order identifier for reliable matching.
 require(app, '"Здравствуйте! Мой номер заказа: "+o.id+". Заказ на программу «"+p.title+"». Пришлите, пожалуйста, реквизиты для перевода."', "customer payment request includes the order ID")
-require(app, '"Номер заказа:</b> '+escapeAdminText(o.id)', "admin active order row displays the order ID")
-require(app, '"Пользователь:</b> '+escapeAdminText(o.user_id)', "admin active order row displays the account owner ID")
+require(app, "Номер заказа:</b> '+escapeAdminText(o.id)", "admin active order row displays the order ID")
+require(app, "Пользователь:</b> '+escapeAdminText(o.user_id)", "admin active order row displays the account owner ID")
 require(app, '"Здравствуйте! Мой номер заказа: "+order.id+". Я оформил(а) заказ на программу', "checkout payment request includes the created order ID")
 
 if failures:
