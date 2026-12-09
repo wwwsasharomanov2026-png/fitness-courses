@@ -183,6 +183,12 @@ for fragment, label in [
 ]:
     require(nutrition_sql, fragment, label)
 
+# Per-session set completion keys must be scoped to the signed-in account; legacy keys are read only from that account's cloud snapshot.
+require(app, 'sessionStorageKey="form-session-progress-v2:"+String(progressSyncUserId||"guest")+":"+String(p.id)+":"+wi+":"+String(daySelect.value);', "account-scoped exercise set progress key")
+require(app, 'const legacySessionStorageKey="form-session-progress-v1:"+String(p.id)+":"+wi+":"+String(daySelect.value);', "legacy session progress migration key")
+require(app, "const scopedSaved=progressData.sessionChecks&&progressData.sessionChecks[sessionStorageKey];", "scoped session progress read")
+require(app, "const legacySaved=progressData.sessionChecks&&progressData.sessionChecks[legacySessionStorageKey];", "account-owned legacy session progress migration")
+
 # Cloud progress: owner-only policies, bounded payload, no anonymous/public access.
 require(app, '.from("workout_progress").upsert({user_id:owner,progress_data:snapshot},{onConflict:"user_id"})', "progress upsert owner key")
 for fragment, label in [
