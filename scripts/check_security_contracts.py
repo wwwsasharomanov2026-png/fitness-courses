@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Static security contracts for critical account, order, and training-data flows."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+failures = 0
+
+
+def read(path: str) -> str:
+    global failures
+    target = ROOT / path
+    if not target.is_file():
+        print(f"ERROR: required security-contract file is missing: {path}")
+        failures += 1
+        return ""
+    return target.read_text(encoding="utf-8")
+
+
+def require(source: str, fragment: str, label: str) -> None:
+    global failures
+    if fragment not in source:
+        print(f"ERROR: {label}: required guard or behavior is missing.")
+        failures += 1
+
+
+def require_order(source: str, fragments: list[str], label: str) -> None:
+    global failures
+    positions = [source.find(fragment) for fragment in fragments]
+    if any(position < 0 for position in positions) or positions != sorted(positions):
+        print(f"ERROR: {label}: required operations are missing or out of order.")
+        failures += 1
+
+
+app = read("index.html")
+admin_sql = read("supabase/admin-program-editor.sql")
+diary_sql = read("supabase/workout-diary.sql")
+progress_sql = read("supabase/workout-progress-sync.sql")
+
+# Authentication entry points and account-state propagation.
+for fragment, label in [
+    ('signInWithPassword({email,password})', "password sign-in"),
+    ('auth.signUp({email,password})', "account registration"),
+    ('auth.signOut()', "sign-out"),
+    ('resetPasswordForEmail(email)', "password recovery request"),
+    ('auth.updateUser({password})', "password recovery completion"),
+]:
+    require(app, fragment, label)
+
+auth_state = app[app.find("function showAuthState(session)"):app.find("function showAuthState(session)") + 2400]
+for fragment, label in [
+    ("setWorkoutDiaryUser(user)", "diary account isolation"),
+    ("setWorkoutProgressUser(user)", "progress account isolation"),
+    ("setNutritionUser(user)", "nutrition account isolation"),
+    ("checkFormAdmin(user)", "admin role refresh"),
+    ("loadCustomerOrders(user)", "customer order refresh"),
+]:
+    require(auth_state, fragment, label)
+
+# Customer order history must always be scoped to the current account.
+require(app, '.from("orders").select("id,program_id,amount,currency,status,created_at,confirmed_at").eq("user_id",user.id)', "customer order ownership filter")
+
+# Order creation: check existing orders for this account, then create a pending order for that same account.
+require_order(
+    app,
+    [
+        '.eq("user_id",authData.user.id).eq("program_id",p.dbId)',
+        '.in("status",["pending","paid"])',
+        '.from("orders").insert({user_id:authData.user.id,program_id:p.dbId,amount:p.price,currency:p.currency,status:"pending"})',
+    ],
+    "order creation",
+)
+
+# Paid content lookup must be scoped by owner and program and require paid status before content fetch.
+require(app, '.from("orders").select("id,status,program_id").eq("user_id",userResult.user.id)', "paid-program ownership filter")
+require(app, '.eq("status","paid").eq("program_id",p.dbId)', "paid-program status and program filter")
+require_order(
+    app,
+    [
+        'if(accessProblem)',
+        '.from("program_content").select("content").eq("program_id",p.dbId).single()',
+    ],
+    "paid content gate",
+)
+
+# Admin payment confirmation is guarded in UI and the database function checks admin identity.
+require(app, '.update({status:"paid",confirmed_at:new Date().toISOString(),confirmed_by:authData.user.id}).eq("id",button.dataset.confirmOrder).eq("status","pending")', "admin pending-order transition")
+require(admin_sql, "auth.uid() is null or not public.is_form_admin()", "admin RPC role guard")
+require(admin_sql, "revoke all on function public.admin_get_program_content(uuid) from public, anon", "admin read RPC anon revoke")
+require(admin_sql, "revoke all on function public.admin_save_program_content(uuid, jsonb) from public, anon", "admin write RPC anon revoke")
+require(admin_sql, "grant execute on function public.admin_get_program_content(uuid) to authenticated", "admin read RPC authenticated grant")
+require(admin_sql, "grant execute on function public.admin_save_program_content(uuid, jsonb) to authenticated", "admin write RPC authenticated grant")
+
+# Workout diary: client ownership fields are backed by RLS owner checks.
+require(app, '.from("workout_logs").insert(payload)', "diary insert")
+require(app, '.eq("id",button.dataset.deleteDiary).eq("user_id",diaryUserId)', "diary delete owner filter")
+for fragment, label in [
+    ('alter table public.workout_logs enable row level security', "diary RLS enabled"),
+    ('using (auth.uid() = user_id)', "diary select/delete owner policy"),
+    ('with check (auth.uid() = user_id)', "diary insert owner policy"),
+    ('grant select, insert, delete on public.workout_logs to authenticated', "diary authenticated grants"),
+]:
+    require(diary_sql, fragment, label)
+
+# Cloud progress: owner-only policies, bounded payload, no anonymous/public access.
+require(app, '.from("workout_progress").upsert({user_id:owner,progress_data:snapshot},{onConflict:"user_id"})', "progress upsert owner key")
+for fragment, label in [
+    ('alter table public.workout_progress enable row level security', "progress RLS enabled"),
+    ('using (auth.uid() = user_id)', "progress select/update owner policy"),
+    ('with check (auth.uid() = user_id)', "progress insert/update owner policy"),
+    ('octet_length(progress_data::text) <= 200000', "progress payload size limit"),
+    ('revoke all on public.workout_progress from public, anon', "progress public/anon revoke"),
+    ('grant select, insert, update on public.workout_progress to authenticated', "progress authenticated grants"),
+]:
+    require(progress_sql, fragment, label)
+
+if failures:
+    print(f"\nCritical user-flow contract checks failed: {failures}.")
+    sys.exit(1)
+
+print("Critical user-flow contracts passed: authentication, account scoping, pending/paid order flow, admin guards, diary RLS, and cloud-progress RLS.")
