@@ -466,6 +466,20 @@ else:
 check_exercise_catalog()
 check_program_seo()
 
+# A service worker must only remove caches owned by this application.
+service_worker_path = ROOT / "sw.js"
+if not service_worker_path.is_file():
+    fail("sw.js is missing.")
+else:
+    service_worker = service_worker_path.read_text(encoding="utf-8")
+    if 'const CACHE_NAME = "sasha-form-shell-v67";' not in service_worker:
+        fail("Service worker cache version must be v67.")
+    if 'key.startsWith("sasha-form-shell-") && key !== CACHE_NAME' not in service_worker:
+        fail("Service worker must only delete older caches owned by this app.")
+    if 'keys.filter(key => key !== CACHE_NAME)' in service_worker:
+        fail("Service worker must not delete unrelated origin caches.")
+
+
 public_files = sorted({*ROOT.rglob("*.html"), *ROOT.rglob("*.js"), *ROOT.rglob("*.mjs")})
 secret_patterns = [
     re.compile(r"sb_secret_[A-Za-z0-9_-]+"),
