@@ -28,3 +28,5 @@ jobs:
           node-version: "22"
       - name: Run dependency-free site checks
         run: python scripts/check_site.py
+      - name: Verify critical user-flow security contracts
+        run: python scripts/check_security_contracts.py
