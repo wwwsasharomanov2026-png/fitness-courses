@@ -190,13 +190,13 @@ def check_exercise_catalog() -> None:
         "verifiedVideoExerciseKeys", "exerciseVisuals",
     )
     for name in legacy_maps:
-        if re.search(rf"\\b{name}\\b", source):
+        if re.search(rf"\b{name}\b", source):
             fail(f"Exercise catalog: legacy parallel map remains: {name}.")
-        if re.search(rf"\\b{name}\\b", page_source):
+        if re.search(rf"\b{name}\b", page_source):
             fail(f"Exercise catalog: index.html references legacy map: {name}.")
 
     catalog_script = page_source.find('<script src="./exercise-catalog.js"></script>')
-    app_script = page_source.find("<script>\\nconst exerciseCatalog=window.FORM_EXERCISE_CATALOG;")
+    app_script = page_source.find("<script>\nconst exerciseCatalog=window.FORM_EXERCISE_CATALOG;")
     if catalog_script < 0 or app_script < 0 or catalog_script > app_script:
         fail("Exercise catalog: catalog must load synchronously before app initialization.")
 
