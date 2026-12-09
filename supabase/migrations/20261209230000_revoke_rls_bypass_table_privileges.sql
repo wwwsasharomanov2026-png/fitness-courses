@@ -7,13 +7,13 @@ revoke truncate, references, trigger, maintain
 on all tables in schema public
 from anon, authenticated;
 
--- Keep the same protection for tables created later by either schema owner.
+-- Prevent future tables created by the migration owner from receiving these grants.
 alter default privileges for role postgres in schema public
 revoke truncate, references, trigger, maintain on tables
 from anon, authenticated;
 
-alter default privileges for role supabase_admin in schema public
-revoke truncate, references, trigger, maintain on tables
-from anon, authenticated;
+-- The project postgres role cannot alter supabase_admin's default ACL.
+-- Any future table created explicitly as supabase_admin must include an
+-- equivalent REVOKE in its own migration before it is exposed through PostgREST.
 
 commit;
