@@ -837,8 +837,7 @@ const adminQualityMuscleLabels={legs:"Ноги и ягодицы",chest:"Гру�
 function resolveAdminExerciseKey(name){
  const normalized=String(name||"").toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/\s+/g," ").trim();
  if(!normalized)return null;
- const knownAliases={"приседания":"squat","присед":"squat","отжимания":"push","ягодичный мост":"bridge","выпады":"lunge","планка":"plank","становая тяга":"hinge","румынская тяга":"hinge","подтягивания":"pullup","жим лежа":"bench","жим лежа со штангой":"bench","махи в стороны":"lateralRaise","разведение гантелей в стороны":"lateralRaise","скручивания":"cableCrunch","ходьба":"walk","бег":"treadmillRun","велотренажер":"bike"};
- const alias=Object.entries({...exerciseCatalogAliases,...knownAliases}).find(([label])=>normalized===label||normalized.includes(label));
+ const alias=Object.entries(exerciseCatalogAliases).find(([label])=>normalized===label||normalized.includes(label));
  if(alias)return alias[1];
  return Object.keys(exerciseCatalog).find(key=>{
   const title=String(exerciseCatalog[key]?.name||"").toLocaleLowerCase("ru").replace(/ё/g,"е");
@@ -1539,7 +1538,8 @@ const exerciseGuideAliases={
 "тяга горизонтального блока":"cableRow",
 "face pull":"facePull"
 };
-const exerciseCatalogAliases=Object.freeze({...exerciseGuideAliases});
+const adminExerciseAliases={ "приседания":"squat","присед":"squat","отжимания":"push","ягодичный мост":"bridge","выпады":"lunge","планка":"plank","становая тяга":"hinge","румынская тяга":"hinge","подтягивания":"pullup","жим лежа":"bench","жим лежа со штангой":"bench","махи в стороны":"lateralRaise","разведение гантелей в стороны":"lateralRaise","скручивания":"cableCrunch","ходьба":"walk","бег":"treadmillRun","велотренажер":"bike" };
+const exerciseCatalogAliases=Object.freeze({...exerciseGuideAliases,...adminExerciseAliases});
 const exerciseCatalog=Object.freeze(Object.fromEntries(exerciseKeys.map(id=>{
  const guide=exerciseGuides[id];
  const media=exercisePhotoSets[id]||null;
