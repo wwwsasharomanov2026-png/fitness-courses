@@ -19,6 +19,8 @@ class PageParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.ids: set[str] = set()
+        self.duplicate_ids: set[str] = set()
+        self.images_without_alt: int = 0
         self.references: list[str] = []
         self.inline_scripts: list[str] = []
         self._in_inline_script = False
@@ -26,7 +28,14 @@ class PageParser(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
         if values.get("id"):
-            self.ids.add(values["id"] or "")
+            element_id = values["id"] or ""
+            if element_id in self.ids:
+                self.duplicate_ids.add(element_id)
+            self.ids.add(element_id)
+        if tag.lower() == "img":
+            decorative = values.get("role") == "presentation" or values.get("aria-hidden") == "true"
+            if not decorative and not (values.get("alt") or "").strip():
+                self.images_without_alt += 1
         for key in ("href", "src"):
             value = values.get(key)
             if value:
@@ -67,6 +76,11 @@ for page in pages:
         fail(f"{page.relative_to(ROOT)}: HTML parsing failed: {exc}")
         continue
     parsed[page] = parser
+    relative_page = page.relative_to(ROOT)
+    for element_id in sorted(parser.duplicate_ids):
+        fail(f"{relative_page}: duplicate HTML id: {element_id}")
+    if parser.images_without_alt:
+        fail(f"{relative_page}: {parser.images_without_alt} image(s) missing descriptive alt text.")
 
 for page, parser in parsed.items():
     for raw in parser.references:
