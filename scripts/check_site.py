@@ -173,14 +173,20 @@ def merged_js_object(source: str, name: str) -> dict[str, str]:
 
 def check_exercise_catalog() -> None:
     page = ROOT / "index.html"
+    catalog_path = ROOT / "exercise-catalog.js"
     if not page.exists():
         fail("Exercise catalog: index.html is missing.")
         return
-    source = page.read_text(encoding="utf-8")
+    if not catalog_path.exists():
+        fail("Exercise catalog: exercise-catalog.js is missing.")
+        return
+
+    page_source = page.read_text(encoding="utf-8")
+    source = catalog_path.read_text(encoding="utf-8")
 
     guides = merged_js_object(source, "exerciseGuides")
     if not guides:
-        fail("Exercise catalog: no exercise guide records were found.")
+        fail("Exercise catalog: no exercise guide records were found in exercise-catalog.js.")
         return
 
     required_maps = (
@@ -251,34 +257,34 @@ def check_exercise_catalog() -> None:
             if field not in catalog_tail:
                 fail(f"Exercise catalog: centralized record is missing field mapping {field!r}.")
 
-        consumer_start = source.find("function getWorkoutDays(text){", catalog_at)
-        if consumer_start < 0:
-            fail("Exercise catalog: could not locate the post-registry consumer section.")
-        else:
-            consumer_source = source[consumer_start:]
-            legacy_maps = (
-                "exerciseGuides",
-                "exerciseMuscles",
-                "exerciseStart",
-                "exerciseErrors",
-                "exercisePhotoSets",
-                "exerciseGuideAliases",
-                "adminExerciseAliases",
-                "verifiedVideoExerciseKeys",
-                "exerciseVisuals",
+    legacy_maps = (
+        "exerciseGuides",
+        "exerciseMuscles",
+        "exerciseStart",
+        "exerciseErrors",
+        "exercisePhotoSets",
+        "exerciseGuideAliases",
+        "adminExerciseAliases",
+        "verifiedVideoExerciseKeys",
+        "exerciseVisuals",
+    )
+    for map_name in legacy_maps:
+        if re.search(rf"\b{map_name}\b", page_source):
+            fail(
+                "Exercise catalog: index.html still contains or reads legacy data map "
+                f"{map_name}; data must stay in exercise-catalog.js."
             )
-            for map_name in legacy_maps:
-                if re.search(rf"\b{map_name}\b", consumer_source):
-                    fail(
-                        "Exercise catalog: application consumers still read legacy map "
-                        f"{map_name} after registry initialization."
-                    )
+
+    catalog_script = page_source.find('<script src="./exercise-catalog.js"></script>')
+    app_script = page_source.find("<script>\nconst exerciseCatalog=window.FORM_EXERCISE_CATALOG;")
+    if catalog_script < 0 or app_script < 0 or catalog_script > app_script:
+        fail("Exercise catalog: synchronous catalog script must load before app initialization.")
 
     if not failures:
         print(
             "Exercise catalog integrity passed: "
             f"{len(guides)} exercise IDs, {len(required_maps)} complete metadata maps, "
-            "and centralized runtime consumers."
+            "central runtime registry, and external module loading."
         )
 
 
@@ -354,6 +360,39 @@ else:
                 if result.returncode:
                     details = (result.stderr or result.stdout).strip()
                     fail(f"{page.relative_to(ROOT)} inline script #{index}: {details}")
+
+        catalog_file = ROOT / "exercise-catalog.js"
+        if catalog_file.exists():
+            result = subprocess.run(
+                [node, "--check", str(catalog_file)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if result.returncode:
+                details = (result.stderr or result.stdout).strip()
+                fail(f"exercise-catalog.js syntax check failed: {details}")
+            else:
+                smoke = (
+                    "global.window={}; require(process.argv[1]); "
+                    "const c=window.FORM_EXERCISE_CATALOG; "
+                    "const keys=window.FORM_EXERCISE_KEYS; "
+                    "if(!c||!Array.isArray(keys)||keys.length!==48||Object.keys(c).length!==48) "
+                    "throw new Error('Expected 48 exported exercise records'); "
+                    "for(const id of keys){const x=c[id];"
+                    "if(!x||x.id!==id||!x.name||!x.instructions||!x.muscleGroup||"
+                    "!x.startingPosition||!x.commonErrors||!Array.isArray(x.aliases))"
+                    "throw new Error('Incomplete exercise record: '+id);}"
+                )
+                result = subprocess.run(
+                    [node, "-e", smoke, str(catalog_file)],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                if result.returncode:
+                    details = (result.stderr or result.stdout).strip()
+                    fail(f"exercise-catalog.js runtime smoke check failed: {details}")
 
 check_exercise_catalog()
 
