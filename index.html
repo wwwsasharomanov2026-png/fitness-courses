@@ -1255,7 +1255,12 @@ document.getElementById("exportAccountDataBtn").addEventListener("click",async()
    orders.push(...page);
    if(page.length<500)break;
    orderOffset+=500;
-   if(orders.length>=50000)throw new Error("Слишком много заказов для одного экспорта. Обратись за помощью, чтобы получить полный архив.");
+   if(orders.length>=50000){
+    const overflowResult=await formSupabase.from("orders").select("id").eq("user_id",user.id).order("created_at",{ascending:false}).order("id",{ascending:false}).range(orderOffset,orderOffset);
+    if(overflowResult.error)throw overflowResult.error;
+    if(overflowResult.data?.length)throw new Error("Слишком много заказов для одного экспорта. Обратись за помощью, чтобы получить полный архив.");
+    break;
+   }
   }
   const diary=[];
   let offset=0;
@@ -1266,7 +1271,12 @@ document.getElementById("exportAccountDataBtn").addEventListener("click",async()
    diary.push(...page);
    if(page.length<500)break;
    offset+=500;
-   if(diary.length>=50000)throw new Error("Слишком много записей для одного экспорта. Обратись за помощью, чтобы получить полный архив.");
+   if(diary.length>=50000){
+    const overflowResult=await formSupabase.from("workout_logs").select("id").eq("user_id",user.id).order("workout_date",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset);
+    if(overflowResult.error)throw overflowResult.error;
+    if(overflowResult.data?.length)throw new Error("Слишком много записей для одного экспорта. Обратись за помощью, чтобы получить полный архив.");
+    break;
+   }
   }
   const verified=await formSupabase.auth.getUser();
   if(verified.error||!verified.data.user||verified.data.user.id!==user.id||authStateUserId!==user.id)throw new Error("Аккаунт изменился во время экспорта. Файл не создан — повтори запрос после входа.");
