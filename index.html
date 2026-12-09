@@ -673,7 +673,12 @@ async function fetchOwnedRowsForExport(table,columns,owner,orderColumn){
   const batch=data||[];rows.push(...batch);
   if(batch.length<pageSize)break;
   offset+=pageSize;
-  if(offset>=20000)throw new Error("Слишком много записей для одного экспорта. Напиши владельцу сайта.");
+  if(offset>=20000){
+   const {data:overflow,error:overflowError}=await formSupabase.from(table).select(columns).eq("user_id",owner).order(orderColumn,{ascending:false}).range(offset,offset);
+   if(overflowError)throw overflowError;
+   if(overflow&&overflow.length)throw new Error("Слишком много записей для одного экспорта. Напиши владельцу сайта.");
+   break;
+  }
  }
  return rows;
 }
