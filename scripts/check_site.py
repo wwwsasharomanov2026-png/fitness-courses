@@ -195,6 +195,15 @@ def check_exercise_catalog() -> None:
         if re.search(rf"\b{name}\b", page_source):
             fail(f"Exercise catalog: index.html references legacy map: {name}.")
 
+    for fragment, label in [
+        ("function escapeExerciseHtml(value)", "exercise media HTML attribute escaping"),
+        ("function safeExerciseHttpsUrl(value,allowedHosts)", "exercise media HTTPS URL validator"),
+        ("safeExerciseHttpsUrl(url,allowedImageHosts)", "exercise image host allowlist"),
+        ('new Set(["www.pexels.com"])', "exercise credit URL host allowlist"),
+    ]:
+        if fragment not in source:
+            fail(f"Exercise catalog: missing {label}.")
+
     catalog_script = page_source.find('<script src="./exercise-catalog.js"></script>')
     app_script = page_source.find("<script>\nconst exerciseCatalog=window.FORM_EXERCISE_CATALOG;")
     if catalog_script < 0 or app_script < 0 or catalog_script > app_script:
@@ -261,6 +270,30 @@ for (const [alias, id] of Object.entries(aliases))
   if (!alias.trim() || !catalog[id]) throw new Error("Alias points to unknown ID: " + alias);
 if (keys.filter(id => catalog[id].hasVerifiedVideo).length !== 12)
   throw new Error("Verified video flags changed unexpectedly");
+const allowedImageHosts = new Set([
+  "raw.githubusercontent.com", "domf5oio6qrcr.cloudfront.net", "images.pexels.com"
+]);
+const allowedCreditHosts = new Set([
+  "www.pexels.com", "www.health.harvard.edu", "github.com"
+]);
+for (const id of keys) {
+  const html = window.FORM_EXERCISE_VISUAL(id);
+  if (!html) throw new Error("Missing exercise visual output: " + id);
+  if (/\\bonerror\\s*=|javascript:/i.test(html))
+    throw new Error("Unsafe markup in exercise visual: " + id);
+  const imageUrls = [...html.matchAll(/src="([^"]+)"/g)].map(match => match[1]);
+  if (!imageUrls.length) throw new Error("Exercise visual has no image: " + id);
+  for (const raw of imageUrls) {
+    const url = new URL(raw.replace(/&amp;/g, "&"));
+    if (url.protocol !== "https:" || !allowedImageHosts.has(url.hostname))
+      throw new Error("Unapproved exercise image URL: " + id + " " + raw);
+  }
+  for (const match of html.matchAll(/href="([^"]+)"/g)) {
+    const url = new URL(match[1].replace(/&amp;/g, "&"));
+    if (url.protocol !== "https:" || !allowedCreditHosts.has(url.hostname))
+      throw new Error("Unapproved exercise credit URL: " + id + " " + match[1]);
+  }
+}
 if (!window.FORM_EXERCISE_VISUAL("squat").includes("Приседание"))
   throw new Error("Visual renderer smoke test failed");
 """
