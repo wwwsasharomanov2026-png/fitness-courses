@@ -459,6 +459,14 @@ if not pages:
 main_page = ROOT / "index.html"
 if main_page.is_file():
     main_source = main_page.read_text(encoding="utf-8")
+    nutrition_session = next(
+        (line for line in main_source.splitlines() if 'getSession().then(({data,error})=>{if(!error)setNutritionUser' in line),
+        "",
+    )
+    if nutrition_session and ").catch(error=>" not in nutrition_session:
+        fail("Nutrition initial session lookup must handle rejected promises.")
+if main_page.is_file():
+    main_source = main_page.read_text(encoding="utf-8")
     session_start = main_source.find("formSupabase.auth.getSession().then(")
     auth_listener = main_source.find("formSupabase.auth.onAuthStateChange", session_start)
     if session_start < 0 or auth_listener < 0:
