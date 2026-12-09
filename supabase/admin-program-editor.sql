@@ -1,9 +1,9 @@
 -- SASHA ROMANOV × FORM — защищённый редактор программ
 -- Выполни этот файл ОДИН РАЗ в Supabase → SQL Editor.
--- Доступ к функциям имеют только вошедшие администраторы, для которых is_form_admin() возвращает true.
+-- RPC-функции работают с правами вызывающего пользователя; доступ к данным дополнительно ограничен RLS и is_form_admin().
 begin;
 create or replace function public.admin_get_program_content(p_program_id uuid)
-returns jsonb language plpgsql security definer set search_path = public, pg_temp
+returns jsonb language plpgsql security invoker set search_path = ''
 as $$
 declare v_content jsonb;
 begin
@@ -15,7 +15,7 @@ begin
 end;
 $$;
 create or replace function public.admin_save_program_content(p_program_id uuid, p_content jsonb)
-returns jsonb language plpgsql security definer set search_path = public, pg_temp
+returns jsonb language plpgsql security invoker set search_path = ''
 as $$
 declare v_week jsonb; v_bullet jsonb;
 begin
