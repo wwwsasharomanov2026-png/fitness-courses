@@ -82,6 +82,16 @@ require(app, 'adminProgramContentLoadVersion=0;', "admin editor content request 
 require(app, "const loadVersion=++adminProgramContentLoadVersion;", "admin editor content request sequence")
 require(app, "if(loadVersion!==adminProgramContentLoadVersion||authVersion!==adminCheckVersion||panel.hidden||select.value!==programId)return;", "stale admin editor content response guard")
 
+# Checkout and customer order views must recover from rejected network requests.
+require(app, 'console.warn("Customer orders load:",error);', "customer orders handles rejected network requests")
+require(app, 'console.warn("Program auth check:",error);', "program view handles rejected auth lookup")
+require(app, 'console.warn("Program order check:",error);', "program view handles rejected order lookup")
+require(app, 'console.warn("Checkout auth check:",error);', "checkout handles rejected auth lookup")
+require(app, 'console.warn("Checkout existing order:",error);', "checkout handles rejected duplicate-order lookup")
+require(app, 'console.warn("Checkout order creation:",error);', "checkout handles rejected order creation")
+require(app, "Обнови личный кабинет перед повтором, чтобы не создать дубликат.", "checkout timeout avoids duplicate order retry")
+require(app, 'console.warn("Program content load:",error);', "paid program content handles rejected network request")
+
 # Checkout must stop applying results when the signed-in account changes during order creation.
 require(app, "const authVersion=adminCheckVersion;", "checkout session version snapshot")
 require(app, "if(authVersion!==adminCheckVersion){btn.disabled=false;btn.textContent=\"Оформить заказ\";status.textContent=\"Сессия аккаунта изменилась. Обнови окно программы перед оформлением.\";return}", "checkout identity response guard")
