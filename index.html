@@ -798,7 +798,7 @@ formSupabase.auth.getSession().then(async({data,error})=>{
 });
 formSupabase.auth.onAuthStateChange((event,session)=>{
  // Token refresh keeps the same account; do not reload orders, diary, or admin data.
- if(event==="TOKEN_REFRESHED")return;
+ if(event==="TOKEN_REFRESHED"||event==="INITIAL_SESSION")return;
  // Defer account work until the auth callback has returned, avoiding nested Auth-lock work.
  setTimeout(()=>{
   if(event==="PASSWORD_RECOVERY"){recoveryMode=true;showAuthState(session);document.getElementById("authEmail").value=session?.user?.email||document.getElementById("authEmail").value;document.getElementById("authEmail").readOnly=true;document.getElementById("authPassword").autocomplete="new-password";document.getElementById("authPassword").value="";document.getElementById("authPassword").focus();authStatus.textContent="Письмо подтверждено. Придумай новый пароль не короче 6 символов.";}

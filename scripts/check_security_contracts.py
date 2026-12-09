@@ -73,7 +73,7 @@ auth_state = app[app.find("function showAuthState(session)"):app.find("function 
 auth_listener_start = app.find("formSupabase.auth.onAuthStateChange((event,session)=>{")
 auth_listener_end = app.find("\n});", auth_listener_start)
 auth_listener = app[auth_listener_start:auth_listener_end] if auth_listener_start >= 0 and auth_listener_end > auth_listener_start else ""
-require(auth_listener, 'if(event==="TOKEN_REFRESHED")return;', "token refresh does not reload account data")
+require(auth_listener, 'if(event==="TOKEN_REFRESHED"||event==="INITIAL_SESSION")return;', "routine auth events do not reload account data")
 require(auth_listener, "setTimeout(()=>{", "auth side effects run after auth callback returns")
 require(auth_listener, 'if(event==="PASSWORD_RECOVERY")', "password recovery event remains handled")
 for fragment, label in [
