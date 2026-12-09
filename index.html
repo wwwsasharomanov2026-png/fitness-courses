@@ -1240,8 +1240,10 @@ function readNutritionSnapshot(){
 function nutritionAccountStorageKey(owner){return "sashaFormNutritionAccountV1:"+owner;}
 function cacheNutritionSnapshotForOwner(owner,snapshot){
  if(!owner)return;
- const cached={profile:snapshot.profile||null,history:snapshot.history&&typeof snapshot.history==="object"&&!Array.isArray(snapshot.history)?snapshot.history:{},updatedAt:snapshot.updatedAt||localStorage.getItem(nutritionUpdatedKey)||new Date().toISOString()};
- try{localStorage.setItem(nutritionAccountStorageKey(owner),JSON.stringify(cached));}catch(error){console.warn("Could not preserve account nutrition cache:",error);}
+ try{
+  const cached={profile:snapshot.profile||null,history:snapshot.history&&typeof snapshot.history==="object"&&!Array.isArray(snapshot.history)?snapshot.history:{},updatedAt:snapshot.updatedAt||localStorage.getItem(nutritionUpdatedKey)||new Date().toISOString()};
+  localStorage.setItem(nutritionAccountStorageKey(owner),JSON.stringify(cached));
+ }catch(error){console.warn("Could not preserve account nutrition cache:",error);}
 }
 function readNutritionAccountSnapshot(owner){
  try{const saved=JSON.parse(localStorage.getItem(nutritionAccountStorageKey(owner))||"null");return saved&&typeof saved==="object"&&!Array.isArray(saved)?saved:null;}catch(error){return null;}
@@ -1300,7 +1302,7 @@ async function setNutritionUser(user){
  if(!owner){
   const previousOwner=nutritionSyncUserId;
   if(previousOwner){
-   const snapshot=readNutritionSnapshot();snapshot.updatedAt=localStorage.getItem(nutritionUpdatedKey)||new Date().toISOString();
+   const snapshot=readNutritionSnapshot();
    cacheNutritionSnapshotForOwner(previousOwner,snapshot);
   }
   nutritionSyncRequestVersion++;
@@ -1316,7 +1318,7 @@ async function setNutritionUser(user){
  }
  if(nutritionSyncUserId===owner)return;
  const previousOwner=nutritionSyncUserId;
- if(previousOwner){const previousSnapshot=readNutritionSnapshot();previousSnapshot.updatedAt=localStorage.getItem(nutritionUpdatedKey)||new Date().toISOString();cacheNutritionSnapshotForOwner(previousOwner,previousSnapshot);}
+ if(previousOwner){const previousSnapshot=readNutritionSnapshot();cacheNutritionSnapshotForOwner(previousOwner,previousSnapshot);}
  const loadVersion=++nutritionSyncRequestVersion;
  if(nutritionSyncTimer){clearTimeout(nutritionSyncTimer);nutritionSyncTimer=null;}
  let localOwner=localStorage.getItem(nutritionOwnerKey);
@@ -1327,11 +1329,9 @@ async function setNutritionUser(user){
   if(accountCache){localOwner=owner;local={profile:accountCache.profile||null,history:accountCache.history||{},updatedAt:accountCache.updatedAt};localUpdated=Date.parse(accountCache.updatedAt||"")||0;}
  }
  nutritionSyncUserId=owner;
- if(localOwner&&localOwner!==owner){
-  builderHistory={};builderActiveDate=builderTodayDate;builderEntries=[];
-  document.getElementById("builderHistoryDate").value=builderTodayDate;
-  renderBuilder();applyNutritionProfile(null);
- }
+ builderHistory={};builderActiveDate=builderTodayDate;builderEntries=[];
+ document.getElementById("builderHistoryDate").value=builderTodayDate;
+ renderBuilder();applyNutritionProfile(null);
  const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Загружаем питание из аккаунта…";
  const {data,error}=await formSupabase.from("nutrition_data").select("nutrition_data,updated_at").eq("user_id",owner).maybeSingle();
  if(owner!==nutritionSyncUserId||loadVersion!==nutritionSyncRequestVersion)return;
@@ -1718,7 +1718,10 @@ async function setWorkoutProgressUser(user){
  if(previousOwner){try{localStorage.setItem(progressAccountStorageKey(previousOwner),localStorage.getItem(progressKey)||JSON.stringify(progressData));}catch(error){console.warn("Could not preserve previous account progress cache:",error);}}
  const loadVersion=++progressSyncRequestVersion;
  if(progressSyncTimer){clearTimeout(progressSyncTimer);progressSyncTimer=null;}
- progressSyncUserId=owner;setProgressSyncStatus("Загружаем аккаунт…");
+ progressSyncUserId=owner;
+ progressData={program:defaultProgram,programs:{},sessionChecks:{}};
+ renderProgress();renderWorkoutHistory();
+ setProgressSyncStatus("Загружаем аккаунт…");
  let localOwner=null,localSnapshot=progressData;
  try{
   localOwner=localStorage.getItem(progressOwnerKey);
