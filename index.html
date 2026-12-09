@@ -1240,14 +1240,23 @@ document.getElementById("exportAccountDataBtn").addEventListener("click",async()
   const authResult=await formSupabase.auth.getUser();
   const user=authResult.data&&authResult.data.user;
   if(authResult.error||!user||authStateUserId!==user.id)throw new Error("Сессия аккаунта изменилась. Войди снова и повтори экспорт.");
-  const [ordersResult,progressResult,nutritionResult]=await Promise.all([
-   formSupabase.from("orders").select("id,program_id,amount,currency,status,created_at,confirmed_at,archived_at").eq("user_id",user.id).order("created_at",{ascending:false}),
+  const [progressResult,nutritionResult]=await Promise.all([
    formSupabase.from("workout_progress").select("progress_data,updated_at").eq("user_id",user.id).maybeSingle(),
    formSupabase.from("nutrition_data").select("nutrition_data,updated_at").eq("user_id",user.id).maybeSingle()
   ]);
-  if(ordersResult.error)throw ordersResult.error;
   if(progressResult.error)throw progressResult.error;
   if(nutritionResult.error)throw nutritionResult.error;
+  const orders=[];
+  let orderOffset=0;
+  while(true){
+   const pageResult=await formSupabase.from("orders").select("id,program_id,amount,currency,status,created_at,confirmed_at,archived_at").eq("user_id",user.id).order("created_at",{ascending:false}).order("id",{ascending:false}).range(orderOffset,orderOffset+499);
+   if(pageResult.error)throw pageResult.error;
+   const page=pageResult.data||[];
+   orders.push(...page);
+   if(page.length<500)break;
+   orderOffset+=500;
+   if(orders.length>=50000)throw new Error("Слишком много заказов для одного экспорта. Обратись за помощью, чтобы получить полный архив.");
+  }
   const diary=[];
   let offset=0;
   while(true){
@@ -1280,7 +1289,7 @@ document.getElementById("exportAccountDataBtn").addEventListener("click",async()
    format:"SASHA ROMANOV × FORM account data export",
    exported_at:new Date().toISOString(),
    account:{id:user.id,email:user.email||null,created_at:user.created_at||null},
-   orders:ordersResult.data||[],
+   orders,
    workout_diary:diary,
    workout_progress:progressResult.data||null,
    nutrition_data:nutritionResult.data||null,
