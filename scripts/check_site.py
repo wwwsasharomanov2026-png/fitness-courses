@@ -2,6 +2,8 @@
 """Dependency-free smoke checks for the static fitness site."""
 from __future__ import annotations
 
+import base64
+import json
 import re
 import shutil
 import subprocess
@@ -592,22 +594,45 @@ else:
             fail(f"{path.relative_to(ROOT)} syntax check failed: {details}")
 
 
-public_files = sorted({*ROOT.rglob("*.html"), *ROOT.rglob("*.js"), *ROOT.rglob("*.mjs")})
+# Scan tracked text/configuration sources, not only browser assets. Exclude this
+# checker because it necessarily contains the detection patterns themselves.
+text_extensions = {
+    ".html", ".js", ".mjs", ".css", ".json", ".webmanifest", ".md",
+    ".sql", ".toml", ".yml", ".yaml", ".txt", ".py", ".sh", ".ps1", ".xml",
+}
 secret_patterns = [
-    re.compile(r"sb_secret_[A-Za-z0-9_-]+"),
-    re.compile(r"SUPABASE_SERVICE_ROLE_KEY"),
-    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+    (re.compile(r"sb_secret_[A-Za-z0-9_-]{16,}"), "Supabase secret API key"),
+    (re.compile(r"(?i)(?:SUPABASE_)?SERVICE_ROLE_KEY\\s*[:=]\\s*[\"']?[A-Za-z0-9._-]{20,}"), "service-role key assignment"),
+    (re.compile(r"\\b\\d{8,10}:[A-Za-z0-9_-]{30,}\\b"), "Telegram bot token"),
+    (re.compile(r"\\bgh[pousr]_[A-Za-z0-9]{36,}\\b"), "GitHub access token"),
+    (re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"), "private key"),
 ]
-for path in public_files:
-    if not path.exists():
+jwt_pattern = re.compile(r"\\beyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\b")
+for path in sorted(ROOT.rglob("*")):
+    if not path.is_file() or path == Path(__file__) or ".git" in path.parts:
         continue
-    source = path.read_text(encoding="utf-8")
-    for pattern in secret_patterns:
+    if path.suffix.lower() not in text_extensions:
+        continue
+    try:
+        source = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        continue
+    relative = path.relative_to(ROOT)
+    for pattern, label in secret_patterns:
         if pattern.search(source):
-            fail(f"{path.relative_to(ROOT)} contains a server-secret pattern ({pattern.pattern}).")
+            fail(f"{relative} contains a possible {label}.")
+    for token in jwt_pattern.findall(source):
+        try:
+            payload_part = token.split(".")[1]
+            payload_part += "=" * (-len(payload_part) % 4)
+            payload = json.loads(base64.urlsafe_b64decode(payload_part))
+        except (ValueError, json.JSONDecodeError):
+            continue
+        if isinstance(payload, dict) and payload.get("role") == "service_role":
+            fail(f"{relative} contains a Supabase service-role JWT.")
 
 if failures:
     print(f"\nSite checks failed: {failures} issue(s).")
     sys.exit(1)
 
-print(f"Site checks passed: {len(parsed)} HTML pages, local links, inline JavaScript syntax, and public-secret scan.")
+print(f"Site checks passed: {len(parsed)} HTML pages, local links, inline JavaScript syntax, and repository-wide secret scan.")
