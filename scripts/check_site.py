@@ -602,12 +602,12 @@ text_extensions = {
 }
 secret_patterns = [
     (re.compile(r"sb_secret_[A-Za-z0-9_-]{16,}"), "Supabase secret API key"),
-    (re.compile(r"(?i)(?:SUPABASE_)?SERVICE_ROLE_KEY\\s*[:=]\\s*[\"']?[A-Za-z0-9._-]{20,}"), "service-role key assignment"),
-    (re.compile(r"\\b\\d{8,10}:[A-Za-z0-9_-]{30,}\\b"), "Telegram bot token"),
-    (re.compile(r"\\bgh[pousr]_[A-Za-z0-9]{36,}\\b"), "GitHub access token"),
+    (re.compile(r"(?i)(?:SUPABASE_)?SERVICE_ROLE_KEY\s*[:=]\s*[\"']?[A-Za-z0-9._-]{20,}"), "service-role key assignment"),
+    (re.compile(r"\b\d{8,10}:[A-Za-z0-9_-]{30,}\b"), "Telegram bot token"),
+    (re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b"), "GitHub access token"),
     (re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"), "private key"),
 ]
-jwt_pattern = re.compile(r"\\beyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\b")
+jwt_pattern = re.compile(r"\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b")
 for path in sorted(ROOT.rglob("*")):
     if not path.is_file() or path == Path(__file__) or ".git" in path.parts:
         continue
