@@ -218,6 +218,18 @@ def check_exercise_catalog() -> None:
     if ">'+item.startingPosition+'</p>" in page_source or ">'+item.commonErrors+'</p>" in page_source:
         fail("Exercise catalog: unescaped exercise text is rendered as HTML.")
 
+    for fragment, label in [
+        ('id="modalCloseButton"', "program modal close control"),
+        ("function openFormModal()", "program modal focus entry point"),
+        ('document.getElementById("modalCloseButton")?.focus()', "program modal initial focus"),
+        ("if(opener?.isConnected)opener.focus();", "program modal focus restoration"),
+        ('if(e.key!=="Tab")return;', "program modal keyboard focus trap"),
+    ]:
+        if fragment not in page_source:
+            fail(f"Accessibility: missing {label}.")
+    if 'document.getElementById("modal").classList.add("open")' in page_source:
+        fail("Accessibility: program modal is opened without focus management.")
+
     catalog_script = page_source.find('<script src="./exercise-catalog.js"></script>')
     app_script = page_source.find("<script>\nconst exerciseCatalog=window.FORM_EXERCISE_CATALOG;")
     if catalog_script < 0 or app_script < 0 or catalog_script > app_script:
