@@ -932,7 +932,7 @@ async function loadAdminOrders(){
   }catch(requestError){
    if(authVersion!==adminCheckVersion||panel.hidden)return;
    status.textContent="Не удалось подтвердить результат запроса. Обновляю список заказов для проверки статуса.";
-   button.disabled=false;button.textContent="Проверить статус";
+   button.disabled=true;button.textContent="Проверяем статус…";
    console.warn("Admin payment update:",requestError);
    await loadAdminOrders();return;
   }
