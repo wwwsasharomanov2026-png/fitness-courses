@@ -266,6 +266,13 @@ require(app, "renderWorkoutDiary();resetWorkoutDiaryForm();", "clear diary draft
 require(app, "saveButton.disabled=false;saveButton.textContent=\"Сохранить результат\";", "diary form reset on account switch")
 require(app, '.eq("id",button.dataset.deleteDiary).eq("user_id",owner)', "diary delete captured-owner filter")
 
+# Workout diary history is paginated without hiding or deleting older records.
+require(app, 'id="diaryLoadMore"', "workout diary load-more control")
+require(app, "workoutDiaryHasMore=workoutDiaryRows.length===100", "diary detects another page")
+require(app, 'function loadMoreWorkoutDiary(){', "diary older-record pagination handler")
+require(app, '.range(offset,offset+99)', "diary loads older rows in bounded pages")
+require(app, 'document.getElementById("diaryLoadMore").addEventListener("click",loadMoreWorkoutDiary)', "diary load-more action is wired")
+require(app, 'if(owner!==diaryUserId||loadVersion!==workoutDiaryLoadVersion)return;', "diary pagination ignores stale account responses")
 # Workout diary network failures must restore controls and preserve form data.
 require(app, 'console.warn("Workout diary load:",error);', "diary load handles rejected network requests")
 require(app, 'console.warn("Workout diary insert:",error);', "diary insert handles rejected network requests")
