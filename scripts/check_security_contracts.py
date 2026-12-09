@@ -181,6 +181,13 @@ require(app, "renderWorkoutDiary();resetWorkoutDiaryForm();", "clear diary draft
 require(app, "saveButton.disabled=false;saveButton.textContent=\"Сохранить результат\";", "diary form reset on account switch")
 require(app, '.eq("id",button.dataset.deleteDiary).eq("user_id",owner)', "diary delete captured-owner filter")
 
+# Workout diary network failures must restore controls and preserve form data.
+require(app, 'console.warn("Workout diary load:",error);', "diary load handles rejected network requests")
+require(app, 'console.warn("Workout diary insert:",error);', "diary insert handles rejected network requests")
+require(app, 'console.warn("Workout diary delete:",error);', "diary delete handles rejected network requests")
+require(app, "Данные формы не очищены — попробуй ещё раз.", "diary form values preserved after network failure")
+require(app, "Запись осталась в дневнике.", "diary delete failure does not imply deletion")
+
 # Workout diary: client ownership fields are backed by RLS owner checks.
 require(app, '.from("workout_logs").insert(payload)', "diary insert")
 require(app, '.eq("id",button.dataset.deleteDiary).eq("user_id",owner)', "diary delete owner filter")
