@@ -485,7 +485,7 @@ for fragment, label in [
     ("revoke truncate, references, trigger, maintain", "dangerous table privileges revoked from existing public tables"),
     ("on all tables in schema public", "revocation covers every current public table"),
     ("alter default privileges for role postgres in schema public", "future postgres-owned tables retain safe defaults"),
-    ("alter default privileges for role supabase_admin in schema public", "future supabase-admin-owned tables retain safe defaults"),
+    ("Any future table created explicitly as supabase_admin", "future supabase-admin tables require an explicit privilege review"),
     ("from anon, authenticated", "public client roles lose dangerous table privileges"),
 ]:
     require(public_table_privileges_sql, fragment, label)
