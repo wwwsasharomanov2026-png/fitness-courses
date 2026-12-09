@@ -1517,8 +1517,15 @@ async function showProgram(id,ownedOrderId=null){
   daySelect.value=String(Math.min(previousDay,Math.max(0,days.length-1)));
   const chosen=days[Number(daySelect.value)||0];
   const parts=chosen.text.split(/;\s*/).filter(Boolean);
-  sessionStorageKey="form-session-progress-v1:"+String(p.id)+":"+wi+":"+String(daySelect.value);
-  try{const saved=progressData.sessionChecks&&progressData.sessionChecks[sessionStorageKey]||JSON.parse(localStorage.getItem(sessionStorageKey)||"{}");sessionChecks=saved&&typeof saved==="object"&&!Array.isArray(saved)?saved:{};}catch(error){sessionChecks={};}
+  const legacySessionStorageKey="form-session-progress-v1:"+String(p.id)+":"+wi+":"+String(daySelect.value);
+  sessionStorageKey="form-session-progress-v2:"+String(progressSyncUserId||"guest")+":"+String(p.id)+":"+wi+":"+String(daySelect.value);
+  try{
+   const scopedSaved=progressData.sessionChecks&&progressData.sessionChecks[sessionStorageKey];
+   const legacySaved=progressData.sessionChecks&&progressData.sessionChecks[legacySessionStorageKey];
+   const saved=scopedSaved||legacySaved||JSON.parse(localStorage.getItem(sessionStorageKey)||"{}");
+   sessionChecks=saved&&typeof saved==="object"&&!Array.isArray(saved)?saved:{};
+   if(!scopedSaved&&legacySaved){progressData.sessionChecks[sessionStorageKey]=sessionChecks;saveProgress("Отметки подходов перенесены в профиль аккаунта.");}
+  }catch(error){sessionChecks={};}
   const items=parts.map((part,i)=>{
    const match=part.match(/^(.*?)(\s+\d+(?:[–-]\d+)?\s*[×x]\s*\d+(?:[–-]\d+)?(?:\s*\/сторона|\s*\/нога)?.*)$/i);
    const name=match?match[1]:part;
