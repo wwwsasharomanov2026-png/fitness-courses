@@ -141,6 +141,11 @@ require(admin_sql, "revoke all on function public.admin_save_program_content(uui
 require(admin_sql, "grant execute on function public.admin_get_program_content(uuid) to authenticated", "admin read RPC authenticated grant")
 require(admin_sql, "grant execute on function public.admin_save_program_content(uuid, jsonb) to authenticated", "admin write RPC authenticated grant")
 
+# Workout diary mutations must not update a different account's UI after an account switch.
+require(app, "const owner=diaryUserId;", "diary mutation owner snapshot")
+require(app, "if(owner!==diaryUserId)return;", "stale diary mutation response guard")
+require(app, '.eq("id",button.dataset.deleteDiary).eq("user_id",owner)', "diary delete captured-owner filter")
+
 # Workout diary: client ownership fields are backed by RLS owner checks.
 require(app, '.from("workout_logs").insert(payload)', "diary insert")
 require(app, '.eq("id",button.dataset.deleteDiary).eq("user_id",diaryUserId)', "diary delete owner filter")
