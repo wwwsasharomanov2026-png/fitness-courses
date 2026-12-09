@@ -803,7 +803,7 @@ async function loadAdminOrders(){
 }
 document.getElementById("refreshOrders").addEventListener("click",loadAdminOrders);
 
-let adminProgramDirty=false,adminProgramLoadedId="";
+let adminProgramDirty=false,adminProgramLoadedId="",adminProgramContentLoadVersion=0;
 function setAdminProgramStatus(message,isError=false){
  const el=document.getElementById("adminProgramEditorStatus");
  if(el){el.textContent=message;el.style.color=isError?"#ffb2b2":""}
@@ -981,10 +981,15 @@ function renderAdminProgramWeeks(weeks){
 }
 async function loadAdminProgramContent(force=false){
  const select=document.getElementById("adminProgramSelect"),fields=document.getElementById("adminProgramEditorFields");
- if(!select?.value)return;
+ const panel=document.getElementById("adminPanel");
+ const loadVersion=++adminProgramContentLoadVersion;
+ const authVersion=adminCheckVersion;
+ const programId=select?.value;
+ if(!programId||panel.hidden)return;
  if(adminProgramDirty&&!force&&!confirm("Есть несохранённые изменения. Загрузить другую версию и потерять их?")){select.value=adminProgramLoadedId;return}
  setAdminProgramStatus("Загружаем содержание из базы…");
- const {data,error}=await formSupabase.rpc("admin_get_program_content",{p_program_id:select.value});
+ const {data,error}=await formSupabase.rpc("admin_get_program_content",{p_program_id:programId});
+ if(loadVersion!==adminProgramContentLoadVersion||authVersion!==adminCheckVersion||panel.hidden||select.value!==programId)return;
  if(error){fields.hidden=true;setAdminProgramStatus("Редактор ещё не подключён к базе. Один раз выполни файл supabase/admin-program-editor.sql в Supabase → SQL Editor. Детали: "+error.message,true);return}
  if(!data||!Array.isArray(data.weeks)||data.weeks.length!==4||!Array.isArray(data.bullets)){fields.hidden=true;setAdminProgramStatus("Содержание программы не найдено или имеет неверную структуру. Проверь запись program_content.",true);return}
  document.getElementById("adminProgramTag").value=String(data.tag||"");
