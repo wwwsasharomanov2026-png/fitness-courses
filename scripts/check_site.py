@@ -268,7 +268,7 @@ def check_exercise_catalog() -> None:
                 "exerciseVisuals",
             )
             for map_name in legacy_maps:
-                if re.search(rf"\\b{map_name}\\b", consumer_source):
+                if re.search(rf"\b{map_name}\b", consumer_source):
                     fail(
                         "Exercise catalog: application consumers still read legacy map "
                         f"{map_name} after registry initialization."
