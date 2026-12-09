@@ -410,12 +410,6 @@ require(app, "archived_at", "order archive field is used by the client")
 require(app, "archivedOrdersList", "admin test-order history panel")
 require(purchased_access_sql, "archived_at is null", "archived orders do not grant program access")
 
-if failures:
-    print(f"\nCritical user-flow contract checks failed: {failures}.")
-    sys.exit(1)
-
-print("Critical user-flow contracts passed: authentication, account scoping, pending/paid order flow, admin guards, diary RLS, and cloud-progress RLS.")
- 
 # Training PDF report must fetch the complete owner-scoped diary, not only the UI's first 100 rows.
 require(app, "function buildTrainingPrintReport(logRows=workoutDiaryRows){", "training report accepts a complete diary snapshot")
 require(app, "const logs=Array.isArray(logRows)?logRows:[];", "training report uses the supplied complete diary")
@@ -423,3 +417,10 @@ require(app, 'fetchOwnedRowsForExport("workout_logs","id,program_name,exercise,s
 require(app, "reportRows=await fetchOwnedRowsForExport(", "training report awaits full diary pagination")
 require(app, "if(verifyError||!verifyData.user||verifyData.user.id!==owner||diaryUserId!==owner)", "training report rejects account changes during export")
 require(app, "полная загруженная история дневника (до 20 000 записей; при превышении отчёт не создаётся).", "training report states full-history limit")
+
+if failures:
+    print(f"\nCritical user-flow contract checks failed: {failures}.")
+    sys.exit(1)
+
+print("Critical user-flow contracts passed: authentication, account scoping, pending/paid order flow, admin guards, diary RLS, and cloud-progress RLS.")
+ 
