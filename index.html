@@ -683,8 +683,12 @@ async function resumePendingProgramAfterAuth(){
  try{sessionStorage.removeItem("sashaPendingProgramAfterAuth")}catch(error){console.warn("Could not clear selected program:",error)}
  await showProgram(id);
 }
+let authStateInitialized=false,authStateUserId=null;
 function showAuthState(session){
  const user=session&&session.user;
+ const nextUserId=user?.id||null;
+ if(authStateInitialized&&authStateUserId!==nextUserId)closeModal();
+ authStateInitialized=true;authStateUserId=nextUserId;
  setWorkoutDiaryUser(user);
  setWorkoutProgressUser(user).catch(error=>{setProgressSyncStatus("Ошибка синхронизации");console.warn("Workout progress sync:",error)});
  if(typeof setNutritionUser==="function")setNutritionUser(user).catch(error=>{const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Ошибка синхронизации питания. Локальные данные сохранены.";console.warn("Nutrition sync:",error)});
@@ -1383,7 +1387,9 @@ function getWorkoutDays(text){
 }
 async function showProgram(id,ownedOrderId=null){
  const p=data.find(x=>x.id===id);if(!p)return;
+ const authVersion=adminCheckVersion;
  const {data:userResult,error:userError}=await formSupabase.auth.getUser();
+ if(authVersion!==adminCheckVersion)return;
  if(userError||!userResult.user){
   rememberPendingProgram(id);
   document.getElementById("modalContent").innerHTML='<div class="eyebrow">'+escapeAdminText(p.tag||"Программа на 4 недели")+'</div><h2 id="modalTitle">'+escapeAdminText(p.name)+'</h2><p>'+escapeAdminText(p.desc)+'</p><div class="week"><h4>Что входит в программу</h4><ul>'+(p.bullets||[]).map(x=>'<li>'+escapeAdminText(x)+'</li>').join("")+'</ul><p class="price">'+escapeAdminText(p.price)+' '+escapeAdminText(p.currency)+'</p><p class="note">План рассчитан на 4 недели. Полное содержание тренировок откроется после оформления заказа и подтверждения оплаты.</p></div><div class="actions"><button class="btn" type="button" id="goToAccount">Войти или создать аккаунт</button><a class="btn alt" href="https://t.me/sanya_up" target="_blank" rel="noopener">Задать вопрос</a></div><p class="note">Аккаунт нужен для оформления заказа и хранения доступа к купленной программе. Оплата производится вручную после согласования.</p>';
@@ -1395,6 +1401,7 @@ async function showProgram(id,ownedOrderId=null){
  const {data:paidOrder,error:paidOrderError}=ownedOrderId
   ?await paidOrderQuery.eq("id",ownedOrderId).maybeSingle()
   :await paidOrderQuery.eq("status","paid").eq("program_id",p.dbId).order("confirmed_at",{ascending:false}).limit(1).maybeSingle();
+ if(authVersion!==adminCheckVersion)return;
  if(paidOrderError){
   document.getElementById("modalContent").innerHTML='<h2>Не удалось проверить заказ</h2><p>'+escapeAdminText(paidOrderError.message)+'</p><p>Код: '+escapeAdminText(paidOrderError.code||"не указан")+'</p>';
   document.getElementById("modal").classList.add("open");return;
@@ -1447,6 +1454,7 @@ async function showProgram(id,ownedOrderId=null){
   return;
  }
  const {data:contentRow,error:contentError}=await formSupabase.from("program_content").select("content").eq("program_id",p.dbId).single();
+ if(authVersion!==adminCheckVersion)return;
  if(contentError||!contentRow||!contentRow.content){
   document.getElementById("modalContent").innerHTML='<h2>Заказ найден, но содержание недоступно</h2><p>Оплата подтверждена, однако не удалось прочитать содержание программы.</p><p>Ошибка: '+escapeAdminText(contentError?.message||"запись program_content не найдена")+'</p><p>Код: '+escapeAdminText(contentError?.code||"не указан")+'</p>';
   document.getElementById("modal").classList.add("open");return;
