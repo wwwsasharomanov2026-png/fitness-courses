@@ -54,7 +54,7 @@ nutrition_sql = read("supabase/nutrition-sync.sql")
 order_idempotency_sql = read("supabase/migrations/20261209210000_prevent_duplicate_active_orders.sql")
 order_state_sql = read("supabase/migrations/20261209220000_guard_order_payment_state.sql")
 public_table_privileges_sql = read("supabase/migrations/20261209161556_revoke_rls_bypass_table_privileges.sql")
-order_trigger_search_path_sql = read("supabase/migrations/20261209162000_harden_order_trigger_search_path.sql")
+order_trigger_search_path_sql = read("supabase/migrations/20261209164659_harden_order_trigger_search_path.sql")
 historical_migrations = [
     read("supabase/migrations/20261209134853_harden_admin_role_checks_and_rpcs.sql"),
     read("supabase/migrations/20261209135024_optimize_owner_rls_and_order_indexes.sql"),
