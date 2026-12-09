@@ -153,6 +153,7 @@ if app.count('getElementById("exportAccountDataBtn").addEventListener') != 1:
     print("ERROR: account export button must have exactly one click handler.")
     failures += 1
 require(app, "const verified=await formSupabase.auth.getUser();", "account export re-verifies session before creating file")
+require(app, 'reportRows=await fetchOwnedRowsForExport("workout_logs"', "training report retains paginated diary export helper")
 require(app, "if(verified.error||!verified.data.user||verified.data.user.id!==user.id||authStateUserId!==user.id)", "account export rejects account changes during collection")
 
 # Admin program editor reads must handle rejected requests and retain session/program guards.
