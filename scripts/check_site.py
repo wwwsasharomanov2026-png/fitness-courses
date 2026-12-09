@@ -274,6 +274,89 @@ if (!window.FORM_EXERCISE_VISUAL("squat").includes("Приседание"))
             print("Exercise catalog integrity passed: 48 canonical records, metadata, aliases, media, visuals, video flags, and frozen exports.")
 
 
+def check_program_seo() -> None:
+    """Keep the four public program landing pages discoverable and self-consistent."""
+    base_url = "https://wwwsasharomanov2026-png.github.io/fitness-courses/"
+    slugs = ("fat", "mass", "start", "strength")
+    sitemap_path = ROOT / "sitemap.xml"
+    robots_path = ROOT / "robots.txt"
+    if not sitemap_path.is_file() or not robots_path.is_file():
+        fail("SEO: robots.txt or sitemap.xml is missing.")
+        return
+
+    sitemap = sitemap_path.read_text(encoding="utf-8")
+    robots = robots_path.read_text(encoding="utf-8")
+    if f"Sitemap: {base_url}sitemap.xml" not in robots:
+        fail("SEO: robots.txt must reference the canonical sitemap URL.")
+
+    seen_titles: set[str] = set()
+    seen_canonicals: set[str] = set()
+    for slug in slugs:
+        relative = f"programs/{slug}/index.html"
+        page_path = ROOT / relative
+        if not page_path.is_file():
+            fail(f"SEO: required program landing page is missing: {relative}.")
+            continue
+        page = page_path.read_text(encoding="utf-8")
+        expected_url = f"{base_url}programs/{slug}/"
+        title_match = re.search(r"<title>\s*(.*?)\s*</title>", page, re.IGNORECASE | re.DOTALL)
+        description_match = re.search(
+            r'<meta\s+name="description"\s+content="([^"]+)"', page, re.IGNORECASE
+        )
+        canonical_match = re.search(
+            r'<link\s+rel="canonical"\s+href="([^"]+)"', page, re.IGNORECASE
+        )
+        robots_match = re.search(
+            r'<meta\s+name="robots"\s+content="([^"]+)"', page, re.IGNORECASE
+        )
+        og_url_match = re.search(
+            r'<meta\s+property="og:url"\s+content="([^"]+)"', page, re.IGNORECASE
+        )
+        og_title_match = re.search(
+            r'<meta\s+property="og:title"\s+content="([^"]+)"', page, re.IGNORECASE
+        )
+        og_description_match = re.search(
+            r'<meta\s+property="og:description"\s+content="([^"]+)"', page, re.IGNORECASE
+        )
+        required = (
+            (title_match, "title"),
+            (description_match, "meta description"),
+            (canonical_match, "canonical URL"),
+            (robots_match, "robots directive"),
+            (og_url_match, "Open Graph URL"),
+            (og_title_match, "Open Graph title"),
+            (og_description_match, "Open Graph description"),
+        )
+        missing = [label for match, label in required if not match]
+        if missing:
+            fail(f"SEO: {relative} is missing: {', '.join(missing)}.")
+            continue
+
+        title = title_match.group(1).strip()
+        description = description_match.group(1).strip()
+        canonical = canonical_match.group(1).strip()
+        if not title or not description:
+            fail(f"SEO: {relative} must have a non-empty title and description.")
+        if canonical != expected_url or og_url_match.group(1).strip() != expected_url:
+            fail(f"SEO: {relative} canonical and Open Graph URLs must match {expected_url}.")
+        if "index" not in robots_match.group(1).lower() or "follow" not in robots_match.group(1).lower():
+            fail(f"SEO: {relative} must allow indexing and link following.")
+        og_title = og_title_match.group(1).strip()
+        if not og_title or not title.startswith(og_title):
+            fail(f"SEO: {relative} Open Graph title must match the descriptive page-title prefix.")
+        if og_description_match.group(1).strip() != description:
+            fail(f"SEO: {relative} Open Graph description must match its meta description.")
+        if title in seen_titles:
+            fail(f"SEO: duplicate program page title: {title}.")
+        if canonical in seen_canonicals:
+            fail(f"SEO: duplicate canonical URL: {canonical}.")
+        seen_titles.add(title)
+        seen_canonicals.add(canonical)
+        if f"<loc>{expected_url}</loc>" not in sitemap:
+            fail(f"SEO: sitemap.xml is missing {expected_url}.")
+
+    print("Program SEO checks passed: unique titles, descriptions, canonical URLs, index directives, social metadata, robots sitemap reference, and all four sitemap entries.")
+
 failures = 0
 pages = sorted(ROOT.rglob("*.html"))
 if not pages:
@@ -381,6 +464,7 @@ else:
                     fail(f"exercise-catalog.js runtime smoke check failed: {details}")
 
 check_exercise_catalog()
+check_program_seo()
 
 public_files = [ROOT / "index.html", ROOT / "script.js"]
 secret_patterns = [
