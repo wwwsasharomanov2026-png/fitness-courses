@@ -299,24 +299,24 @@ def check_program_seo() -> None:
             continue
         page = page_path.read_text(encoding="utf-8")
         expected_url = f"{base_url}programs/{slug}/"
-        title_match = re.search(r"<title>\\s*(.*?)\\s*</title>", page, re.IGNORECASE | re.DOTALL)
+        title_match = re.search(r"<title>\s*(.*?)\s*</title>", page, re.IGNORECASE | re.DOTALL)
         description_match = re.search(
-            r'<meta\\s+name="description"\\s+content="([^"]+)"', page, re.IGNORECASE
+            r'<meta\s+name="description"\s+content="([^"]+)"', page, re.IGNORECASE
         )
         canonical_match = re.search(
-            r'<link\\s+rel="canonical"\\s+href="([^"]+)"', page, re.IGNORECASE
+            r'<link\s+rel="canonical"\s+href="([^"]+)"', page, re.IGNORECASE
         )
         robots_match = re.search(
-            r'<meta\\s+name="robots"\\s+content="([^"]+)"', page, re.IGNORECASE
+            r'<meta\s+name="robots"\s+content="([^"]+)"', page, re.IGNORECASE
         )
         og_url_match = re.search(
-            r'<meta\\s+property="og:url"\\s+content="([^"]+)"', page, re.IGNORECASE
+            r'<meta\s+property="og:url"\s+content="([^"]+)"', page, re.IGNORECASE
         )
         og_title_match = re.search(
-            r'<meta\\s+property="og:title"\\s+content="([^"]+)"', page, re.IGNORECASE
+            r'<meta\s+property="og:title"\s+content="([^"]+)"', page, re.IGNORECASE
         )
         og_description_match = re.search(
-            r'<meta\\s+property="og:description"\\s+content="([^"]+)"', page, re.IGNORECASE
+            r'<meta\s+property="og:description"\s+content="([^"]+)"', page, re.IGNORECASE
         )
         required = (
             (title_match, "title"),
