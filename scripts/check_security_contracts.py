@@ -148,7 +148,7 @@ require(app, '.eq("id",button.dataset.deleteDiary).eq("user_id",owner)', "diary 
 
 # Workout diary: client ownership fields are backed by RLS owner checks.
 require(app, '.from("workout_logs").insert(payload)', "diary insert")
-require(app, '.eq("id",button.dataset.deleteDiary).eq("user_id",diaryUserId)', "diary delete owner filter")
+require(app, '.eq("id",button.dataset.deleteDiary).eq("user_id",owner)', "diary delete owner filter")
 for fragment, label in [
     ('alter table public.workout_logs enable row level security', "diary RLS enabled"),
     ('using (auth.uid() = user_id)', "diary select/delete owner policy"),
