@@ -136,6 +136,8 @@ for fragment, label in [
     ('formSupabase.from("workout_progress").select("progress_data,updated_at").eq("user_id",user.id)', "account export progress is owner-scoped"),
     ('formSupabase.from("nutrition_data").select("nutrition_data,updated_at").eq("user_id",user.id)', "account export nutrition is owner-scoped"),
     ("range(offset,offset+499)", "account export paginates the full workout diary"),
+    ("range(orderOffset,orderOffset+499)", "account export paginates all account orders"),
+    ("orders,\n   workout_diary:diary", "account export includes all paginated orders"),
     ("authStateUserId!==user.id", "account export verifies the active user"),
     ("new Blob([JSON.stringify(exportData,null,2)]", "account export creates a JSON download"),
     ('localStorage.getItem(progressOwnerKey)===user.id', "account export includes local progress only for its owner"),
