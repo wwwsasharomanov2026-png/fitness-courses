@@ -185,8 +185,8 @@ require(app, '.eq("id",button.dataset.deleteDiary).eq("user_id",owner)', "diary 
 require(app, 'console.warn("Workout diary load:",error);', "diary load handles rejected network requests")
 require(app, 'console.warn("Workout diary insert:",error);', "diary insert handles rejected network requests")
 require(app, 'console.warn("Workout diary delete:",error);', "diary delete handles rejected network requests")
-require(app, "Данные формы не очищены — попробуй ещё раз.", "diary form values preserved after network failure")
-require(app, "Запись осталась в дневнике.", "diary delete failure does not imply deletion")
+require(app, "обнови дневник перед повторной отправкой, чтобы не создать дубликат.", "diary form values preserved and duplicate risk explained")
+require(app, "Обнови дневник перед повторной попыткой.", "diary delete failure requests state refresh")
 
 # Workout diary: client ownership fields are backed by RLS owner checks.
 require(app, '.from("workout_logs").insert(payload)', "diary insert")
