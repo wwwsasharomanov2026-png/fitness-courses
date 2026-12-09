@@ -76,6 +76,12 @@ require(app, 'adminProgramContentLoadVersion=0;', "admin editor content request 
 require(app, "const loadVersion=++adminProgramContentLoadVersion;", "admin editor content request sequence")
 require(app, "if(loadVersion!==adminProgramContentLoadVersion||authVersion!==adminCheckVersion||panel.hidden||select.value!==programId)return;", "stale admin editor content response guard")
 
+# Checkout must stop applying results when the signed-in account changes during order creation.
+require(app, "const authVersion=adminCheckVersion;", "checkout session version snapshot")
+require(app, "if(authVersion!==adminCheckVersion){btn.disabled=false;btn.textContent=\"Оформить заказ\";status.textContent=\"Сессия аккаунта изменилась. Обнови окно программы перед оформлением.\";return}", "checkout identity response guard")
+require(app, "if(authVersion!==adminCheckVersion){btn.disabled=false;btn.textContent=\"Оформить заказ\";status.textContent=\"Сессия аккаунта изменилась. Проверь личный кабинет перед повторной попыткой.\";return}", "checkout existing-order response guard")
+require(app, "if(authVersion!==adminCheckVersion){btn.disabled=false;btn.textContent=\"Оформить заказ\";status.textContent=\"Сессия аккаунта изменилась во время оформления. Проверь личный кабинет перед повторной попыткой.\";return}", "checkout insert response guard")
+
 # Order creation: check existing orders for this account, then create a pending order for that same account.
 require_order(
     app,
