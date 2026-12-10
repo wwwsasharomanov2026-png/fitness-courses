@@ -966,3 +966,71 @@ footer{padding:28px 0 calc(28px + env(safe-area-inset-bottom));line-height:1.8}
 @media(prefers-reduced-motion:reduce){
   .start-journey .journey-step,.start-journey .journey-tool,#outcomes .card{transition:none}
 }
+
+
+/* Program choice — clearer scan path and stronger conversion focus */
+#programs .head{align-items:center}
+#programs .finder{
+  border-color:#3a6b9b;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(62,145,220,.2),transparent 46%),
+    linear-gradient(145deg,#142b45 0%,#0b1728 78%);
+}
+#programs .finder-top h3{color:#f0f7ff;letter-spacing:-.55px}
+#programs .finder-step{padding-top:15px;border-top:1px solid rgba(126,185,239,.16)}
+#programs .finder-step legend{color:#eaf4ff;font-size:14px}
+#programs .finder-option{
+  min-height:44px;padding:10px 15px;border-color:#345779;
+  background:rgba(7,19,33,.82);color:#d7e8f8;
+}
+#programs .finder-option[aria-pressed="true"]{
+  border-color:#83caff;background:linear-gradient(135deg,#205b8d,#153a60);
+  box-shadow:inset 0 0 0 1px rgba(151,211,255,.2),0 5px 16px rgba(31,111,179,.16);
+}
+#programs .finder-result{
+  border-color:#4b83b5;
+  background:linear-gradient(145deg,#142b43,#0a1726);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+}
+#programs .finder-result h4{color:#f2f8ff;letter-spacing:-.4px}
+#programs .finder-result p{line-height:1.6}
+#programs .program-card{
+  position:relative;isolation:isolate;
+  border-color:#2d4d70;
+  background:linear-gradient(155deg,#142a43 0%,#0a1626 82%);
+  box-shadow:0 15px 34px rgba(0,0,0,.2);
+}
+#programs .program-card:focus-within{border-color:#83caff;box-shadow:0 0 0 3px rgba(104,181,245,.13),0 18px 38px rgba(0,0,0,.24)}
+#programs .program-card h3{color:#f2f8ff;letter-spacing:-.55px}
+#programs .program-card .program-description{color:#c0d0e2}
+#programs .program-card .program-duration{border-color:#416b92;background:rgba(20,54,86,.65);color:#b8ddff}
+#programs .program-card .program-includes{border-color:rgba(119,176,229,.2)}
+#programs .program-card .program-includes summary{color:#a9d8ff}
+#programs .program-card .program-includes ul{color:#c7d7e8}
+#programs .program-card-bottom .price{color:#91ceff}
+#programs .program-card-bottom .btn{
+  min-height:49px;border-radius:13px;
+  box-shadow:0 9px 22px rgba(48,139,226,.2);
+}
+#programs .program-page-link{color:#a8d7ff}
+@media(hover:hover){
+  #programs .program-card:hover{transform:translateY(-5px);border-color:#78bfff;box-shadow:0 23px 48px rgba(0,0,0,.34),0 0 24px rgba(63,143,215,.09)}
+  #programs .program-card-bottom .btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+}
+@media(max-width:700px){
+  #programs .finder{padding:16px}
+  #programs .finder-step{margin-top:13px;padding-top:13px}
+  #programs .finder-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #programs .finder-option{width:100%;padding:10px 7px;font-size:12px}
+  #programs .program-card{min-height:100%;padding:14px}
+  #programs .program-card .program-duration{font-size:8px;letter-spacing:.6px}
+  #programs .program-card-bottom .btn{font-size:12px;padding:10px 7px}
+}
+@media(max-width:380px){
+  #programs .program-card{padding:12px}
+  #programs .program-card h3{font-size:18px}
+  #programs .program-card-bottom .price{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  #programs .program-card,#programs .program-card-bottom .btn{transition:none!important}
+}
