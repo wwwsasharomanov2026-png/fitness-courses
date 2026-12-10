@@ -210,3 +210,103 @@ footer{border-top:1px solid #213d60;color:#90a6c1}
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
+
+/* SASHA ROMANOV × FORM — warm graphite / orange visual layer */
+:root{
+  --bg:#080808;
+  --panel:#141414;
+  --muted:#b7b0aa;
+  --line:#302923;
+  --lime:#ff7626;
+  --form-accent:#ff7626;
+  --form-glow:rgba(255,118,38,.2);
+  color-scheme:dark;
+}
+body{
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(255,118,38,.12),transparent 34%),
+    radial-gradient(ellipse at 92% 18%,rgba(194,74,19,.09),transparent 30%),
+    #080808;
+  color:#f7f4f1;
+}
+::selection{background:#b94d16;color:#fff}
+.top{
+  background:rgba(8,8,8,.88);
+  border-bottom-color:rgba(255,137,72,.17);
+}
+.logo span,.eyebrow,.hero .eyebrow,.tag,.price,.step b,.client-tile b,
+.payment-method strong,.nutrition-number strong,.macro-list strong,
+.food-macros b,.diary-trend b{color:#ff9657}
+.navlinks a:hover,.navlinks a.active{
+  color:#fff;
+  border-color:#75401f;
+  background:linear-gradient(135deg,rgba(186,78,25,.25),rgba(70,34,17,.28));
+}
+.btn{
+  background:linear-gradient(135deg,#ff9a59 0%,#ff7626 56%,#e65b12 100%);
+  color:#170b05;
+  box-shadow:0 8px 24px rgba(255,105,30,.19),inset 0 1px 0 rgba(255,255,255,.25);
+}
+.btn:hover{box-shadow:0 13px 30px rgba(255,105,30,.3)}
+.btn.alt{background:rgba(25,18,14,.82);border-color:#5a3826;color:#f5e9e1}
+.btn.alt:hover{background:#2a1a11;border-color:#ff9657;color:#fff}
+input:not([type=checkbox]):not([type=radio]),select,textarea{
+  border-color:#493426;background:#100d0b;color:#f8f2ed;accent-color:#ff7626;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:#ff8b49!important;
+  box-shadow:0 0 0 4px rgba(255,118,38,.14)!important;
+}
+:focus-visible{outline-color:#ffad7b}
+.stat,.card,.client-tile,.aboutbox,.consult,.history-panel,.contact,
+.exercise-card,.payment-info,.finder,.journey-step,.journey-tool{
+  border-color:#30251e;
+  box-shadow:0 14px 36px rgba(0,0,0,.24);
+}
+.stat{background:linear-gradient(145deg,#1d1713,#100e0c)}
+.stat b{color:#ff9657}
+.card{background:linear-gradient(155deg,#1b1714 0%,#100e0c 78%)}
+.card:hover,.client-tile:hover,.journey-tool:hover{
+  border-color:#a95324;
+  box-shadow:0 20px 44px rgba(0,0,0,.34),0 0 28px rgba(255,118,38,.08);
+}
+.program-card{background:linear-gradient(155deg,#24170f,#100e0c 78%);border-color:#5a3826}
+.program-card .program-card-bottom .price{color:#ff9657}
+.client-tile{background:linear-gradient(145deg,#1b1714,#100e0c)}
+.aboutbox,.contact,.payment-info{background:linear-gradient(145deg,#211710,#110e0b)}
+.payment-method{background:#110e0b;border-color:#493426}
+.exercise-card{background:linear-gradient(145deg,#1b1714,#100e0c)}
+.modalbox{border-color:#684128;background:linear-gradient(160deg,#211710,#100c09)}
+.modalbox .close{background:#382014;border-color:#754321}
+.finder{background:radial-gradient(ellipse at 100% 0%,rgba(255,118,38,.16),transparent 48%),linear-gradient(145deg,#211710,#100e0b 76%)}
+.finder-option[aria-pressed=true],.nutrition-goal.active,.food-filter.active{
+  background:#4a2817;border-color:#ff9657;
+}
+.nutrition-goal,.food-filter{background:#17110d;border-color:#493426;color:#eee1d7}
+.nutrition-goal-panel,.meal-goal-progress{
+  border-color:#684128;background:linear-gradient(130deg,#24180f,#15100c);
+}
+.meal-goal-item{border-color:#543724;background:#1b130e}
+.meal-goal-track{background:#493426}
+.meal-goal-track i{background:linear-gradient(90deg,#e65b12,#ffb078)}
+.food-macros span{background:#17110d;color:#d9c9bd}
+.mobile-app-nav{
+  border-color:#694027;
+  background:rgba(15,10,7,.96);
+  box-shadow:0 16px 42px rgba(0,0,0,.58),0 0 28px rgba(255,118,38,.08);
+}
+.mobile-app-nav a.active{
+  background:linear-gradient(145deg,#653016,#3a1c0d);
+  box-shadow:inset 0 0 0 1px #ff9657;color:#fff;
+}
+footer{border-top-color:#30251e;color:#a99a8f}
+@media(hover:hover){
+  .btn:hover,.card:hover,.client-tile:hover,.journey-tool:hover{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,background .22s ease}
+}
+@media(max-width:700px){
+  .top{background:rgba(8,8,8,.94)}
+  .mobile-app-nav a.active{color:#fff}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
