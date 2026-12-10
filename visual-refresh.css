@@ -310,3 +310,109 @@ footer{border-top-color:#30251e;color:#a99a8f}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Blue premium direction — stronger separation and clearer hierarchy */
+:root{
+  --bg:#070b12;
+  --panel:#101a2a;
+  --muted:#b3c2d6;
+  --line:#263c59;
+  --lime:#55aaff;
+  --form-accent:#55aaff;
+  --form-glow:rgba(65,153,255,.22);
+  color-scheme:dark;
+}
+body{
+  background:
+    radial-gradient(ellipse at 10% 0%,rgba(35,119,210,.2),transparent 36%),
+    radial-gradient(ellipse at 92% 20%,rgba(27,75,145,.15),transparent 32%),
+    linear-gradient(180deg,#070b12 0%,#090f19 48%,#070b12 100%);
+  color:#f4f8ff;
+}
+::selection{background:#267ed0;color:#fff}
+.top{
+  background:rgba(7,11,18,.91);
+  border-bottom:1px solid rgba(95,169,255,.24);
+}
+.logo span,.eyebrow,.hero .eyebrow,.tag,.price,.step b,.client-tile b,
+.payment-method strong,.nutrition-number strong,.macro-list strong,
+.food-macros b,.diary-trend b{color:#75bdff}
+.navlinks a:hover,.navlinks a.active{
+  color:#fff;border-color:#376da4;
+  background:linear-gradient(135deg,rgba(40,119,196,.34),rgba(17,48,83,.4));
+}
+.btn{
+  background:linear-gradient(135deg,#9bd5ff 0%,#55aaff 52%,#2678d0 100%);
+  color:#061323;
+  box-shadow:0 9px 26px rgba(48,139,226,.25),inset 0 1px 0 rgba(255,255,255,.3);
+}
+.btn:hover{box-shadow:0 14px 32px rgba(48,139,226,.36)}
+.btn.alt{background:rgba(12,25,42,.88);border-color:#355b83;color:#e8f4ff}
+.btn.alt:hover{background:#153252;border-color:#79c0ff;color:#fff}
+input:not([type=checkbox]):not([type=radio]),select,textarea{
+  border-color:#355273;background:#0b1523;color:#f0f7ff;accent-color:#55aaff;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:#75bdff!important;box-shadow:0 0 0 4px rgba(85,170,255,.16)!important;
+}
+:focus-visible{outline-color:#9bd5ff}
+.stat,.card,.client-tile,.aboutbox,.consult,.history-panel,.contact,
+.exercise-card,.payment-info,.finder,.journey-step,.journey-tool{
+  border-color:#294766;
+  box-shadow:0 16px 38px rgba(0,0,0,.28);
+}
+.stat{background:linear-gradient(145deg,#172b43,#0d1726);border-color:#315779}
+.stat b{color:#8acaff}
+.card{background:linear-gradient(155deg,#17283d 0%,#0d1725 78%);border-color:#2b4868}
+.card:nth-child(even){background:linear-gradient(155deg,#1b304a 0%,#101b2b 78%)}
+.card:hover,.client-tile:hover,.journey-tool:hover{
+  border-color:#68b8ff;
+  box-shadow:0 20px 46px rgba(0,0,0,.36),0 0 30px rgba(65,153,255,.12);
+}
+.program-card{background:linear-gradient(155deg,#1b3552,#0d1929 78%);border-color:#3b6892}
+.program-card .program-card-bottom .price{color:#8acaff}
+.client-tile{background:linear-gradient(145deg,#172b43,#0d1726);border-color:#315779}
+.aboutbox{background:linear-gradient(145deg,#1a3049,#0d1928);border-color:#365a7d}
+.contact{background:linear-gradient(145deg,#1b3550,#0e1b2b);border-color:#3a638b}
+.payment-info{background:linear-gradient(145deg,#172e47,#0d1928);border-color:#355a7e}
+.payment-method{background:#0b1726;border-color:#355273}
+.exercise-card{background:linear-gradient(145deg,#172b43,#0d1726);border-color:#315779}
+.modalbox{border-color:#4776a1;background:linear-gradient(160deg,#172e48,#0a1422)}
+.modalbox .close{background:#17395b;border-color:#477eb2}
+.finder{background:radial-gradient(ellipse at 100% 0%,rgba(49,130,207,.24),transparent 48%),linear-gradient(145deg,#1b3551,#0d1928 76%);border-color:#3c6388}
+.finder-option[aria-pressed=true],.nutrition-goal.active,.food-filter.active{
+  background:#1b4773;border-color:#78c2ff;color:#fff;
+}
+.nutrition-goal,.food-filter{background:#101f31;border-color:#355273;color:#e4effb}
+.nutrition-goal-panel,.meal-goal-progress{
+  border-color:#3b6892;background:linear-gradient(130deg,#1a3551,#101b2b);
+}
+.meal-goal-item{border-color:#355779;background:#102239}
+.meal-goal-track{background:#29415b}
+.meal-goal-track i{background:linear-gradient(90deg,#287ed0,#8acaff)}
+.food-macros span{background:#0c1928;color:#d4e4f5}
+.food-macros b{color:#8acaff}
+.mobile-app-nav{
+  border-color:#3a6894;
+  background:rgba(7,16,29,.97);
+  box-shadow:0 16px 42px rgba(0,0,0,.55),0 0 30px rgba(42,123,202,.16);
+}
+.mobile-app-nav a.active{
+  background:linear-gradient(145deg,#1d5488,#143557);
+  box-shadow:inset 0 0 0 1px #78c2ff;color:#fff;
+}
+footer{border-top:1px solid #294766;color:#9eb3ca;background:#090f19}
+section:nth-of-type(even){
+  position:relative;
+}
+section:nth-of-type(even):before{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(92,163,230,.24),transparent);
+  pointer-events:none;
+}
+@media(hover:hover){
+  .btn:hover,.card:hover,.client-tile:hover,.journey-tool:hover{
+    transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,background .22s ease;
+  }
+}
