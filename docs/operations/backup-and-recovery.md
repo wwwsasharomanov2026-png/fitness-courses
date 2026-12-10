@@ -61,7 +61,7 @@ A restore replaces database state and can cause downtime. Never start a producti
 
 ## 5. Repository migration limitation
 
-The repository contains the nine incremental migrations currently recorded by the production database, plus separate SQL setup/reference files. This is useful migration history, but it is not yet a proven one-command bootstrap for a brand-new Supabase project. Do not treat replaying these migrations on an empty database as a validated recovery procedure. A clean-room bootstrap must be assembled and tested against a disposable project before it is relied upon.
+The repository contains the eleven incremental migrations currently recorded by the production database, plus separate SQL setup/reference files. This is useful migration history, but it is not yet a proven one-command bootstrap for a brand-new Supabase project. Do not treat replaying these migrations on an empty database as a validated recovery procedure. A clean-room bootstrap must be assembled and tested against a disposable project before it is relied upon.
 
 ## Official documentation
 
