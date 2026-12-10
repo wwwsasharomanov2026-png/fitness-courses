@@ -32,6 +32,30 @@ serve(async (req) => {
   try { payload = await req.json(); }
   catch { return json({ error: "Invalid JSON" }, 400); }
 
+  // A secret-protected neutral test event verifies Telegram delivery without creating or changing an order.
+  if (payload.type === "TEST") {
+    try {
+      const telegramResponse = await fetch("https://api.telegram.org/bot" + botToken + "/sendMessage", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: "✅ Тестовое уведомление SASHA ROMANOV × FORM\\nTelegram подключён. Уведомления готовы к проверке.",
+          disable_web_page_preview: true,
+        }),
+      });
+      const telegramResult = await telegramResponse.json();
+      if (!telegramResponse.ok || telegramResult?.ok !== true) {
+        console.error("Telegram test send failed", telegramResponse.status, telegramResult?.description ?? "unknown error");
+        return json({ error: "Telegram test delivery failed" }, 502);
+      }
+      return json({ ok: true, test: true });
+    } catch (error) {
+      console.error("Telegram test request failed", error);
+      return json({ error: "Telegram test request failed" }, 502);
+    }
+  }
+
   if (payload.table !== "orders" || payload.schema !== "public") {
     return json({ ok: true, skipped: true });
   }
