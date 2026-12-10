@@ -1123,3 +1123,127 @@ footer{padding:28px 0 calc(28px + env(safe-area-inset-bottom));line-height:1.8}
 @media(prefers-reduced-motion:reduce){
   #client-area .client-tile,#account #authForm .actions .btn{transition:none!important}
 }
+
+
+/* Training flow — tactile feedback, clear focus and calm progress motion */
+#progress .week,
+#progress .history-panel,
+#progress .activity-panel,
+#progress .diary-chart-block{
+  transition:border-color .22s ease,background .22s ease,box-shadow .22s ease;
+}
+#progress .week:focus-within,
+#progress .diary-panel:focus-within{
+  border-color:#5796cc;
+  box-shadow:0 0 0 3px rgba(104,181,245,.09),0 18px 42px rgba(0,0,0,.2);
+}
+#progress #progressProgram,
+#progress #scheduleStart,
+#progress #progressNotes,
+#progress #diaryForm input,
+#progress #diaryForm select,
+#progress #diaryExerciseTrend{
+  border-color:#315476;
+  background:#091727;
+  color:#edf6ff;
+  border-radius:12px;
+}
+#progress #progressProgram:focus,
+#progress #scheduleStart:focus,
+#progress #progressNotes:focus,
+#progress #diaryForm input:focus,
+#progress #diaryForm select:focus,
+#progress #diaryExerciseTrend:focus{
+  outline:0;border-color:#80c5ff;
+  box-shadow:0 0 0 3px rgba(104,181,245,.14);
+}
+#progress #progressWeeks>*,
+#progress .history-stats>div,
+#progress .activity-summary>div,
+#progress .diary-stat,
+#progress .diary-entry,
+#progress .diary-trend,
+#progress .diary-record{
+  transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease;
+}
+#progress #progressWeeks>*:focus-within,
+#progress .diary-entry:focus-within,
+#progress .diary-stat:hover{
+  border-color:#75bdff;
+  box-shadow:0 10px 24px rgba(0,0,0,.2);
+}
+#progress #progressBar{
+  transition:width .55s cubic-bezier(.2,.75,.25,1),filter .25s ease!important;
+}
+#progress .diary-stat strong,
+#progress .history-stats strong,
+#progress .activity-summary strong{
+  font-variant-numeric:tabular-nums;
+  transition:color .2s ease;
+}
+#progress .diary-entry,
+#progress .diary-trend,
+#progress .diary-record{
+  border:1px solid rgba(112,183,240,.18);
+  border-radius:13px;
+  background:rgba(7,19,33,.42);
+}
+#progress .diary-entry{padding:14px}
+#progress .diary-entry-top{gap:12px}
+#progress .diary-entry strong,
+#progress .diary-trend b,
+#progress .diary-record strong{color:#edf6ff}
+#progress .diary-entry small,
+#progress .diary-trend span,
+#progress .diary-record small{color:#aFC5da}
+#progress #diarySaveBtn{box-shadow:0 9px 22px rgba(48,139,226,.18)}
+#progress #diarySaveBtn:disabled{opacity:.62;cursor:wait;transform:none;box-shadow:none}
+#progress button:active,
+#progress .btn:active,
+#exercise-library .exercise-filter:active{
+  transform:scale(.975);
+}
+#progress button:focus-visible,
+#progress a:focus-visible,
+#progress select:focus-visible,
+#progress input:focus-visible,
+#progress textarea:focus-visible,
+#exercise-library button:focus-visible,
+#exercise-library summary:focus-visible{
+  outline:2px solid #91ceff;
+  outline-offset:3px;
+}
+#progress .workout-calendar-nav button{
+  min-width:38px;min-height:38px;
+  border:1px solid #315779;border-radius:10px;
+  background:#10243a;color:#dceeff;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+#progress .workout-calendar-nav button:hover{
+  border-color:#82caff;background:#173958;
+}
+#progress .workout-calendar-grid>*{transition:background .18s ease,border-color .18s ease,transform .18s ease}
+#progress .workout-calendar-grid>*:focus-visible{outline:2px solid #91ceff;outline-offset:2px}
+@media(hover:hover){
+  #progress #progressWeeks>*:hover,
+  #progress .diary-entry:hover,
+  #progress .diary-trend:hover,
+  #progress .diary-record:hover{
+    transform:translateY(-2px);border-color:#5f9ed2;
+    background:rgba(18,45,71,.72);
+  }
+  #progress .diary-stat:hover{transform:translateY(-3px)}
+}
+@media(max-width:600px){
+  #progress .diary-entry{padding:12px}
+  #progress .diary-entry-top{align-items:flex-start}
+  #progress #diarySaveBtn{width:100%;min-height:49px}
+  #progress .workout-calendar-nav button{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){
+  #progress .week,#progress .history-panel,#progress .activity-panel,
+  #progress .diary-chart-block,#progress #progressWeeks>*,
+  #progress .diary-stat,#progress .diary-entry,#progress .diary-trend,
+  #progress .diary-record,#progress #progressBar,#progress button,
+  #progress .workout-calendar-grid>*{transition:none!important;animation:none!important}
+}
