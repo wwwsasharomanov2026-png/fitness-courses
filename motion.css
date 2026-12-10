@@ -55,3 +55,16 @@ details[open]>*:not(summary){animation:detail-in .22s ease both}
   .modal,.modalbox{transition:none!important}
   details[open]>*:not(summary){animation:none!important}
 }
+
+/* Editorial photo headers for the four training paths */
+.program-photo{position:relative;height:172px;margin:-20px -20px 18px;overflow:hidden;border-radius:17px 17px 12px 12px;background-color:#101d2e;background-size:cover;background-position:center 36%;isolation:isolate}
+.program-photo:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(180deg,transparent,rgba(7,15,27,.62));pointer-events:none}
+.program-photo-fat{background-image:url("./IMG_0042.png");background-position:center 32%}
+.program-photo-mass{background-image:url("./IMG_0020.jpeg");background-position:center 30%}
+.program-photo-start{background-image:url("./IMG_0049.jpeg");background-position:center 38%}
+.program-photo-strength{background-image:url("./IMG_0042.png");background-position:center 52%}
+.program-card{overflow:hidden}
+.program-card .program-card-top{position:relative;z-index:1}
+.program-card .program-photo{transition:transform .55s cubic-bezier(.2,.8,.2,1),filter .4s ease}
+@media(hover:hover){.program-card:hover .program-photo{transform:scale(1.035);filter:saturate(1.1)}}
+@media(max-width:600px){.program-photo{height:150px;margin:-16px -16px 15px;border-radius:15px 15px 10px 10px}}
