@@ -504,6 +504,16 @@ require(app, '.eq("id",orderId).eq("status","pending").is("archived_at",null)', 
 require(app, 'button.disabled=true;button.textContent="Сохраняем…";', "admin confirmation blocks double-clicks")
 require(app, 'status.textContent="Не удалось подтвердить результат запроса. Обновляю список заказов для проверки статуса."', "admin confirmation timeout triggers a status refresh")
 
+# Telegram notifications must cover new pending orders and the first transition to paid.
+telegram_function = read("supabase/functions/order-telegram-notify/index.ts")
+require(telegram_function, 'payload.type === "INSERT" && record.status === "pending"', "Telegram notification for newly created pending orders")
+require(telegram_function, 'payload.type === "UPDATE"', "Telegram notification handles order updates")
+require(telegram_function, 'record.status === "paid"', "Telegram payment notification requires paid status")
+require(telegram_function, 'oldRecord?.status !== "paid"', "Telegram payment notification fires only on first transition to paid")
+require(telegram_function, 'req.headers.get("x-order-notify-secret")', "Telegram webhook validates a shared secret")
+require(telegram_function, 'Deno.env.get("TELEGRAM_BOT_TOKEN")', "Telegram bot token is read from Edge Function secrets")
+require(telegram_function, 'Deno.env.get("TELEGRAM_CHAT_ID")', "Telegram chat ID is read from Edge Function secrets")
+require("TELEGRAM_BOT_TOKEN" not in app, "true", "Telegram bot token is not embedded in the public app")
 # Payment messages and admin queue must share the exact order identifier for reliable matching.
 require(app, '"Здравствуйте! Мой номер заказа: "+o.id+". Заказ на программу «"+p.title+"». Пришлите, пожалуйста, реквизиты для перевода."', "customer payment request includes the order ID")
 require(app, "Номер заказа:</b> '+escapeAdminText(o.id)", "admin active order row displays the order ID")
