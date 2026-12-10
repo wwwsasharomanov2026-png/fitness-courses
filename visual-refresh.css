@@ -450,3 +450,51 @@ section:nth-of-type(even):before{
 section{scroll-margin-top:92px}
 @media(min-width:1000px){.hero{grid-template-columns:1.08fr .92fr;gap:clamp(36px,5vw,68px)}.art{min-height:520px}}
 @media(max-width:700px){.hero:before{width:100vw;height:280px;left:-30vw;top:-10px}.art{min-height:245px}.finder{padding:16px;border-radius:18px}.finder-step{padding:13px;border-radius:13px}.card:before{left:13px;right:13px}section{scroll-margin-top:76px}}
+
+
+/* Client dashboard — clearer hierarchy and responsive premium tiles */
+#client-area .head{align-items:flex-end}
+#client-area .head>div{max-width:620px}
+#client-area .head h2{margin-bottom:0}
+#client-area .client-grid{align-items:stretch;gap:14px}
+#client-area .client-tile{
+  position:relative;isolation:isolate;overflow:hidden;min-height:218px;
+  padding:22px;border:1px solid rgba(105,166,224,.25);
+  border-radius:20px;
+  background:linear-gradient(145deg,rgba(23,47,73,.96),rgba(9,19,32,.98) 78%);
+  box-shadow:0 15px 34px rgba(0,0,0,.22);
+  transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease;
+}
+#client-area .client-tile:before{
+  content:"";position:absolute;z-index:-1;right:-34px;top:-42px;width:132px;height:132px;
+  border-radius:50%;border:1px solid rgba(112,188,255,.2);
+  box-shadow:0 0 0 18px rgba(88,163,232,.035),0 0 0 38px rgba(88,163,232,.025);
+}
+#client-area .client-tile:after{
+  position:absolute;right:18px;top:17px;width:42px;height:42px;display:grid;place-items:center;
+  border:1px solid rgba(112,188,255,.3);border-radius:13px;
+  background:rgba(38,94,145,.2);color:#9bd4ff;font-size:20px;font-weight:700;
+}
+#client-area .client-tile:nth-child(1):after{content:"▤"}
+#client-area .client-tile:nth-child(2):after{content:"✓"}
+#client-area .client-tile:nth-child(3):after{content:"↗"}
+#client-area .client-tile:nth-child(4):after{content:"◉"}
+#client-area .client-tile>span{display:inline-flex;align-items:center;min-height:26px;padding:4px 9px;border:1px solid rgba(112,188,255,.22);border-radius:999px;background:rgba(31,83,130,.18);color:#9bd4ff;font-size:10px;letter-spacing:1.35px}
+#client-area .client-tile h3{max-width:190px;margin:20px 0 7px;font-size:21px;line-height:1.12;letter-spacing:-.45px}
+#client-area .client-tile p{max-width:245px;margin:0 0 18px;color:#b8cbe0;font-size:13px;line-height:1.55}
+#client-area .client-tile b{display:flex;align-items:center;gap:7px;margin-top:auto;color:#8dccff;font-size:12px}
+#client-area .client-tile:hover{transform:translateY(-5px);border-color:#69baff;box-shadow:0 22px 48px rgba(0,0,0,.34),0 0 28px rgba(67,151,239,.1)}
+#client-area .client-tile:focus-visible{outline:2px solid #9bd5ff;outline-offset:4px}
+@media(max-width:700px){
+  #client-area .head{display:block}
+  #client-area .client-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #client-area .client-tile{min-height:190px;padding:14px;border-radius:16px}
+  #client-area .client-tile:after{right:12px;top:12px;width:34px;height:34px;border-radius:11px;font-size:17px}
+  #client-area .client-tile h3{font-size:17px;margin:18px 0 6px}
+  #client-area .client-tile p{font-size:12px;line-height:1.45}
+  #client-area .client-tile>span{font-size:9px;letter-spacing:1px}
+}
+@media(max-width:370px){
+  #client-area .client-grid{grid-template-columns:1fr}
+  #client-area .client-tile{min-height:165px}
+}
