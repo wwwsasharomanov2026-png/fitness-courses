@@ -894,3 +894,75 @@ footer{padding:28px 0 calc(28px + env(safe-area-inset-bottom));line-height:1.8}
   #account #authForm .actions{grid-template-columns:1fr}
   #account #authForm .actions .btn{width:100%}
 }
+
+
+/* Trust and conversion polish — clearer journey, trainer story and next steps */
+.start-journey .journey-step{
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;
+  min-width:0;padding:clamp(18px,2.4vw,25px);overflow:hidden;
+  border:1px solid #2d5278;border-radius:20px;
+  background:linear-gradient(150deg,#142c46 0%,#0b1728 82%);
+  box-shadow:0 14px 34px rgba(0,0,0,.18);
+  transition:transform .22s,border-color .22s,box-shadow .22s
+}
+.start-journey .journey-number{
+  display:grid;place-items:center;width:42px;height:42px;margin-bottom:5px;
+  border:1px solid rgba(139,203,255,.38);border-radius:13px;
+  background:rgba(37,103,158,.2);color:#9bd7ff;font-size:15px;font-weight:900
+}
+.start-journey .journey-step h3{margin:2px 0 0;color:#f0f7ff;font-size:clamp(18px,2vw,22px);line-height:1.2}
+.start-journey .journey-step p{margin:0 0 10px;color:#b9cce0;font-size:14px;line-height:1.65}
+.start-journey .journey-step .btn{margin-top:auto;min-height:45px;padding:11px 16px}
+.start-journey .journey-tools{
+  margin-top:clamp(25px,4vw,42px);padding:clamp(18px,3vw,28px);
+  border:1px solid rgba(105,174,235,.2);border-radius:22px;
+  background:linear-gradient(145deg,rgba(17,39,62,.9),rgba(9,20,34,.9))
+}
+.start-journey .journey-tools-head{display:flex;justify-content:space-between;align-items:end;gap:22px;margin-bottom:16px}
+.start-journey .journey-tools-head h3{margin:6px 0 0;color:#edf6ff;font-size:clamp(20px,2.7vw,27px);line-height:1.15}
+.start-journey .journey-tools-head p{max-width:390px;margin:0;color:#b9cce0;font-size:13px;line-height:1.55}
+.start-journey .journey-tool{
+  min-width:0;border:1px solid rgba(105,174,235,.2);border-radius:13px;
+  background:rgba(8,24,41,.65);transition:border-color .2s,background .2s,transform .2s
+}
+#my-path .aboutbox{
+  border:1px solid #315779;border-radius:23px;
+  background:linear-gradient(145deg,#142c46,#0b1728 82%);
+  box-shadow:0 18px 42px rgba(0,0,0,.2)
+}
+#my-path .aboutbox h2,#my-path>.wrap>.about>div>h2{color:#eef6ff;letter-spacing:-.7px}
+#my-path .aboutbox p{color:#bfd0e2;line-height:1.75}
+#my-path .steps{padding:10px 18px;border:1px solid rgba(105,174,235,.18);border-radius:18px;background:rgba(12,29,47,.55)}
+#my-path .step{gap:17px;padding:16px 3px;border-color:rgba(105,174,235,.16)}
+#my-path .step b{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border:1px solid #315779;border-radius:11px;background:#102b46;color:#9bd7ff;font-size:15px}
+#my-path .step strong{color:#edf6ff}
+#my-path .step span{margin-top:3px;color:#b9cce0;line-height:1.55}
+#my-path .trainer-photo{min-height:390px;border-color:#315779;box-shadow:0 20px 46px rgba(0,0,0,.24)}
+#my-path .path-photo{border-color:#315779;box-shadow:0 20px 46px rgba(0,0,0,.2)}
+#outcomes .card{
+  min-height:245px;border-color:#2b4d70;
+  background:linear-gradient(150deg,#132942,#0b1728 82%);
+  box-shadow:0 14px 34px rgba(0,0,0,.16)
+}
+#outcomes .card .tag{color:#8dccff}
+#outcomes .card h3{color:#edf6ff}
+#outcomes .card p{color:#b9cce0;line-height:1.65}
+@media(hover:hover){
+  .start-journey .journey-step:hover{transform:translateY(-4px);border-color:#76bfff;box-shadow:0 20px 42px rgba(0,0,0,.28)}
+  .start-journey .journey-tool:hover{transform:translateY(-2px);border-color:#76bfff;background:rgba(20,54,84,.8)}
+  #outcomes .card:hover{border-color:#76bfff;box-shadow:0 20px 42px rgba(0,0,0,.28)}
+}
+@media(max-width:700px){
+  .start-journey .journey-step{padding:17px;border-radius:17px}
+  .start-journey .journey-step .btn{width:100%}
+  .start-journey .journey-tools{padding:15px;border-radius:18px}
+  .start-journey .journey-tools-head{display:block}
+  .start-journey .journey-tools-head p{margin-top:8px}
+  #my-path .aboutbox{padding:17px;border-radius:18px}
+  #my-path .steps{padding:8px 13px}
+  #my-path .trainer-photo{min-height:320px}
+  #outcomes .card{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .start-journey .journey-step,.start-journey .journey-tool,#outcomes .card{transition:none}
+}
