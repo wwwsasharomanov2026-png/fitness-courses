@@ -617,3 +617,106 @@ section{scroll-margin-top:92px}
 @media(prefers-reduced-motion:reduce){
   #progress .workout-calendar-day,#progress .workout-calendar-nav button{transition:none}
 }
+
+
+/* Global responsive finish — navigation, program cards, forms and touch targets */
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{overflow-x:hidden}
+.wrap{width:min(1240px,calc(100% - 52px))}
+.top{z-index:100;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.nav{gap:clamp(10px,1.5vw,22px)}
+.logo{flex-shrink:0}
+.navlinks{flex:1;justify-content:center;min-width:0}
+.navlinks a{white-space:nowrap}
+.top .nav>.btn{flex-shrink:0;white-space:nowrap}
+.btn,button,.navlinks a,.mobile-app-nav a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.25}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #a6dcff;outline-offset:3px}
+section{position:relative}
+section .wrap{position:relative}
+.head h2{max-width:760px;text-wrap:balance}
+.head>p{max-width:520px}
+#programs .cards{align-items:stretch}
+#programs .program-card{
+  min-width:0;overflow:hidden;display:flex;flex-direction:column;
+  border:1px solid #294c70;border-radius:22px;
+  background:linear-gradient(155deg,#142c47 0%,#0b1728 78%);
+  box-shadow:0 16px 38px rgba(0,0,0,.2)
+}
+#programs .program-card .program-card-top{padding-bottom:8px}
+#programs .program-card h3{line-height:1.12;text-wrap:balance}
+#programs .program-card p{color:#c1d0e2;line-height:1.55}
+#programs .program-card-bottom{margin-top:auto;padding-top:14px}
+#programs .program-card-bottom .btn{width:100%;min-height:48px}
+#programs .program-photo{height:clamp(150px,17vw,205px)}
+#contact .contact{align-items:start;gap:clamp(20px,4vw,48px)}
+#contact .contact>form{padding:clamp(16px,2.4vw,25px);border:1px solid rgba(105,174,235,.2);border-radius:18px;background:rgba(7,18,31,.46)}
+#contact .contact h2{font-size:clamp(28px,3.8vw,42px);letter-spacing:-1px}
+#contact .contact input,#contact .contact select,#contact .contact textarea{min-width:0}
+#contact .contact textarea{min-height:112px;resize:vertical}
+#contact .contact .btn{min-height:48px}
+footer{padding:28px 0 calc(28px + env(safe-area-inset-bottom));line-height:1.8}
+.mobile-app-nav{z-index:150;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.mobile-app-nav a{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;border-radius:12px}
+@media(min-width:1200px){
+  .navlinks{gap:5px}
+  .navlinks a{padding:10px 12px}
+  #programs .program-card{min-height:100%}
+}
+@media(max-width:1100px) and (min-width:701px){
+  .wrap{width:calc(100% - 40px)}
+  .nav{gap:9px}
+  .logo{font-size:16px;letter-spacing:.5px}
+  .navlinks{gap:1px}
+  .navlinks a{padding:8px 7px;font-size:11px}
+  .top .nav>.btn{padding:10px 13px;font-size:12px}
+}
+@media(max-width:700px){
+  html{scroll-padding-top:78px}
+  .wrap{width:calc(100% - 28px)}
+  .top{padding:8px 0}
+  .nav{gap:8px}
+  .logo{font-size:15px;letter-spacing:.45px}
+  .menu-toggle{min-height:42px;padding:9px 13px;border-radius:12px}
+  .navlinks{gap:0}
+  .navlinks.open{z-index:120;background:rgba(8,18,31,.98);border:1px solid #345b82;box-shadow:0 18px 42px rgba(0,0,0,.5)}
+  .navlinks.open a{min-height:46px;display:flex;align-items:center}
+  .top .nav>.btn:not(.menu-toggle){display:none}
+  section{padding:38px 0}
+  .head h2{font-size:clamp(26px,7vw,32px)}
+  #programs .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #programs .program-card{border-radius:17px;padding:14px;min-height:100%}
+  #programs .program-photo{height:clamp(118px,34vw,160px);margin:-14px -14px 13px;border-radius:15px 15px 10px 10px}
+  #programs .program-card h3{font-size:17px}
+  #programs .program-card p{font-size:12px}
+  #programs .program-card-bottom{padding-top:10px}
+  #contact .contact{grid-template-columns:1fr;gap:18px;padding:16px}
+  #contact .contact>form{padding:13px}
+  #contact .contact .actions{display:grid;grid-template-columns:1fr}
+  #contact .contact .actions .btn{width:100%}
+  .mobile-app-nav{
+    left:8px;right:8px;bottom:calc(7px + env(safe-area-inset-bottom));
+    padding:7px 5px;gap:3px;border-radius:17px
+  }
+  .mobile-app-nav a{min-width:0;min-height:49px;padding:5px 1px}
+  .mobile-app-nav a small{white-space:nowrap;letter-spacing:-.15px}
+  body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  footer{padding-bottom:calc(105px + env(safe-area-inset-bottom))}
+}
+@media(max-width:390px){
+  .wrap{width:calc(100% - 24px)}
+  .logo{font-size:13px;letter-spacing:.2px}
+  #programs .cards{grid-template-columns:1fr}
+  #programs .program-card{padding:16px}
+  #programs .program-photo{height:170px;margin:-16px -16px 14px}
+  #contact .contact{padding:13px}
+  .mobile-app-nav{left:5px;right:5px;gap:1px;padding:6px 3px}
+  .mobile-app-nav a small{font-size:8px}
+}
+@media(hover:none){
+  .btn:hover,.card:hover,.program-card:hover,.client-tile:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{scroll-behavior:auto!important}
+}
