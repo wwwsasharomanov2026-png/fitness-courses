@@ -513,7 +513,9 @@ require(telegram_function, 'oldRecord?.status !== "paid"', "Telegram payment not
 require(telegram_function, 'req.headers.get("x-order-notify-secret")', "Telegram webhook validates a shared secret")
 require(telegram_function, 'Deno.env.get("TELEGRAM_BOT_TOKEN")', "Telegram bot token is read from Edge Function secrets")
 require(telegram_function, 'Deno.env.get("TELEGRAM_CHAT_ID")', "Telegram chat ID is read from Edge Function secrets")
-require("TELEGRAM_BOT_TOKEN" not in app, "true", "Telegram bot token is not embedded in the public app")
+if "TELEGRAM_BOT_TOKEN" in app:
+    print("ERROR: Telegram bot token must never appear in the public app.")
+    failures += 1
 # Payment messages and admin queue must share the exact order identifier for reliable matching.
 require(app, '"Здравствуйте! Мой номер заказа: "+o.id+". Заказ на программу «"+p.title+"». Пришлите, пожалуйста, реквизиты для перевода."', "customer payment request includes the order ID")
 require(app, "Номер заказа:</b> '+escapeAdminText(o.id)", "admin active order row displays the order ID")
