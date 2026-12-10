@@ -40,7 +40,7 @@ serve(async (req) => {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           chat_id: chatId,
-          text: "✅ Тестовое уведомление SASHA ROMANOV × FORM\\nTelegram подключён. Уведомления готовы к проверке.",
+          text: "✅ Тестовое уведомление SASHA ROMANOV × FORM\nTelegram подключён. Уведомления готовы к проверке.",
           disable_web_page_preview: true,
         }),
       });
