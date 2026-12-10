@@ -1,0 +1,57 @@
+/* Motion layer — subtle, fast and touch-friendly */
+:root{scroll-behavior:smooth}
+html{scroll-padding-top:96px}
+.btn,.navlinks a,.mobile-app-nav a,.finder-option,.nutrition-goal,.food-filter,
+.exercise-card,.program-includes,.modalbox,.trainer-photo,.path-photo,.art{
+  -webkit-tap-highlight-color:transparent;
+}
+.btn{transform:translateZ(0);transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,filter .22s ease,background .22s ease}
+.btn:active{transform:translateY(1px) scale(.975);filter:brightness(.96);box-shadow:0 3px 12px rgba(48,139,226,.18)}
+button:active,.finder-option:active,.nutrition-goal:active,.food-filter:active{transform:scale(.975)}
+.navlinks a,.mobile-app-nav a{transition:color .2s ease,background .2s ease,border-color .2s ease,transform .2s ease}
+.mobile-app-nav a:active{transform:scale(.94)}
+.card,.client-tile,.journey-step,.journey-tool,.exercise-card,.food-card,.stat,.payment-method{
+  transition:transform .26s cubic-bezier(.2,.8,.2,1),border-color .22s ease,box-shadow .26s ease,background .22s ease;
+}
+@media(hover:hover){
+  .card:hover,.client-tile:hover,.journey-step:hover,.journey-tool:hover,.exercise-card:hover,.food-card:hover{transform:translateY(-5px)}
+  .trainer-photo img,.path-photo img{transition:transform .65s cubic-bezier(.2,.8,.2,1),filter .4s ease}
+  .trainer-photo:hover img,.path-photo:hover img{transform:scale(1.035);filter:saturate(1.08)}
+  .art{transition:box-shadow .35s ease,border-color .35s ease}
+  .art:hover{border-color:#9bd5ff;box-shadow:0 30px 90px rgba(0,0,0,.5),0 0 65px rgba(49,135,210,.2)}
+}
+.art{
+  background:
+    linear-gradient(90deg,rgba(7,15,27,.96) 0%,rgba(7,15,27,.78) 46%,rgba(7,15,27,.24) 100%),
+    linear-gradient(0deg,rgba(7,15,27,.58),transparent 58%),
+    url("./IMG_0049.jpeg") center 34%/cover no-repeat,
+    linear-gradient(145deg,#172b43,#0b1421);
+}
+.art:before{pointer-events:none}
+.trainer-photo,.path-photo{box-shadow:0 18px 48px rgba(0,0,0,.28)}
+.trainer-photo img{object-position:center 34%}
+.path-photo img{object-position:center 30%}
+.modal{opacity:0;transition:opacity .22s ease}
+.modal.open{opacity:1}
+.modalbox{transform:translateY(12px) scale(.985);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+.modal.open .modalbox{transform:translateY(0) scale(1)}
+details[open]>*:not(summary){animation:detail-in .22s ease both}
+@keyframes detail-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.motion-ready [data-reveal]{
+  opacity:0;transform:translate3d(0,20px,0);filter:blur(3px);
+  transition:opacity .65s ease,transform .65s cubic-bezier(.2,.75,.25,1),filter .65s ease;
+  transition-delay:var(--reveal-delay,0ms);
+}
+.motion-ready [data-reveal].is-visible{opacity:1;transform:none;filter:none}
+.motion-ready .hero [data-reveal]{transition-duration:.8s}
+@media(max-width:700px){
+  html{scroll-padding-top:76px}
+  .art{background-position:center 28%;min-height:250px}
+  .motion-ready [data-reveal]{transform:translate3d(0,14px,0);transition-duration:.48s}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  .motion-ready [data-reveal]{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}
+  .modal,.modalbox{transition:none!important}
+  details[open]>*:not(summary){animation:none!important}
+}
