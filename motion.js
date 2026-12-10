@@ -32,3 +32,46 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
   else start();
 })();
+
+/* Reading progress and accessible back-to-top control */
+(() => {
+  const init = () => {
+    if (!document.body || document.getElementById("pageProgress")) return;
+    const bar = document.createElement("div");
+    bar.id = "pageProgress";
+    bar.setAttribute("role", "progressbar");
+    bar.setAttribute("aria-label", "Прогресс просмотра страницы");
+    bar.setAttribute("aria-valuemin", "0");
+    bar.setAttribute("aria-valuemax", "100");
+    bar.setAttribute("aria-valuenow", "0");
+    const fill = document.createElement("span");
+    bar.appendChild(fill);
+    document.body.appendChild(bar);
+    const top = document.createElement("button");
+    top.id = "backToTop";
+    top.type = "button";
+    top.setAttribute("aria-label", "Вернуться наверх");
+    top.title = "Наверх";
+    top.innerHTML = '<span aria-hidden="true">↑</span>';
+    document.body.appendChild(top);
+    top.addEventListener("click", () => window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
+    let scheduled = false;
+    const update = () => {
+      scheduled = false;
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pct = Math.max(0, Math.min(100, window.scrollY / max * 100));
+      fill.style.transform = "scaleX(" + (pct / 100) + ")";
+      bar.setAttribute("aria-valuenow", String(Math.round(pct)));
+      top.classList.toggle("is-visible", window.scrollY > 520);
+    };
+    window.addEventListener("scroll", () => {
+      if (scheduled) return;
+      scheduled = true;
+      window.requestAnimationFrame(update);
+    }, {passive:true});
+    window.addEventListener("resize", update, {passive:true});
+    update();
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once:true});
+  else init();
+})();
