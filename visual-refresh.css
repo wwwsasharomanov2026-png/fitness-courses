@@ -827,3 +827,70 @@ footer{padding:28px 0 calc(28px + env(safe-area-inset-bottom));line-height:1.8}
   #nutrition .food-grid{grid-template-columns:1fr}
   #nutrition .nutrition-goals{grid-template-columns:1fr}
 }
+
+
+/* Account, reviews, FAQ and admin workspace — presentation-only refinements */
+#account .aboutbox{
+  max-width:720px!important;padding:clamp(18px,3vw,30px);
+  border:1px solid #315779;border-radius:22px;
+  background:linear-gradient(145deg,#142c46,#0b1728 78%);
+  box-shadow:0 20px 46px rgba(0,0,0,.24)
+}
+#account #authForm{gap:10px}
+#account #authForm label{color:#d6e6f7;font-size:13px;font-weight:700}
+#account #authForm input{min-height:50px}
+#account #authForm .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}
+#account #authForm .actions .btn{flex:1 1 155px;min-height:48px}
+#account #authStatus,#account #authUser{padding:11px 13px;border:1px solid rgba(112,183,240,.17);border-radius:12px;background:rgba(7,19,33,.52);line-height:1.55}
+#client-area #customerOrdersPanel{
+  border:1px solid #315779;border-radius:20px;
+  background:linear-gradient(145deg,#132942,#0b1728)
+}
+#client-area #customerOrdersTitle{font-size:clamp(21px,2.6vw,27px)}
+#client-area #customerOrdersHint{line-height:1.6}
+#reviews .review-box{
+  border:1px solid #315779;border-radius:22px;
+  background:linear-gradient(145deg,#142c46,#0b1728);
+  box-shadow:0 18px 42px rgba(0,0,0,.2)
+}
+#reviews .review-box h3{font-size:clamp(22px,2.7vw,29px)}
+#reviews #reviewForm{gap:10px}
+#reviews #reviewForm label:not(.review-consent){color:#d4e4f4;font-size:13px;font-weight:650}
+#reviews #reviewText{min-height:140px;resize:vertical}
+#reviews .review-consent{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid rgba(112,183,240,.18);border-radius:12px;background:rgba(7,19,33,.5);color:#b9cce0;font-size:12px;line-height:1.55}
+#reviews .review-consent input{width:18px;min-width:18px;min-height:18px;margin:2px 0 0;accent-color:#69baff}
+#reviews .review-consent a{color:#9bd5ff;text-decoration:underline}
+#reviews #reviewStatus{padding:10px 12px;border-radius:11px;background:rgba(7,19,33,.5);line-height:1.5}
+.faq{max-width:900px;padding:clamp(18px,3vw,30px);border:1px solid #294c70;border-radius:22px;background:linear-gradient(145deg,#11263e,#0b1728)}
+.faq details{padding:0;border-bottom:1px solid rgba(111,174,227,.17)}
+.faq details:last-child{border-bottom:0}
+.faq summary{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 3px;color:#eaf4ff;list-style:none;cursor:pointer}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"＋";flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;border:1px solid #345d83;border-radius:9px;background:#102b46;color:#9bd5ff;font-size:17px}
+.faq details[open] summary:after{content:"−"}
+.faq details p{margin:0;padding:0 42px 17px 3px;color:#b9cce0;line-height:1.65}
+#adminPanel .aboutbox{
+  border:1px solid #345b7e;border-radius:18px;
+  background:linear-gradient(145deg,#142a42,#0b1728)
+}
+#adminPanel .head h2{color:#eaf4ff}
+#adminPanel details summary{padding:10px 0;color:#d9eaff}
+#adminPanel .actions{align-items:center;flex-wrap:wrap}
+#adminPanel button{min-height:42px}
+#adminPanel .note{line-height:1.55}
+@media(max-width:700px){
+  #account .aboutbox{padding:15px;border-radius:17px}
+  #account #authForm .actions{display:grid;grid-template-columns:1fr 1fr}
+  #account #authForm .actions .btn{min-width:0;padding:10px 8px;font-size:12px}
+  #reviews .review-box{padding:15px;border-radius:17px}
+  #reviews #reviewForm .actions{display:grid;grid-template-columns:1fr}
+  #reviews #reviewForm .actions .btn{width:100%}
+  .faq{padding:15px;border-radius:17px}
+  .faq summary{padding:14px 1px;font-size:14px}
+  .faq details p{padding:0 4px 14px;font-size:13px}
+  #adminPanel .aboutbox{padding:14px}
+}
+@media(max-width:390px){
+  #account #authForm .actions{grid-template-columns:1fr}
+  #account #authForm .actions .btn{width:100%}
+}
