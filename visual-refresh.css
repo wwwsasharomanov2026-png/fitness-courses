@@ -1034,3 +1034,92 @@ footer{padding:28px 0 calc(28px + env(safe-area-inset-bottom));line-height:1.8}
 @media(prefers-reduced-motion:reduce){
   #programs .program-card,#programs .program-card-bottom .btn{transition:none!important}
 }
+
+
+/* Member workspace — account overview and progress dashboard finish */
+#client-area .head{align-items:flex-end}
+#client-area .head>p{max-width:480px}
+#client-area .client-grid{gap:14px}
+#client-area .client-tile{
+  min-width:0;min-height:205px;padding:clamp(17px,2vw,23px);
+  border:1px solid #2d5278;border-radius:20px;
+  background:
+    radial-gradient(circle at 100% 0%,rgba(62,145,220,.13),transparent 42%),
+    linear-gradient(150deg,#142a43,#0a1726 82%);
+  box-shadow:0 15px 34px rgba(0,0,0,.2);
+  transition:transform .22s,border-color .22s,box-shadow .22s
+}
+#client-area .client-tile h3{margin-top:22px;color:#f1f7ff}
+#client-area .client-tile p{color:#bfd0e2}
+#client-area .client-tile b{color:#9bd5ff}
+#client-area .client-note{
+  padding:clamp(16px,2.4vw,24px);border:1px solid #315779;border-radius:20px;
+  background:linear-gradient(145deg,#132a43,#0b1728 82%);
+  box-shadow:0 16px 38px rgba(0,0,0,.18)
+}
+#client-area #customerOrdersTitle{margin:6px 0 12px;color:#f0f7ff;font-size:clamp(20px,2.5vw,25px)}
+#client-area #customerOrdersHint{max-width:720px;color:#bfd0e2;line-height:1.6}
+#client-area #customerOrdersList{display:grid;gap:12px}
+#client-area #customerOrdersList>*{
+  min-width:0;padding:15px;border:1px solid rgba(112,183,240,.2);
+  border-radius:15px;background:rgba(7,19,33,.52)
+}
+#client-area #refreshCustomerOrders,#client-area #exportAccountDataBtn{min-height:43px}
+#account .aboutbox{
+  border:1px solid #315779;border-radius:21px;
+  background:linear-gradient(145deg,#142b44,#0b1728 82%);
+  box-shadow:0 18px 42px rgba(0,0,0,.2)
+}
+#account #authForm{display:grid;gap:9px}
+#account #authForm>label{margin-top:5px;color:#d9e8f7;font-size:13px;font-weight:700}
+#account #authForm>input{
+  min-width:0;min-height:48px;padding:12px 14px;
+  border:1px solid #315476;border-radius:12px;background:#091727;color:#f2f7fc;
+  font:inherit
+}
+#account #authForm>input:focus{border-color:#75bdff;box-shadow:0 0 0 3px rgba(82,163,239,.16);outline:0}
+#account #authForm .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}
+#account #authForm .actions .btn{min-height:46px}
+#account #authStatus,#account #authUser{padding:10px 12px;border:1px solid rgba(112,183,240,.15);border-radius:11px;background:rgba(7,19,33,.45);line-height:1.55}
+#progress .aboutbox>.week{margin-top:15px}
+#progress #progressWeeks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#progress #progressWeeks>*{min-width:0;border:1px solid rgba(112,183,240,.18);border-radius:15px;background:rgba(7,19,33,.48)}
+#progress #progressBar{background:linear-gradient(90deg,#368ed4,#91d1ff)!important;border-radius:20px;box-shadow:0 0 14px rgba(91,177,244,.28)}
+#progress #progressPercent{color:#a9d8ff;font-weight:750}
+#progress .diary-panel{
+  margin-top:20px;padding:clamp(16px,2.5vw,24px);
+  border:1px solid #315779;border-radius:21px;
+  background:linear-gradient(145deg,#132a43,#0a1726 82%);
+  box-shadow:0 16px 38px rgba(0,0,0,.2)
+}
+#progress .diary-heading{align-items:center;gap:12px}
+#progress #diarySyncStatus{border:1px solid rgba(112,183,240,.25);border-radius:999px;background:rgba(25,65,101,.45);color:#a9d8ff}
+#progress #diaryAccessHint{max-width:760px;color:#bfd0e2;line-height:1.6}
+#progress .diary-stat{
+  border:1px solid rgba(112,183,240,.2);border-radius:14px;
+  background:linear-gradient(145deg,rgba(28,57,85,.72),rgba(12,28,45,.85))
+}
+#progress .diary-stat strong{color:#91ceff;font-variant-numeric:tabular-nums}
+@media(hover:hover){
+  #client-area .client-tile:hover{transform:translateY(-4px);border-color:#80c4ff;box-shadow:0 22px 44px rgba(0,0,0,.3),0 0 25px rgba(67,151,239,.1)}
+  #account #authForm .actions .btn:hover{transform:translateY(-1px)}
+}
+@media(max-width:700px){
+  #client-area .client-grid{gap:9px}
+  #client-area .client-tile{min-height:185px;padding:14px;border-radius:16px}
+  #client-area .client-note{padding:15px;border-radius:17px}
+  #client-area #customerOrdersList>*{padding:12px}
+  #account .aboutbox{padding:16px}
+  #account #authForm .actions{display:grid;grid-template-columns:1fr 1fr}
+  #account #authForm .actions .btn{width:100%;min-width:0}
+  #progress #progressWeeks{grid-template-columns:1fr}
+  #progress .diary-panel{padding:15px}
+}
+@media(max-width:390px){
+  #client-area .client-grid{grid-template-columns:1fr}
+  #client-area .client-tile{min-height:160px}
+  #account #authForm .actions{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  #client-area .client-tile,#account #authForm .actions .btn{transition:none!important}
+}
