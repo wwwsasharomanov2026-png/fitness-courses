@@ -1,4 +1,4 @@
-const CACHE_NAME = "sasha-form-shell-v72";
+const CACHE_NAME = "sasha-form-shell-v73";
 const APP_SHELL = ["./", "./index.html", "./exercise-catalog.js", "./manifest.webmanifest", "./icon.svg", "./visual-refresh.css", "./motion.css", "./motion.js", "./IMG_0020.jpeg", "./IMG_0042.png", "./IMG_0049.jpeg"];
 const APP_SCOPE = new URL("./", self.location.href);
 
