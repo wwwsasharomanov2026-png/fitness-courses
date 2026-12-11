@@ -2565,3 +2565,122 @@ input,select,textarea,button,a{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){
  #modal .session-jump,#modal .workout-item,#modal .session-set-btn,#modal .close,#modal .session-set-track i{transition:none!important}
 }
+
+
+/* Visual chapter 102 — library, nutrition and member dashboard */
+#exercise-library .exercise-search{display:flex;align-items:center;gap:12px;margin:0 0 15px}
+#exercise-library .exercise-search input{flex:1;min-width:0;min-height:50px;padding:12px 16px;border:1px solid rgba(133,190,237,.22);border-radius:14px;background:linear-gradient(145deg,#102238,#0b1928);color:#eff7ff;box-shadow:inset 0 1px rgba(255,255,255,.04)}
+#exercise-library .exercise-search input::placeholder{color:#7f9bb5}
+#exercise-library #exerciseCount{flex:0 0 auto;color:#8fbce2;font-size:11px;font-variant-numeric:tabular-nums}
+#exercise-library .exercise-filters{display:flex;gap:8px;overflow-x:auto;padding:3px 2px 12px;scrollbar-width:thin;scrollbar-color:#315b80 transparent}
+#exercise-library .exercise-filter{flex:0 0 auto;min-height:39px;padding:9px 13px;border:1px solid rgba(128,184,231,.19);border-radius:999px;background:rgba(13,29,46,.86);color:#b9cee2;font-size:11px;font-weight:750;white-space:nowrap;transition:background .2s,border-color .2s,color .2s,transform .2s}
+#exercise-library .exercise-filter.active{border-color:rgba(128,197,250,.58);background:linear-gradient(135deg,rgba(42,116,177,.42),rgba(22,62,99,.62));color:#f4faff;box-shadow:0 5px 16px rgba(24,92,147,.14)}
+#exercise-library .exercise-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:start}
+#exercise-library .exercise-card{min-width:0;overflow:hidden;border:1px solid rgba(128,183,229,.18);border-radius:16px;background:linear-gradient(150deg,rgba(19,38,59,.92),rgba(9,20,33,.98));box-shadow:0 12px 30px rgba(0,0,0,.14);transition:border-color .25s,box-shadow .25s,transform .25s}
+#exercise-library .exercise-card>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:66px;padding:14px 15px;list-style:none;cursor:pointer}
+#exercise-library .exercise-card>summary::-webkit-details-marker{display:none}
+#exercise-library .exercise-card>summary>span:first-child{color:#eff7ff;font-size:14px;font-weight:850;line-height:1.35}
+#exercise-library .exercise-open-label{flex:0 0 auto;color:#8fcaff;font-size:10px;font-weight:800}
+#exercise-library .exercise-card[open]{grid-column:1/-1;border-color:rgba(126,192,244,.38);box-shadow:0 18px 42px rgba(0,0,0,.22),0 0 25px rgba(44,119,180,.08)}
+#exercise-library .exercise-card[open]>summary{border-bottom:1px solid rgba(130,187,234,.15);background:rgba(29,66,99,.22)}
+#exercise-library .exercise-card[open] .exercise-open-label{color:#c1e4ff}
+#exercise-library .exercise-card .exercise-instructions{padding:14px 16px 16px}
+#exercise-library .exercise-card .exercise-instructions p{margin:0 0 11px;color:#bfd0e1;font-size:12px;line-height:1.65}
+#exercise-library .exercise-detail-label{display:block;margin-bottom:4px;color:#8fcaff;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+#exercise-library .exercise-card .exercise-instructions .exercise-tip{padding:11px 12px;border:1px solid rgba(117,181,233,.15);border-radius:11px;background:rgba(27,65,99,.2)}
+#exercise-library .exercise-card .exercise-instructions .exercise-error{padding:11px 12px;border-left:2px solid rgba(225,166,112,.7);background:rgba(119,74,40,.11);border-radius:0 10px 10px 0}
+#exercise-library .exercise-card .exercise-video-link{min-height:42px;padding:9px 13px;border:1px solid rgba(128,190,240,.3);border-radius:11px;background:rgba(34,98,151,.22);color:#b8ddff;font:inherit;font-size:11px;font-weight:800}
+#exercise-library .exercise-card .exercise-video-note{margin-top:8px!important;color:#819bb4!important;font-size:10px!important}
+#exercise-library .exercise-empty{grid-column:1/-1;padding:20px;border:1px dashed rgba(130,185,231,.28);border-radius:14px;color:#9eb6cc;text-align:center}
+#nutrition .nutrition-layout{align-items:stretch;gap:16px}
+#nutrition .nutrition-layout>.aboutbox{border:1px solid rgba(128,185,233,.18);background:linear-gradient(150deg,rgba(18,37,58,.96),rgba(8,19,32,.98));box-shadow:0 18px 45px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.04)}
+#nutrition .nutrition-form{gap:12px}
+#nutrition .nutrition-form label,#nutrition .meal-builder-controls label{color:#b7cde1;font-size:11px;font-weight:750}
+#nutrition .nutrition-form input,#nutrition .nutrition-form select,#nutrition .meal-builder-controls input,#nutrition .meal-builder-controls select,#nutrition .builder-history-controls input{min-height:45px;padding:10px 12px;border:1px solid rgba(132,188,234,.22);border-radius:11px;background:#0d2033;color:#edf6ff;font:inherit;font-size:13px}
+#nutrition .nutrition-result{position:relative;overflow:hidden}
+#nutrition .nutrition-result:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 85% 0,rgba(72,153,216,.2),transparent 52%)}
+#nutrition .nutrition-number{position:relative;margin:20px 0;padding:17px;border:1px solid rgba(128,192,242,.23);border-radius:16px;background:linear-gradient(135deg,rgba(39,102,155,.3),rgba(10,27,44,.68))}
+#nutrition .nutrition-number strong{color:#f3f9ff;font-size:clamp(36px,5vw,54px);font-weight:900;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+#nutrition .nutrition-number span{color:#9bcfff;font-size:11px;font-weight:800}
+#nutrition .macro-list>div{padding:12px;border:1px solid rgba(128,184,230,.16);border-radius:12px;background:rgba(7,19,31,.45)}
+#nutrition .macro-list strong{color:#a8d7ff;font-variant-numeric:tabular-nums}
+#nutrition .nutrition-block{margin-top:18px;padding:clamp(17px,2.6vw,25px);border:1px solid rgba(126,184,232,.16);border-radius:20px;background:linear-gradient(150deg,rgba(17,35,55,.82),rgba(8,18,30,.94));box-shadow:0 18px 44px rgba(0,0,0,.14)}
+#nutrition .nutrition-heading{align-items:end;gap:14px}
+#nutrition .nutrition-heading h3{color:#edf6ff;letter-spacing:-.035em}
+#nutrition .nutrition-goal-panel{border-color:rgba(129,190,239,.22);background:linear-gradient(135deg,rgba(24,57,86,.74),rgba(10,24,39,.88));border-radius:16px}
+#nutrition .food-tools input{min-height:47px;padding:11px 14px;border:1px solid rgba(132,188,234,.22);border-radius:12px;background:#0d2033;color:#edf6ff}
+#nutrition .food-card{border-color:rgba(128,184,230,.16);border-radius:14px;background:linear-gradient(145deg,rgba(19,39,60,.9),rgba(9,21,34,.96));transition:transform .22s,border-color .22s,box-shadow .22s}
+#nutrition .food-card h4{color:#eff7ff}
+#nutrition .food-macros span{border:1px solid rgba(125,181,229,.1);background:rgba(5,16,27,.56);border-radius:9px}
+#nutrition .food-macros b{color:#9bd2ff;font-variant-numeric:tabular-nums}
+#nutrition .meal-card,#nutrition .supplement-card{border-color:rgba(128,184,230,.17);background:linear-gradient(145deg,rgba(19,39,60,.88),rgba(9,21,34,.96));border-radius:15px}
+#nutrition .meal-card h4,#nutrition .supplement-card h4{color:#edf6ff}
+#nutrition #mealBuilder{border-color:rgba(115,183,239,.28);background:radial-gradient(ellipse at 10% 0,rgba(53,130,194,.13),transparent 44%),linear-gradient(150deg,rgba(17,39,61,.96),rgba(7,18,30,.98))}
+#nutrition .meal-builder-controls{align-items:end;gap:10px}
+#nutrition .meal-builder-controls .btn{min-height:45px}
+#nutrition .meal-builder-summary{gap:9px}
+#nutrition .meal-builder-summary>div{min-width:0;padding:13px 10px;border:1px solid rgba(130,188,236,.17);border-radius:13px;background:rgba(5,17,29,.55)}
+#nutrition .meal-builder-summary span,#nutrition .meal-builder-summary small{color:#8faac3;font-size:10px}
+#nutrition .meal-builder-summary strong{display:block;margin:5px 0;color:#eaf5ff;font-size:clamp(18px,2.4vw,25px);font-variant-numeric:tabular-nums}
+#nutrition .meal-goal-progress{padding:14px;border:1px solid rgba(128,185,232,.16);border-radius:14px;background:rgba(5,17,29,.45)}
+#nutrition .meal-goal-item{padding:9px 0;border-bottom:1px solid rgba(130,184,227,.1)}
+#nutrition .meal-goal-item:last-child{border-bottom:0}
+#nutrition .meal-goal-track{height:7px;border-radius:20px;background:rgba(128,176,216,.15);overflow:hidden}
+#nutrition .meal-goal-track i{background:linear-gradient(90deg,#347fbd,#9bd6ff);box-shadow:0 0 13px rgba(93,173,235,.35)}
+#nutrition .nutrition-weekly{border-color:rgba(127,185,234,.2);background:rgba(7,19,32,.55)}
+#nutrition .weekly-average-grid>div{border-color:rgba(128,184,230,.15);background:linear-gradient(145deg,rgba(20,41,62,.9),rgba(8,20,33,.95))}
+#nutrition .weekly-average-grid strong{color:#b1dcff;font-variant-numeric:tabular-nums}
+#nutrition .builder-meals .meal-group{border:1px solid rgba(126,184,232,.16);border-radius:14px;background:rgba(8,21,35,.6)}
+#nutrition .builder-actions{align-items:center;gap:12px}
+#progress .aboutbox,#account .aboutbox,#clientDashboard .aboutbox{border:1px solid rgba(128,185,233,.18);background:linear-gradient(150deg,rgba(18,37,58,.95),rgba(8,19,32,.98));box-shadow:0 18px 46px rgba(0,0,0,.17),inset 0 1px rgba(255,255,255,.035)}
+#progress #progressProgram,#progress #scheduleStart,#progress #workoutDiary input,#progress #workoutDiary select{min-height:44px;padding:10px 12px;border:1px solid rgba(132,188,234,.2);border-radius:11px;background:#0d2033;color:#edf6ff}
+#progress .history-panel,#progress .diary-panel{border:1px solid rgba(126,184,232,.18);border-radius:17px;background:linear-gradient(145deg,rgba(16,35,55,.88),rgba(8,19,31,.96))}
+#progress .history-stats>div,#progress .diary-stat{border:1px solid rgba(128,185,232,.15);border-radius:12px;background:rgba(5,17,29,.48)}
+#progress .history-stats strong,#progress .diary-stat strong{color:#a9d8ff;font-variant-numeric:tabular-nums}
+#progress .workout-calendar{padding:14px;border:1px solid rgba(128,185,232,.16);border-radius:15px;background:rgba(5,17,29,.45)}
+#progress .workout-calendar-nav button{min-width:36px;min-height:34px;border:1px solid rgba(128,185,232,.2);border-radius:9px;background:rgba(23,54,82,.6);color:#c9e5ff}
+#progress .workout-calendar-grid button{border-radius:9px;transition:background .18s,border-color .18s,transform .18s}
+#progress .activity-panel{padding:15px;border:1px solid rgba(128,185,232,.14);border-radius:15px;background:rgba(5,17,29,.38)}
+#progress .diary-heading{align-items:center;gap:12px}
+#progress .diary-sync-status,#progress #diarySyncStatus{border:1px solid rgba(128,190,240,.2);border-radius:999px;padding:6px 9px;background:rgba(30,77,115,.25);color:#a8d7ff;font-size:10px}
+#account .aboutbox{max-width:680px!important;padding:clamp(20px,3vw,30px);border-radius:20px}
+#account #authForm{display:grid;gap:10px}
+#account #authForm label{margin-top:4px;color:#b9cde0;font-size:12px;font-weight:800}
+#account #authForm input{width:100%;min-height:49px;padding:12px 14px;border:1px solid rgba(132,188,234,.23);border-radius:12px;background:#0b1d30;color:#f0f7ff;font:inherit}
+#account #authForm .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:8px}
+#account #authForm .actions .btn{min-height:47px}
+#account #authStatus,#account #authUser{padding:11px 12px;border:1px solid rgba(127,185,232,.14);border-radius:11px;background:rgba(5,17,29,.42);line-height:1.55}
+@media(hover:hover){
+ #exercise-library .exercise-filter:hover,#nutrition .food-filter:hover{transform:translateY(-1px);border-color:rgba(139,201,249,.42)}
+ #exercise-library .exercise-card:not([open]):hover{transform:translateY(-2px);border-color:rgba(132,194,245,.38)}
+ #nutrition .food-card:hover{transform:translateY(-3px);border-color:rgba(132,194,245,.34);box-shadow:0 12px 28px rgba(0,0,0,.2)}
+}
+@media(max-width:760px){
+ #exercise-library .exercise-search{align-items:stretch;flex-direction:column;gap:7px}
+ #exercise-library #exerciseCount{align-self:flex-end}
+ #exercise-library .exercise-grid{grid-template-columns:1fr}
+ #exercise-library .exercise-card>summary{min-height:60px}
+ #nutrition .nutrition-layout{grid-template-columns:1fr}
+ #nutrition .nutrition-block{padding:16px;border-radius:17px}
+ #nutrition .nutrition-heading{display:block}
+ #nutrition .nutrition-heading>p{margin-top:7px}
+ #nutrition .meal-builder-controls{display:grid;grid-template-columns:1fr 1fr}
+ #nutrition .meal-builder-controls label{min-width:0}
+ #nutrition .meal-builder-controls .btn{grid-column:1/-1;width:100%}
+ #nutrition .meal-builder-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #nutrition .weekly-average-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #progress .history-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #progress .history-stats>div{padding:10px 6px}
+ #progress .history-stats strong{font-size:21px}
+ #account .aboutbox{padding:19px}
+}
+@media(max-width:420px){
+ #nutrition .meal-builder-controls{grid-template-columns:1fr}
+ #nutrition .meal-builder-controls .btn{grid-column:auto}
+ #nutrition .meal-builder-summary{gap:7px}
+ #progress .history-stats{grid-template-columns:1fr}
+ #account #authForm .actions{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ #exercise-library .exercise-card,#exercise-library .exercise-filter,#nutrition .food-card,#nutrition .food-filter,#progress .workout-calendar-grid button{transition:none!important}
+}
