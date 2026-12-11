@@ -4471,3 +4471,65 @@ footer a:focus-visible{outline:2px solid #8bcaff;outline-offset:3px;border-radiu
  .hero>.art .hero-photo{transition:none;transform:none}
  .start-journey .journey-step{transition:none}
 }
+
+
+/* Visual chapter 126 — distinct program imagery and clearer catalogue cards */
+#programs .program-assurance{
+ display:flex;flex-wrap:wrap;gap:9px;margin:-8px 0 22px;
+}
+#programs .program-assurance span{
+ display:inline-flex;align-items:center;gap:9px;min-height:36px;padding:7px 12px;
+ border:1px solid rgba(135,194,239,.18);border-radius:999px;
+ background:rgba(13,34,54,.68);color:#c4d9ec;
+ font-size:11px;font-weight:700;letter-spacing:.01em;
+}
+#programs .program-assurance b{
+ color:#91caff;font-size:9px;letter-spacing:.1em;
+}
+#programs .program-photo-fat{
+ background-image:linear-gradient(180deg,rgba(5,14,25,.03) 20%,rgba(5,14,25,.72) 100%),url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1000&q=85');
+}
+#programs .program-photo-mass{
+ background-image:linear-gradient(180deg,rgba(5,14,25,.02) 18%,rgba(5,14,25,.74) 100%),url('https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=1000&q=85');
+}
+#programs .program-photo-start{
+ background-image:linear-gradient(180deg,rgba(5,14,25,.02) 18%,rgba(5,14,25,.74) 100%),url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=1000&q=85');
+}
+#programs .program-photo-strength{
+ background-image:linear-gradient(180deg,rgba(5,14,25,.02) 18%,rgba(5,14,25,.74) 100%),url('https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=1000&q=85');
+}
+#programs .program-photo{background-color:#0b1c2e;background-size:cover;background-position:center 38%}
+#programs .program-card{
+ display:flex;flex-direction:column;min-width:0;
+}
+#programs .program-card .tag{
+ color:#a9d8ff;font-size:10px;font-weight:850;letter-spacing:.08em;
+}
+#programs .program-card .program-description{color:#c8d9ea}
+#programs .program-card .program-includes summary{
+ color:#a9d8ff;transition:color .2s ease;
+}
+#programs .program-card .program-includes summary:focus-visible,
+#programs .program-card .program-page-link:focus-visible,
+#programs .program-card-bottom .btn:focus-visible{
+ outline:2px solid #b8e2ff;outline-offset:3px;border-radius:8px;
+}
+#programs .program-card-bottom .price{color:#f2f8ff}
+#programs .program-card-bottom .btn{
+ box-shadow:0 10px 24px rgba(34,112,180,.16);
+}
+@media(hover:hover){
+ #programs .program-card:hover .program-photo{background-position:center 32%;filter:saturate(1.08) contrast(1.05)}
+ #programs .program-card .program-includes summary:hover{color:#e2f3ff}
+}
+@media(max-width:700px){
+ #programs .program-assurance{gap:7px;margin:-5px 0 17px}
+ #programs .program-assurance span{min-height:33px;padding:6px 9px;font-size:10px}
+ #programs .program-assurance span:last-child{flex-basis:100%;width:max-content}
+}
+@media(max-width:390px){
+ #programs .program-assurance span:last-child{flex-basis:auto}
+}
+@media(prefers-reduced-motion:reduce){
+ #programs .program-card .program-includes summary{transition:none}
+}
