@@ -3484,3 +3484,103 @@ footer a:focus-visible{outline:2px solid #8bcaff;outline-offset:3px;border-radiu
 @media(prefers-reduced-motion:reduce){
  #approach .step,#my-path .step,#approach .trainer-photo img,#my-path .path-photo img{transition:none!important}
 }
+
+
+/* Visual chapter 111 — signature hero and brand-first opening */
+.hero{
+ position:relative;isolation:isolate;
+ padding-top:clamp(58px,7vw,94px);padding-bottom:clamp(48px,6vw,78px);
+}
+.hero:before{
+ content:"";position:absolute;z-index:-1;pointer-events:none;
+ width:min(72vw,820px);height:460px;left:-28%;top:-12%;
+ background:radial-gradient(ellipse,rgba(49,126,188,.13),transparent 68%);
+ filter:blur(8px)
+}
+.hero>div:first-child{position:relative;z-index:1}
+.hero>.art{
+ min-height:clamp(390px,44vw,540px);
+ border-color:rgba(143,202,250,.32);border-radius:clamp(22px,3vw,34px);
+ background:
+  radial-gradient(ellipse at 74% 19%,rgba(96,170,226,.28),transparent 34%),
+  radial-gradient(ellipse at 15% 92%,rgba(31,83,128,.42),transparent 48%),
+  linear-gradient(145deg,#173550 0%,#0b1c2d 52%,#071321 100%);
+ box-shadow:0 34px 90px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.09);
+}
+.hero>.art:before{
+ width:min(76%,390px);aspect-ratio:1; height:auto;right:-8%;top:9%;
+ border-color:rgba(159,213,255,.34);
+ box-shadow:0 0 0 22px rgba(139,202,255,.055),0 0 0 50px rgba(139,202,255,.035),0 0 0 82px rgba(139,202,255,.02);
+}
+.hero>.art:after{
+ background:
+  linear-gradient(135deg,transparent 46%,rgba(151,207,250,.1) 46.2%,transparent 46.6%),
+  linear-gradient(0deg,rgba(4,14,24,.35),transparent 70%);
+}
+.hero>.art>div{max-width:100%;width:100%}
+.hero>.art>div>span{
+ display:inline-flex;align-items:center;gap:9px;
+ padding:8px 11px;border:1px solid rgba(176,218,250,.27);
+ border-radius:999px;background:rgba(4,17,29,.42);
+ color:#b8dfff;font-size:9px;letter-spacing:.16em
+}
+.hero>.art>div>strong{
+ margin-top:22px;color:#f3f9ff;
+ font-size:clamp(58px,7.2vw,88px);line-height:.83;
+ letter-spacing:-.075em;text-shadow:0 8px 35px rgba(0,0,0,.28)
+}
+.hero>.art>div>p{
+ max-width:260px!important;margin-top:22px!important;
+ color:#c2d9ec!important;font-size:13px!important;line-height:1.75
+}
+.hero h1{max-width:760px;text-wrap:balance}
+.hero h1 em{
+ color:#a7d8ff;
+ text-shadow:0 0 34px rgba(96,174,232,.16)
+}
+.hero .eyebrow{color:#a8d8ff}
+.hero .stats{gap:9px}
+.hero .stat{
+ min-width:0;border-color:rgba(139,194,239,.22);
+ background:linear-gradient(145deg,rgba(19,47,72,.72),rgba(8,24,40,.72));
+ box-shadow:inset 0 1px rgba(255,255,255,.035)
+}
+.hero .stat b{color:#b4dfff;font-size:clamp(17px,2vw,22px)}
+.hero .stat small{display:block;color:#a9bfd3;font-size:11px;line-height:1.45}
+.hero .actions .btn{min-height:53px;padding-inline:23px;border-radius:13px}
+.hero .actions .btn:first-child{box-shadow:0 12px 30px rgba(64,145,207,.23)}
+.hero .actions .btn.alt{border-color:rgba(155,205,245,.3);background:rgba(12,31,49,.55)}
+@media(hover:hover){
+ .hero>.art:hover{border-color:rgba(167,218,255,.52);box-shadow:0 40px 100px rgba(0,0,0,.42),0 0 42px rgba(59,139,201,.1),inset 0 1px rgba(255,255,255,.1)}
+ .hero>.art:hover:before{transform:scale(1.035);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+}
+@media(max-width:900px){
+ .hero{padding-top:55px}
+ .hero>.art{min-height:370px}
+}
+@media(max-width:600px){
+ .hero{padding-top:39px;padding-bottom:26px;gap:23px}
+ .hero h1{font-size:clamp(39px,11vw,57px);line-height:.99;letter-spacing:-.055em}
+ .hero>div:first-child>.eyebrow{font-size:9px;letter-spacing:.13em}
+ .hero p{font-size:15px;line-height:1.7}
+ .hero .actions{display:grid;grid-template-columns:1fr;gap:9px}
+ .hero .actions .btn{width:100%;min-height:51px}
+ .hero .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:21px}
+ .hero .stat{padding:11px 9px;border-radius:12px}
+ .hero .stat b{font-size:16px;letter-spacing:-.03em}
+ .hero .stat small{font-size:9px;line-height:1.4}
+ .hero>.art{min-height:275px;padding:22px;border-radius:21px}
+ .hero>.art:before{width:78%;right:-13%;top:3%;box-shadow:0 0 0 15px rgba(139,202,255,.045),0 0 0 34px rgba(139,202,255,.028)}
+ .hero>.art>div>span{font-size:8px;letter-spacing:.12em}
+ .hero>.art>div>strong{font-size:clamp(55px,15vw,72px);margin-top:17px}
+ .hero>.art>div>p{margin-top:16px!important;font-size:12px!important}
+}
+@media(max-width:360px){
+ .hero .stat{padding:9px 7px}
+ .hero .stat b{font-size:14px}
+ .hero .stat small{font-size:8px}
+ .hero>.art{min-height:250px}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero>.art:hover:before{transition:none}
+}
