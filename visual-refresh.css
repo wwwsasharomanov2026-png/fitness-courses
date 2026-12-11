@@ -4339,3 +4339,16 @@ footer a:focus-visible{outline:2px solid #8bcaff;outline-offset:3px;border-radiu
 @media(max-width:760px){.exercise-trajectory{grid-template-columns:125px minmax(0,1fr);gap:13px;padding:13px}.exercise-trajectory-visual{min-height:112px}.exercise-trajectory-visual svg{width:112px;height:100px}.exercise-trajectory-copy strong{font-size:15px}}
 @media(max-width:390px){.exercise-trajectory{grid-template-columns:1fr;gap:10px}.exercise-trajectory-visual{min-height:105px}.exercise-trajectory-visual svg{width:108px;height:96px}.exercise-trajectory-copy strong{font-size:14px}.exercise-trajectory-copy p{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.exercise-trajectory-arrow{animation:none}}
+
+
+/* Visual chapter 120 — animated trajectory marker and phase feedback */
+.exercise-trajectory-runner{fill:#eaf7ff;stroke:#62baff;stroke-width:2;filter:drop-shadow(0 0 5px rgba(111,194,255,.9));offset-anchor:center;animation:trajectory-travel 2.15s cubic-bezier(.42,0,.58,1) infinite}
+.exercise-trajectory[data-phase="start"] .exercise-trajectory-visual{background:radial-gradient(circle at 50% 50%,rgba(92,166,222,.13),rgba(87,157,211,.04) 65%)}
+.exercise-trajectory[data-phase="move"] .exercise-trajectory-visual{border-color:rgba(105,190,249,.34);box-shadow:inset 0 0 25px rgba(77,157,218,.08)}
+.exercise-trajectory[data-phase="move"] .exercise-trajectory-label:before{content:"●";margin-right:7px;color:#75c5ff}
+.exercise-trajectory[data-phase="start"] .exercise-trajectory-label:before{content:"○";margin-right:7px;color:#75c5ff}
+@keyframes trajectory-travel{0%{offset-distance:0%;opacity:.25;transform:scale(.75)}12%{opacity:1}50%{transform:scale(1.2)}88%{opacity:1}100%{offset-distance:100%;opacity:.25;transform:scale(.75)}}
+@supports not (offset-path:path("M0 0 L10 10")){
+ .exercise-trajectory-runner{display:none}
+}
+@media(prefers-reduced-motion:reduce){.exercise-trajectory-runner{animation:none;offset-distance:50%}}
