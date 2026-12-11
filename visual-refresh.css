@@ -4362,3 +4362,12 @@ footer a:focus-visible{outline:2px solid #8bcaff;outline-offset:3px;border-radiu
 .exercise-trajectory[data-paused="true"] .exercise-trajectory-runner{animation-play-state:paused}
 @media(max-width:480px){.exercise-movement-heading{align-items:center}.exercise-movement-tools{gap:6px}.exercise-motion-toggle{font-size:8px;padding:7px 8px}}
 @media(prefers-reduced-motion:reduce){.exercise-motion-toggle{transition:none}}
+
+
+/* Visual chapter 122 — keyboard-friendly phase navigation */
+.exercise-movement-progress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:17px 0 0}
+.exercise-movement-progress span{height:3px;border-radius:99px;background:rgba(127,166,199,.2);transition:background .22s,box-shadow .22s}
+.exercise-movement-progress span.is-current{background:#75c5ff;box-shadow:0 0 12px rgba(117,197,255,.5)}
+.exercise-movement-step[aria-pressed="true"] .exercise-movement-step-index{color:#d8efff}
+.exercise-movement-step:focus-visible{outline:2px solid #9bd5ff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.exercise-movement-progress span{transition:none}}
