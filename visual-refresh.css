@@ -2295,3 +2295,96 @@ section[id]{scroll-margin-top:88px}
 }
 @media(max-width:390px){#nutrition .nutrition-form,#nutrition .food-grid,#progress .diary-grid{grid-template-columns:1fr}#progress .diary-grid .wide{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){#client-area .client-tile,#exercise-library .exercise-card,#exercise-library .exercise-filter{transition:none!important}}
+
+
+/* Premium workout session modal — readable training flow */
+#modal .modalbox{
+ width:min(900px,calc(100vw - 32px));max-height:min(90vh,920px);overflow:auto;
+ padding:clamp(20px,3vw,34px);border:1px solid rgba(123,190,245,.3);border-radius:26px;
+ background:radial-gradient(ellipse at 92% 0,rgba(56,139,211,.18),transparent 38%),linear-gradient(155deg,#132b45 0%,#0b192a 62%,#081321 100%);
+ box-shadow:0 32px 100px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.045);
+}
+#modal #modalContent{color:#eaf4ff}
+#modal #modalTitle{max-width:22ch;margin:9px 48px 10px 0;font-size:clamp(27px,4vw,40px);line-height:1.04;letter-spacing:-.045em;text-wrap:balance}
+#modal #modalContent>.eyebrow{color:#91ceff;font-size:10px;font-weight:850;letter-spacing:1.5px}
+#modal #modalContent>p{color:#bdcfe2;line-height:1.7}
+#modal #modalContent>.actions{align-items:center;gap:12px}
+#modal #modalContent>.actions .note{flex:1;min-width:180px}
+#modal #modalContent .week{
+ margin:16px 0;padding:clamp(16px,2.4vw,24px);border:1px solid rgba(112,177,235,.2);border-radius:19px;
+ background:linear-gradient(145deg,rgba(20,46,72,.88),rgba(8,21,35,.9));box-shadow:0 13px 32px rgba(0,0,0,.16);
+}
+#modal #modalContent .week>h4{margin:0 0 10px;color:#a8d7ff;font-size:16px;letter-spacing:-.02em}
+#modal #modalContent .week>p{color:#c0d2e5;font-size:13px;line-height:1.7}
+#modal #modalContent .week .price{color:#9bd4ff;font-size:28px;font-weight:850;letter-spacing:-.04em}
+#modal .session-controls{
+ display:grid;gap:10px;margin-top:16px;padding:clamp(14px,2.5vw,22px);
+ border:1px solid rgba(117,185,243,.25);border-radius:18px;
+ background:radial-gradient(ellipse at 100% 0,rgba(54,132,202,.13),transparent 45%),#091827;
+}
+#modal .session-controls>label{margin-top:3px;color:#9fcfff;font-size:11px;font-weight:850;letter-spacing:.8px;text-transform:uppercase}
+#modal .session-controls>select{
+ width:100%;min-height:48px;padding:10px 13px;border:1px solid rgba(120,170,215,.27);border-radius:11px;
+ background:#122b43;color:#f1f7ff;font:inherit;font-size:14px;
+}
+#modal .session-controls>select:focus-visible{outline:2px solid #8dccff;outline-offset:2px}
+#modal .session-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:8px 0 13px}
+#modal .session-kicker{display:block;color:#86c9ff;font-size:9px;font-weight:850;letter-spacing:1.5px}
+#modal .session-heading h4{margin:5px 0;color:#f1f7ff;font-size:clamp(19px,2.5vw,25px);letter-spacing:-.03em}
+#modal .session-count{color:#9eb5cc;font-size:11px}
+#modal .session-jump{display:inline-flex;align-items:center;min-height:38px;padding:8px 12px;border:1px solid rgba(112,177,235,.25);border-radius:10px;color:#a8d7ff;font-size:11px;font-weight:800;text-decoration:none}
+#modal .session-set-tracker{padding:13px;border:1px solid rgba(112,177,235,.2);border-radius:13px;background:rgba(16,39,61,.72)}
+#modal .session-set-head{display:flex;justify-content:space-between;gap:12px;align-items:center;color:#e5f2ff;font-size:11px}
+#modal .session-set-head span{color:#9bd4ff;font-variant-numeric:tabular-nums;font-weight:850}
+#modal .session-set-track{height:7px;margin-top:10px;overflow:hidden;border-radius:99px;background:#1a3046}
+#modal .session-set-track i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#398bd1,#9bd4ff);box-shadow:0 0 14px rgba(87,167,235,.35);transition:width .2s}
+#modal .workout-list{display:grid;gap:9px;margin:12px 0}
+#modal .workout-item{
+ display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;
+ padding:14px;border:1px solid rgba(112,177,235,.18);border-radius:14px;
+ background:linear-gradient(145deg,rgba(22,48,73,.9),rgba(12,28,45,.95));
+}
+#modal .workout-number{display:grid;place-items:center;width:32px;height:32px;border:1px solid rgba(127,194,249,.3);border-radius:10px;background:rgba(39,102,155,.25);color:#a7d8ff;font-size:12px;font-weight:900}
+#modal .workout-item>div>strong{display:block;color:#f2f7ff;font-size:14px;line-height:1.4}
+#modal .workout-item>div>small{display:block;margin:5px 0 11px;color:#9fcfff;font-size:12px;font-weight:750}
+#modal .workout-item .session-set-tracker{padding:10px;background:rgba(5,16,28,.38)}
+#modal .session-set-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+#modal .session-set-btn{min-height:34px;padding:7px 10px;border:1px solid rgba(112,177,235,.23);border-radius:9px;background:#122a42;color:#c5d9ec;font-size:10px;font-weight:750;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+#modal .session-set-btn.is-done{border-color:rgba(103,197,158,.55);background:rgba(34,116,88,.25);color:#a9f0cf}
+#modal .session-set-note{display:block;margin-top:8px;color:#91a9c1;font-size:10px;line-height:1.5}
+#modal .session-exercise-guide{margin-top:10px;border:1px solid rgba(112,177,235,.18);border-radius:11px;background:rgba(4,15,27,.28)}
+#modal .session-exercise-guide>summary{padding:10px 12px;color:#9ed2ff;font-size:11px;font-weight:800;cursor:pointer;list-style:none}
+#modal .session-exercise-guide>summary::-webkit-details-marker{display:none}
+#modal .session-exercise-guide>summary:after{content:"＋";float:right;color:#78bfff}
+#modal .session-exercise-guide[open]>summary:after{content:"－"}
+#modal .session-exercise-guide>p{padding:0 12px;color:#c3d5e7;font-size:12px;line-height:1.65}
+#modal .session-exercise-guide img{display:block;width:min(100%,360px);max-height:250px;object-fit:contain;margin:10px auto;border-radius:11px}
+#modal .rest-panel{scroll-margin-top:24px;padding:17px;border:1px solid rgba(119,187,244,.28);border-radius:15px;background:radial-gradient(ellipse at 50% 0,rgba(50,127,195,.2),transparent 68%),#10263d;text-align:center}
+#modal .rest-panel>strong{display:block;color:#b8dcff;font-size:11px;letter-spacing:1.2px;text-transform:uppercase}
+#modal .rest-clock{margin:8px 0;color:#f2f8ff;font-size:clamp(43px,8vw,60px);font-weight:900;letter-spacing:-.055em;font-variant-numeric:tabular-nums;text-shadow:0 0 28px rgba(92,173,239,.18)}
+#modal .rest-panel .note{margin:0 auto 12px;max-width:45ch;color:#a9bfd5;font-size:11px}
+#modal .rest-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+#modal .rest-actions .btn{min-width:125px;min-height:42px;border-radius:11px}
+#modal .session-back{justify-self:center;min-height:34px;margin-top:5px;border:0;background:transparent;color:#9bcfff;font-size:11px;font-weight:800;cursor:pointer}
+#modal #markSession{width:100%;min-height:51px;margin-top:5px;border-radius:13px;font-size:13px;font-weight:850}
+#modal #sessionStatus,#modal #printProgramStatus{color:#9fb6cc;font-size:11px;line-height:1.6}
+#modal #printProgram{min-height:42px;border-radius:11px}
+#modal .close{position:sticky;float:right;top:0;z-index:5;width:40px;height:40px;border:1px solid rgba(125,190,245,.25);border-radius:12px;background:rgba(10,26,42,.88);color:#d9edff}
+@media(max-width:700px){
+ #modal{align-items:flex-end;padding:0}
+ #modal .modalbox{width:100%;max-height:94dvh;padding:18px 14px calc(18px + env(safe-area-inset-bottom));border-radius:23px 23px 0 0;border-bottom:0}
+ #modal #modalTitle{font-size:27px}
+ #modal #modalContent>.actions{display:grid;grid-template-columns:1fr}
+ #modal #modalContent>.actions .note{min-width:0}
+ #modal #modalContent .week{padding:14px;border-radius:15px}
+ #modal .session-controls{padding:12px;border-radius:15px}
+ #modal .workout-item{grid-template-columns:29px minmax(0,1fr);gap:9px;padding:11px}
+ #modal .workout-number{width:28px;height:28px;border-radius:8px}
+ #modal .session-set-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #modal .session-set-btn{width:100%;min-width:0;padding:7px 5px}
+ #modal .rest-actions{display:grid;grid-template-columns:1fr 1fr}
+ #modal .rest-actions .btn{min-width:0;width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ #modal .session-set-track i,#modal .session-set-btn{transition:none!important}
+}
