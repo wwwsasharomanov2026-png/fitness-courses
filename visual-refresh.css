@@ -4292,3 +4292,30 @@ footer a:focus-visible{outline:2px solid #8bcaff;outline-offset:3px;border-radiu
 .exercise-amplitude-card p{margin:11px 0;color:#d2e3f2;font-size:13px;line-height:1.75}
 .exercise-amplitude-card ul{display:grid;gap:6px;margin:12px 0 0;padding-left:17px;color:#91abc2;font-size:11px;line-height:1.6}
 @media(max-width:650px){.exercise-muscle-card{padding:17px}.exercise-muscle-layout{grid-template-columns:1fr;gap:12px}.exercise-muscle-figure svg{width:118px;max-height:180px}.exercise-muscle-legend{padding:10px 12px}.exercise-amplitude-card{grid-template-columns:32px 1fr;gap:10px;padding:16px}.exercise-amplitude-number{width:30px;height:30px;border-radius:9px;font-size:11px}}
+
+/* Visual chapter 118 — responsive interactive movement guide */
+.exercise-movement-card{margin:16px 0;padding:24px;border:1px solid rgba(123,185,232,.2);border-radius:22px;background:linear-gradient(145deg,rgba(16,39,60,.97),rgba(7,22,36,.98));box-shadow:0 18px 42px rgba(0,0,0,.16)}
+.exercise-movement-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.exercise-movement-heading h2{margin:7px 0 5px;color:#f0f7ff;font-size:clamp(20px,2.5vw,27px);letter-spacing:-.04em}
+.exercise-movement-heading p{margin:0;color:#9eb7ce;font-size:12px;line-height:1.6}
+.exercise-movement-count{padding:7px 10px;border:1px solid rgba(130,195,244,.25);border-radius:99px;color:#acd8fb;background:rgba(95,164,218,.1);font-size:10px;font-weight:900;white-space:nowrap}
+.exercise-movement-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:18px}
+.exercise-movement-step{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:14px;min-width:0;padding:13px;border:1px solid rgba(126,182,224,.16);border-radius:17px;background:rgba(4,16,27,.38);color:inherit;text-align:left;cursor:pointer;transition:border-color .2s ease,background .2s ease,transform .2s ease}
+.exercise-movement-step:hover{border-color:rgba(117,190,246,.48);transform:translateY(-2px)}
+.exercise-movement-step:focus-visible{outline:2px solid #8bcaff;outline-offset:3px}
+.exercise-movement-step.is-active{border-color:#65b8fa;background:linear-gradient(145deg,rgba(40,100,148,.25),rgba(4,16,27,.55));box-shadow:inset 0 0 0 1px rgba(101,184,250,.14)}
+.exercise-movement-visual{position:relative;display:grid;place-items:center;min-height:100px;border-radius:12px;background:rgba(98,168,221,.09);color:#9bc9ec}
+.exercise-movement-visual svg{width:90px;height:78px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.exercise-movement-visual .movement-arrow{stroke:#65b8fa;stroke-width:3}
+.exercise-movement-step-index{position:absolute;top:7px;left:8px;color:#6d9fc6;font-size:9px;font-weight:900}
+.exercise-movement-step-copy{display:grid;gap:7px;min-width:0}
+.exercise-movement-step-copy strong{color:#eef7ff;font-size:14px;line-height:1.3}
+.exercise-movement-step-copy>span{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:5;color:#a9bfd3;font-size:11px;line-height:1.65}
+.exercise-movement-focus{margin-top:14px;padding:15px 17px;border-left:3px solid #69bafa;border-radius:0 13px 13px 0;background:rgba(79,145,197,.1)}
+.exercise-movement-focus-label{display:block;color:#81bce9;font-size:9px;font-weight:900;letter-spacing:1.4px}
+.exercise-movement-focus strong{display:block;margin-top:6px;color:#f0f7ff;font-size:14px}
+.exercise-movement-focus p{margin:6px 0 0;color:#b8cde0;font-size:12px;line-height:1.7}
+.exercise-movement-note{margin:12px 0 0;color:#7895ae;font-size:10px;line-height:1.65}
+@media(max-width:760px){.exercise-movement-card{padding:18px}.exercise-movement-steps{grid-template-columns:1fr;gap:9px}.exercise-movement-step{grid-template-columns:88px minmax(0,1fr);gap:12px;padding:10px}.exercise-movement-visual{min-height:88px}.exercise-movement-visual svg{width:76px;height:68px}.exercise-movement-step-copy>span{-webkit-line-clamp:4}}
+@media(max-width:390px){.exercise-movement-card{padding:14px}.exercise-movement-step{grid-template-columns:70px minmax(0,1fr);gap:9px}.exercise-movement-visual{min-height:78px}.exercise-movement-visual svg{width:64px;height:58px}.exercise-movement-step-copy strong{font-size:12px}.exercise-movement-step-copy>span{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.exercise-movement-step{transition:none}.exercise-movement-step:hover{transform:none}}
