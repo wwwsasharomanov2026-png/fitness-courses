@@ -38,6 +38,8 @@ const videoId=videos[key]||"";
 const title=item.name+" — техника выполнения";
 document.title=title+" | SASHA ROMANOV × FORM";
 const description=(item.instructions||"Подробная техника выполнения упражнения.").slice(0,155);
+const muscleLabels={legs:"Ноги и ягодицы",chest:"Грудные мышцы",back:"Мышцы спины",shoulders:"Плечевой пояс и руки",core:"Мышцы корпуса",cardio:"Общая работа тела"};
+
 const descriptionMeta=document.querySelector('meta[name="description"]');
 if(descriptionMeta)descriptionMeta.setAttribute("content",description);
 const workoutHint=item.workoutHint
