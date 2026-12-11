@@ -1831,3 +1831,70 @@ input,select,textarea{font-size:16px}
 #programs .program-page-link{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){#programs .program-card,#programs .program-card .program-photo{transition:none!important}}
+
+
+/* Hero refinement — stronger first impression, blue identity, responsive balance */
+.top{position:sticky;top:0;z-index:100;backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%)}
+.top .nav{gap:clamp(10px,1.5vw,22px)}
+.top .logo{flex:0 0 auto;white-space:nowrap}
+.top .navlinks{flex:1;justify-content:center;min-width:0}
+.top .nav>.btn{flex:0 0 auto;white-space:nowrap}
+.hero{align-items:center;position:relative}
+.hero>div:first-child{position:relative;z-index:2}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid rgba(112,185,246,.25);border-radius:999px;background:rgba(17,48,79,.48);font-size:10px;font-weight:800;line-height:1.4}
+.hero .eyebrow:before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#79c5ff;box-shadow:0 0 13px rgba(104,190,255,.9)}
+.hero h1{max-width:760px;margin:22px 0 18px;font-weight:900;text-wrap:balance}
+.hero h1 em{color:#8dccff;font-style:normal;text-shadow:0 0 32px rgba(72,157,231,.18)}
+.hero p{max-width:570px}
+.hero .actions .btn{min-width:174px}
+.hero .stats{max-width:610px}
+.hero .stat{min-width:0;backdrop-filter:blur(10px)}
+.hero .stat b{letter-spacing:-.4px}
+.art{min-height:500px;align-self:stretch;justify-content:flex-start;background-image:linear-gradient(180deg,rgba(4,12,23,.12) 0%,rgba(4,12,23,.28) 38%,rgba(4,12,23,.91) 100%),linear-gradient(135deg,rgba(7,22,39,.2),rgba(7,22,39,.25)),url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=85");background-size:cover;background-position:center 42%;border-color:rgba(125,194,249,.42);box-shadow:0 30px 90px rgba(0,0,0,.42),0 0 60px rgba(46,132,211,.13)}
+.art:before{width:min(72%,360px);height:auto;aspect-ratio:1;right:-7%;top:7%;border-color:rgba(144,207,255,.36);box-shadow:0 0 0 24px rgba(101,179,255,.08),0 0 0 52px rgba(101,179,255,.045),inset 0 0 45px rgba(75,159,230,.08)}
+.art:after{background:linear-gradient(125deg,transparent 42%,rgba(123,195,255,.15) 42.2%,transparent 42.7%),linear-gradient(0deg,rgba(3,10,19,.25),transparent 65%)}
+.art>div{max-width:100%;padding:22px 20px 4px 0}
+.art span{display:inline-block;padding:8px 11px;border:1px solid rgba(151,207,255,.3);border-radius:999px;background:rgba(5,16,29,.55);backdrop-filter:blur(8px);font-size:9px;letter-spacing:1.6px}
+.art strong{font-size:clamp(52px,6.4vw,82px);line-height:.84;letter-spacing:-4px;text-shadow:0 8px 35px rgba(0,0,0,.35)}
+.art p{color:#e1edf9!important;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+@media(min-width:1000px){
+ .hero{grid-template-columns:minmax(0,1.06fr) minmax(360px,.94fr);gap:clamp(34px,5vw,72px);padding-top:clamp(64px,7vw,100px);padding-bottom:76px}
+ .art{min-height:540px}
+}
+@media(max-width:900px){
+ .top .nav{gap:8px}
+ .top .navlinks{justify-content:flex-end}
+ .top .nav>.btn{display:none}
+}
+@media(max-width:700px){
+ .top{position:sticky;top:0}
+ .top .nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+ .top .logo{font-size:15px}
+ .top .menu-toggle{min-height:40px;padding:8px 13px}
+ .top .navlinks{flex:0 0 100%;order:3;justify-content:flex-start}
+ .hero{padding:30px 0 25px}
+ .hero .eyebrow{font-size:8px;letter-spacing:1.25px;padding:7px 9px}
+ .hero h1{margin:17px 0 13px;font-size:clamp(35px,9.5vw,49px);letter-spacing:-1.7px;line-height:1.02}
+ .hero p{font-size:13px;line-height:1.62}
+ .hero .actions{grid-template-columns:1fr 1fr}
+ .hero .actions .btn{min-width:0}
+ .hero .stats{margin-top:17px}
+ .hero .stat{padding:10px 7px}
+ .hero .stat b{font-size:clamp(13px,3.8vw,16px)}
+ .hero .stat small{font-size:9px}
+ .art{min-height:300px;padding:20px;border-radius:22px;background-position:center 38%}
+ .art>div{padding:12px 0 0}
+ .art strong{font-size:clamp(48px,14vw,66px);letter-spacing:-2.8px}
+ .art span{font-size:8px;letter-spacing:1.1px}
+ .art p{font-size:12px!important;max-width:210px!important}
+}
+@media(max-width:390px){
+ .hero .actions{grid-template-columns:1fr}
+ .hero .stats{gap:5px}
+ .hero .stat{padding:9px 5px}
+ .hero .stat small{font-size:8px}
+ .art{min-height:260px}
+}
+@media(prefers-reduced-motion:reduce){
+ .top{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
