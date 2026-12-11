@@ -2684,3 +2684,85 @@ input,select,textarea,button,a{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){
  #exercise-library .exercise-card,#exercise-library .exercise-filter,#nutrition .food-card,#nutrition .food-filter,#progress .workout-calendar-grid button{transition:none!important}
 }
+
+
+/* Visual chapter 103 — consistent controls, loading feedback and disclosure states */
+:root{--form-blue:#65b5f4;--form-blue-soft:rgba(101,181,244,.18);--form-line:rgba(132,190,239,.22)}
+:where(button,.btn,[role="button"],input,select,textarea,a):focus-visible{
+ outline:2px solid #91ceff!important;outline-offset:3px!important
+}
+:where(button,.btn):disabled,
+:where(button,.btn)[aria-disabled="true"]{
+ cursor:not-allowed!important;opacity:.48!important;filter:saturate(.65)!important;
+ transform:none!important;box-shadow:none!important
+}
+:where(button,.btn)[aria-busy="true"],
+:where(button,.btn).is-loading{
+ pointer-events:none;opacity:.78;cursor:progress;
+}
+:where(button,.btn)[aria-busy="true"]::after,
+:where(button,.btn).is-loading::after{
+ content:"";display:inline-block;width:12px;height:12px;margin-left:9px;vertical-align:-1px;
+ border:2px solid currentColor;border-right-color:transparent;border-radius:50%;
+ animation:form-control-spin .7s linear infinite
+}
+@keyframes form-control-spin{to{transform:rotate(360deg)}}
+:where(.btn,button,.exercise-filter,.food-filter,.workout-calendar-nav button){
+ -webkit-tap-highlight-color:transparent;
+}
+:where(.btn,button,.exercise-filter,.food-filter):active:not(:disabled){
+ filter:brightness(.96)
+}
+:where(.btn,button):not(:disabled){transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,border-color .2s ease,background-color .2s ease,filter .2s ease}
+:where(input,select,textarea){
+ transition:border-color .2s ease,box-shadow .2s ease,background-color .2s ease
+}
+:where(input,select,textarea):focus{
+ border-color:rgba(126,195,248,.72)!important;
+ box-shadow:0 0 0 3px rgba(70,151,216,.13)!important
+}
+:where(details){
+ border-color:var(--form-line)
+}
+:where(details>summary){
+ cursor:pointer;list-style:none;position:relative;
+ transition:color .2s ease,background-color .2s ease,border-color .2s ease
+}
+:where(details>summary)::-webkit-details-marker{display:none}
+:where(details>summary)::after{
+ content:"";position:absolute;right:3px;top:50%;width:7px;height:7px;
+ border-right:1.7px solid currentColor;border-bottom:1.7px solid currentColor;
+ transform:translateY(-70%) rotate(45deg);opacity:.72;
+ transition:transform .22s ease,opacity .22s ease
+}
+:where(details[open]>summary)::after{transform:translateY(-25%) rotate(225deg);opacity:1}
+@media(hover:hover){
+ :where(details>summary):hover{color:#c8e7ff}
+ :where(.btn,button):not(:disabled):hover{filter:brightness(1.07)}
+}
+:where([aria-busy="true"],.is-loading,.loading-state){
+ position:relative;cursor:progress
+}
+:where([aria-busy="true"],.is-loading,.loading-state) :where(p,span){
+ color:#a9c8e5
+}
+:where([aria-busy="true"],.is-loading,.loading-state)::before{
+ content:"";position:absolute;inset:0 auto 0 0;width:3px;border-radius:8px;
+ background:linear-gradient(180deg,transparent,#70baff,transparent);
+ animation:form-loading-sweep 1.25s ease-in-out infinite
+}
+@keyframes form-loading-sweep{0%{transform:translateY(-100%);opacity:.2}50%{opacity:1}100%{transform:translateY(100%);opacity:.2}}
+#siteNav a.active,.mobile-app-nav a.active{
+ color:#d9efff;border-color:rgba(113,190,250,.48);
+ background:rgba(48,117,174,.16)
+}
+#siteNav a:focus-visible,.mobile-app-nav a:focus-visible{outline-offset:2px!important}
+@media(max-width:760px){
+ :where(.btn,button){min-height:42px}
+ :where(input,select,textarea){font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ :where(button,.btn,input,select,textarea,details>summary){transition:none!important}
+ :where(button,.btn)[aria-busy="true"]::after,:where(button,.btn).is-loading::after,
+ :where([aria-busy="true"],.is-loading,.loading-state)::before{animation:none!important}
+}
