@@ -50,7 +50,7 @@ const amplitudeCues={squat:"Опускайся до глубины, на кот�
 const amplitudeFallback={legs:"Выбирай глубину, в которой сохраняются равновесие, опора стоп и контроль корпуса.",chest:"Сохраняй комфортную траекторию плеч и локтей, не увеличивая растяжение через дискомфорт.",back:"Двигайся в диапазоне, где контролируешь лопатки и корпус без рывков.",shoulders:"Не гонись за максимальной высотой или глубиной. Останови движение до дискомфорта.",core:"Выбирай амплитуду, в которой корпус стабилен, а дыхание свободно.",cardio:"Подбирай длину шага и темп так, чтобы сохранять устойчивость и ровное дыхание."};
 const amplitudeText=amplitudeCues[key]||amplitudeFallback[item.muscleGroup]||"Работай в комфортном диапазоне, сохраняя контроль.";
 const muscleHtml=muscleDiagram(item.muscleGroup);
-const amplitudeHtml='<section class="exercise-amplitude-card"><div class="exercise-amplitude-number">04</div><div><span class="exercise-muscle-kicker">КОНТРОЛЬ ДВИЖЕНИЯ</span><h2>Твоя рабочая амплитуда</h2><p>'+escapeHtml(amplitudeText)+'</p><ul><li>Не форсируй крайнее положение.</li><li>Сохраняй контроль в обеих фазах.</li><li>При боли или резком дискомфорте остановись.</li></ul></div></section>';
+const amplitudeHtml='<section class="exercise-amplitude-card"><div class="exercise-amplitude-number">05</div><div><span class="exercise-muscle-kicker">КОНТРОЛЬ ДВИЖЕНИЯ</span><h2>Твоя рабочая амплитуда</h2><p>'+escapeHtml(amplitudeText)+'</p><ul><li>Не форсируй крайнее положение.</li><li>Сохраняй контроль в обеих фазах.</li><li>При боли или резком дискомфорте остановись.</li></ul></div></section>';
 
 
 const descriptionMeta=document.querySelector('meta[name="description"]');
