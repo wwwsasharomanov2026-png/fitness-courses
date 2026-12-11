@@ -2495,3 +2495,73 @@ input,select,textarea,button,a{-webkit-tap-highlight-color:transparent}
  #programFinder:before{transition:none}
  #cards .program-card,#approach .step,#my-path .step,#approach .trainer-photo img,#my-path .path-photo img,#outcomes .card{transition:none!important}
 }
+
+
+/* Visual chapter 101 — focused workout mode */
+#modal .modalbox{
+ background:
+  radial-gradient(ellipse at 92% 0,rgba(65,145,211,.13),transparent 36%),
+  linear-gradient(155deg,#101f31 0%,#091522 72%,#0b1928 100%);
+ border:1px solid rgba(133,195,245,.25);
+ box-shadow:0 32px 100px rgba(0,0,0,.62),0 0 55px rgba(47,126,194,.08),inset 0 1px rgba(255,255,255,.055);
+}
+#modal #modalTitle{max-width:760px;font-size:clamp(27px,4vw,39px);line-height:1.08;letter-spacing:-.045em;text-wrap:balance}
+#modal #modalContent>.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid rgba(131,194,246,.2);border-radius:999px;background:rgba(38,100,153,.16);color:#9bcfff;font-size:10px;letter-spacing:.13em}
+#modal .session-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+#modal .session-controls>label{align-self:end;color:#a9c2da;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+#modal .session-controls>select{width:100%;min-width:0;min-height:47px;padding:10px 38px 10px 13px;border:1px solid rgba(129,185,231,.25);border-radius:12px;background-color:#10243a;color:#edf6ff;font:inherit;box-shadow:inset 0 1px rgba(255,255,255,.04);transition:border-color .2s,box-shadow .2s}
+#modal .session-controls>#sessionContent,#modal .session-controls>#restPanel,#modal .session-controls>#markSession,#modal .session-controls>#sessionStatus{grid-column:1/-1}
+#modal .session-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px 14px;border-bottom:1px solid rgba(133,190,237,.15)}
+#modal .session-kicker{display:block;margin-bottom:6px;color:#8dc8fa;font-size:10px;font-weight:900;letter-spacing:.16em}
+#modal .session-heading h4{margin:0;color:#f1f7ff;font-size:clamp(21px,3vw,28px);line-height:1.15;letter-spacing:-.03em}
+#modal .session-count{display:block;margin-top:6px;color:#91a9c1;font-size:11px}
+#modal .session-jump{flex:0 0 auto;padding:9px 11px;border:1px solid rgba(128,190,240,.2);border-radius:11px;background:rgba(44,110,166,.14);color:#a8d7ff;font-size:11px;font-weight:800;text-decoration:none;transition:background .2s,border-color .2s,transform .2s}
+#modal .session-set-tracker{padding:13px;border:1px solid rgba(123,181,231,.17);border-radius:14px;background:linear-gradient(145deg,rgba(18,42,65,.82),rgba(9,22,36,.86))}
+#modal .session-set-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+#modal .session-set-head strong{color:#d8eaff;font-size:11px}
+#modal .session-set-head span{color:#8fcaff;font-size:11px;font-weight:850;font-variant-numeric:tabular-nums}
+#modal .session-set-track{height:7px;overflow:hidden;border-radius:20px;background:rgba(132,177,215,.15)}
+#modal .session-set-track i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#398bd1,#9dd8ff);box-shadow:0 0 15px rgba(94,177,239,.45);transition:width .35s cubic-bezier(.2,.8,.2,1)}
+#modal .workout-list{display:grid;gap:10px;margin-top:12px}
+#modal .workout-item{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:start;gap:12px;padding:14px;border:1px solid rgba(126,182,231,.16);border-radius:15px;background:linear-gradient(145deg,rgba(19,38,58,.8),rgba(10,22,35,.9));transition:transform .22s,border-color .22s,background .22s,box-shadow .22s}
+#modal .workout-number{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(130,192,243,.25);border-radius:10px;background:linear-gradient(145deg,rgba(49,125,188,.32),rgba(19,56,89,.45));color:#a8d6ff;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}
+#modal .workout-item>div>strong{display:block;color:#f0f6ff;font-size:14px;line-height:1.4}
+#modal .workout-item>div>small{display:block;margin-top:4px;color:#91b3d2;font-size:11px}
+#modal .workout-item .session-set-tracker{margin-top:11px;padding:10px;background:rgba(5,15,26,.42)}
+#modal .session-set-buttons{display:flex;flex-wrap:wrap;gap:7px}
+#modal .session-set-btn{min-height:35px;padding:8px 11px;border:1px solid rgba(130,185,231,.22);border-radius:10px;background:rgba(20,43,65,.82);color:#c6d9eb;font-size:10px;font-weight:800;cursor:pointer;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+#modal .session-set-btn.is-done{border-color:rgba(105,194,255,.6);background:linear-gradient(135deg,rgba(43,126,190,.52),rgba(21,75,119,.62));color:#fff;box-shadow:0 0 0 1px rgba(121,195,249,.12),0 5px 16px rgba(30,104,164,.18)}
+#modal .session-set-note{display:block;margin-top:8px;color:#8ea8c0;font-size:10px}
+#modal .session-exercise-guide{margin-top:10px;border:1px solid rgba(127,183,231,.15);border-radius:11px;background:rgba(5,15,25,.35)}
+#modal .session-exercise-guide>summary{padding:10px 12px;color:#9fd1ff;font-size:11px;font-weight:800;cursor:pointer}
+#modal .rest-panel{position:relative;overflow:hidden;padding:19px;border-color:rgba(121,190,244,.32);background:radial-gradient(ellipse at 50% 0,rgba(63,143,210,.24),transparent 66%),linear-gradient(145deg,#102b45,#0b1c2d)}
+#modal .rest-clock{display:grid;place-items:center;width:150px;height:94px;margin:12px auto;border:1px solid rgba(128,196,247,.25);border-radius:22px;background:linear-gradient(145deg,rgba(28,66,100,.66),rgba(7,22,36,.9));box-shadow:inset 0 1px rgba(255,255,255,.06),0 12px 30px rgba(0,0,0,.2),0 0 30px rgba(62,142,204,.1)}
+#modal #markSession{min-height:54px;border:1px solid rgba(151,211,255,.34);background:linear-gradient(115deg,#286da8,#398fce 55%,#286da8);box-shadow:0 10px 28px rgba(32,112,176,.2);letter-spacing:.01em}
+#modal #markSession:disabled{filter:grayscale(.45);box-shadow:none}
+#modal #sessionStatus{text-align:center;max-width:58ch;margin:0 auto}
+#modal .week{border:1px solid rgba(124,182,231,.16);background:linear-gradient(145deg,rgba(17,35,54,.9),rgba(9,20,32,.94))}
+#modal .week h4{color:#e4f2ff;letter-spacing:-.015em}
+#modal .close{transition:transform .2s,background .2s,border-color .2s}
+@media(hover:hover){
+ #modal .workout-item:hover{transform:translateY(-2px);border-color:rgba(132,195,246,.34);box-shadow:0 12px 28px rgba(0,0,0,.18)}
+ #modal .session-set-btn:hover{transform:translateY(-1px);border-color:rgba(137,201,250,.48)}
+ #modal .session-jump:hover{transform:translateY(-1px);border-color:rgba(137,201,250,.48);background:rgba(44,110,166,.25)}
+ #modal .close:hover{transform:rotate(5deg);border-color:rgba(147,207,250,.5);background:#19334e}
+}
+#modal :where(button,select,a):focus-visible{outline:2px solid #a6d9ff;outline-offset:3px}
+@media(max-width:700px){
+ #modal .session-controls{grid-template-columns:1fr 1fr;gap:8px}
+ #modal .session-controls>select{min-height:48px}
+ #modal .session-heading{align-items:flex-start}
+ #modal .session-jump{margin-top:4px}
+ #modal .workout-item{padding:12px}
+ #modal .rest-clock{width:138px;height:84px}
+}
+@media(max-width:390px){
+ #modal .session-heading{display:block}
+ #modal .session-jump{display:inline-flex;margin-top:10px}
+ #modal .session-set-btn{flex:1 1 calc(50% - 7px)}
+}
+@media(prefers-reduced-motion:reduce){
+ #modal .session-jump,#modal .workout-item,#modal .session-set-btn,#modal .close,#modal .session-set-track i{transition:none!important}
+}
