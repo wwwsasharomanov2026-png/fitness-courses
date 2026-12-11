@@ -2766,3 +2766,111 @@ input,select,textarea,button,a{-webkit-tap-highlight-color:transparent}
  :where(button,.btn)[aria-busy="true"]::after,:where(button,.btn).is-loading::after,
  :where([aria-busy="true"],.is-loading,.loading-state)::before{animation:none!important}
 }
+
+
+/* Visual chapter 104 — premium program cards and clearer purchase path */
+#cards{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ align-items:stretch;gap:clamp(14px,2vw,22px)
+}
+#cards .program-card{
+ position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;
+ padding:clamp(15px,2vw,21px);border:1px solid rgba(123,185,237,.22);
+ border-radius:22px;
+ background:radial-gradient(ellipse at 92% 0,rgba(65,145,207,.17),transparent 42%),
+ linear-gradient(155deg,rgba(20,43,67,.98),rgba(8,21,36,.99) 76%);
+ box-shadow:0 16px 38px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035);
+ transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .28s
+}
+#cards .program-card:before{
+ content:"";position:absolute;inset:0 0 auto;height:1px;pointer-events:none;
+ background:linear-gradient(90deg,transparent,rgba(160,215,255,.55),transparent)
+}
+#cards .program-photo{
+ height:clamp(150px,18vw,205px);margin:calc(clamp(15px,2vw,21px)*-1) calc(clamp(15px,2vw,21px)*-1) 17px;
+ border-radius:21px 21px 13px 13px;background-color:#10243a;
+ background-size:cover;background-repeat:no-repeat;
+}
+#cards .program-photo:after{
+ content:"";position:absolute;inset:38% 0 0;
+ background:linear-gradient(180deg,transparent,rgba(5,16,29,.48))
+}
+#cards .program-card-top{align-items:center;gap:8px;min-height:28px}
+#cards .program-card .tag{
+ max-width:100%;padding:6px 9px;border:1px solid rgba(129,192,244,.2);
+ border-radius:999px;background:rgba(38,91,137,.2);
+ color:#b9ddfb;font-size:10px;font-weight:800;letter-spacing:.035em;
+}
+#cards .program-duration{
+ padding:6px 9px;border-color:rgba(139,202,255,.32);
+ background:rgba(20,64,100,.32);color:#c7e7ff;font-size:9px
+}
+#cards .program-card h3{
+ margin:13px 0 8px;color:#f1f7ff;
+ font-size:clamp(20px,2vw,25px);line-height:1.16;letter-spacing:-.035em;
+}
+#cards .program-card .program-description{
+ flex:1;margin:0 0 15px;color:#b9cde0;
+ font-size:13px;line-height:1.65
+}
+#cards .program-includes{
+ margin:0 0 16px;border-top:1px solid rgba(133,188,232,.16);
+ border-bottom:1px solid rgba(133,188,232,.16)
+}
+#cards .program-includes summary{
+ min-height:45px;display:flex;align-items:center;padding:10px 28px 10px 0;
+ color:#a9d8ff;font-size:12px;font-weight:850
+}
+#cards .program-includes summary:after{
+ content:"";right:5px;top:50%;width:7px;height:7px;
+ border-right:1.7px solid #8bcaff;border-bottom:1.7px solid #8bcaff;
+ transform:translateY(-70%) rotate(45deg);font-size:0
+}
+#cards .program-includes[open] summary:after{content:"";transform:translateY(-25%) rotate(225deg)}
+#cards .program-includes ul{padding:0 0 4px 17px;color:#c5d8e9;font-size:12px;line-height:1.6}
+#cards .program-includes li::marker{color:#7dc2fa}
+#cards .program-card-bottom{
+ margin-top:auto;padding-top:14px;border-top:1px solid rgba(133,188,232,.12)
+}
+#cards .program-card-bottom .price{
+ margin:0 0 12px;color:#f4f9ff;font-size:clamp(25px,3vw,31px);
+ font-weight:950;letter-spacing:-.045em;font-variant-numeric:tabular-nums
+}
+#cards .program-card-bottom .btn{
+ width:100%;min-height:51px;justify-content:center;gap:8px;
+ border:1px solid rgba(165,218,255,.75);border-radius:13px;
+ background:linear-gradient(135deg,#a8dcff,#68b5f0 58%,#4b98d6);
+ color:#071827;font-size:13px;font-weight:950;
+ box-shadow:0 10px 25px rgba(49,139,207,.22)
+}
+#cards .program-page-link{
+ display:flex;align-items:center;justify-content:center;min-height:39px;margin-top:6px;
+ color:#9bcfff;font-size:11px;font-weight:750;text-decoration:none;
+ transition:color .2s ease
+}
+@media(hover:hover){
+ #cards .program-card:hover{
+  transform:translateY(-5px);border-color:rgba(139,202,255,.48);
+  box-shadow:0 24px 54px rgba(0,0,0,.3),0 0 32px rgba(51,131,197,.1)
+ }
+ #cards .program-page-link:hover{color:#e0f2ff;text-decoration:underline;text-underline-offset:4px}
+ #cards .program-card-bottom .btn:hover{transform:translateY(-2px);box-shadow:0 15px 32px rgba(49,139,207,.32)}
+}
+@media(max-width:760px){
+ #cards{grid-template-columns:1fr;gap:14px}
+ #cards .program-card{padding:16px;border-radius:19px}
+ #cards .program-photo{height:clamp(165px,48vw,220px);margin:-16px -16px 15px;border-radius:18px 18px 12px 12px}
+ #cards .program-card h3{font-size:22px}
+ #cards .program-card .program-description{font-size:14px;line-height:1.6}
+ #cards .program-card-bottom .price{font-size:28px}
+ #cards .program-card-bottom .btn{min-height:54px;font-size:14px}
+ #cards .program-page-link{min-height:42px}
+}
+@media(max-width:380px){
+ #cards .program-card-top{align-items:flex-start;flex-direction:column}
+ #cards .program-duration{align-self:flex-start}
+ #cards .program-photo{height:158px}
+}
+@media(prefers-reduced-motion:reduce){
+ #cards .program-card,#cards .program-page-link,#cards .program-card-bottom .btn{transition:none!important}
+}
