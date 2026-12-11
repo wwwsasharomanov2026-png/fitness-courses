@@ -4410,3 +4410,64 @@ footer a:focus-visible{outline:2px solid #8bcaff;outline-offset:3px;border-radiu
  #exercise-library .exercise-search input,
  #exercise-library .exercise-filter{transition:none!important}
 }
+
+
+/* Visual chapter 125 — photographic homepage hero and clearer first-step journey */
+.hero>.art{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:#08192a;
+}
+.hero>.art .hero-photo{
+ position:absolute;z-index:-2;inset:0;width:100%;height:100%;
+ display:block;object-fit:cover;object-position:center 42%;
+ filter:saturate(.82) contrast(1.04);
+ transform:scale(1.015);
+ transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .5s ease;
+}
+.hero>.art:after{
+ z-index:-1;
+ background:
+  linear-gradient(90deg,rgba(4,15,27,.82) 0%,rgba(5,18,31,.54) 52%,rgba(5,18,31,.12) 100%),
+  linear-gradient(0deg,rgba(3,12,22,.78) 0%,rgba(3,12,22,.08) 66%);
+}
+.hero>.art:before{
+ z-index:-1;pointer-events:none;
+ border-color:rgba(177,220,255,.3);
+ box-shadow:0 0 0 22px rgba(139,202,255,.045),0 0 0 50px rgba(139,202,255,.025);
+}
+.hero>.art>div{z-index:2}
+.hero>.art>div>span{background:rgba(4,17,29,.62);backdrop-filter:blur(8px)}
+.hero>.art>div>strong{max-width:5ch;text-wrap:balance}
+@media(hover:hover){
+ .hero>.art:hover .hero-photo{transform:scale(1.055);filter:saturate(.96) contrast(1.06)}
+}
+.start-journey .journey-step{
+ position:relative;isolation:isolate;overflow:hidden;
+ border-color:rgba(132,190,235,.2);
+ background:linear-gradient(145deg,rgba(17,42,65,.96),rgba(8,23,38,.98));
+ box-shadow:0 16px 38px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.035);
+}
+.start-journey .journey-step:after{
+ content:"";position:absolute;z-index:-1;right:-42px;top:-48px;
+ width:140px;height:140px;border:1px solid rgba(126,192,241,.13);
+ border-radius:50%;box-shadow:0 0 0 18px rgba(126,192,241,.025),0 0 0 38px rgba(126,192,241,.018);
+ pointer-events:none;
+}
+.start-journey .journey-step .btn{width:100%;min-height:48px}
+.start-journey .journey-step .btn.alt{border-color:rgba(151,204,245,.28)}
+.start-journey .journey-number{color:#a7d8ff}
+@media(max-width:600px){
+ .hero>.art{min-height:285px;padding:22px}
+ .hero>.art .hero-photo{object-position:center 48%}
+ .hero>.art:after{
+  background:linear-gradient(90deg,rgba(4,15,27,.78),rgba(4,15,27,.25)),
+   linear-gradient(0deg,rgba(3,12,22,.82),rgba(3,12,22,.08) 75%);
+ }
+ .hero>.art>div>strong{font-size:clamp(52px,14vw,68px)}
+ .start-journey .journey-step{padding:20px}
+ .start-journey .journey-step .btn{min-height:50px}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero>.art .hero-photo{transition:none;transform:none}
+ .start-journey .journey-step{transition:none}
+}
