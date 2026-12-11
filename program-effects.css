@@ -276,3 +276,52 @@ main>section:not(.hero):not(.panel) .item .muted{color:#9fb7cd}
 @media(prefers-reduced-motion:reduce){
  .hero:after{transition:none}
 }
+
+
+/* Visual chapter 124 — program page conversion and mobile clarity */
+.hero{scroll-margin-top:24px}
+.hero .actions .btn{min-width:190px}
+main>.panel .btn,
+main>section .btn{min-height:50px;box-shadow:0 10px 26px rgba(48,133,197,.16)}
+main>.panel .btn:focus-visible,
+main>section .btn:focus-visible,
+.crumb a:focus-visible,
+footer a:focus-visible,
+.item:focus-visible{outline:2px solid #a6d9ff;outline-offset:4px}
+main>.panel:last-of-type{position:relative;overflow:hidden}
+main>.panel:last-of-type:before{
+ content:"";position:absolute;inset:0 auto 0 0;width:3px;
+ background:linear-gradient(180deg,#9bd5ff,rgba(74,151,210,.08));pointer-events:none
+}
+main>.panel:last-of-type .list{counter-reset:access-step}
+main>.panel:last-of-type .item{position:relative;min-width:0}
+main>.panel:last-of-type .item b{letter-spacing:.035em}
+main>section:not(.hero):not(.panel) .item{
+ min-width:0;overflow-wrap:anywhere;transition:transform .22s,border-color .22s,background .22s
+}
+main>section:not(.hero):not(.panel) a.item{display:block}
+.faq{scroll-margin-top:24px}
+@media(hover:hover){
+ main>section:not(.hero):not(.panel) a.item:hover{transform:translateY(-3px);border-color:rgba(145,207,255,.4);background:rgba(19,47,72,.72)}
+ main>.panel .btn:hover,main>section .btn:hover{box-shadow:0 14px 32px rgba(54,143,210,.28)}
+}
+@media(max-width:760px){
+ .top{padding:14px 0}
+ .brand{display:inline-block;max-width:100%;font-size:12px;letter-spacing:1.1px;line-height:1.5}
+ .crumb{gap:5px;line-height:1.65}
+ .hero .actions .btn{min-width:0}
+ main>.panel:last-of-type{padding-top:22px}
+ main>.panel:last-of-type .list{gap:8px}
+ main>.panel:last-of-type .item{padding:15px}
+ main>.panel:last-of-type>.btn{width:100%;margin-top:8px}
+ main>section:not(.hero):not(.panel) a.item{min-height:0}
+ footer{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){
+ .brand{font-size:10px;letter-spacing:.9px}
+ .hero h1{overflow-wrap:anywhere}
+ main>.panel:last-of-type .item{padding:13px}
+}
+@media(prefers-reduced-motion:reduce){
+ main>section:not(.hero):not(.panel) .item{transition:none!important}
+}
