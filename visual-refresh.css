@@ -1773,3 +1773,61 @@ input,select,textarea{font-size:16px}
 @media(prefers-reduced-motion:reduce){
   .finder-option,.exercise-filter,.food-filter,.nutrition-goal{transition:none!important}
 }
+
+
+/* Program showcase — balanced desktop cards and polished mobile layouts */
+#programs .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:clamp(16px,2vw,24px);max-width:1080px;margin-inline:auto}
+#programs .program-card{min-height:100%;padding:clamp(17px,2vw,22px);border-radius:24px;background:radial-gradient(ellipse at 92% 8%,rgba(55,139,211,.13),transparent 42%),linear-gradient(155deg,#142b45 0%,#0b1728 68%,#091321 100%);border-color:rgba(105,174,238,.28);box-shadow:0 18px 42px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035);transition:transform .32s cubic-bezier(.2,.8,.2,1),border-color .25s ease,box-shadow .32s ease}
+#programs .program-photo{position:relative;height:clamp(176px,20vw,230px);margin:calc(clamp(17px,2vw,22px)*-1) calc(clamp(17px,2vw,22px)*-1) 18px;overflow:hidden;background-color:#10233a;background-size:cover;background-repeat:no-repeat;background-position:center 38%;border-radius:22px 22px 14px 14px;transform:translateZ(0)}
+#programs .program-photo:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,13,24,.04) 20%,rgba(5,13,24,.12) 48%,rgba(5,13,24,.72) 100%);z-index:0}
+#programs .program-photo:after{content:"SASHA ROMANOV  /  TRAINING";position:absolute;left:17px;bottom:14px;z-index:1;color:rgba(239,247,255,.92);font-size:9px;font-weight:800;letter-spacing:1.6px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+#programs .program-photo-fat{background-position:center 34%}
+#programs .program-photo-mass{background-position:center 30%}
+#programs .program-photo-start{background-position:center 40%}
+#programs .program-photo-strength{background-position:center 50%}
+#programs .program-card-top{align-items:center;gap:10px;min-height:36px}
+#programs .program-card-top .tag{line-height:1.35}
+#programs .program-card .program-duration{flex:0 0 auto;padding:6px 9px;border-radius:999px;font-size:9px;font-weight:800;letter-spacing:1px;border:1px solid rgba(123,190,245,.3);background:rgba(20,54,86,.58)}
+#programs .program-card h3{margin:10px 0 9px;font-size:clamp(21px,2.2vw,27px);line-height:1.08;letter-spacing:-.7px;text-wrap:balance}
+#programs .program-card .program-description{min-height:4.7em;max-width:54ch;font-size:14px;line-height:1.65;color:#c6d7e9}
+#programs .program-card .program-includes{margin-top:12px;padding:12px 13px;border:1px solid rgba(119,176,229,.2);border-radius:13px;background:rgba(5,15,27,.28)}
+#programs .program-card .program-includes summary{min-height:24px;display:flex;align-items:center;font-size:12px;font-weight:800;letter-spacing:.1px;cursor:pointer}
+#programs .program-card .program-includes ul{display:grid;gap:7px;margin:12px 0 2px;padding-left:18px;font-size:12px;line-height:1.55}
+#programs .program-card-bottom{display:grid;grid-template-columns:1fr;gap:9px;margin-top:auto;padding-top:18px}
+#programs .program-card-bottom .price{margin:0;font-size:clamp(25px,2.5vw,31px);font-weight:850;line-height:1.1;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+#programs .program-card-bottom .btn{min-height:52px;border-radius:14px;font-size:13px;letter-spacing:.1px}
+#programs .program-page-link{justify-self:start;display:inline-flex;align-items:center;min-height:34px;font-size:11px;font-weight:700;text-underline-offset:4px}
+@media(min-width:1200px){#programs .cards{gap:24px}#programs .program-card{padding:22px}}
+@media(hover:hover){#programs .program-card:hover{transform:translateY(-6px);border-color:rgba(132,202,255,.75);box-shadow:0 27px 58px rgba(0,0,0,.34),0 0 34px rgba(52,137,208,.12),inset 0 1px 0 rgba(255,255,255,.05)}#programs .program-card:hover .program-photo{filter:saturate(1.12) contrast(1.03)}}
+@media(max-width:900px) and (min-width:701px){#programs .cards{gap:14px}#programs .program-card{padding:16px;border-radius:19px}#programs .program-photo{height:clamp(155px,22vw,190px);margin:-16px -16px 15px;border-radius:17px 17px 12px 12px}#programs .program-card h3{font-size:21px}#programs .program-card .program-description{font-size:13px}}
+@media(max-width:700px){
+#programs .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#programs .program-card{padding:13px;border-radius:17px}
+#programs .program-photo{height:clamp(116px,31vw,158px);margin:-13px -13px 12px;border-radius:15px 15px 10px 10px}
+#programs .program-photo:after{left:10px;bottom:9px;font-size:7px;letter-spacing:1px}
+#programs .program-card-top{align-items:flex-start;gap:5px;flex-wrap:wrap}
+#programs .program-card .program-duration{font-size:8px;padding:5px 7px}
+#programs .program-card h3{font-size:clamp(16px,4.2vw,19px);margin:8px 0 7px;letter-spacing:-.4px}
+#programs .program-card .program-description{min-height:0;font-size:11px;line-height:1.55}
+#programs .program-card .program-includes{padding:9px;margin-top:9px}
+#programs .program-card .program-includes summary{font-size:10px;line-height:1.35}
+#programs .program-card .program-includes ul{font-size:10px;gap:5px;padding-left:15px}
+#programs .program-card-bottom{gap:7px;padding-top:12px}
+#programs .program-card-bottom .price{font-size:clamp(19px,5.5vw,25px)}
+#programs .program-card-bottom .btn{min-height:44px;padding:8px 6px;font-size:10px;line-height:1.25}
+#programs .program-page-link{min-height:30px;font-size:9px;line-height:1.35}
+}
+@media(max-width:390px){
+#programs .cards{grid-template-columns:1fr;gap:13px}
+#programs .program-card{padding:16px}
+#programs .program-photo{height:178px;margin:-16px -16px 14px}
+#programs .program-photo:after{left:13px;bottom:11px;font-size:8px}
+#programs .program-card h3{font-size:21px}
+#programs .program-card .program-description{font-size:13px}
+#programs .program-card .program-includes summary{font-size:12px}
+#programs .program-card .program-includes ul{font-size:12px}
+#programs .program-card-bottom .price{font-size:26px}
+#programs .program-card-bottom .btn{font-size:12px;min-height:49px}
+#programs .program-page-link{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#programs .program-card,#programs .program-card .program-photo{transition:none!important}}
