@@ -2874,3 +2874,141 @@ input,select,textarea,button,a{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){
  #cards .program-card,#cards .program-page-link,#cards .program-card-bottom .btn{transition:none!important}
 }
+
+/* Visual chapter 106 — unified home-page rhythm, content cards and contact finish */
+main>section[id]{
+ position:relative;scroll-margin-top:88px;
+ padding-block:clamp(34px,5vw,68px)
+}
+main>section[id]:nth-of-type(even){
+ background:linear-gradient(180deg,rgba(16,39,62,.13),rgba(7,19,32,.02))
+}
+main>section[id]>.wrap>.head{
+ display:flex;align-items:flex-end;justify-content:space-between;gap:clamp(18px,4vw,48px);
+ margin:0 0 clamp(20px,3vw,30px)
+}
+main>section[id]>.wrap>.head>div{min-width:0}
+main>section[id]>.wrap>.head h2{
+ max-width:760px;margin:6px 0 0;color:#f0f7ff;
+ font-size:clamp(27px,3.8vw,43px);line-height:1.06;
+ letter-spacing:-.05em;text-wrap:balance
+}
+main>section[id]>.wrap>.head>p{
+ max-width:470px;margin:0;color:#afc4d9;font-size:13px;line-height:1.75
+}
+main>section[id] .eyebrow{color:#91caff;letter-spacing:1.7px}
+#quick-start .journey-grid,#outcomes .cards,#online-support .cards{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px
+}
+#quick-start .journey-step,#outcomes .card,#online-support .card{
+ min-width:0;padding:clamp(17px,2.2vw,23px);border:1px solid rgba(130,190,240,.19);
+ border-radius:19px;background:linear-gradient(150deg,rgba(19,43,67,.94),rgba(8,22,37,.98));
+ box-shadow:0 13px 34px rgba(0,0,0,.15),inset 0 1px rgba(255,255,255,.03);
+ transition:transform .24s,border-color .24s,box-shadow .24s
+}
+#quick-start .journey-number{display:grid;place-items:center;width:37px;height:37px;margin-bottom:17px;border:1px solid rgba(139,202,255,.32);border-radius:11px;background:rgba(48,111,163,.18);color:#a7d9ff;font-size:12px;font-weight:950}
+#quick-start .journey-step h3,#outcomes .card h3,#online-support .card h3{
+ margin:10px 0 8px;color:#eff7ff;font-size:18px;line-height:1.2;letter-spacing:-.025em
+}
+#quick-start .journey-step p,#outcomes .card p,#online-support .card p{
+ color:#b9cde0;font-size:13px;line-height:1.7
+}
+#quick-start .journey-step .btn{width:100%;min-height:45px;margin-top:12px;font-size:12px}
+#outcomes .cards,#online-support .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+#outcomes .card .tag,#online-support .card .tag{display:inline-flex;padding:6px 9px;border:1px solid rgba(139,202,255,.2);border-radius:999px;background:rgba(45,102,151,.17);color:#a9d8ff;font-size:10px;font-weight:850}
+#approach .about,#my-path .about{align-items:stretch;gap:clamp(22px,4vw,54px)}
+#approach .aboutbox,#my-path .aboutbox{
+ padding:clamp(22px,3.3vw,36px);border:1px solid rgba(130,190,240,.2);
+ border-radius:23px;background:radial-gradient(ellipse at 100% 0,rgba(55,126,185,.13),transparent 48%),linear-gradient(145deg,#142c45,#091b2d);
+ box-shadow:0 20px 50px rgba(0,0,0,.2)
+}
+#approach .aboutbox h3,#my-path .aboutbox h2{color:#f2f8ff;line-height:1.12;letter-spacing:-.04em}
+#approach .aboutbox p,#my-path .aboutbox p{color:#bfd2e4;line-height:1.8}
+#approach .steps .step,#my-path .steps .step,#how-to-start .steps .step{
+ padding:14px 0;border-bottom:1px solid rgba(133,190,236,.15)
+}
+#approach .steps .step:last-child,#my-path .steps .step:last-child,#how-to-start .steps .step:last-child{border-bottom:0}
+#approach .steps .step>b,#my-path .steps .step>b,#how-to-start .steps .step>b{color:#8fcaff}
+#how-to-start .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#how-to-start .step{min-width:0;padding:20px;border:1px solid rgba(130,190,240,.18);border-radius:17px;background:rgba(13,31,50,.72)}
+#how-to-start .step>b{display:grid;place-items:center;width:34px;height:34px;margin-bottom:12px;border:1px solid rgba(139,202,255,.3);border-radius:10px;color:#a6d8ff}
+#how-to-start .step strong{display:block;margin-bottom:7px;color:#eef6ff}
+#how-to-start .step span{color:#b4c9dd;font-size:13px;line-height:1.7}
+#equipment .consults,#consult .consults{align-items:stretch;gap:13px}
+#equipment .consult,#consult .consult{
+ min-width:0;padding:21px;border:1px solid rgba(130,190,240,.18);border-radius:18px;
+ background:linear-gradient(150deg,rgba(18,42,66,.9),rgba(8,22,37,.96));
+ box-shadow:0 13px 32px rgba(0,0,0,.14)
+}
+#equipment .consult h3,#consult .consult h3{margin:11px 0 8px;color:#f1f7ff;font-size:19px;line-height:1.2}
+#equipment .consult p,#consult .consult p{color:#b8cde0;font-size:13px;line-height:1.7}
+#consult .consult .btn{width:100%;min-height:47px;margin-top:10px}
+#client-area .client-grid{gap:12px}
+#client-area .client-tile{
+ padding:20px;border:1px solid rgba(130,190,240,.18);border-radius:18px;
+ background:linear-gradient(145deg,rgba(19,45,70,.92),rgba(8,23,39,.98));
+ transition:transform .24s,border-color .24s,box-shadow .24s
+}
+#client-area .client-tile>span{color:#8fcaff;font-size:10px;font-weight:900;letter-spacing:.1em}
+#client-area .client-tile h3{margin:11px 0 7px;color:#f2f8ff;font-size:19px}
+#client-area .client-tile p{color:#b6cadd;font-size:13px;line-height:1.65}
+#client-area .client-tile>b{color:#a9d8ff;font-size:12px}
+#reviews .review-box{max-width:760px;margin-inline:auto;padding:clamp(20px,3vw,32px);border:1px solid rgba(130,190,240,.2);border-radius:22px;background:linear-gradient(145deg,#142c45,#091b2d);box-shadow:0 18px 44px rgba(0,0,0,.18)}
+#reviews #reviewForm{display:grid;gap:9px}
+#reviews #reviewForm label{margin-top:5px;color:#c2d6e8;font-size:12px;font-weight:800}
+#reviews #reviewForm input,#reviews #reviewForm select,#reviews #reviewForm textarea{
+ width:100%;min-height:47px;padding:12px 13px;border:1px solid rgba(137,194,241,.22);border-radius:12px;background:#0a1c2e;color:#eff7ff;font:inherit
+}
+#reviews #reviewForm textarea{min-height:120px;resize:vertical}
+#contact .contact{
+ overflow:hidden;position:relative;gap:clamp(22px,4vw,48px);
+ padding:clamp(22px,4vw,44px);border:1px solid rgba(139,202,255,.3);border-radius:25px;
+ background:radial-gradient(ellipse at 90% 0,rgba(69,147,207,.2),transparent 43%),linear-gradient(135deg,#142f4b,#091a2b 75%);
+ box-shadow:0 24px 60px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.04)
+}
+#contact .contact h2{max-width:650px;color:#f4f9ff;font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.05em}
+#contact .contact>div>p{color:#c0d3e5;line-height:1.75}
+#contact .contact .payment-info{margin-top:20px;padding:19px;border:1px solid rgba(135,194,242,.18);border-radius:17px;background:rgba(5,18,31,.38)}
+#contact .payment-info h3{margin:7px 0 12px;color:#f0f7ff;font-size:19px}
+#contact .payment-method{padding:13px;border:1px solid rgba(135,194,242,.15);border-radius:12px;background:rgba(22,48,72,.5)}
+#contact .payment-method strong{display:block;color:#e7f3ff}
+#contact .payment-method span{color:#afc5d9;font-size:12px}
+@media(hover:hover){
+ #quick-start .journey-step:hover,#outcomes .card:hover,#online-support .card:hover,#client-area .client-tile:hover{
+  transform:translateY(-4px);border-color:rgba(139,202,255,.4);box-shadow:0 20px 42px rgba(0,0,0,.22)
+ }
+ #equipment .consult:hover,#consult .consult:hover{border-color:rgba(139,202,255,.38);box-shadow:0 18px 38px rgba(0,0,0,.2)}
+}
+@media(max-width:900px){
+ main>section[id]{padding-block:36px}
+ main>section[id]>.wrap>.head{align-items:flex-start;flex-direction:column;gap:8px}
+ main>section[id]>.wrap>.head>p{max-width:680px}
+ #quick-start .journey-grid{grid-template-columns:1fr}
+ #how-to-start .steps{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+ main>section[id]{padding-block:28px;scroll-margin-top:72px}
+ main>section[id]>.wrap>.head{margin-bottom:18px}
+ main>section[id]>.wrap>.head h2{font-size:clamp(26px,7vw,34px)}
+ main>section[id]>.wrap>.head>p{font-size:12px;line-height:1.65}
+ #outcomes .cards,#online-support .cards{grid-template-columns:1fr}
+ #approach .about,#my-path .about{gap:17px}
+ #approach .aboutbox,#my-path .aboutbox{padding:21px 18px;border-radius:19px}
+ #equipment .consults,#consult .consults{grid-template-columns:1fr}
+ #equipment .consult,#consult .consult{padding:18px}
+ #client-area .client-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #client-area .client-tile{padding:15px;border-radius:15px}
+ #client-area .client-tile h3{font-size:16px}
+ #client-area .client-tile p{font-size:12px}
+ #reviews .review-box{padding:20px 17px;border-radius:19px}
+ #contact .contact{padding:22px 18px;border-radius:20px}
+ #contact .contact h2{font-size:30px}
+ #contact .contact .actions,#contact .contact .payment-info{margin-top:16px}
+}
+@media(max-width:390px){
+ #client-area .client-grid{grid-template-columns:1fr}
+ #contact .contact h2{font-size:27px}
+}
+@media(prefers-reduced-motion:reduce){
+ #quick-start .journey-step,#outcomes .card,#online-support .card,#client-area .client-tile,#equipment .consult,#consult .consult{transition:none!important}
+}
