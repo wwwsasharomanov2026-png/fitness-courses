@@ -4319,3 +4319,23 @@ footer a:focus-visible{outline:2px solid #8bcaff;outline-offset:3px;border-radiu
 @media(max-width:760px){.exercise-movement-card{padding:18px}.exercise-movement-steps{grid-template-columns:1fr;gap:9px}.exercise-movement-step{grid-template-columns:88px minmax(0,1fr);gap:12px;padding:10px}.exercise-movement-visual{min-height:88px}.exercise-movement-visual svg{width:76px;height:68px}.exercise-movement-step-copy>span{-webkit-line-clamp:4}}
 @media(max-width:390px){.exercise-movement-card{padding:14px}.exercise-movement-step{grid-template-columns:70px minmax(0,1fr);gap:9px}.exercise-movement-visual{min-height:78px}.exercise-movement-visual svg{width:64px;height:58px}.exercise-movement-step-copy strong{font-size:12px}.exercise-movement-step-copy>span{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.exercise-movement-step{transition:none}.exercise-movement-step:hover{transform:none}}
+
+
+/* Visual chapter 119 — exercise-specific movement trajectories */
+.exercise-trajectory{display:grid;grid-template-columns:170px minmax(0,1fr);align-items:center;gap:20px;margin-top:18px;padding:17px;border:1px solid rgba(118,190,242,.2);border-radius:17px;background:radial-gradient(ellipse at 18% 50%,rgba(55,125,181,.18),transparent 65%),rgba(3,14,25,.52)}
+.exercise-trajectory-visual{display:grid;place-items:center;min-height:132px;border:1px solid rgba(124,186,229,.13);border-radius:14px;background:rgba(87,157,211,.07)}
+.exercise-trajectory-visual svg{width:145px;height:120px;overflow:visible;fill:none;stroke:#9cb7ce;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.exercise-trajectory-head{fill:#7898b4;stroke:#b1d0e8;stroke-width:1.5}
+.exercise-trajectory-body{stroke:#9abbd5;stroke-width:4}
+.exercise-trajectory-arrow{fill:none;stroke:#75c5ff;stroke-width:3.5;stroke-dasharray:5 4;filter:drop-shadow(0 0 5px rgba(100,185,247,.55));animation:trajectory-flow 1.6s ease-in-out infinite}
+.exercise-trajectory-origin{fill:#75c5ff;stroke:#d9f0ff;stroke-width:1.5;filter:drop-shadow(0 0 7px rgba(100,185,247,.8))}
+.exercise-trajectory-copy{min-width:0}
+.exercise-trajectory-label{display:block;color:#81bce9;font-size:9px;font-weight:900;letter-spacing:1.5px}
+.exercise-trajectory-copy strong{display:block;margin-top:7px;color:#eff8ff;font-size:17px;line-height:1.35}
+.exercise-trajectory-copy p{margin:8px 0;color:#c0d3e4;font-size:12px;line-height:1.7}
+.exercise-trajectory-copy small{display:block;color:#809db6;font-size:10px;line-height:1.65}
+.exercise-movement-visual .movement-arrow{stroke:#65b8fa;stroke-width:3}
+@keyframes trajectory-flow{0%,100%{stroke-dashoffset:0;opacity:.72}50%{stroke-dashoffset:9;opacity:1}}
+@media(max-width:760px){.exercise-trajectory{grid-template-columns:125px minmax(0,1fr);gap:13px;padding:13px}.exercise-trajectory-visual{min-height:112px}.exercise-trajectory-visual svg{width:112px;height:100px}.exercise-trajectory-copy strong{font-size:15px}}
+@media(max-width:390px){.exercise-trajectory{grid-template-columns:1fr;gap:10px}.exercise-trajectory-visual{min-height:105px}.exercise-trajectory-visual svg{width:108px;height:96px}.exercise-trajectory-copy strong{font-size:14px}.exercise-trajectory-copy p{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.exercise-trajectory-arrow{animation:none}}
