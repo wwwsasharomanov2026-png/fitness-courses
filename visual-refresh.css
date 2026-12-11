@@ -1657,3 +1657,119 @@ input,select,textarea{font-size:16px}
 @media(prefers-reduced-motion:reduce){
   .mobile-app-nav a,.navlinks a,.hero .actions .btn{transition:none!important}
 }
+
+
+/* App-like mobile surfaces: program finder, exercise library, progress and nutrition */
+.finder,.history-panel,.diary-panel,.nutrition-result,.nutrition-block,.exercise-search,.food-tools{
+  border:1px solid rgba(105,174,238,.22);
+  background:linear-gradient(150deg,rgba(17,35,57,.96),rgba(8,18,31,.98));
+  box-shadow:0 16px 38px rgba(0,0,0,.2);
+}
+.finder{border-radius:24px}
+.finder-step{border:0;border-top:1px solid rgba(112,177,231,.16);padding:18px 0 0;margin-top:18px}
+.finder-step legend{padding:0 0 10px;font-weight:800;color:#eff7ff}
+.finder-option,.exercise-filter,.food-filter,.nutrition-goal{
+  border:1px solid #345779;
+  background:linear-gradient(145deg,#132943,#0c1a2c);
+  color:#e4f1ff;
+  border-radius:13px;
+  min-height:46px;
+  font-weight:700;
+  transition:background .2s,border-color .2s,transform .2s,box-shadow .2s;
+}
+.finder-option[aria-pressed=true],.exercise-filter.active,.food-filter.active,.nutrition-goal.active{
+  border-color:#83caff;
+  background:linear-gradient(145deg,#1d5487,#14375d);
+  box-shadow:inset 0 0 0 1px rgba(149,211,255,.15),0 6px 18px rgba(27,105,177,.17);
+}
+.finder-footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:20px}
+.finder-footer .btn{min-width:210px}
+.finder-result{border-radius:16px}
+.exercise-filters,.food-filters,.nutrition-goals{
+  display:flex;gap:8px;overflow-x:auto;padding:3px 1px 9px;
+  scrollbar-width:thin;scrollbar-color:#416d99 transparent;
+  -webkit-overflow-scrolling:touch;
+}
+.exercise-filters>*,.food-filters>*,.nutrition-goals>*{flex:0 0 auto}
+.exercise-search,.food-tools{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 13px;border-radius:15px;
+}
+.exercise-search input,.food-tools input{flex:1;min-width:0}
+.nutrition-result .nutrition-number{
+  border:1px solid rgba(115,190,255,.22);
+  border-radius:18px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(59,143,218,.18),transparent 72%),#0a192a;
+}
+.history-panel,.diary-panel{border-radius:20px}
+.workout-calendar{overflow:hidden}
+.workout-calendar-grid{min-width:0}
+.workout-calendar-nav button{min-width:38px;min-height:38px;border-radius:10px}
+#progress select,#progress input,#nutrition input,#nutrition select,#contact form input,#contact form select,#contact form textarea{
+  min-height:48px;border-radius:13px;
+}
+#contact form textarea{min-height:110px}
+#contact form .btn{min-height:52px}
+#contact .contact{overflow:hidden}
+#contact .contact form{min-width:0}
+#contact .contact form>*{max-width:100%}
+@media(max-width:700px){
+  .finder{padding:17px;border-radius:19px}
+  .finder-top h3{font-size:20px;line-height:1.2}
+  .finder-top p{font-size:13px;line-height:1.55}
+  .finder-step{padding-top:15px;margin-top:15px}
+  .finder-step legend{font-size:14px;line-height:1.4}
+  .finder-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .finder-option{min-width:0;min-height:48px;padding:10px 9px;font-size:12px;line-height:1.25}
+  .finder-footer{display:grid;grid-template-columns:1fr;gap:8px}
+  .finder-footer .btn{width:100%;min-width:0}
+  .finder-footer .note{font-size:11px;line-height:1.45}
+  .exercise-search,.food-tools{align-items:stretch;flex-direction:column;gap:7px;padding:11px;border-radius:14px}
+  .exercise-search input,.food-tools input{width:100%;min-height:46px}
+  .exercise-search .note,.food-tools .note{align-self:flex-start}
+  .exercise-filters,.food-filters,.nutrition-goals{margin:8px -2px 12px;gap:7px}
+  .exercise-filter,.food-filter,.nutrition-goal{min-height:42px;padding:9px 12px;font-size:12px;white-space:nowrap}
+  .nutrition-layout{gap:12px}
+  .nutrition-layout>.aboutbox{padding:17px;border-radius:18px}
+  .nutrition-form{grid-template-columns:1fr;gap:10px}
+  .nutrition-form label{font-size:12px;line-height:1.4}
+  .nutrition-result .nutrition-number{padding:18px 12px;margin:14px 0}
+  .macro-list{gap:7px}
+  .macro-list>div{padding:11px 12px;border-radius:12px}
+  .nutrition-block{padding:16px;border-radius:18px;margin-top:13px}
+  .nutrition-heading{display:block}
+  .nutrition-heading>p{margin-top:7px;font-size:12px;line-height:1.5}
+  .nutrition-goal-panel{padding:15px;border-radius:15px}
+  .nutrition-goal-panel p,.nutrition-goal-panel li{font-size:13px;line-height:1.58}
+  #progress>.wrap>.aboutbox{padding:16px;border-radius:18px}
+  #progress .history-panel,#progress .diary-panel{padding:14px;margin-top:14px;border-radius:16px}
+  #progress .history-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #progress .history-stats>div{min-width:0;padding:10px 6px;border-radius:11px}
+  #progress .history-stats strong{font-size:19px}
+  #progress .history-stats span{font-size:9px;line-height:1.3}
+  #progress .workout-calendar{padding:10px;border-radius:14px}
+  #progress .workout-calendar-head{gap:7px;flex-wrap:wrap}
+  #progress .workout-calendar-title{font-size:13px}
+  #progress .workout-calendar-grid{gap:3px}
+  #progress .workout-calendar-grid>*{min-width:0}
+  #progress .activity-panel{padding:13px;border-radius:14px}
+  #progress .activity-bars{gap:5px}
+  #progress .achievement-list{gap:7px}
+  #contact .contact{padding:17px;border-radius:18px}
+  #contact .contact>div>p{line-height:1.6}
+  #contact .contact>div>p .btn{display:flex;width:100%;margin:7px 0;justify-content:center}
+  #contact .contact form{display:grid;gap:9px}
+  #contact .contact form input,#contact .contact form select,#contact .contact form textarea{width:100%;min-width:0;font-size:16px}
+  #contact .contact form .consent{align-items:flex-start;gap:9px}
+  #contact .contact form .consent input{width:20px;min-width:20px;min-height:20px;margin-top:2px}
+  #contact .contact form .consent span{font-size:11px;line-height:1.5}
+}
+@media(max-width:390px){
+  .finder-options{grid-template-columns:1fr}
+  #progress .history-stats{grid-template-columns:1fr 1fr}
+  #progress .history-stats>div:last-child{grid-column:1/-1}
+  #progress .workout-calendar-nav{display:flex;gap:4px}
+}
+@media(prefers-reduced-motion:reduce){
+  .finder-option,.exercise-filter,.food-filter,.nutrition-goal{transition:none!important}
+}
