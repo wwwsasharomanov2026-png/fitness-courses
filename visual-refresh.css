@@ -2425,3 +2425,73 @@ input,select,textarea,button,a{-webkit-tap-highlight-color:transparent}
  .hero .art:after,.btn:hover:after{animation:none!important}
  .program-card:before,.client-tile:before,.journey-step:before,.journey-tool:before,.consult:before{transition:none!important}
 }
+
+
+/* Visual chapter 100 — signature path, program discovery and editorial cards */
+#programs .head{align-items:end;gap:28px;margin-bottom:26px}
+#programs .head h2,#approach .aboutbox h3,#my-path .aboutbox h2{letter-spacing:-.045em;text-wrap:balance}
+#programFinder{
+ position:relative;overflow:hidden;border:1px solid rgba(133,194,246,.25);
+ background:radial-gradient(ellipse at 8% 0,rgba(63,143,210,.17),transparent 42%),linear-gradient(145deg,rgba(19,38,61,.96),rgba(8,17,29,.98));
+ box-shadow:0 24px 70px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.045);
+}
+#programFinder:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 15%,rgba(145,203,250,.055) 48%,transparent 72%);transform:translateX(-100%);transition:transform 1s ease}
+#programFinder:focus-within:before{transform:translateX(100%)}
+#programFinder .finder-top h3{max-width:620px;font-size:clamp(23px,3vw,34px);line-height:1.12;letter-spacing:-.04em}
+#programFinder .finder-step{border:0;border-top:1px solid rgba(141,190,232,.14);padding:19px 0 5px;margin:17px 0 0}
+#programFinder .finder-step legend{padding:0 0 12px;font-weight:750;color:#f0f7ff;letter-spacing:-.015em}
+#programFinder .finder-options{gap:10px}
+#programFinder .finder-option{min-height:48px;padding:12px 17px;border:1px solid rgba(142,190,232,.22);border-radius:14px;background:rgba(7,17,29,.56);color:#dcecff;transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
+#programFinder .finder-option[aria-pressed="true"]{border-color:#79bdf4;background:linear-gradient(135deg,rgba(48,126,194,.34),rgba(24,66,106,.42));box-shadow:0 0 0 1px rgba(122,190,244,.14),0 8px 24px rgba(20,88,146,.18);color:#fff}
+#programFinder .finder-option:focus-visible{outline:2px solid #a6d7ff;outline-offset:3px}
+#programFinder .finder-progress{height:4px;border-radius:20px;background:rgba(145,190,230,.12);overflow:hidden}
+#programFinder .finder-progress span{background:linear-gradient(90deg,#398bd1,#9bd5ff);box-shadow:0 0 15px rgba(102,181,245,.5)}
+#programFinder .finder-footer{align-items:center;gap:14px;padding-top:20px}
+#programFinder .finder-result{border-radius:18px;border:1px solid rgba(130,192,244,.22);background:rgba(5,14,25,.62);box-shadow:inset 0 1px rgba(255,255,255,.04)}
+#cards{align-items:stretch}
+#cards .program-card{border:1px solid rgba(127,181,228,.19);background:linear-gradient(155deg,rgba(20,39,61,.98),rgba(8,17,29,.99));box-shadow:0 18px 48px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.035);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .35s}
+#cards .program-card:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse at 50% 0,rgba(110,184,244,.10),transparent 55%);opacity:0;transition:opacity .35s}
+#cards .program-card h3{font-size:clamp(21px,2vw,26px);line-height:1.12;letter-spacing:-.035em;text-wrap:balance}
+#cards .program-card p{line-height:1.65}
+#cards .program-card .btn{min-height:48px}
+#approach .about{align-items:center;gap:clamp(26px,5vw,68px)}
+#approach .aboutbox,#my-path .aboutbox{padding:clamp(22px,3.2vw,38px);border:1px solid rgba(130,188,236,.18);background:linear-gradient(145deg,rgba(19,37,58,.92),rgba(8,17,29,.96));box-shadow:0 24px 65px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.04)}
+#approach .aboutbox h3,#my-path .aboutbox h2{font-size:clamp(27px,3.5vw,43px);line-height:1.08}
+#approach .steps,#my-path .steps{gap:11px}
+#approach .step,#my-path .step{position:relative;overflow:hidden;border:1px solid rgba(126,185,235,.14);border-radius:16px;background:rgba(7,17,29,.48);padding:15px 16px;transition:transform .25s,border-color .25s,background .25s}
+#approach .step>b,#my-path .step>b{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid rgba(131,195,247,.28);border-radius:12px;background:linear-gradient(145deg,rgba(62,142,207,.28),rgba(23,61,97,.36));color:#a9d8ff;font-variant-numeric:tabular-nums}
+#approach .trainer-photo,#my-path .path-photo{position:relative;overflow:hidden;border:1px solid rgba(141,196,241,.25);border-radius:24px;box-shadow:0 25px 70px rgba(0,0,0,.34)}
+#approach .trainer-photo img,#my-path .path-photo img{width:100%;display:block;transition:transform .8s cubic-bezier(.2,.8,.2,1),filter .5s}
+#approach .trainer-caption{background:linear-gradient(0deg,rgba(5,13,23,.96),rgba(5,13,23,.04))}
+#my-path .about{align-items:stretch;gap:clamp(24px,4vw,54px)}
+#my-path .about>div:nth-child(2){align-self:center}
+#my-path .path-photo{margin-top:30px}
+#my-path .path-photo figcaption{padding:16px 19px;background:rgba(8,18,30,.94);color:#c8ddf1}
+#outcomes .card{border:1px solid rgba(132,190,238,.17);background:linear-gradient(150deg,rgba(19,37,58,.9),rgba(8,17,29,.96));box-shadow:0 15px 42px rgba(0,0,0,.18)}
+#outcomes .card .tag{color:#91caff;letter-spacing:.08em}
+@media(hover:hover){
+ #cards .program-card:hover{transform:translateY(-8px);border-color:rgba(142,207,255,.52);box-shadow:0 28px 68px rgba(0,0,0,.34),0 0 35px rgba(52,137,202,.13)}
+ #cards .program-card:hover:after{opacity:1}
+ #approach .step:hover,#my-path .step:hover{transform:translateX(5px);border-color:rgba(132,196,246,.38);background:rgba(17,42,67,.7)}
+ #approach .trainer-photo:hover img,#my-path .path-photo:hover img{transform:scale(1.045);filter:saturate(1.12)}
+ #outcomes .card:hover{border-color:rgba(132,196,246,.4);box-shadow:0 22px 50px rgba(0,0,0,.26)}
+}
+@media(max-width:760px){
+ #programs .head{align-items:start;gap:10px}
+ #programFinder{padding:18px}
+ #programFinder .finder-option{flex:1 1 calc(50% - 8px);min-height:50px;padding:12px 10px}
+ #programFinder .finder-footer{align-items:stretch;flex-direction:column}
+ #programFinder .finder-footer .btn{width:100%}
+ #approach .about,#my-path .about{gap:20px}
+ #approach .aboutbox,#my-path .aboutbox{padding:21px}
+ #approach .trainer-photo,#my-path .path-photo{border-radius:19px}
+ #my-path .path-photo{margin-top:20px}
+}
+@media(max-width:390px){
+ #programFinder .finder-option{flex-basis:100%}
+ #approach .step,#my-path .step{padding:13px}
+}
+@media(prefers-reduced-motion:reduce){
+ #programFinder:before{transition:none}
+ #cards .program-card,#approach .step,#my-path .step,#approach .trainer-photo img,#my-path .path-photo img,#outcomes .card{transition:none!important}
+}
