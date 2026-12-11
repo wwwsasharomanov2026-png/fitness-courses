@@ -4352,3 +4352,13 @@ footer a:focus-visible{outline:2px solid #8bcaff;outline-offset:3px;border-radiu
  .exercise-trajectory-runner{display:none}
 }
 @media(prefers-reduced-motion:reduce){.exercise-trajectory-runner{animation:none;offset-distance:50%}}
+
+
+/* Visual chapter 121 — accessible animation controls */
+.exercise-movement-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.exercise-motion-toggle{min-height:32px;padding:7px 10px;border:1px solid rgba(128,194,242,.24);border-radius:999px;background:rgba(78,143,194,.1);color:#a9d8fa;font:inherit;font-size:9px;font-weight:800;cursor:pointer;transition:background .2s,border-color .2s}
+.exercise-motion-toggle:hover{border-color:rgba(128,194,242,.55);background:rgba(78,143,194,.2)}
+.exercise-motion-toggle:focus-visible{outline:2px solid #8bcaff;outline-offset:3px}
+.exercise-trajectory[data-paused="true"] .exercise-trajectory-runner{animation-play-state:paused}
+@media(max-width:480px){.exercise-movement-heading{align-items:center}.exercise-movement-tools{gap:6px}.exercise-motion-toggle{font-size:8px;padding:7px 8px}}
+@media(prefers-reduced-motion:reduce){.exercise-motion-toggle{transition:none}}
