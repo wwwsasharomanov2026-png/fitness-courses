@@ -144,3 +144,135 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
  .item,.btn,main>.panel{transition:none!important}
  .fx-ready [data-fx-reveal]{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}
 }
+
+
+/* Visual chapter 112 — premium program product pages */
+main.wrap{padding-bottom:clamp(34px,5vw,62px)}
+.crumb{
+ display:flex;flex-wrap:wrap;gap:7px;align-items:center;
+ color:#829bb3;font-size:11px;letter-spacing:.025em
+}
+.crumb a{color:#a9d8ff;text-underline-offset:4px;transition:color .2s}
+.crumb a:hover{color:#f1f8ff;text-decoration:underline}
+.hero{
+ position:relative;isolation:isolate;overflow:hidden;
+ min-height:clamp(350px,38vw,460px);
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+ margin:14px 0 20px;padding:clamp(30px,5vw,58px);
+ border:1px solid rgba(139,202,255,.28);
+ border-radius:27px;
+ background:
+  radial-gradient(ellipse at 86% 12%,rgba(87,165,224,.24),transparent 37%),
+  radial-gradient(ellipse at 8% 100%,rgba(34,100,154,.25),transparent 48%),
+  linear-gradient(145deg,#153550 0%,#0b1d30 57%,#071321 100%);
+ box-shadow:0 28px 75px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.075)
+}
+.hero:after{
+ content:"";position:absolute;z-index:-1;right:-8%;top:7%;
+ width:min(42vw,390px);aspect-ratio:1;border:1px solid rgba(159,213,255,.24);
+ border-radius:50%;box-shadow:0 0 0 22px rgba(139,202,255,.035),0 0 0 52px rgba(139,202,255,.025),0 0 0 84px rgba(139,202,255,.016);
+ pointer-events:none
+}
+.hero .eyebrow{
+ display:inline-flex;align-items:center;min-height:28px;padding:6px 10px;
+ border:1px solid rgba(170,218,255,.25);border-radius:999px;
+ background:rgba(5,20,34,.48);color:#b6ddff;
+ font-size:9px;font-weight:900;letter-spacing:.15em
+}
+.hero .duration{
+ display:inline-flex;align-items:center;min-height:28px;margin-top:12px;padding:6px 10px;
+ border:1px solid rgba(139,202,255,.25);border-radius:8px;
+ background:rgba(8,25,42,.58);color:#d1eaff;
+ font-size:9px;font-weight:850;letter-spacing:.12em
+}
+.hero h1{
+ max-width:790px;margin:17px 0 13px;color:#f4f9ff;
+ font-size:clamp(34px,5.2vw,61px);line-height:1.02;letter-spacing:-.06em;
+ text-wrap:balance
+}
+.hero>p:not(.muted){
+ max-width:680px;color:#c2d7e9;font-size:clamp(14px,1.5vw,17px);line-height:1.75
+}
+.hero .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.hero .actions .btn{min-height:52px;padding-inline:20px;border-radius:13px;font-size:12px}
+.hero .actions .btn:first-child{box-shadow:0 12px 30px rgba(64,145,207,.24)}
+.hero>.muted{margin:16px 0 0;color:#91aac0;font-size:11px;line-height:1.6}
+main>.panel{
+ margin:14px 0;padding:clamp(22px,3vw,31px);
+ border:1px solid rgba(139,194,239,.18);border-radius:22px;
+ background:
+  radial-gradient(ellipse at 100% 0,rgba(56,126,184,.09),transparent 46%),
+  linear-gradient(145deg,rgba(16,39,61,.96),rgba(7,20,34,.98));
+ box-shadow:0 16px 42px rgba(0,0,0,.17),inset 0 1px rgba(255,255,255,.035)
+}
+main>.panel h2,main>section:not(.hero)>h2{
+ margin:0 0 13px;color:#f0f7ff;font-size:clamp(22px,2.7vw,29px);
+ line-height:1.12;letter-spacing:-.045em
+}
+main>.panel p{max-width:900px;color:#bfd2e5;font-size:14px;line-height:1.8}
+main>.panel p.muted{color:#91a9bf;font-size:12px}
+main>.panel .list{gap:10px;margin:19px 0}
+main>.panel .item{
+ min-height:118px;padding:18px;border:1px solid rgba(139,194,239,.16);
+ border-radius:15px;background:rgba(4,17,30,.38);
+ color:#dceaf7;font-size:13px;line-height:1.65
+}
+main>.panel .item b{
+ display:grid;place-items:center;width:34px;height:34px;margin:0 0 11px;
+ border:1px solid rgba(139,202,255,.24);border-radius:10px;
+ background:rgba(45,111,164,.2);color:#b9e0ff;font-size:10px
+}
+main>section:not(.hero):not(.panel){
+ margin:27px 0 8px;padding:clamp(21px,3vw,30px);
+ border:1px solid rgba(128,187,237,.18);border-radius:22px;
+ background:linear-gradient(145deg,rgba(13,31,50,.78),rgba(7,20,34,.9));
+ box-shadow:0 18px 48px rgba(0,0,0,.17)
+}
+main>section:not(.hero):not(.panel)>h2{
+ margin:0 0 16px;color:#edf6ff;font-size:clamp(22px,2.7vw,29px);letter-spacing:-.04em
+}
+main>section:not(.hero):not(.panel) .list{gap:10px}
+main>section:not(.hero):not(.panel) .item{
+ min-height:126px;padding:18px;border:1px solid rgba(139,194,239,.16);
+ border-radius:15px;background:rgba(5,18,31,.46)
+}
+main>section:not(.hero):not(.panel) .item b{color:#b6ddff;font-size:12px}
+main>section:not(.hero):not(.panel) .item .muted{color:#9fb7cd}
+@media(hover:hover){
+ .crumb a:hover{color:#f4f9ff}
+ .hero .actions .btn:first-child:hover{transform:translateY(-3px);box-shadow:0 18px 38px rgba(54,143,210,.38)}
+}
+@media(max-width:760px){
+ main.wrap{width:min(100% - 28px,620px);padding-bottom:28px}
+ .crumb{margin:17px 0 10px;font-size:10px;line-height:1.6}
+ .hero{
+  min-height:0;margin:9px 0 14px;padding:27px 20px 24px;
+  border-radius:21px
+ }
+ .hero:after{width:72vw;right:-35%;top:3%;box-shadow:0 0 0 15px rgba(139,202,255,.03),0 0 0 34px rgba(139,202,255,.02)}
+ .hero .eyebrow{font-size:8px;letter-spacing:.12em}
+ .hero .duration{font-size:8px}
+ .hero h1{max-width:560px;margin:15px 0 11px;font-size:clamp(31px,8.5vw,45px);line-height:1.04}
+ .hero>p:not(.muted){font-size:13px;line-height:1.7}
+ .hero .actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:19px;width:100%}
+ .hero .actions .btn{width:100%;min-height:51px;font-size:12px}
+ .hero>.muted{font-size:10px}
+ main>.panel{margin:11px 0;padding:20px 17px;border-radius:18px}
+ main>.panel h2,main>section:not(.hero)>h2{font-size:23px}
+ main>.panel p{font-size:13px;line-height:1.72}
+ main>.panel .list{grid-template-columns:1fr;gap:8px}
+ main>.panel .item{min-height:0;padding:15px;font-size:12px}
+ main>section:not(.hero):not(.panel){margin:20px 0 5px;padding:18px 15px;border-radius:18px}
+ main>section:not(.hero):not(.panel) .list{grid-template-columns:1fr}
+ main>section:not(.hero):not(.panel) .item{min-height:0;padding:15px}
+ footer{margin-top:24px}
+}
+@media(max-width:380px){
+ main.wrap{width:calc(100% - 22px)}
+ .hero{padding:23px 16px 20px}
+ .hero h1{font-size:30px}
+ main>.panel{padding:18px 14px}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero:after{transition:none}
+}
