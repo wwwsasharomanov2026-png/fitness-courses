@@ -3584,3 +3584,147 @@ footer a:focus-visible{outline:2px solid #8bcaff;outline-offset:3px;border-radiu
 @media(prefers-reduced-motion:reduce){
  .hero>.art:hover:before{transition:none}
 }
+
+
+/* Visual chapter 113 — client dashboard and account experience */
+#client-area{
+ position:relative;isolation:isolate;scroll-margin-top:88px;
+ background:
+  radial-gradient(ellipse at 4% 12%,rgba(54,133,197,.12),transparent 38%),
+  radial-gradient(ellipse at 96% 78%,rgba(34,91,145,.09),transparent 42%);
+}
+#client-area .head{align-items:flex-end;margin-bottom:clamp(20px,3vw,30px)}
+#client-area .head .eyebrow,#account .head .eyebrow{color:#9ed4ff;letter-spacing:.16em}
+#client-area .head h2,#account .head h2{color:#f2f8ff;letter-spacing:-.045em}
+#client-area .head>p,#account .head>p{max-width:470px;color:#aebfd2;line-height:1.75}
+#client-area .client-grid{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:clamp(10px,1.35vw,16px);align-items:stretch
+}
+#client-area .client-tile{
+ min-width:0;min-height:218px;position:relative;isolation:isolate;overflow:hidden;
+ display:flex;flex-direction:column;align-items:flex-start;
+ padding:clamp(17px,2vw,23px);border:1px solid rgba(139,198,244,.2);
+ border-radius:20px;
+ background:
+  radial-gradient(circle at 100% 0,rgba(81,157,216,.17),transparent 44%),
+  linear-gradient(150deg,rgba(18,44,69,.98),rgba(7,20,34,.99));
+ box-shadow:0 16px 38px rgba(0,0,0,.19),inset 0 1px rgba(255,255,255,.045);
+ text-decoration:none;transition:transform .25s,border-color .25s,box-shadow .25s
+}
+#client-area .client-tile:after{
+ content:"";position:absolute;z-index:-1;width:120px;height:120px;right:-58px;bottom:-66px;
+ border:1px solid rgba(147,207,250,.16);border-radius:50%;
+ box-shadow:0 0 0 16px rgba(147,207,250,.025),0 0 0 34px rgba(147,207,250,.018)
+}
+#client-area .client-tile>span{
+ display:inline-flex;align-items:center;min-height:27px;padding:5px 9px;
+ border:1px solid rgba(132,197,247,.22);border-radius:999px;
+ background:rgba(31,83,126,.25);color:#a9d9ff;
+ font-size:9px;font-weight:850;letter-spacing:.13em
+}
+#client-area .client-tile h3{
+ margin:17px 0 8px;color:#f0f7ff;
+ font-size:clamp(17px,1.6vw,21px);line-height:1.15;letter-spacing:-.035em
+}
+#client-area .client-tile p{max-width:34ch;margin:0;color:#aec3d8;font-size:12px;line-height:1.7}
+#client-area .client-tile>b{
+ display:inline-flex;align-items:center;gap:7px;margin-top:auto;padding-top:20px;
+ color:#9bd2ff;font-size:11px;font-weight:850;letter-spacing:.015em
+}
+#client-area #customerOrdersPanel{
+ position:relative;isolation:isolate;overflow:hidden;
+ margin-top:clamp(14px,2vw,20px);padding:clamp(20px,3vw,30px);
+ border:1px solid rgba(139,202,255,.24);border-radius:22px;
+ background:
+  radial-gradient(ellipse at 100% 0,rgba(68,139,194,.16),transparent 43%),
+  linear-gradient(145deg,rgba(16,40,63,.98),rgba(7,19,32,.99));
+ box-shadow:0 22px 55px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.05)
+}
+#client-area #customerOrdersPanel:before{
+ content:"";position:absolute;z-index:-1;right:-90px;top:-120px;width:260px;height:260px;
+ border:1px solid rgba(145,207,250,.12);border-radius:50%;
+ box-shadow:0 0 0 24px rgba(145,207,250,.025),0 0 0 54px rgba(145,207,250,.018);
+ pointer-events:none
+}
+#client-area #customerOrdersPanel>.eyebrow{color:#9ed4ff;font-size:10px;font-weight:850;letter-spacing:.16em}
+#client-area #customerOrdersTitle{margin:8px 0 12px;color:#f2f8ff;font-size:clamp(21px,2.4vw,28px);letter-spacing:-.04em}
+#client-area #customerOrdersHint,#client-area #accountExportStatus{color:#b4c8dc;font-size:13px;line-height:1.7}
+#client-area #customerOrdersPanel .actions{display:flex;flex-wrap:wrap;gap:9px}
+#client-area #customerOrdersPanel .btn{min-height:43px;border-radius:11px}
+#client-area #customerOrdersList{display:grid;gap:10px;margin-top:12px}
+#client-area #customerOrdersList:empty{display:none}
+#client-area #customerOrdersList>article,
+#client-area #customerOrdersList>.order-card,
+#client-area #customerOrdersList>[class*="order"]{
+ min-width:0;padding:16px;border:1px solid rgba(139,194,239,.17);
+ border-radius:14px;background:rgba(5,17,29,.42)
+}
+#client-area .client-note:not(#customerOrdersPanel){
+ padding:14px 17px;border:1px solid rgba(139,194,239,.14);border-radius:14px;
+ background:rgba(8,24,40,.56);color:#9fb5ca;font-size:11px;line-height:1.7
+}
+#account{
+ position:relative;isolation:isolate;scroll-margin-top:88px;
+ background:linear-gradient(180deg,rgba(7,19,32,.1),rgba(10,29,47,.22))
+}
+#account .head{margin-bottom:20px}
+#account .aboutbox{
+ max-width:700px!important;padding:clamp(20px,3vw,30px);
+ border:1px solid rgba(139,202,255,.23);border-radius:21px;
+ background:
+  radial-gradient(ellipse at 100% 0,rgba(64,132,187,.14),transparent 44%),
+  linear-gradient(145deg,rgba(17,42,65,.98),rgba(7,20,34,.99));
+ box-shadow:0 22px 55px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.05)
+}
+#account #authForm{display:grid;grid-template-columns:1fr;gap:9px}
+#account #authForm label{margin-top:5px;color:#c9dced;font-size:12px;font-weight:800}
+#account #authForm input{
+ width:100%;min-height:52px;padding:13px 15px;
+ border:1px solid rgba(139,194,239,.22);border-radius:12px;
+ background:rgba(4,16,28,.76);color:#f2f8ff;font:inherit;font-size:14px;
+ box-shadow:inset 0 1px 5px rgba(0,0,0,.13)
+}
+#account #authForm input::placeholder{color:#718ba4}
+#account #authForm input:focus{
+ border-color:rgba(143,207,255,.72);outline:none;
+ box-shadow:0 0 0 3px rgba(74,151,211,.14),inset 0 1px 5px rgba(0,0,0,.13)
+}
+#account #authForm .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:9px}
+#account #authForm .actions .btn{min-height:47px;padding:11px 17px;border-radius:12px}
+#account #authStatus,#account #authUser{margin:8px 0 0;color:#a9bfd4;font-size:12px;line-height:1.7}
+#account #authUser{padding:11px 13px;border:1px solid rgba(139,202,255,.2);border-radius:11px;background:rgba(36,91,135,.16);color:#d5eaff}
+@media(hover:hover){
+ #client-area .client-tile:hover{
+  transform:translateY(-4px);border-color:rgba(151,211,255,.48);
+  box-shadow:0 24px 48px rgba(0,0,0,.27),0 0 28px rgba(52,130,191,.1)
+ }
+ #client-area .client-tile:hover>b{color:#d0ecff}
+}
+@media(max-width:980px){
+ #client-area .client-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #client-area .client-tile{min-height:194px}
+}
+@media(max-width:760px){
+ #client-area,#account{scroll-margin-top:72px}
+ #client-area .head,#account .head{display:block}
+ #client-area .head>p,#account .head>p{margin-top:9px}
+ #client-area .client-grid{gap:9px}
+ #client-area .client-tile{min-height:188px;padding:16px;border-radius:17px}
+ #client-area .client-tile h3{margin-top:14px;font-size:17px}
+ #client-area .client-tile p{font-size:11px;line-height:1.6}
+ #client-area .client-tile>b{padding-top:16px;font-size:10px}
+ #client-area #customerOrdersPanel{padding:19px 16px;border-radius:18px}
+ #account .aboutbox{padding:20px 17px;border-radius:18px}
+ #account #authForm .actions{display:grid;grid-template-columns:1fr 1fr}
+ #account #authForm .actions .btn{width:100%;min-height:48px;padding-inline:9px;font-size:12px}
+}
+@media(max-width:390px){
+ #client-area .client-grid{grid-template-columns:1fr}
+ #client-area .client-tile{min-height:0}
+ #client-area .client-tile p{max-width:48ch}
+ #account #authForm .actions{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ #client-area .client-tile{transition:none!important}
+}
