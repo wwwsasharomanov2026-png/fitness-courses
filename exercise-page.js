@@ -50,6 +50,8 @@ const amplitudeCues={squat:"Опускайся до глубины, на кот�
 const amplitudeFallback={legs:"Выбирай глубину, в которой сохраняются равновесие, опора стоп и контроль корпуса.",chest:"Сохраняй комфортную траекторию плеч и локтей, не увеличивая растяжение через дискомфорт.",back:"Двигайся в диапазоне, где контролируешь лопатки и корпус без рывков.",shoulders:"Не гонись за максимальной высотой или глубиной. Останови движение до дискомфорта.",core:"Выбирай амплитуду, в которой корпус стабилен, а дыхание свободно.",cardio:"Подбирай длину шага и темп так, чтобы сохранять устойчивость и ровное дыхание."};
 const amplitudeText=amplitudeCues[key]||amplitudeFallback[item.muscleGroup]||"Работай в комфортном диапазоне, сохраняя контроль.";
 const muscleHtml=muscleDiagram(item.muscleGroup);
+const movementHtml='<section class="exercise-movement-card" aria-labelledby="movementGuideTitle"><div class="exercise-movement-heading"><div><span class="exercise-muscle-kicker">ПОШАГОВАЯ ДЕМОНСТРАЦИЯ</span><h2 id="movementGuideTitle">Разбери движение по фазам</h2><p>Переключай этапы и сверяйся с подсказками.</p></div><span class="exercise-movement-count">2 ЭТАПА</span></div><div class="exercise-movement-steps"><button class="exercise-movement-step is-active" type="button" data-movement-phase="start" aria-pressed="true"><span class="exercise-movement-visual"><svg viewBox="0 0 120 100" aria-hidden="true"><circle cx="60" cy="17" r="9"/><path d="M60 28 L60 58 M60 37 L39 48 M60 37 L81 48 M60 58 L44 83 M60 58 L76 83"/></svg><span class="exercise-movement-step-index">01</span></span><span class="exercise-movement-step-copy"><strong>Исходное положение</strong><span>'+escapeHtml(item.startingPosition)+'</span></span></button><button class="exercise-movement-step" type="button" data-movement-phase="move" aria-pressed="false"><span class="exercise-movement-visual"><svg viewBox="0 0 120 100" aria-hidden="true"><circle cx="60" cy="17" r="9"/><path d="M60 28 L60 58 M60 37 L39 48 M60 37 L81 48 M60 58 L44 83 M60 58 L76 83"/><path class="movement-arrow" d="M92 68 L108 68 M101 60 L109 68 L101 76"/></svg><span class="exercise-movement-step-index">02</span></span><span class="exercise-movement-step-copy"><strong>Выполнение движения</strong><span>'+escapeHtml(item.instructions)+'</span></span></button></div><div class="exercise-movement-focus" aria-live="polite"><span class="exercise-movement-focus-label">СЕЙЧАС ИЗУЧАЕМ</span><strong id="movementFocusTitle">Исходное положение</strong><p id="movementFocusText">'+escapeHtml(item.startingPosition)+'</p></div><p class="exercise-movement-note">Иллюстрация условная и показывает последовательность разбора, а не точную биомеханику конкретного упражнения. Ориентируйся на описание и видеодемонстрацию, если она доступна.</p></section>';
+
 const amplitudeHtml='<section class="exercise-amplitude-card"><div class="exercise-amplitude-number">05</div><div><span class="exercise-muscle-kicker">КОНТРОЛЬ ДВИЖЕНИЯ</span><h2>Твоя рабочая амплитуда</h2><p>'+escapeHtml(amplitudeText)+'</p><ul><li>Не форсируй крайнее положение.</li><li>Сохраняй контроль в обеих фазах.</li><li>При боли или резком дискомфорте остановись.</li></ul></div></section>';
 
 
@@ -70,12 +72,22 @@ root.innerHTML=
  '<div class="exercise-page-content"><div class="exercise-page-sections">'+
  '<section class="exercise-page-section"><h2><span>01</span>Исходное положение</h2><p>'+escapeHtml(item.startingPosition)+'</p></section>'+
  '<section class="exercise-page-section"><h2><span>02</span>Как выполнять</h2><p>'+escapeHtml(item.instructions)+'</p></section>'+
- muscleHtml+amplitudeHtml+
+ muscleHtml+movementHtml+amplitudeHtml+
  '<section class="exercise-page-section"><h2><span>03</span>Частые ошибки</h2><p>'+escapeHtml(item.commonErrors)+'</p></section>'+
  workoutHint+
  '</div><aside class="exercise-page-aside"><div class="exercise-page-aside-card"><div class="eyebrow">Главный ориентир</div><h3>Сначала контроль, потом нагрузка</h3><p>Выполняй движение плавно, дыши свободно и сохраняй устойчивое положение. Не увеличивай вес, если теряешь контроль над техникой.</p></div><div class="exercise-page-aside-card"><div class="eyebrow">Видео и демонстрация</div><h3>'+(videoId?"Посмотри движение":"Пока без видео")+'</h3><p>'+(videoId?"Видеодемонстрация откроется поверх страницы.":"Для этого упражнения сейчас доступно текстовое описание и фото-пример, если он добавлен в каталог.")+'</p>'+videoButton+'</div></aside></div>'+
  relatedHtml+
  '<p class="exercise-page-disclaimer">Материал помогает разобраться в базовых ориентирах, но не заменяет индивидуальную оценку техники. Выбирай вариант и нагрузку по своему уровню. При боли, головокружении или резком дискомфорте остановись.</p>';
+
+const movementButtons=[...root.querySelectorAll("[data-movement-phase]")];
+const movementTitle=document.getElementById("movementFocusTitle");
+const movementText=document.getElementById("movementFocusText");
+movementButtons.forEach(button=>button.addEventListener("click",()=>{
+ const phase=button.dataset.movementPhase;
+ movementButtons.forEach(item=>{const active=item===button;item.classList.toggle("is-active",active);item.setAttribute("aria-pressed",String(active));});
+ if(movementTitle)movementTitle.textContent=phase==="start"?"Исходное положение":"Выполнение движения";
+ if(movementText)movementText.textContent=phase==="start"?item.startingPosition:item.instructions;
+}));
 const modal=document.getElementById("exercisePageVideoModal");
 const frame=document.getElementById("exercisePageVideoFrame");
 const closeButton=document.getElementById("exercisePageVideoClose");
