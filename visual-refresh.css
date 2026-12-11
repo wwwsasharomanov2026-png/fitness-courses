@@ -3012,3 +3012,116 @@ main>section[id] .eyebrow{color:#91caff;letter-spacing:1.7px}
 @media(prefers-reduced-motion:reduce){
  #quick-start .journey-step,#outcomes .card,#online-support .card,#client-area .client-tile,#equipment .consult,#consult .consult{transition:none!important}
 }
+
+/* Visual chapter 107 — brand header, hero hierarchy and mobile navigation */
+#top.top{
+ position:sticky;top:0;z-index:80;padding:11px 0;
+ border-bottom:1px solid rgba(133,194,243,.17);
+ background:rgba(6,17,29,.82);
+ backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%);
+ box-shadow:0 10px 34px rgba(0,0,0,.18)
+}
+#top .nav{min-height:54px;gap:clamp(10px,1.5vw,20px)}
+#top .logo{
+ flex:0 0 auto;color:#f1f7ff;font-size:14px;font-weight:950;
+ letter-spacing:.075em;text-decoration:none;white-space:nowrap;
+ text-shadow:0 0 25px rgba(115,188,244,.15)
+}
+#top .logo span{color:#8bcaff}
+#top .navlinks{gap:4px;padding:4px;border:1px solid rgba(128,187,237,.11);border-radius:14px;background:rgba(9,26,43,.52)}
+#top .navlinks a{
+ min-height:37px;display:inline-flex;align-items:center;padding:0 11px;
+ border:1px solid transparent;border-radius:10px;color:#b8cce0;
+ font-size:11px;font-weight:750;white-space:nowrap;
+ transition:color .2s,background .2s,border-color .2s,transform .2s
+}
+#top .navlinks a.active{color:#e2f3ff;border-color:rgba(127,192,244,.23);background:linear-gradient(135deg,rgba(49,111,164,.3),rgba(22,61,95,.2))}
+#top>.wrap>.btn{min-height:43px;padding:10px 15px;border-radius:12px;font-size:11px;white-space:nowrap}
+main>.hero{
+ position:relative;isolation:isolate;overflow:hidden;
+ padding-top:clamp(38px,6vw,78px);padding-bottom:clamp(38px,6vw,78px);
+ gap:clamp(25px,4vw,55px)
+}
+main>.hero:before{
+ content:"";position:absolute;inset:-1px;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse at 12% 8%,rgba(83,164,225,.13),transparent 42%),linear-gradient(115deg,rgba(8,24,40,.12),transparent 55%)
+}
+main>.hero h1{
+ max-width:790px;color:#f4f9ff;font-size:clamp(42px,6.3vw,76px);
+ line-height:.99;letter-spacing:-.065em;text-wrap:balance
+}
+main>.hero h1 em{color:#91ceff;font-style:normal;text-shadow:0 0 32px rgba(91,169,229,.18)}
+main>.hero>div:first-child>p{max-width:660px;color:#c3d6e8;font-size:clamp(14px,1.35vw,17px);line-height:1.8}
+main>.hero .eyebrow{color:#a6d8ff;font-size:10px;letter-spacing:2px}
+main>.hero .actions{gap:10px;margin-top:24px}
+main>.hero .actions .btn{min-height:51px;padding:13px 20px;border-radius:13px;font-size:12px}
+main>.hero .actions .btn:first-child{box-shadow:0 13px 30px rgba(49,139,207,.26)}
+main>.hero .stats{gap:9px;margin-top:25px}
+main>.hero .stat{
+ min-width:0;padding:13px 14px;border:1px solid rgba(130,190,240,.17);
+ border-radius:14px;background:rgba(8,25,42,.58);backdrop-filter:blur(9px)
+}
+main>.hero .stat b{color:#d9efff;font-size:clamp(17px,2vw,23px);font-weight:950;letter-spacing:-.035em}
+main>.hero .stat small{color:#9fb8d0;font-size:10px;line-height:1.45}
+main>.hero .art{
+ min-height:clamp(340px,38vw,470px);border:1px solid rgba(138,201,250,.27);
+ border-radius:25px;box-shadow:0 27px 70px rgba(0,0,0,.33),inset 0 1px rgba(255,255,255,.07)
+}
+main>.hero .art strong{color:#e7f4ff;text-shadow:0 8px 35px rgba(0,0,0,.42)}
+main>.hero .art span{border-color:rgba(154,211,255,.35);background:rgba(7,25,43,.62);color:#c6e7ff}
+#mobileAppNav{
+ z-index:90;border:1px solid rgba(133,194,243,.18);
+ background:rgba(6,18,31,.91);backdrop-filter:blur(22px) saturate(150%);
+ -webkit-backdrop-filter:blur(22px) saturate(150%);
+ box-shadow:0 -12px 35px rgba(0,0,0,.22)
+}
+#mobileAppNav a{
+ min-width:0;min-height:52px;border:1px solid transparent;border-radius:12px;
+ color:#8fa9c1;transition:color .2s,background .2s,border-color .2s,transform .2s
+}
+#mobileAppNav a.active{
+ color:#dff2ff;border-color:rgba(128,194,247,.22);
+ background:linear-gradient(145deg,rgba(48,112,166,.32),rgba(19,54,84,.2))
+}
+#mobileAppNav a>span{line-height:1.15}
+#mobileAppNav a small{font-weight:750;letter-spacing:.015em}
+footer{padding-bottom:calc(26px + env(safe-area-inset-bottom))}
+@media(hover:hover){
+ #top .navlinks a:hover{color:#e5f4ff;border-color:rgba(130,190,240,.2);background:rgba(43,94,139,.2);transform:translateY(-1px)}
+ #mobileAppNav a:hover{color:#e0f2ff;background:rgba(42,99,148,.22)}
+}
+@media(max-width:900px){
+ #top .nav{gap:9px}
+ #top .logo{font-size:12px}
+ #top .navlinks a{padding-inline:8px;font-size:10px}
+}
+@media(max-width:700px){
+ #top.top{padding:7px 0}
+ #top .nav{min-height:44px;gap:8px}
+ #top .logo{font-size:12px;letter-spacing:.055em}
+ #top .menu-toggle{min-height:39px;padding:7px 12px;border-radius:11px;font-size:11px}
+ #top .navlinks{gap:4px;padding:4px;border-radius:12px}
+ #top .navlinks a{min-height:36px;padding:0 10px;font-size:10px}
+ main>.hero{padding-top:30px;padding-bottom:27px;gap:18px}
+ main>.hero h1{font-size:clamp(35px,9vw,49px);line-height:1.015}
+ main>.hero>div:first-child>p{font-size:13px;line-height:1.7}
+ main>.hero .stats{gap:6px;margin-top:18px}
+ main>.hero .stat{padding:10px 7px;border-radius:11px}
+ main>.hero .stat b{font-size:clamp(13px,3.8vw,17px)}
+ main>.hero .stat small{font-size:8px}
+ main>.hero .art{min-height:270px;border-radius:19px}
+ #mobileAppNav{padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}
+ #mobileAppNav a{min-height:48px}
+}
+@media(max-width:390px){
+ #top .logo{font-size:11px}
+ #top .menu-toggle{padding-inline:9px}
+ #top .navlinks a{padding-inline:8px;font-size:9px}
+ main>.hero h1{font-size:33px}
+ main>.hero .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ main>.hero .stat{padding:8px 5px}
+ main>.hero .stat small{font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ #top .navlinks a,#mobileAppNav a{transition:none!important}
+}
