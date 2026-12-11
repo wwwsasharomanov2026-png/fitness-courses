@@ -1936,3 +1936,138 @@ input,select,textarea{font-size:16px}
 @media(max-width:390px){
   .hero h1{font-size:clamp(28px,8.1vw,34px);line-height:1.18;letter-spacing:-.038em}
 }
+
+
+/* Editorial brand story — clearer rhythm, depth and responsive reading */
+#approach,#my-path,#outcomes,#how-to-start{position:relative;isolation:isolate}
+#approach{padding-top:clamp(54px,7vw,92px);padding-bottom:clamp(54px,7vw,88px)}
+#approach:before,#my-path:before{
+  content:"";position:absolute;z-index:-1;inset:8% 0 5%;pointer-events:none;
+  background:radial-gradient(ellipse at 8% 42%,rgba(54,139,220,.12),transparent 42%),
+             radial-gradient(ellipse at 92% 70%,rgba(34,105,177,.09),transparent 38%);
+}
+#approach .about{grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:clamp(24px,4vw,54px);align-items:center}
+#approach .aboutbox,#my-path .aboutbox{
+  position:relative;overflow:hidden;padding:clamp(24px,3.3vw,42px);
+  border:1px solid rgba(112,177,235,.28);border-radius:26px;
+  background:linear-gradient(145deg,rgba(20,43,68,.96),rgba(10,21,35,.98) 72%);
+  box-shadow:0 24px 65px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.045);
+}
+#approach .aboutbox:before,#my-path .aboutbox:before{
+  content:"";position:absolute;width:220px;height:220px;right:-125px;top:-135px;
+  border:1px solid rgba(122,192,249,.25);border-radius:50%;
+  box-shadow:0 0 0 22px rgba(89,166,229,.045),0 0 0 48px rgba(89,166,229,.03);
+  pointer-events:none;
+}
+#approach .aboutbox>* ,#my-path .aboutbox>*{position:relative}
+#approach .aboutbox h3,#my-path .aboutbox h2{
+  max-width:18ch;margin:13px 0 19px;font-size:clamp(27px,3.3vw,39px);
+  line-height:1.08;letter-spacing:-.045em;text-wrap:balance;
+}
+#approach .aboutbox p,#my-path .aboutbox p{font-size:clamp(14px,1.25vw,16px);line-height:1.78;color:#c5d6e8}
+#approach .aboutbox strong,#my-path .aboutbox strong{color:#f4f9ff}
+#approach .aboutbox .btn,#my-path .aboutbox .btn{margin-top:9px}
+#approach .about>div:nth-child(2),#my-path .about>div:nth-child(2){min-width:0}
+#approach .about>div:nth-child(2)>h2,#my-path .about>div:nth-child(2)>h2{
+  max-width:17ch;margin:12px 0 21px;font-size:clamp(29px,3.5vw,43px);
+  line-height:1.06;letter-spacing:-.05em;text-wrap:balance;
+}
+#approach .steps,#my-path .steps{gap:9px}
+#approach .step,#my-path .step{
+  position:relative;gap:17px;align-items:flex-start;padding:17px 18px;
+  border:1px solid rgba(104,158,211,.18);border-radius:16px;
+  background:linear-gradient(110deg,rgba(17,39,62,.76),rgba(11,24,40,.56));
+  transition:transform .22s ease,border-color .22s ease,background .22s ease;
+}
+#approach .step b,#my-path .step b{
+  display:grid;place-items:center;flex:0 0 39px;width:39px;height:39px;
+  border:1px solid rgba(112,190,255,.34);border-radius:12px;
+  background:rgba(42,112,174,.18);font-size:14px;color:#91ceff;
+}
+#approach .step strong,#my-path .step strong{display:block;margin:1px 0 5px;font-size:15px;color:#f1f7ff}
+#approach .step span,#my-path .step span{font-size:13px;line-height:1.6;color:#aebfd2}
+#approach .trainer-photo{
+  min-height:clamp(300px,38vw,460px);margin-top:clamp(22px,3vw,34px);
+  border:1px solid rgba(120,187,244,.36);border-radius:24px;
+  box-shadow:0 24px 65px rgba(0,0,0,.34),0 0 36px rgba(47,126,194,.09);
+}
+#approach .trainer-photo:after{inset:20% 0 0;background:linear-gradient(180deg,transparent 5%,rgba(4,11,20,.88) 100%)}
+#approach .trainer-caption{padding:clamp(20px,3vw,30px)}
+#approach .trainer-caption strong{max-width:16ch;font-size:clamp(24px,3vw,34px);line-height:1.08;letter-spacing:-.04em}
+#approach .trainer-caption p{font-size:12px;color:#c4d7e9}
+#my-path{padding-top:clamp(50px,6vw,78px);padding-bottom:clamp(48px,6vw,76px);border-top:1px solid rgba(104,164,221,.13);border-bottom:1px solid rgba(104,164,221,.13);background:linear-gradient(180deg,rgba(12,24,39,.45),rgba(7,13,22,.15))}
+#my-path .about{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(24px,4vw,54px)}
+#my-path .aboutbox{background:linear-gradient(145deg,rgba(17,39,62,.96),rgba(9,19,32,.98) 75%)}
+#my-path .aboutbox h2{max-width:19ch}
+#my-path .path-photo{
+  max-width:920px;margin:clamp(24px,4vw,42px) auto 0;
+  border:1px solid rgba(120,187,244,.28);border-radius:24px;
+  box-shadow:0 22px 60px rgba(0,0,0,.3);background:#0b1726;
+}
+#my-path .path-photo img{width:100%;height:clamp(230px,38vw,430px);max-height:none;object-fit:cover;object-position:center 36%}
+#my-path .path-photo figcaption{padding:16px 20px;color:#bfd0e3;font-size:13px;letter-spacing:.15px;background:linear-gradient(90deg,#10243a,#0b1726)}
+#outcomes{padding-top:clamp(54px,7vw,86px)}
+#outcomes .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#outcomes .card{
+  min-height:205px;padding:clamp(19px,2.4vw,27px);border-radius:19px;
+  background:linear-gradient(145deg,#132943,#0c1929 78%);
+  border-color:rgba(105,166,224,.22);
+}
+#outcomes .card h3{font-size:clamp(19px,2.1vw,24px);letter-spacing:-.025em}
+#outcomes .card p{font-size:13px;line-height:1.68;color:#b8cce1}
+#outcomes .card .tag{color:#8acaff}
+#how-to-start .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#how-to-start .step{
+  display:block;min-width:0;padding:22px;border:1px solid rgba(105,166,224,.22);
+  border-radius:18px;background:linear-gradient(145deg,#132943,#0c1929 78%);
+}
+#how-to-start .step>b{display:grid;place-items:center;width:40px;height:40px;margin-bottom:16px;border:1px solid rgba(112,190,255,.34);border-radius:12px;background:#183754;color:#91ceff;font-size:14px}
+#how-to-start .step strong{display:block;margin-bottom:7px;font-size:16px}
+#how-to-start .step span{font-size:13px;line-height:1.65}
+#reviews .review-box{max-width:850px;margin:0 auto;padding:clamp(20px,3vw,34px);border:1px solid rgba(105,166,224,.26);background:linear-gradient(145deg,#142b45,#0c1929)}
+#reviews .review-box h3{font-size:clamp(23px,3vw,30px);margin:8px 0}
+#reviews .review-box form{max-width:680px}
+#reviews .review-consent{display:flex;align-items:flex-start;gap:10px;font-size:12px;line-height:1.55;color:#b8cce1}
+#reviews .review-consent input{width:18px;min-width:18px;min-height:18px;margin-top:2px;accent-color:#69b8ff}
+@media(hover:hover){
+  #approach .step:hover,#my-path .step:hover,#how-to-start .step:hover{transform:translateY(-3px);border-color:rgba(126,195,250,.55);background:linear-gradient(110deg,rgba(22,52,82,.9),rgba(12,29,49,.78))}
+}
+@media(max-width:850px){
+  #approach .about,#my-path .about{grid-template-columns:1fr;gap:22px}
+  #approach .aboutbox,#my-path .aboutbox{padding:25px}
+  #approach .trainer-photo{min-height:340px;margin-top:22px}
+  #how-to-start .steps{grid-template-columns:1fr;gap:9px}
+  #how-to-start .step{display:flex;gap:14px;padding:16px}
+  #how-to-start .step>b{flex:0 0 38px;width:38px;height:38px;margin:0}
+}
+@media(max-width:700px){
+  #approach,#my-path{padding-top:38px;padding-bottom:38px}
+  #approach .aboutbox,#my-path .aboutbox{padding:20px;border-radius:19px}
+  #approach .aboutbox h3,#my-path .aboutbox h2{font-size:27px;margin:10px 0 14px}
+  #approach .aboutbox p,#my-path .aboutbox p{font-size:13px;line-height:1.7}
+  #approach .about>div:nth-child(2)>h2,#my-path .about>div:nth-child(2)>h2{font-size:29px;margin:9px 0 15px}
+  #approach .step,#my-path .step{gap:11px;padding:13px;border-radius:13px}
+  #approach .step b,#my-path .step b{flex-basis:34px;width:34px;height:34px;border-radius:10px;font-size:12px}
+  #approach .step strong,#my-path .step strong{font-size:13px}
+  #approach .step span,#my-path .step span{font-size:12px}
+  #approach .trainer-photo{min-height:270px;border-radius:18px}
+  #approach .trainer-caption{padding:18px}
+  #approach .trainer-caption strong{font-size:24px}
+  #my-path .path-photo{margin-top:20px;border-radius:18px}
+  #my-path .path-photo img{height:245px}
+  #my-path .path-photo figcaption{padding:12px 14px;font-size:11px;line-height:1.5}
+  #outcomes{padding-top:40px}
+  #outcomes .cards{grid-template-columns:1fr;gap:9px}
+  #outcomes .card{min-height:0;padding:17px;border-radius:16px}
+  #outcomes .card h3{font-size:19px}
+  #outcomes .card p{font-size:12px}
+  #how-to-start .step{align-items:flex-start}
+  #how-to-start .step strong{font-size:14px}
+  #how-to-start .step span{font-size:12px}
+  #reviews .review-box{padding:18px;border-radius:17px}
+  #reviews .review-box .actions{display:grid;grid-template-columns:1fr}
+  #reviews .review-box .actions .btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  #approach .step,#my-path .step,#how-to-start .step{transition:none!important}
+}
