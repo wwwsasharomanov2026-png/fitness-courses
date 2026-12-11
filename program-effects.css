@@ -325,3 +325,41 @@ main>section:not(.hero):not(.panel) a.item{display:block}
 @media(prefers-reduced-motion:reduce){
  main>section:not(.hero):not(.panel) .item{transition:none!important}
 }
+
+
+/* Visual chapter 127 — clearer type scale and text contrast on program pages */
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.hero h1{font-weight:950;letter-spacing:-.055em;line-height:1.015;text-wrap:balance}
+.hero>p:not(.muted){color:#d0dfed;font-size:clamp(15px,1.6vw,18px);line-height:1.82}
+.hero .eyebrow,.hero .duration{font-weight:900}
+main>.panel h2,main>section:not(.hero)>h2{
+ position:relative;margin:0 0 20px;padding:0 0 13px;
+ color:#f5f9ff;font-weight:900;line-height:1.13;letter-spacing:-.04em;text-wrap:balance;
+ border-bottom:1px solid rgba(139,194,239,.18);
+}
+main>.panel h2:after,main>section:not(.hero)>h2:after{
+ content:"";position:absolute;left:0;bottom:-1px;width:58px;height:2px;
+ border-radius:3px;background:linear-gradient(90deg,#8bcaff,rgba(139,202,255,0));
+}
+main>.panel p,main>section p{
+ color:#cbdbea;font-size:14px;line-height:1.88;text-wrap:pretty;
+}
+main>.panel p strong,main>section p strong{color:#f3f8ff;font-weight:850}
+main>.panel h3,main>section h3{color:#f2f8ff;font-weight:900;line-height:1.2;letter-spacing:-.025em}
+main>.panel h4,main>section h4{color:#dcecff;font-weight:850;line-height:1.3}
+main>.panel .item,main>section .item{color:#d8e6f3;font-size:13px;line-height:1.78}
+main>.panel .item b,main>section .item b{font-size:12px;font-weight:950;letter-spacing:.035em}
+main>.panel .muted,main>section .muted{color:#a9bfd3;font-size:12px;line-height:1.75}
+.hero .actions .btn{font-weight:900}
+.crumb{font-weight:700}
+footer{font-size:12px;line-height:1.85}
+@media(max-width:760px){
+ .hero h1{font-size:clamp(32px,8.8vw,47px);line-height:1.06}
+ .hero>p:not(.muted){font-size:14px;line-height:1.78}
+ main>.panel h2,main>section:not(.hero)>h2{font-size:23px;margin-bottom:16px;padding-bottom:11px}
+ main>.panel p,main>section p{font-size:13px;line-height:1.82}
+ main>.panel .item,main>section .item{font-size:13px;line-height:1.75}
+}
+@media(prefers-reduced-motion:reduce){
+ main>.panel h2:after,main>section:not(.hero)>h2:after{transition:none}
+}
