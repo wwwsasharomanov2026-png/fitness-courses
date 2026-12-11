@@ -2388,3 +2388,40 @@ section[id]{scroll-margin-top:88px}
 @media(prefers-reduced-motion:reduce){
  #modal .session-set-track i,#modal .session-set-btn{transition:none!important}
 }
+
+
+/* FORM visual atmosphere — depth, light and tactile feedback */
+:root{--form-glow:rgba(91,169,235,.16)}
+body{isolation:isolate}
+body:before{content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse at 12% 18%,rgba(45,116,181,.10),transparent 34%),radial-gradient(ellipse at 88% 62%,rgba(48,126,194,.08),transparent 38%);opacity:.9}
+section[id]{scroll-margin-top:104px}
+.hero .art{isolation:isolate}
+.hero .art:after{animation:form-light-drift 12s ease-in-out infinite alternate}
+.program-card,.client-tile,.journey-step,.journey-tool,.consult,.aboutbox,.contact,.nutrition-block,.history-panel,.diary-panel{
+ position:relative;isolation:isolate;overflow:hidden;
+}
+.program-card:before,.client-tile:before,.journey-step:before,.journey-tool:before,.consult:before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;
+ background:radial-gradient(ellipse at 10% 0,rgba(115,190,250,.16),transparent 48%);
+ transition:opacity .35s ease;
+}
+.btn{position:relative;overflow:hidden;isolation:isolate}
+.btn:after{content:"";position:absolute;inset:-60% auto -60% -45%;width:30%;transform:translateX(-180%) rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);pointer-events:none}
+.program-card .program-photo{will-change:transform}
+.program-card .price,.price{font-variant-numeric:tabular-nums}
+input,select,textarea,button,a{-webkit-tap-highlight-color:transparent}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #9bd4ff;outline-offset:3px}
+@keyframes form-light-drift{from{transform:translate3d(-1.5%,0,0);opacity:.55}to{transform:translate3d(1.5%,0,0);opacity:1}}
+@media(hover:hover){
+ .program-card:hover:before,.client-tile:hover:before,.journey-step:hover:before,.journey-tool:hover:before,.consult:hover:before{opacity:1}
+ .btn:hover:after{animation:form-btn-shine .75s ease}
+}
+@keyframes form-btn-shine{to{transform:translateX(620%) rotate(18deg)}}
+@media(max-width:700px){
+ body:before{position:absolute;height:100%;background:radial-gradient(ellipse at 50% 0,rgba(45,116,181,.12),transparent 42%)}
+ section[id]{scroll-margin-top:82px}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero .art:after,.btn:hover:after{animation:none!important}
+ .program-card:before,.client-tile:before,.journey-step:before,.journey-tool:before,.consult:before{transition:none!important}
+}
