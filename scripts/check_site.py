@@ -318,6 +318,33 @@ for (const id of keys) {
 }
 for (const [alias, id] of Object.entries(aliases))
   if (!alias.trim() || !catalog[id]) throw new Error("Alias points to unknown ID: " + alias);
+const normalize = value => String(value || "").toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/\\s+/g, " ").trim();
+const resolve = value => {
+  const name = normalize(value);
+  const alias = Object.entries(aliases).find(([label]) => name === normalize(label) || name.includes(normalize(label)));
+  if (alias) return alias[1];
+  return keys.find(id => {
+    const title = normalize(catalog[id].name);
+    return title && (name === title || name.includes(title) || title.includes(name));
+  }) || null;
+};
+const expectedMatches = {
+  "Гоблет-присед": "gobletSquat",
+  "Болгарский сплит-присед": "splitSquat",
+  "Жим гантелей лёжа": "dumbbellBench",
+  "Жим гантелей сидя": "press",
+  "Жим гантелей на наклонной скамье": "inclinePress",
+  "Жим штанги лёжа или тренажёр": "benchOrMachine",
+  "Присед со штангой или гакк-присед": "squatOrHack",
+  "Ягодичный мост со штангой": "barbellGluteBridge",
+  "Тяга верхнего блока нейтральным хватом": "neutralLatPulldown",
+  "Подъём на носки сидя": "seatedCalfRaise",
+  "Дорожка или эллипс": "cardioChoice"
+};
+for (const [name, expected] of Object.entries(expectedMatches)) {
+  const actual = resolve(name);
+  if (actual !== expected) throw new Error("Wrong exercise mapping for " + name + ": expected " + expected + ", got " + actual);
+}
 if (keys.filter(id => catalog[id].hasVerifiedVideo).length !== 12)
   throw new Error("Verified video flags changed unexpectedly");
 const allowedImageHosts = new Set([
