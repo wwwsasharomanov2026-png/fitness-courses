@@ -642,6 +642,18 @@ else:
 check_exercise_catalog()
 check_program_seo()
 
+# Workout diary analytics must distinguish estimated strength from a tested one-rep max.
+diary_homepage = (ROOT / "index.html").read_text(encoding="utf-8")
+for required_diary_feature in (
+    'id="diaryEstimatedMax"',
+    'id="diaryEstimatedExercise"',
+    'const estimateOneRepMax=row=>',
+    'reps<=12?weight*(1+reps/30):null',
+    'оценка силы · 1ПМ',
+):
+    if required_diary_feature not in diary_homepage:
+        fail(f"Workout diary strength analytics is missing: {required_diary_feature!r}.")
+
 # Mobile navigation accessible names must include their visible labels.
 homepage = (ROOT / "index.html").read_text(encoding="utf-8")
 for visible_label, accessible_name in (
