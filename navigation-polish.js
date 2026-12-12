@@ -101,7 +101,16 @@
         window.setTimeout(()=>byId(id)?.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"start"}),100);
       }
     };
-    window.addEventListener("popstate",restoreLocation);
+    window.addEventListener("popstate",()=>{
+      const modal=document.getElementById("modal");
+      if(modal?.classList.contains("open")&&window.__FORM_MODAL_HISTORY__){
+        window.__FORM_MODAL_HISTORY__=false;
+        if(typeof window.closeModal==="function")window.closeModal();
+        else modal.classList.remove("open");
+        return;
+      }
+      restoreLocation();
+    });
     window.addEventListener("pageshow",event=>{if(event.persisted)restoreLocation()});
     showScreen(screenForHash(location.hash)||"home",false);
   };
