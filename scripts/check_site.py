@@ -222,9 +222,9 @@ def check_exercise_catalog() -> None:
 
     for fragment, label in [
         ("const guideKey=resolveAdminExerciseKey(name);", "workout exercise names resolved through the shared catalog matcher"),
-        ('href="./exercise.html?id='+encodeURIComponent(guideKey)', "direct full technique link from the workout session"),
-        ('data-exercise-video="'+escapeAdminText(guideKey)', "verified exercise video control inside the workout session"),
-        ('sessionContent.addEventListener("click"', "delegated video playback for workout session controls"),
+        ("href=\\"./exercise.html?id='+encodeURIComponent(guideKey)", "direct full technique link from the workout session"),
+        ("data-exercise-video=\\"'+escapeAdminText(guideKey)", "verified exercise video control inside the workout session"),
+        ("sessionContent.addEventListener(\\"click\\"", "delegated video playback for workout session controls"),
         ("session-exercise-guide-missing", "clear fallback when a workout exercise has no technique guide"),
     ]:
         if fragment not in page_source:
