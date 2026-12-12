@@ -17,12 +17,13 @@
     const byId=id=>document.getElementById(id);
     const screenForHash=hash=>{
       const id=(hash||"").replace(/^#/,"");
+      if(!id||id==="top")return "home";
       for(const [screen,ids] of Object.entries(groups)) if(ids.includes(id)) return screen;
-      return "home";
+      return null;
     };
     let activeScreen=null;
     const reduceMotion=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const showScreen=(name,updateHash=false)=>{
+    const showScreen=(name,updateHash=false,hashTarget=null)=>{
       const screen=groups[name]?name:"home";
       const ids=groups[screen];
       const changed=activeScreen!==screen;
@@ -45,8 +46,8 @@
         else link.removeAttribute("aria-current");
       });
       if(updateHash){
-        const target=ids[0],nextHash=target==="hero"?"#top":"#"+target;
-        if(location.hash!==nextHash)history.pushState({screen},"",nextHash);
+        const target=hashTarget||ids[0],nextHash=target==="hero"?"#top":"#"+target;
+        if(location.hash!==nextHash)history.pushState({screen,anchor:target},"",nextHash);
       }
       activeScreen=screen;
       document.documentElement.dataset.activeScreen=screen;
@@ -68,20 +69,26 @@
       const id=(link.getAttribute("href")||"").slice(1);
       if(!id)return;
       const screen=screenForHash(id);
-      if(!groups[screen])return;
+      if(!screen)return;
       event.preventDefault();
-      showScreen(screen,true);
+      const changed=activeScreen!==screen;
+      showScreen(screen,true,id);
       window.setTimeout(()=>{
         const target=byId(id);
-        if(target&&id!=="hero")target.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"start"});
-      },changedScreenDelay(screen));
+        if(target&&id!=="hero"&&id!=="top")target.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"start"});
+      },changed?100:0);
     });
-    function changedScreenDelay(screen){return screen===activeScreen?80:90}
-    window.addEventListener("popstate",()=>showScreen(screenForHash(location.hash),false));
-    window.addEventListener("pageshow",event=>{
-      if(event.persisted)showScreen(screenForHash(location.hash),false);
-    });
-    showScreen(screenForHash(location.hash),false);
+    const restoreLocation=()=>{
+      const id=(location.hash||"").replace(/^#/,"");
+      const screen=screenForHash(id)||"home";
+      showScreen(screen,false);
+      if(id&&id!=="top"&&id!=="hero"&&groups[screen]?.includes(id)){
+        window.setTimeout(()=>byId(id)?.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"start"}),100);
+      }
+    };
+    window.addEventListener("popstate",restoreLocation);
+    window.addEventListener("pageshow",event=>{if(event.persisted)restoreLocation()});
+    showScreen(screenForHash(location.hash)||"home",false);
   };
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
   else init();
