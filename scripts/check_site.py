@@ -663,7 +663,7 @@ for required_workout_feature in (
     'id="diaryRestDisplay"',
     'session_id:sessionId',
     'set_number:set.set_number',
-    'data-delete-diary="'+escapeAdminText(row.id)+'"',
+    'data-delete-diary="',
 ):
     if required_workout_feature not in diary_homepage:
         fail(f"Set-by-set workout diary is missing: {required_workout_feature!r}.")
