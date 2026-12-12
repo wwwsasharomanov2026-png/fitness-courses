@@ -804,6 +804,32 @@ for program_path in ("programs/fat/index.html", "programs/mass/index.html", "pro
     if not program_file.is_file() or '"author":{"@id":"https://wwwsasharomanov2026-png.github.io/fitness-courses/#person"}' not in program_file.read_text(encoding="utf-8"):
         fail(f"SEO: {program_path} must link its author to the trainer person entity.")
 
+# A shared reading layer must load last on every public surface and remain available offline.
+readability_css = ROOT / "readability.css"
+if not readability_css.is_file():
+    fail("Shared responsive readability stylesheet is missing.")
+else:
+    readability_source = readability_css.read_text(encoding="utf-8")
+    for fragment, label in (
+        ("text-wrap:balance", "balanced heading wrapping"),
+        ("overflow-wrap:anywhere", "long-text overflow protection"),
+        ("min-width:0", "flex/grid overflow protection"),
+        ("@media(max-width:760px)", "tablet/mobile reading adjustments"),
+        ("@media(max-width:430px)", "small-screen reading adjustments"),
+        ("prefers-reduced-motion:reduce", "reduced-motion support"),
+    ):
+        if fragment not in readability_source:
+            fail(f"Shared readability stylesheet is missing {label}.")
+for page_path in (
+    "index.html", "exercise.html",
+    "programs/fat/index.html", "programs/mass/index.html",
+    "programs/start/index.html", "programs/strength/index.html",
+    "terms.html", "privacy.html",
+):
+    page_source = (ROOT / page_path).read_text(encoding="utf-8")
+    if "readability.css?v=1" not in page_source:
+        fail(f"{page_path} must load the shared readability layer.")
+
 # A service worker must only remove caches owned by this application.
 service_worker_path = ROOT / "sw.js"
 if not service_worker_path.is_file():
@@ -818,6 +844,8 @@ else:
         fail("Service worker must not delete unrelated origin caches.")
     if 'requestUrl.pathname.startsWith(APP_SCOPE.pathname)' not in service_worker:
         fail("Service worker must only intercept requests inside its app scope.")
+    if '"./readability.css"' not in service_worker:
+        fail("Service worker offline shell must precache the shared readability stylesheet.")
     if 'caches.open(CACHE_NAME).then(cache =>' not in service_worker:
         fail("Service worker offline lookups must use this app's cache only.")
     if 'caches.match(event.request)' in service_worker or 'caches.match("./")' in service_worker:
