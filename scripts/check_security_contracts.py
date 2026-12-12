@@ -76,6 +76,9 @@ for migration, label in zip(
     require(migration, "begin;", label + " is not empty")
 
 # Authentication actions must recover from rejected network requests and restore controls.
+require(app, 'minlength="8" placeholder="Не менее 8 символов"', "browser password minimum matches Supabase policy")
+require(app, "password.length<8", "sign-up and recovery enforce the eight-character minimum")
+require(app, "не короче 8 символов", "password guidance states the eight-character minimum")
 for fragment, label in [
     ('console.warn("Password recovery request:",error);', "password recovery network failure"),
     ('console.warn("Password update:",error);', "password update network failure"),
