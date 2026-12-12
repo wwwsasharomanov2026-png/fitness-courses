@@ -295,3 +295,113 @@ footer{border-top:1px solid rgba(117,181,238,.15)}
 @media(prefers-reduced-motion:reduce){
   .finder-option,input,select,textarea{transition:none!important}
 }
+
+
+/* Visual completion pass — unified rhythm, depth and interaction states */
+:root{
+  --form-shadow:0 22px 58px rgba(0,0,0,.24);
+  --form-panel:linear-gradient(145deg,rgba(18,42,67,.94),rgba(7,19,33,.98));
+}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+body{
+  background-color:#071321;
+  background-image:radial-gradient(ellipse at 50% -18%,rgba(38,105,162,.13),transparent 52%);
+}
+main{overflow:clip}
+section{position:relative}
+section+section:before{
+  content:"";position:absolute;top:0;left:50%;width:min(1120px,calc(100% - 44px));
+  height:1px;transform:translateX(-50%);
+  background:linear-gradient(90deg,transparent,rgba(126,185,235,.16) 18%,rgba(126,185,235,.16) 82%,transparent);
+  pointer-events:none;
+}
+.head{margin-bottom:clamp(20px,2.7vw,30px)}
+.head h2,.aboutbox h3,.contact h2{
+  text-wrap:balance;
+}
+.card,.consult,.aboutbox,.program-card,.journey-tool,.client-tile{
+  box-shadow:0 14px 36px rgba(0,0,0,.16),inset 0 1px rgba(205,229,250,.035);
+}
+.card,.consult,.program-card,.journey-tool{
+  border-color:rgba(125,185,235,.2);
+  background:var(--form-panel);
+}
+.card{overflow:hidden}
+.card p,.consult p,.aboutbox p,.step span,.note{line-height:1.72}
+.card .tag,.tag{letter-spacing:.13em}
+.card h3,.consult h3{ text-wrap:balance }
+.card img,.program-photo,.trainer-photo img,.path-photo img{
+  transition:transform .55s cubic-bezier(.2,.7,.2,1),filter .35s ease;
+}
+@media(hover:hover){
+  .card:hover img,.program-card:hover .program-photo,
+  .trainer-photo:hover img,.path-photo:hover img{
+    transform:scale(1.035);
+  }
+  .btn:not(:disabled):hover{filter:brightness(1.06) saturate(1.05)}
+}
+.btn:disabled{opacity:.58;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.alt{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+input,select,textarea{
+  background-color:rgba(4,15,27,.78);
+  color:#f2f7ff;
+}
+input::placeholder,textarea::placeholder{color:#7f9ab4;opacity:1}
+select option{background:#102238;color:#f2f7ff}
+label{line-height:1.5}
+:where(.card,.consult,.aboutbox,.program-card,.client-tile,.journey-step,.week):focus-within{
+  border-color:rgba(139,202,255,.42);
+}
+#programs .program-card{
+  display:flex;flex-direction:column;overflow:hidden;
+}
+#programs .program-card .program-photo{
+  display:block;width:100%;object-fit:cover;
+}
+#approach .aboutbox,#my-path .aboutbox{
+  background:var(--form-panel);
+}
+#contact .contact{
+  border-color:rgba(125,185,235,.24);
+  background:radial-gradient(ellipse at 100% 0,rgba(48,122,183,.13),transparent 45%),var(--form-panel);
+  box-shadow:var(--form-shadow);
+}
+#contact .contact h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.05em}
+#contact .contact input,#contact .contact textarea{
+  min-height:50px;border-color:rgba(125,185,235,.24);
+}
+#contact .contact textarea{min-height:120px}
+footer{background:linear-gradient(180deg,transparent,rgba(4,13,23,.28))}
+.mobile-app-nav{
+  border-top:1px solid rgba(133,194,239,.2);
+  background:rgba(6,18,31,.9);
+  box-shadow:0 -12px 35px rgba(0,0,0,.2);
+}
+@media(max-width:700px){
+  html{scroll-padding-top:78px}
+  section{padding-block:clamp(34px,8vw,48px)}
+  section+section:before{width:calc(100% - 30px)}
+  .cards{gap:10px}
+  .card{padding:17px;border-radius:17px}
+  .card h3{font-size:clamp(18px,5vw,22px)}
+  .card p{font-size:13px}
+  .about{gap:20px}
+  .aboutbox{padding:20px;border-radius:18px}
+  .contact{padding:20px;border-radius:19px}
+  .trainer-photo{overflow:hidden;border-radius:18px}
+  .path-photo{border-radius:18px}
+  #contact .contact .actions{display:grid;grid-template-columns:1fr}
+  #contact .contact .actions .btn{width:100%}
+  footer{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+  .mobile-app-nav{padding-bottom:env(safe-area-inset-bottom)}
+}
+@media(max-width:390px){
+  .wrap{width:calc(100% - 24px)}
+  .stat{min-width:0}
+  .stat b{overflow-wrap:anywhere}
+  .card{padding:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .card img,.program-photo,.trainer-photo img,.path-photo img{transition:none!important}
+}
