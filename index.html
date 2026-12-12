@@ -1101,7 +1101,7 @@ function renderAdminProgramQualityReport(){
  if(!host||!status)return;
  const weekCards=[...document.querySelectorAll("#adminProgramWeeks .admin-week-editor")];
  if(!weekCards.length){host.innerHTML='<p class="admin-quality-note">Загрузи программу, чтобы проверить её содержание.</p>';status.textContent="Нет данных";return;}
- const issues=[],weekSummaries=[];
+ const issues=[],weekSummaries=[],exerciseCoverage=new Map();
  let totalSessions=0,totalSets=0,unmatched=0,unprescribed=0;
  weekCards.forEach((card,weekIndex)=>{
   const raw=card.querySelector("[data-admin-week-body]")?.value||"";
@@ -1112,6 +1112,7 @@ function renderAdminProgramQualityReport(){
     const setMatch=String(ex.target||"").match(/(?:^|\s)(\d{1,2})(?:\s*[–-]\s*\d{1,2})?\s*(?:подход(?:а|ов)?|сет(?:а|ов)?|[×x])/i);
     const sets=setMatch?Number(setMatch[1]):0;
     if(!key){unmatched++;issues.push({type:"warning",text:"Неделя "+(weekIndex+1)+": не удалось распознать упражнение «"+ex.name+"». Проверь название и группу мышц вручную."});}
+    if(key){const item=exerciseCatalog[key],entry=exerciseCoverage.get(key)||{name:item.name,occurrences:0,hasVideo:Boolean(item.hasVerifiedVideo)};entry.occurrences++;exerciseCoverage.set(key,entry);}
     if(!String(ex.target||"").trim()){unprescribed++;issues.push({type:"warning",text:"Неделя "+(weekIndex+1)+": для «"+ex.name+"» не указаны подходы и повторения или формат нагрузки."});}
     return {name:ex.name,key,muscle,sets};
    });
@@ -1150,12 +1151,15 @@ function renderAdminProgramQualityReport(){
    issues.push({type:"warning",text:"Между неделями "+previous.week+" и "+item.week+" оценка рабочих подходов меняется на "+(delta>0?"+":"")+percent+"% ("+previous.sets+" → "+item.sets+"). Проверь, что изменение нагрузки задумано и соответствует восстановлению."});
   }
  });
- const chips='<div class="admin-quality-topline"><span class="admin-quality-chip">Дней по расписанию за 4 недели: <strong>'+totalSessions+'</strong></span><span class="admin-quality-chip">Оценка рабочих подходов: <strong>'+totalSets+'</strong></span><span class="admin-quality-chip">Нераспознанных упражнений: <strong>'+unmatched+'</strong></span></div>';
+ const coverageItems=[...exerciseCoverage.values()].sort((a,b)=>b.occurrences-a.occurrences||a.name.localeCompare(b.name,"ru"));
+ const withVideo=coverageItems.filter(item=>item.hasVideo).length,withoutVideo=coverageItems.filter(item=>!item.hasVideo);
+ const videoCoverageHtml=withoutVideo.length?'<p class="admin-quality-note"><strong>Упражнения без видеодемонстрации:</strong> '+withoutVideo.slice(0,10).map(item=>escapeAdminText(item.name)+' (' +item.occurrences+' занятий)').join(", ")+(withoutVideo.length>10?' и ещё '+(withoutVideo.length-10):"")+'</p>':'<p class="admin-quality-note">У всех распознанных упражнений есть видеодемонстрации.</p>';
+ const chips='<div class="admin-quality-topline"><span class="admin-quality-chip">Дней по расписанию за 4 недели: <strong>'+totalSessions+'</strong></span><span class="admin-quality-chip">Оценка рабочих подходов: <strong>'+totalSets+'</strong></span><span class="admin-quality-chip">Уникальных упражнений: <strong>'+coverageItems.length+'</strong></span><span class="admin-quality-chip">С видео: <strong>'+withVideo+'</strong></span><span class="admin-quality-chip">Без видео: <strong>'+withoutVideo.length+'</strong></span><span class="admin-quality-chip">Нераспознанных упражнений: <strong>'+unmatched+'</strong></span></div>';
  const weeksHtml='<div class="admin-quality-grid">'+weekSummaries.map(item=>'<section class="admin-quality-week"><h4>Неделя '+item.week+'</h4><p>Тренировочных дней по расписанию: <strong>'+(item.days===null?"не указаны":item.days)+'</strong></p><p>Подходов с распознанным назначением: <strong>'+item.sets+'</strong></p><p class="admin-quality-note">'+escapeAdminText(item.changeLabel||"") +'</p><div class="admin-quality-groups">'+(item.groups.length?item.groups.map(([group,value])=>'<span class="admin-quality-group">'+adminQualityMuscleLabels[group]+': '+value+'</span>').join(""):'<span class="admin-quality-group">Нет данных для распределения</span>')+'</div></section>').join("")+'</div>';
  const issueHtml=issues.length?'<div class="admin-quality-issues">'+issues.map(item=>'<div class="admin-quality-issue '+item.type+'">'+escapeAdminText(item.text)+'</div>').join("")+'</div>':'<div class="admin-quality-issue good">Структурных предупреждений по доступным данным не найдено. Это не заменяет экспертную проверку самой программы.</div>';
  const unknownNote=unmatched?'<p class="admin-quality-note">Часть упражнений не сопоставилась с библиотекой сайта. Для них нельзя автоматически оценить мышечную группу.</p>':"";
  const prescriptionNote=unprescribed?'<p class="admin-quality-note">У '+unprescribed+' упражнений не распознана запись о дозировке. Проверь подходы, повторения или формат кардио.</p>':"";
- host.innerHTML=chips+weeksHtml+issueHtml+unknownNote+prescriptionNote+'<p class="admin-quality-note">Анализ основан на названиях упражнений и тексте плана. Число подходов — ориентировочная оценка по нижней границе диапазона, если указано 2–3 подхода. Разминочные подходы, интенсивность, техника, индивидуальный уровень и ограничения автоматически не оцениваются.</p>';
+ host.innerHTML=chips+weeksHtml+issueHtml+unknownNote+prescriptionNote+videoCoverageHtml+'<p class="admin-quality-note">Количество упражнений с видео считается по уникальным карточкам каталога. Список без видео отсортирован по числу включений в расписание и помогает выбрать приоритет для съёмки собственных демонстраций.</p><p class="admin-quality-note">Анализ основан на названиях упражнений и тексте плана. Число подходов — ориентировочная оценка по нижней границе диапазона, если указано 2–3 подхода. Разминочные подходы, интенсивность, техника, индивидуальный уровень и ограничения автоматически не оцениваются.</p>';
  status.textContent=issues.length?issues.length+" замеч.":"Структура проверена";
 }
 function renderAdminWorkoutDayEditor(weekIndex){
