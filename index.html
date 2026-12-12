@@ -2802,7 +2802,7 @@ function renderLatestWorkoutInsights(rows){
  rows.filter(row=>row.workout_session_id!==current.id).forEach(row=>{const value=estimate(row);if(value===null)return;bestBefore.set(row.exercise,Math.max(bestBefore.get(row.exercise)||0,value));});
  const bestNow=new Map();
  current.rows.forEach(row=>{const value=estimate(row);if(value===null)return;bestNow.set(row.exercise,Math.max(bestNow.get(row.exercise)||0,value));});
- const records=[...bestNow.entries()].filter(([name,value])=>value>(bestBefore.get(name)||0)+0.01).length;
+ const records=[...bestNow.entries()].filter(([name,value])=>bestBefore.has(name)&&value>bestBefore.get(name)+0.01).length;
  dateEl.textContent=new Date(current.first.workout_date+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
  volumeEl.textContent=volume?Math.round(volume).toLocaleString("ru-RU")+" кг":"Без данных";
  exerciseEl.textContent=String(exercises.size);
