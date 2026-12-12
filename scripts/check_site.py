@@ -844,6 +844,13 @@ for page_path in (
     if "readability.css?v=2" not in page_source:
         fail(f"{page_path} must load the shared readability layer.")
 
+# Payment copy must match the currently supported Belarus-only manual flow.
+homepage_payment_source = (ROOT / "index.html").read_text(encoding="utf-8")
+if "Белорусские рубли (BYN)" not in homepage_payment_source:
+    fail("Homepage must state the current BYN payment currency.")
+if "российские рубли (RUB)" in homepage_payment_source:
+    fail("Homepage must not advertise RUB payment before that option is enabled.")
+
 # The homepage shell and hero artwork must follow the blue brand palette.
 homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
 if "<style>" not in homepage_source or "</style>" not in homepage_source:
