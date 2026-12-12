@@ -668,6 +668,20 @@ for required_workout_feature in (
     if required_workout_feature not in diary_homepage:
         fail(f"Set-by-set workout diary is missing: {required_workout_feature!r}.")
 
+# The diary can start, resume, and finish a complete multi-exercise workout.
+for required_session_feature in (
+    'id="diaryStartWorkout"',
+    'id="diaryFinishWorkout"',
+    'async function loadActiveWorkoutSession(owner)',
+    'async function startWorkoutSession()',
+    'async function finishWorkoutSession()',
+    'workout_session_id:activeWorkoutSession?.id||null',
+    'row.workout_session_id||row.session_id||("legacy:"+row.id)',
+    'Тренировка · "+exerciseCount+" упражн. · "+setCount+" подходов',
+):
+    if required_session_feature not in diary_homepage:
+        fail(f"Complete workout session workflow is missing: {required_session_feature!r}.")
+
 # Complete workout sessions are owner-scoped and preserve existing exercise-level set sessions.
 workout_session_migration = (ROOT / "supabase/migrations/20261212165000_add_complete_workout_sessions.sql").read_text(encoding="utf-8")
 for fragment, label in [
