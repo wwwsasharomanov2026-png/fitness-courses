@@ -228,8 +228,11 @@ def check_exercise_catalog() -> None:
         ("session-exercise-guide-missing", "clear fallback when a workout exercise has no technique guide"),
         ("Уникальных упражнений:", "exercise guide coverage count in admin quality report"),
         ("Упражнения без видеодемонстрации:", "prioritized list of exercises without verified videos"),
+        ("Приоритет съёмки собственных видео", "exercise filming priority and recording briefs"),
+        ("Карточек с источником фото", "exercise photo-source coverage metric"),
         ("Заполненность библиотеки техники", "exercise card completeness audit in admin report"),
         ("подсказкой по дыханию", "admin report breathing cue coverage"),
+        ("Источник фото в каталоге не означает", "limitation of photo-source availability checks"),
         ("биомеханическую точность", "clear limitation of automated exercise text checks"),
     ]:
         if fragment not in page_source:
@@ -353,6 +356,9 @@ for (const [name, expected] of Object.entries(expectedMatches)) {
 }
 if (keys.filter(id => typeof catalog[id].breathing === "string" && catalog[id].breathing.trim()).length !== 48)
   throw new Error("Every exercise must have a non-empty breathing cue");
+if (keys.filter(id => catalog[id].media && catalog[id].media.alt && catalog[id].media.source &&
+    (catalog[id].media.id || (Array.isArray(catalog[id].media.images) && catalog[id].media.images.length))).length !== 48)
+  throw new Error("Every exercise must have a photo source in the catalog");
 if (keys.filter(id => catalog[id].hasVerifiedVideo).length !== 12)
   throw new Error("Verified video flags changed unexpectedly");
 const allowedImageHosts = new Set([
