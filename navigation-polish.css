@@ -1,0 +1,27 @@
+/* FORM — screen transitions and navigation polish */
+:root{--form-motion-fast:180ms;--form-motion-page:420ms}
+html{scroll-padding-top:104px}
+.navlinks a{position:relative}
+.navlinks a.active{color:#f4f9ff}
+.navlinks a.active:after{content:"";position:absolute;left:12px;right:12px;bottom:-7px;height:2px;border-radius:4px;background:linear-gradient(90deg,#4d9dff,#b7e5ff);box-shadow:0 0 12px rgba(100,181,255,.55)}
+.mobile-app-nav{padding-bottom:max(7px,env(safe-area-inset-bottom))}
+.mobile-app-nav a{position:relative;min-width:0}
+.mobile-app-nav a.active{color:#eaf6ff;background:linear-gradient(180deg,rgba(49,128,196,.22),rgba(17,51,83,.08));border-color:rgba(116,190,255,.42)}
+.mobile-app-nav a.active:before{content:"";position:absolute;top:0;left:28%;right:28%;height:2px;border-radius:0 0 4px 4px;background:#8bcaff;box-shadow:0 0 12px rgba(110,190,255,.7)}
+.screen-enter{animation:formScreenEnter var(--form-motion-page) cubic-bezier(.2,.75,.25,1) both;transform-origin:50% 0}
+@keyframes formScreenEnter{from{opacity:0;transform:translate3d(0,13px,0);filter:blur(2px)}to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+main>.hero.screen-enter{animation-duration:520ms}
+main>section.screen-enter{animation-duration:390ms}
+.btn,.mobile-app-nav a,.navlinks a{touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:2px solid #a9dcff;outline-offset:3px}
+@media(max-width:700px){
+ html{scroll-padding-top:80px}
+ .mobile-app-nav{padding-top:7px}
+ .mobile-app-nav a{border-radius:13px;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease}
+ .mobile-app-nav a.active{transform:translateY(-2px)}
+ .screen-enter{animation-duration:300ms}
+}
+@media(prefers-reduced-motion:reduce){
+ .screen-enter{animation:none!important}
+ .navlinks a,.mobile-app-nav a{transition:none!important}
+}
