@@ -846,11 +846,10 @@ for page_path in (
 
 # The homepage shell and hero artwork must follow the blue brand palette.
 homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
-homepage_style_match = re.search(r"<style>([\\s\\S]*?)</style>", homepage_source)
-if not homepage_style_match:
+if "<style>" not in homepage_source or "</style>" not in homepage_source:
     fail("Homepage must expose its primary visual stylesheet.")
 else:
-    homepage_style = homepage_style_match.group(1)
+    homepage_style = homepage_source.split("<style>", 1)[1].split("</style>", 1)[0]
     for fragment, label in (
         ("--bg:#08111f", "deep-blue page background"),
         ("--panel:#101d2d", "blue-toned surface"),
