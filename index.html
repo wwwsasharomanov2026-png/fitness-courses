@@ -1007,7 +1007,7 @@ async function loadAdminOrders(){
  if(!archivedOrders?.length)archiveList.innerHTML='<p class="note">В истории пока нет заказов.</p>';
  else archiveList.innerHTML=archivedOrders.map(o=>{
   const date=o.created_at?new Date(o.created_at).toLocaleString("ru-RU"):"—",archived=o.archived_at?new Date(o.archived_at).toLocaleString("ru-RU"):"—";
-  return '<article class="week" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h4>'+escapeAdminText(names[o.program_id]||"Программа")+'</h4><b>'+escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)+'</b></div><p><b>Номер заказа:</b> '+escapeAdminText(o.id)+'</p><p><b>Статус на момент архивации:</b> '+escapeAdminText(o.status)+' · <b>Создан:</b> '+escapeAdminText(date)+'</p><p class="note">Тестовая запись · перенесена в историю '+escapeAdminText(archived)+'</p></article>';
+  return '<article class="week" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h4>'+escapeAdminText(names[o.program_id]||"Программа")+'</h4><b>'+escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)+'</b></div><p><b>Номер заказа:</b> '+escapeAdminText(o.id)+'</p><p><b>Статус на момент архивации:</b> '+escapeAdminText(o.status)+' · <b>Создан:</b> '+escapeAdminText(date)+'</p><p class="note">Перенесён в архив '+escapeAdminText(archived)+'</p></article>';
  }).join("");
  list.querySelectorAll("[data-confirm-order]").forEach(button=>button.addEventListener("click",async()=>{
   if(!confirm("Подтвердить получение оплаты по этому заказу? Доступ к программе будет открыт."))return;
