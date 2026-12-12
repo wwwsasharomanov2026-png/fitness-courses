@@ -247,7 +247,19 @@ def check_exercise_catalog() -> None:
         if not re.search(r'sasha-form-shell-v\d+', sw_source):
             fail("Exercise catalog: PWA cache version must be present after app-shell changes.")
 
-    node = shutil.which("node")
+    exercise_modal_script = ROOT / "exercise-page.js"
+if exercise_modal_script.is_file():
+    modal_source = exercise_modal_script.read_text(encoding="utf-8")
+    for fragment, label in [
+        ("let videoOpener=null;", "video modal opener tracking"),
+        ("videoOpener.focus();", "video modal focus restoration"),
+        ('if(event.key!=="Tab")return;', "video modal keyboard focus trap"),
+        ('if(event.key==="Escape"){closeVideo();return;}', "video modal Escape close"),
+    ]:
+        if fragment not in modal_source:
+            fail(f"Exercise video modal: missing {label}.")
+
+node = shutil.which("node")
     if not node:
         fail("Node.js is required for exercise catalog runtime checks.")
         return
