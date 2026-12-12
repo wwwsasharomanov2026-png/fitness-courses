@@ -2162,7 +2162,10 @@ function closeModal(){
  const opener=formModalOpener;formModalOpener=null;
  if(opener?.isConnected)opener.focus();
  // When closed with ×, remove the extra history entry without reopening the dialog.
- if(hadHistory&&history.state?.formModal==="open")history.back();
+ if(hadHistory&&history.state?.formModal==="open"){
+  window.__FORM_MODAL_SKIP_POPSTATE__=true;
+  history.back();
+ }
 }
 document.getElementById("menuToggle").addEventListener("click",()=>{const nav=document.getElementById("siteNav");const open=nav.classList.toggle("open");document.getElementById("menuToggle").setAttribute("aria-expanded",String(open))});
 document.querySelectorAll("#siteNav a").forEach(a=>a.addEventListener("click",()=>{document.getElementById("siteNav").classList.remove("open");document.getElementById("menuToggle").setAttribute("aria-expanded","false")}));
