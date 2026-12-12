@@ -1902,12 +1902,9 @@ async function showProgram(id,ownedOrderId=null){
    const setMatch=target.match(/^(\d+)(?:[–-](\d+))?\s*[×x]/i);
    const setCount=setMatch?Math.max(1,Math.min(20,Number(setMatch[1]))):1;
    const normalized=name.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/g," ").trim();
-   const guideKey=exerciseCatalogAliases[normalized]||exerciseKeys.find(key=>{
-    const title=exerciseCatalog[key].name.toLocaleLowerCase("ru").replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/g," ").trim();
-    return normalized===title||normalized.startsWith(title+" ");
-   });
+   const guideKey=resolveAdminExerciseKey(name);
    const guide=guideKey?exerciseCatalog[guideKey]:null;
-   const technique=guide?'<details class="session-exercise-guide"><summary>Техника'+(guide.media?' и фото':'')+'</summary>'+exerciseVisual(guideKey)+'<p>'+escapeAdminText(guide.instructions)+'</p>'+(guide.workoutHint?'<p><strong>'+escapeAdminText(guide.workoutHint)+'</strong></p>':'')+'</details>':'';
+   const technique=guide?'<details class="session-exercise-guide"><summary>Техника'+(guide.media?' и фото':'')+'</summary>'+exerciseVisual(guideKey)+'<p>'+escapeAdminText(guide.instructions)+'</p>'+(guide.workoutHint?'<p><strong>'+escapeAdminText(guide.workoutHint)+'</strong></p>':'')+(guide.hasVerifiedVideo?'<button class="exercise-video-link" type="button" data-exercise-video="'+escapeAdminText(guideKey)+'">▶ Смотреть видеодемонстрацию</button>':'<p class="exercise-video-note">Видеодемонстрация пока не добавлена. Используй фото и описание техники.</p>')+'<a class="session-jump session-exercise-full-link" href="./exercise.html?id='+encodeURIComponent(guideKey)+'">Полная инструкция ↗</a></details>':'<p class="session-exercise-guide-missing">Подробная техника для этого упражнения пока не добавлена. Уточни выполнение у тренера.</p>';
    const checks=Array.isArray(sessionChecks[i])?sessionChecks[i]:[];
    const setButtons=Array.from({length:setCount},(_,si)=>'<button type="button" class="session-set-btn'+(checks.includes(si)?' is-done':'')+'" data-session-set="'+i+':'+si+'" aria-pressed="'+String(checks.includes(si))+'">'+(setMatch?'Подход '+(si+1):'Упражнение выполнено')+'</button>').join("");
    return '<div class="workout-item"><span class="workout-number">'+(i+1)+'</span><div><strong>'+escapeAdminText(name)+'</strong><small>'+escapeAdminText(target)+'</small><div class="session-set-tracker"><div class="session-set-head"><strong>Отметь выполненные подходы</strong><span>'+checks.length+' / '+setCount+'</span></div><div class="session-set-buttons">'+setButtons+'</div>'+(setMatch?'':'<span class="session-set-note">В плане не указано число подходов — отметь упражнение целиком</span>')+'</div>'+technique+'</div></div>';
@@ -2493,6 +2490,8 @@ if ("serviceWorker" in navigator) {
   modal.classList.add("open");document.body.style.overflow="hidden";
  }
  document.getElementById("exerciseLibrary").addEventListener("click",e=>{const b=e.target.closest("[data-exercise-video]");if(b)open(b.dataset.exerciseVideo);});
+ const sessionContent=document.getElementById("sessionContent");
+ if(sessionContent)sessionContent.addEventListener("click",e=>{const b=e.target.closest("[data-exercise-video]");if(b)open(b.dataset.exerciseVideo);});
  document.getElementById("exerciseVideoClose").addEventListener("click",close);
  modal.addEventListener("click",e=>{if(e.target===modal)close();});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("open"))close();});

@@ -221,6 +221,16 @@ def check_exercise_catalog() -> None:
         fail("Exercise catalog: unescaped exercise text is rendered as HTML.")
 
     for fragment, label in [
+        ("const guideKey=resolveAdminExerciseKey(name);", "workout exercise names resolved through the shared catalog matcher"),
+        ("encodeURIComponent(guideKey)", "direct full technique link from the workout session"),
+        ("data-exercise-video", "verified exercise video control inside the workout session"),
+        ("sessionContent.addEventListener", "delegated video playback for workout session controls"),
+        ("session-exercise-guide-missing", "clear fallback when a workout exercise has no technique guide"),
+    ]:
+        if fragment not in page_source:
+            fail(f"Workout guidance: missing {label}.")
+
+    for fragment, label in [
         ('id="modalCloseButton"', "program modal close control"),
         ("function openFormModal()", "program modal focus entry point"),
         ('document.getElementById("modalCloseButton")?.focus()', "program modal initial focus"),
