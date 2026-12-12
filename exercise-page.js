@@ -104,6 +104,7 @@ const amplitudeHtml='<section class="exercise-amplitude-card"><div class="exerci
 
 const descriptionMeta=document.querySelector('meta[name="description"]');
 if(descriptionMeta)descriptionMeta.setAttribute("content",description);
+const breathingHtml=item.breathing?'<section class="exercise-page-section"><h2><span>04</span>Дыхание</h2><p>'+escapeHtml(item.breathing)+'</p></section>':"";
 const workoutHint=item.workoutHint
  ?'<section class="exercise-page-section"><h2><span>04</span>Рабочий ориентир</h2><p>'+escapeHtml(item.workoutHint)+'</p></section>'
  :'';
@@ -119,7 +120,7 @@ root.innerHTML=
  '<div class="exercise-page-content"><div class="exercise-page-sections">'+
  '<section class="exercise-page-section"><h2><span>01</span>Исходное положение</h2><p>'+escapeHtml(item.startingPosition)+'</p></section>'+
  '<section class="exercise-page-section"><h2><span>02</span>Как выполнять</h2><p>'+escapeHtml(item.instructions)+'</p></section>'+
- muscleHtml+movementHtml+amplitudeHtml+
+ muscleHtml+movementHtml+amplitudeHtml+breathingHtml+
  '<section class="exercise-page-section"><h2><span>03</span>Частые ошибки</h2><p>'+escapeHtml(item.commonErrors)+'</p></section>'+
  workoutHint+
  '</div><aside class="exercise-page-aside"><div class="exercise-page-aside-card"><div class="eyebrow">Главный ориентир</div><h3>Сначала контроль, потом нагрузка</h3><p>Выполняй движение плавно, дыши свободно и сохраняй устойчивое положение. Не увеличивай вес, если теряешь контроль над техникой.</p></div><div class="exercise-page-aside-card"><div class="eyebrow">Видео и демонстрация</div><h3>'+(videoId?"Посмотри движение":"Пока без видео")+'</h3><p>'+(videoId?"Видеодемонстрация откроется поверх страницы.":"Для этого упражнения сейчас доступно текстовое описание и фото-пример, если он добавлен в каталог.")+'</p>'+videoButton+'</div></aside></div>'+

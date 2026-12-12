@@ -229,6 +229,7 @@ def check_exercise_catalog() -> None:
         ("Уникальных упражнений:", "exercise guide coverage count in admin quality report"),
         ("Упражнения без видеодемонстрации:", "prioritized list of exercises without verified videos"),
         ("Заполненность библиотеки техники", "exercise card completeness audit in admin report"),
+        ("подсказкой по дыханию", "admin report breathing cue coverage"),
         ("биомеханическую точность", "clear limitation of automated exercise text checks"),
     ]:
         if fragment not in page_source:
@@ -269,6 +270,7 @@ def check_exercise_catalog() -> None:
             ("videoOpener.focus();", "video modal focus restoration"),
             ('if(event.key!=="Tab")return;', "video modal keyboard focus trap"),
             ('if(event.key==="Escape"){closeVideo();return;}', "video modal Escape close"),
+            ('<span>04</span>Дыхание', "breathing cue section on exercise detail pages"),
         ]:
             if fragment not in modal_source:
                 fail(f"Exercise video modal: missing {label}.")
