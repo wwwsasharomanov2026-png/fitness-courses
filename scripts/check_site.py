@@ -841,8 +841,8 @@ for page_path in (
     "terms.html", "privacy.html",
 ):
     page_source = (ROOT / page_path).read_text(encoding="utf-8")
-    if "readability.css?v=2" not in page_source:
-        fail(f"{page_path} must load the shared readability layer.")
+    if not re.search(r"readability\.css\?v=\d+", page_source):
+        fail(f"{page_path} must load the shared readability layer with a cache-busted version.")
 
 # Payment copy must match the currently supported Belarus-only manual flow.
 homepage_payment_source = (ROOT / "index.html").read_text(encoding="utf-8")
