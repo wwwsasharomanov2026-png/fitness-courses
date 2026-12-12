@@ -1896,7 +1896,14 @@ function getWorkoutDays(text){
 let formModalOpener=null;
 function openFormModal(){
  const modal=document.getElementById("modal");
- if(!modal.classList.contains("open"))formModalOpener=document.activeElement instanceof HTMLElement?document.activeElement:null;
+ if(!modal.classList.contains("open")){
+  formModalOpener=document.activeElement instanceof HTMLElement?document.activeElement:null;
+  // Make the open program/order dialog a real browser-history step.
+  if(!window.__FORM_MODAL_HISTORY__){
+   history.pushState({...history.state,formModal:"open"},"",location.href);
+   window.__FORM_MODAL_HISTORY__=true;
+  }
+ }
  modal.classList.add("open");
  document.getElementById("modalCloseButton")?.focus();
 }
@@ -2150,8 +2157,12 @@ async function showProgram(id,ownedOrderId=null){
 function closeModal(){
  if(window.__formModalClose)window.__formModalClose();
  document.getElementById("modal").classList.remove("open");
+ const hadHistory=!!window.__FORM_MODAL_HISTORY__;
+ window.__FORM_MODAL_HISTORY__=false;
  const opener=formModalOpener;formModalOpener=null;
  if(opener?.isConnected)opener.focus();
+ // When closed with ×, remove the extra history entry without reopening the dialog.
+ if(hadHistory&&history.state?.formModal==="open")history.back();
 }
 document.getElementById("menuToggle").addEventListener("click",()=>{const nav=document.getElementById("siteNav");const open=nav.classList.toggle("open");document.getElementById("menuToggle").setAttribute("aria-expanded",String(open))});
 document.querySelectorAll("#siteNav a").forEach(a=>a.addEventListener("click",()=>{document.getElementById("siteNav").classList.remove("open");document.getElementById("menuToggle").setAttribute("aria-expanded","false")}));
