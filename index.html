@@ -2718,7 +2718,7 @@ async function loadWorkoutDiary(){
  const loadVersion=++workoutDiaryLoadVersion;
  let result;
  try{
-  result=await formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number,workout_session_id,workout_session_id").eq("user_id",owner).order("workout_date",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(100);
+  result=await formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number,workout_session_id").eq("user_id",owner).order("workout_date",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(100);
  }catch(error){
   if(owner!==diaryUserId||loadVersion!==workoutDiaryLoadVersion)return;
   document.getElementById("diarySyncStatus").textContent="Ошибка загрузки";
@@ -2736,7 +2736,7 @@ async function loadMoreWorkoutDiary(){
  workoutDiaryLoadingMore=true;button.disabled=true;button.textContent="Загружаем…";
  try{
   const offset=workoutDiaryRows.length;
-  const {data,error}=await formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number,workout_session_id,workout_session_id").eq("user_id",owner).order("workout_date",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99);
+  const {data,error}=await formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number,workout_session_id").eq("user_id",owner).order("workout_date",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99);
   if(owner!==diaryUserId||loadVersion!==workoutDiaryLoadVersion)return;
   if(error)throw error;
   const existing=new Set(workoutDiaryRows.map(row=>row.id));
