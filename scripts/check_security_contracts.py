@@ -110,6 +110,17 @@ auth_listener = app[auth_listener_start:auth_listener_end] if auth_listener_star
 require(auth_listener, 'if(event==="TOKEN_REFRESHED"||event==="INITIAL_SESSION")return;', "routine auth events do not reload account data")
 require(auth_listener, "setTimeout(()=>{", "auth side effects run after auth callback returns")
 require(auth_listener, 'if(event==="PASSWORD_RECOVERY")', "password recovery event remains handled")
+
+# Opening a program must distinguish an unauthenticated visitor from an auth-service failure.
+program_open_start = app.find("async function showProgram(id,ownedOrderId=null){")
+program_open_end = app.find(" let contentRow,contentError;", program_open_start)
+program_open_auth = app[program_open_start:program_open_end] if program_open_start >= 0 and program_open_end > program_open_start else ""
+require_order(
+    program_open_auth,
+    ["const userError=errorUser;", "if(userError){", "if(!userResult.user){", "rememberPendingProgram(id);"],
+    "program opening distinguishes auth errors from signed-out visitors",
+)
+require(program_open_auth, "Похоже, сейчас нет связи с сервисом авторизации.", "program auth error explains retry instead of requesting sign-in")
 for fragment, label in [
     ("authStateInitialized&&authStateUserId!==nextUserId", "close paid-content modal after account change"),
     ("closeModal()", "clear modal on account change"),
