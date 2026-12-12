@@ -643,6 +643,10 @@ for visible_label, accessible_name in (
     if visible_label not in homepage or accessible_name not in homepage:
         fail(f"Accessibility: mobile navigation label {visible_label} must be included in its accessible name.")
 
+# Homepage structured data must identify the actual trainer and link the website creator.
+if '"@type":"Person"' not in homepage or '"name":"Саша Романов"' not in homepage or '"creator":{"@id":"https://wwwsasharomanov2026-png.github.io/fitness-courses/#person"}' not in homepage:
+    fail("SEO: homepage structured data must identify Sasha Romanov as the website creator.")
+
 # A service worker must only remove caches owned by this application.
 service_worker_path = ROOT / "sw.js"
 if not service_worker_path.is_file():
