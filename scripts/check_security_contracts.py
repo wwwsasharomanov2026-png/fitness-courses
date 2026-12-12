@@ -150,7 +150,7 @@ for fragment, label in [
     ('getElementById("exportAccountDataBtn").addEventListener("click",async()=>{', "account data export action is wired"),
     ('getElementById("exportAccountDataBtn").addEventListener("click",async()=>{', "single account export action is wired"),
     ('formSupabase.from("orders").select("id,program_id,amount,currency,status,created_at,confirmed_at,archived_at").eq("user_id",user.id)', "account export orders are owner-scoped"),
-    ('formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number").eq("user_id",user.id)', "account export diary is owner-scoped"),
+    ('formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number,workout_session_id").eq("user_id",user.id)', "account export diary is owner-scoped"),
     ('formSupabase.from("workout_progress").select("progress_data,updated_at").eq("user_id",user.id)', "account export progress is owner-scoped"),
     ('formSupabase.from("nutrition_data").select("nutrition_data,updated_at").eq("user_id",user.id)', "account export nutrition is owner-scoped"),
     ("range(offset,offset+499)", "account export paginates the full workout diary"),
