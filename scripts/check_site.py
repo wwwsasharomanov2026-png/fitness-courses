@@ -866,7 +866,7 @@ else:
     ):
         if fragment not in homepage_style:
             fail(f"Homepage is missing the {label}.")
-    for legacy_green in ("#090b0a", "#121713", "#29352d", "#526c35", "#1b3420", "#1c261e"):
+    for legacy_green in ("#090b0a", "#121713", "#29352d", "#526c35", "#1b3420", "#1c261e", "#090d0a", "#101511", "#0d120e", "#080b09e8", "#171e19", "#172019", "#101411", "#151c16", "#101611", "#111812", "#19221b", "#182119", "#0c110d", "#101713", "rgba(9,11,10,.88)"):
         if legacy_green in homepage_style:
             fail(f"Homepage still contains legacy green palette color {legacy_green}.")
 
