@@ -1808,9 +1808,13 @@ function renderExerciseLibrary(query=""){
  const matches=exerciseKeys.filter(key=>{
   const item=exerciseCatalog[key];
   const muscleOk=activeExerciseMuscle==="all"||item.muscleGroup===activeExerciseMuscle;
-  return muscleOk&&(item.name+" "+item.instructions).toLocaleLowerCase("ru").includes(q);
+  const searchable=[item.name,item.startingPosition,item.instructions,item.workoutHint,item.commonErrors,item.muscleGroup].filter(Boolean).join(" ").toLocaleLowerCase("ru");
+  return muscleOk&&(!q||searchable.includes(q));
  });
- document.getElementById("exerciseCount").textContent=matches.length+" из "+exerciseKeys.length+" упражнений";
+ const count=document.getElementById("exerciseCount");
+ count.textContent=matches.length+" из "+exerciseKeys.length+" упражнений";
+ count.setAttribute("aria-live","polite");
+ count.setAttribute("role","status");
  document.getElementById("exerciseLibrary").innerHTML=matches.length?matches.map(key=>{
   const item=exerciseCatalog[key];
   const visual=exerciseVisual(key);
