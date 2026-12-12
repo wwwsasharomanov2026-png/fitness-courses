@@ -590,7 +590,29 @@ section[id],main[id],article[id]{scroll-margin-top:96px}
 }
 </style><link rel="stylesheet" href="./visual-refresh.css?v=57"><link rel="stylesheet" href="./motion.css?v=3">
 <link rel="stylesheet" href="./visual-finish.css?v=4"><script src="./motion.js?v=3" defer></script><link rel="stylesheet" href="./readability.css?v=3">
+<style>
+/* Optional analytics consent */
+#formAnalyticsConsent{position:fixed;z-index:10050;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:min(760px,calc(100% - 32px));margin:0 auto;padding:20px 22px;border:1px solid rgba(139,202,255,.28);border-radius:20px;background:rgba(7,21,34,.97);color:#eff7ff;box-shadow:0 22px 70px rgba(0,0,0,.42);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font:14px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+#formAnalyticsConsent[hidden],#formAnalyticsSettings[hidden]{display:none!important}
+#formAnalyticsConsent .fac-title{margin:0 0 6px;font-size:16px;font-weight:900;letter-spacing:-.02em;color:#f5f9ff}
+#formAnalyticsConsent .fac-copy{margin:0;color:#c5d8e9;font-size:13px;line-height:1.6}
+#formAnalyticsConsent a{color:#a9d8ff;text-decoration:underline;text-underline-offset:3px}
+#formAnalyticsConsent .fac-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+#formAnalyticsConsent button,#formAnalyticsSettings{min-height:42px;padding:10px 16px;border:1px solid rgba(139,202,255,.28);border-radius:12px;background:rgba(255,255,255,.05);color:#eaf5ff;font:800 12px/1.2 inherit;cursor:pointer}
+#formAnalyticsConsent button.fac-accept{border-color:transparent;background:linear-gradient(135deg,#83c8ff,#438ed0);color:#061626}
+#formAnalyticsConsent button:focus-visible,#formAnalyticsSettings:focus-visible{outline:2px solid #a9d8ff;outline-offset:3px}
+#formAnalyticsSettings{position:fixed;z-index:10040;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));min-height:36px;padding:8px 12px;background:rgba(7,21,34,.92);font-size:11px;box-shadow:0 8px 24px rgba(0,0,0,.24)}
+@media(max-width:600px){#formAnalyticsConsent{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;padding:17px;border-radius:17px}#formAnalyticsConsent .fac-actions{display:grid;grid-template-columns:1fr 1fr}#formAnalyticsConsent button{min-height:44px;padding:10px 8px;font-size:11px}#formAnalyticsConsent .fac-copy{font-size:12px}#formAnalyticsSettings{right:10px;bottom:calc(10px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:no-preference){#formAnalyticsConsent{animation:fac-enter .24s ease-out}@keyframes fac-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}}
+</style>
 </head><body>
+<section id="formAnalyticsConsent" role="dialog" aria-modal="false" aria-labelledby="formAnalyticsTitle" aria-describedby="formAnalyticsDescription" hidden>
+  <h2 class="fac-title" id="formAnalyticsTitle">Настройки аналитики</h2>
+  <p class="fac-copy" id="formAnalyticsDescription">Необязательная аналитика помогает понять, какие разделы сайта полезны и что стоит улучшить. Выбор сохраняется на этом устройстве. Подробнее — в <a href="./privacy.html" target="_blank" rel="noopener">политике конфиденциальности</a>. Пока подключение аналитики не завершено, события не отправляются.</p>
+  <div class="fac-actions"><button type="button" class="fac-accept" id="formAnalyticsAccept">Разрешить аналитику</button><button type="button" id="formAnalyticsReject">Отклонить</button></div>
+</section>
+<button type="button" id="formAnalyticsSettings" hidden aria-label="Изменить настройки аналитики">Настройки аналитики</button>
+
 <header class="top" id="top"><div class="wrap nav"><a class="logo" href="#top">SASHA ROMANOV<span> × FORM</span></a><nav class="navlinks app-nav" id="siteNav" aria-label="Основная навигация"><a href="#top" data-view="home" class="active">Главная</a><a href="#programs" data-view="programs">Программы</a><a href="#progress" data-view="training">Тренировки</a><a href="#nutrition" data-view="nutrition">Питание</a><a href="#reviews">Отзывы</a><a href="#client-area" data-view="profile">Кабинет</a><a href="#contact" data-view="contact">Связь</a></nav><button class="btn alt menu-toggle" id="menuToggle" type="button" aria-controls="siteNav" aria-expanded="false">Меню</button><a class="btn" href="#programs">Выбрать программу</a></div></header>
 <nav class="mobile-app-nav" id="mobileAppNav" aria-label="Нижняя навигация">
  <a href="#top" data-view="home" aria-label="Домой — главная"><span aria-hidden="true">⌂</span><small>Домой</small></a>
@@ -3163,4 +3185,32 @@ document.getElementById("diaryEntries").addEventListener("click",async e=>{
 })();
 </script>
 
+
+<script>
+(function(){
+  const KEY="form_analytics_consent_v1";
+  const panel=document.getElementById("formAnalyticsConsent");
+  const settings=document.getElementById("formAnalyticsSettings");
+  if(!panel||!settings)return;
+  const readChoice=()=>{try{return localStorage.getItem(KEY)}catch(_){return null}};
+  const applyChoice=(choice)=>{
+    try{localStorage.setItem(KEY,choice)}catch(_){}
+    window.FORM_ANALYTICS_CONSENT=choice;
+    panel.hidden=true;
+    settings.hidden=false;
+    window.dispatchEvent(new CustomEvent("form:analytics-consent-changed",{detail:{consent:choice}}));
+  };
+  const current=readChoice();
+  if(current==="granted"||current==="denied"){
+    window.FORM_ANALYTICS_CONSENT=current;
+    settings.hidden=false;
+  }else{
+    window.FORM_ANALYTICS_CONSENT="unset";
+    panel.hidden=false;
+  }
+  document.getElementById("formAnalyticsAccept").addEventListener("click",()=>applyChoice("granted"));
+  document.getElementById("formAnalyticsReject").addEventListener("click",()=>applyChoice("denied"));
+  settings.addEventListener("click",()=>{panel.hidden=false;settings.hidden=true;});
+})();
+</script>
 </body></html>
