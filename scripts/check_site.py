@@ -632,6 +632,17 @@ else:
 check_exercise_catalog()
 check_program_seo()
 
+# Mobile navigation accessible names must include their visible labels.
+homepage = (ROOT / "index.html").read_text(encoding="utf-8")
+for visible_label, accessible_name in (
+    ("<small>Домой</small>", 'aria-label="Домой — главная"'),
+    ("<small>Прогр.</small>", 'aria-label="Прогр. — программы"'),
+    ("<small>Трен.</small>", 'aria-label="Трен. — тренировки"'),
+    ("<small>Пит.</small>", 'aria-label="Пит. — питание"'),
+):
+    if visible_label not in homepage or accessible_name not in homepage:
+        fail(f"Accessibility: mobile navigation label {visible_label} must be included in its accessible name.")
+
 # A service worker must only remove caches owned by this application.
 service_worker_path = ROOT / "sw.js"
 if not service_worker_path.is_file():
