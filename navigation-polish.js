@@ -24,6 +24,16 @@
       const id=(hash||"").replace(/^#/,"");
       if(!id||id==="top")return "home";
       for(const [screen,ids] of Object.entries(groups)) if(ids.includes(id)) return screen;
+      const target=byId(id);
+      if(target){
+        let node=target;
+        while(node&&node.parentElement&&node.parentElement!==document.querySelector("main"))node=node.parentElement;
+        if(node){
+          const rootId=node.id;
+          for(const [screen,ids] of Object.entries(groups))if(ids.includes(rootId))return screen;
+          if(node.classList?.contains("hero"))return "home";
+        }
+      }
       return null;
     };
     let activeScreen=null;
