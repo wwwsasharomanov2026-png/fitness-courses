@@ -547,6 +547,47 @@ footer{border-color:#1e3554}
 .journey-note strong{color:#d8eaff}
 @media(max-width:850px){.journey-grid{grid-template-columns:1fr 1fr}.journey-step:last-child{grid-column:1/-1;min-height:220px}.journey-tool-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.start-journey{padding-top:5px}.journey-grid{grid-template-columns:1fr;gap:9px}.journey-step,.journey-step:last-child{grid-column:auto;min-height:0;padding:19px}.journey-step h3{font-size:19px;margin:10px 0 6px}.journey-step p{margin-bottom:14px}.journey-tools{margin-top:28px}.journey-tools-head{display:block}.journey-tools-head p{margin-top:8px}.journey-tool-grid{gap:8px}.journey-tool{min-height:158px;padding:13px;gap:7px}.journey-tool strong{font-size:14px}.journey-tool small{font-size:11px}.journey-note{font-size:11px;padding:11px 12px}}
+
+/* Accessibility and resilient layout polish */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{
+ outline:3px solid #8bc8ff;
+ outline-offset:3px;
+}
+:where(button,input,select,textarea){font:inherit}
+:where(input,select,textarea){min-width:0;max-width:100%}
+:where(p,li,h1,h2,h3,h4,label,small,strong,span){overflow-wrap:break-word}
+img,video,iframe{max-width:100%}
+section[id],main[id],article[id]{scroll-margin-top:96px}
+::selection{background:#65b3ff55;color:#fff}
+@media(max-width:600px){
+ body{font-size:15px;line-height:1.62}
+ .wrap{width:min(100% - 28px,1120px)}
+ .hero{gap:22px;padding-top:48px;padding-bottom:42px}
+ .hero h1{font-size:clamp(39px,12vw,58px);letter-spacing:-1.8px;line-height:1.02}
+ .hero p{font-size:16px;line-height:1.65}
+ .art{min-height:300px;border-radius:22px;padding:22px}
+ .stats{gap:7px}
+ .stat{padding:10px 8px;min-width:0}
+ .stat b{font-size:18px}
+ .stat small{font-size:11px;line-height:1.35;display:block}
+ section{padding:44px 0}
+ .head{display:block}
+ .head p{font-size:14px;line-height:1.6}
+ .card,.consult,.aboutbox{padding:17px;border-radius:17px}
+ .contact{padding:20px;gap:18px}
+ .contact h2{font-size:clamp(29px,8vw,38px)}
+ .btn{min-height:48px}
+}
+@media(max-width:380px){
+ .wrap{width:calc(100% - 24px)}
+ .stats{grid-template-columns:1fr}
+ .stat{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .stat b{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
 </style><link rel="stylesheet" href="./visual-refresh.css?v=57"><link rel="stylesheet" href="./motion.css?v=3">
 <link rel="stylesheet" href="./visual-finish.css?v=4"><script src="./motion.js?v=3" defer></script><link rel="stylesheet" href="./readability.css?v=3">
 </head><body>
