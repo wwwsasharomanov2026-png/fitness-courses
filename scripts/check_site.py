@@ -460,9 +460,26 @@ def check_account_sync_copy() -> None:
     print("Account sync guidance checks passed.")
 
 
+def check_print_report_isolation() -> None:
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    required = (
+        "body.print-nutrition #nutritionPrintReport,body.print-nutrition #nutritionPrintReport *,body.print-training #trainingPrintReport,body.print-training #trainingPrintReport *",
+        'function printPreparedReport(type)',
+        'document.body.classList.add(type==="nutrition"?"print-nutrition":"print-training")',
+        'window.addEventListener("afterprint",()=>document.body.classList.remove("print-nutrition","print-training"),{once:true})',
+        'printPreparedReport("nutrition")',
+        'printPreparedReport("training")',
+    )
+    for phrase in required:
+        if phrase not in html:
+            fail(f"Print report isolation is missing: {phrase!r}.")
+    print("Print report isolation checks passed.")
+
+
 failures = 0
 
 check_account_sync_copy()
+check_print_report_isolation()
 check_privacy_export_description()
 pages = sorted(ROOT.rglob("*.html"))
 if not pages:
