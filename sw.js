@@ -1,5 +1,5 @@
-const CACHE_NAME = "sasha-form-shell-v140";
-const APP_SHELL = ["./", "./index.html", "./exercise-catalog.js", "./exercise.html", "./exercise-page.js", "./manifest.webmanifest", "./icon.svg", "./visual-refresh.css", "./motion.css", "./motion.js", "./visual-finish.css", "./program-effects.css", "./program-effects.js"];
+const CACHE_NAME = "sasha-form-shell-v141";
+const APP_SHELL = ["./", "./index.html", "./exercise-catalog.js", "./exercise.html", "./exercise-page.js", "./manifest.webmanifest", "./icon.svg", "./visual-refresh.css", "./motion.css", "./motion.js", "./visual-finish.css", "./readability.css", "./program-effects.css", "./program-effects.js"];
 const APP_SCOPE = new URL("./", self.location.href);
 
 self.addEventListener("install", event => {
