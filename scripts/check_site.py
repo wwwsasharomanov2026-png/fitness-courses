@@ -844,6 +844,26 @@ for page_path in (
     if "readability.css?v=2" not in page_source:
         fail(f"{page_path} must load the shared readability layer.")
 
+# The homepage shell and hero artwork must follow the blue brand palette.
+homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
+homepage_style_match = re.search(r"<style>([\\s\\S]*?)</style>", homepage_source)
+if not homepage_style_match:
+    fail("Homepage must expose its primary visual stylesheet.")
+else:
+    homepage_style = homepage_style_match.group(1)
+    for fragment, label in (
+        ("--bg:#08111f", "deep-blue page background"),
+        ("--panel:#101d2d", "blue-toned surface"),
+        ("--line:#26384d", "blue-toned borders"),
+        ("--lime:#65b3ff", "blue brand accent"),
+        ("radial-gradient(ellipse at 75% 18%,#1d4770", "blue hero highlight"),
+    ):
+        if fragment not in homepage_style:
+            fail(f"Homepage is missing the {label}.")
+    for legacy_green in ("#090b0a", "#121713", "#29352d", "#526c35", "#1b3420", "#1c261e"):
+        if legacy_green in homepage_style:
+            fail(f"Homepage still contains legacy green palette color {legacy_green}.")
+
 # A service worker must only remove caches owned by this application.
 service_worker_path = ROOT / "sw.js"
 if not service_worker_path.is_file():
