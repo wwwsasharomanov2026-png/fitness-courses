@@ -697,6 +697,8 @@ for analytics_fragment, label in (
     ('id="diaryWorkoutPrCount"', "new personal records"),
     ('id="diaryWorkoutComparison"', "previous workout comparison"),
     ("function renderLatestWorkoutInsights(rows)", "workout analytics renderer"),
+    ("row.workout_session_id!==activeWorkoutSession?.id", "exclude an in-progress workout from completed-workout analytics"),
+    ("activeWorkoutSession=result.data||null;renderWorkoutSessionPanel();if(workoutDiaryRows.length)renderDiaryAnalytics();", "refresh completed-workout analytics after active-session restoration"),
     ("row.workout_session_id!==current.id", "exclude current session from prior record baseline"),
     ("item.first.program_name===current.first.program_name", "compare same training program"),
     ("reps<=12?weight*(1+reps/30):null", "labelled estimated one-rep max range"),
