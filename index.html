@@ -590,6 +590,7 @@ section[id],main[id],article[id]{scroll-margin-top:96px}
 }
 </style><link rel="stylesheet" href="./visual-refresh.css?v=57"><link rel="stylesheet" href="./motion.css?v=3">
 <link rel="stylesheet" href="./visual-finish.css?v=4"><script src="./motion.js?v=3" defer></script><link rel="stylesheet" href="./readability.css?v=3">
+<link rel="stylesheet" href="./navigation-polish.css?v=1">
 <style>
 /* Optional analytics consent */
 #formAnalyticsConsent{position:fixed;z-index:10050;top:calc(12px + env(safe-area-inset-top));left:50%;right:auto;bottom:auto;transform:translateX(-50%);width:min(620px,calc(100% - 24px));max-height:min(72vh,420px);overflow:auto;margin:0;padding:16px 18px;border:1px solid rgba(139,202,255,.28);border-radius:20px;background:rgba(7,21,34,.97);color:#eff7ff;box-shadow:0 22px 70px rgba(0,0,0,.42);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font:14px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -2602,46 +2603,7 @@ if ("serviceWorker" in navigator) {
  });
 })();
 </script>
-<script>
-(function(){
- const groups={
-  home:["hero","quick-start","approach","my-path","outcomes","reviews","faq"],
-  programs:["programs"],
-  training:["exercise-library","progress"],
-  nutrition:["nutrition"],
-  profile:["client-area","account","adminPanel"],
-  contact:["how-to-start","equipment","consult","online-support","contact"]
- };
- const allIds=["hero","quick-start","client-area","account","adminPanel","programs","exercise-library","nutrition","approach","my-path","outcomes","how-to-start","equipment","consult","online-support","progress","reviews","faq","contact"];
- const byId=id=>document.getElementById(id);
- const hero=document.querySelector("main>.hero");if(hero)hero.id="hero";
- const sections=[...document.querySelectorAll("main>section")];
- const faq=sections.find(x=>!x.id);if(faq)faq.id="faq";
- function screenForHash(hash){
-  const id=(hash||"").replace(/^#/,"");
-  for(const [screen,ids] of Object.entries(groups))if(ids.includes(id))return screen;
-  return "home";
- }
- function showScreen(name,updateHash){
-  const ids=groups[name]?groups[name]:groups.home;
-  allIds.forEach(id=>{const el=byId(id);if(!el)return;el.classList.toggle("screen-hidden",!ids.includes(id));});
-  document.querySelectorAll("[data-view]").forEach(a=>a.classList.toggle("active",a.dataset.view===name));
-  if(updateHash){const target=ids[0],nextHash=target==="hero"?"#top":"#"+target;if(location.hash!==nextHash)history.pushState({screen:name},"",nextHash);}
-  window.scrollTo({top:0,behavior:"smooth"});
-  const nav=document.getElementById("siteNav");if(nav)nav.classList.remove("open");
-  const toggle=document.getElementById("menuToggle");if(toggle)toggle.setAttribute("aria-expanded","false");
- }
- document.querySelectorAll("[data-view]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();showScreen(a.dataset.view,true);}));
- document.addEventListener("click",e=>{
-  const a=e.target.closest('a[href^="#"]');if(!a||a.dataset.view)return;
-  const id=a.getAttribute("href").slice(1);if(!id)return;
-  const screen=screenForHash(id);
-  if(groups[screen]){e.preventDefault();showScreen(screen,true);setTimeout(()=>{const target=byId(id);if(target&&id!=="hero")target.scrollIntoView({behavior:"smooth",block:"start"});},80);}
- });
- window.addEventListener("popstate",()=>showScreen(screenForHash(location.hash),false));
- const initial=screenForHash(location.hash);showScreen(initial,false);
-})();
-</script>
+<script src="./navigation-polish.js?v=1" defer></script>
 
 <div class="exercise-video-modal" id="exerciseVideoModal" role="dialog" aria-modal="true" aria-labelledby="exerciseVideoTitle">
  <div class="exercise-video-box">
