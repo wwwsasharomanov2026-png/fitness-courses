@@ -912,17 +912,18 @@ for path in sorted(ROOT.rglob("*")):
         if isinstance(payload, dict) and payload.get("role") == "service_role":
             fail(f"{relative} contains a Supabase service-role JWT.")
 
+# Diary dashboard labels must stay readable after legacy mobile overrides.
+for fragment, label in (
+    ("#progress .history-stats span", "history statistic labels"),
+    ("#progress .diary-chart-item small", "diary chart labels"),
+    ("#progress .diary-stat-detail", "secondary diary statistic labels"),
+    ("font-size:11px", "mobile diary label minimum"),
+):
+    if fragment not in readability_css.read_text(encoding="utf-8"):
+        fail(f"Diary readability rule is missing {label}: {fragment!r}.")
+
 if failures:
     print(f"\nSite checks failed: {failures} issue(s).")
     sys.exit(1)
 
 print(f"Site checks passed: {len(parsed)} HTML pages, local links, inline JavaScript syntax, and repository-wide secret scan.")
-
-# Diary dashboard labels must stay readable after legacy mobile overrides.
-for fragment, label in (
-    ("#progress .history-stats span", "history statistic labels"),
-    ("#progress .diary-chart-item small", "diary chart labels"),
-    ("font-size:11px", "mobile diary label minimum"),
-):
-    if fragment not in readability_css.read_text(encoding="utf-8"):
-        fail(f"Diary readability rule is missing {label}: {fragment!r}.")

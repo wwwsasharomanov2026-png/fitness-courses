@@ -239,3 +239,15 @@ label{line-height:1.55}
     line-height:1.5;
   }
 }
+
+/* Keep the smallest diary analytics labels legible on phones. */
+#progress .diary-stat-detail{
+  font-size:11px;
+  line-height:1.45;
+}
+@media(max-width:520px){
+  #progress .diary-history-date{
+    font-size:11px;
+    line-height:1.45;
+  }
+}
