@@ -1722,7 +1722,11 @@ async function showProgram(id,ownedOrderId=null){
  }
  const userError=errorUser;
  if(authVersion!==adminCheckVersion)return;
- if(userError||!userResult.user){
+ if(userError){
+  document.getElementById("modalContent").innerHTML='<h2>Не удалось проверить вход</h2><p>Похоже, сейчас нет связи с сервисом авторизации. Проверь интернет и попробуй открыть программу ещё раз.</p>';
+  openFormModal();console.warn("Program auth check:",userError);return;
+ }
+ if(!userResult.user){
   rememberPendingProgram(id);
   document.getElementById("modalContent").innerHTML='<div class="eyebrow">'+escapeAdminText(p.tag||"Программа на 4 недели")+'</div><h2 id="modalTitle">'+escapeAdminText(p.name)+'</h2><p>'+escapeAdminText(p.desc)+'</p><div class="week"><h4>Что входит в программу</h4><ul>'+(p.bullets||[]).map(x=>'<li>'+escapeAdminText(x)+'</li>').join("")+'</ul><p class="price">'+escapeAdminText(p.price)+' '+escapeAdminText(p.currency)+'</p><p class="note">План рассчитан на 4 недели. Полное содержание тренировок откроется после оформления заказа и подтверждения оплаты.</p></div><div class="actions"><button class="btn" type="button" id="goToAccount">Войти или создать аккаунт</button><a class="btn alt" href="https://t.me/sanya_up" target="_blank" rel="noopener">Задать вопрос</a></div><p class="note">Аккаунт нужен для оформления заказа и хранения доступа к купленной программе. Оплата производится вручную после согласования.</p>';
   openFormModal();
