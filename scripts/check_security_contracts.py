@@ -150,7 +150,7 @@ for fragment, label in [
     ('getElementById("exportAccountDataBtn").addEventListener("click",async()=>{', "account data export action is wired"),
     ('getElementById("exportAccountDataBtn").addEventListener("click",async()=>{', "single account export action is wired"),
     ('formSupabase.from("orders").select("id,program_id,amount,currency,status,created_at,confirmed_at,archived_at").eq("user_id",user.id)', "account export orders are owner-scoped"),
-    ('formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at").eq("user_id",user.id)', "account export diary is owner-scoped"),
+    ('formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number").eq("user_id",user.id)', "account export diary is owner-scoped"),
     ('formSupabase.from("workout_progress").select("progress_data,updated_at").eq("user_id",user.id)', "account export progress is owner-scoped"),
     ('formSupabase.from("nutrition_data").select("nutrition_data,updated_at").eq("user_id",user.id)', "account export nutrition is owner-scoped"),
     ("range(offset,offset+499)", "account export paginates the full workout diary"),
@@ -326,7 +326,7 @@ require(app, "escapeAdminText(tag||\"Метка программы не запо
 require(app, "bullets.map(x=>'<li>'+escapeAdminText(x)", "admin preview bullet escaping")
 require(app, "escapeAdminText(week[1]||\"Содержание пока не заполнено.\")", "admin preview week content escaping")
 require(app, "escapeAdminText(guide.instructions)", "exercise guide instructions escaping")
-require(app, "escapeAdminText(row.notes)", "workout diary note escaping")
+require(app, "escapeAdminText(note)", "workout diary note escaping")
 require(app, "escapeAdminText(row.id)", "workout diary delete attribute escaping")
 require(app, "escapeAdminText(item.text)", "admin quality issue text escaping")
 
@@ -339,7 +339,7 @@ require(app, "workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingM
 require(app, "function resetWorkoutDiaryForm(){", "diary draft reset helper")
 require(app, "resetWorkoutDiaryForm();diaryUserId=null;", "clear diary draft on sign-out")
 require(app, "renderWorkoutDiary();resetWorkoutDiaryForm();", "clear diary draft on account switch")
-require(app, "saveButton.disabled=false;saveButton.textContent=\"Сохранить результат\";", "diary form reset on account switch")
+require(app, "saveButton.disabled=false;saveButton.textContent=\"Сохранить упражнение\";", "diary form reset on account switch")
 require(app, '.eq("id",button.dataset.deleteDiary).eq("user_id",owner)', "diary delete captured-owner filter")
 
 # Workout diary history is paginated without hiding or deleting older records.
@@ -351,9 +351,9 @@ require(app, 'document.getElementById("diaryLoadMore").addEventListener("click",
 require(app, 'if(owner!==diaryUserId||loadVersion!==workoutDiaryLoadVersion)return;', "diary pagination ignores stale account responses")
 # Workout diary network failures must restore controls and preserve form data.
 require(app, 'console.warn("Workout diary load:",error);', "diary load handles rejected network requests")
-require(app, 'console.warn("Workout diary insert:",error);', "diary insert handles rejected network requests")
+require(app, 'console.warn("Workout diary set insert:",error);', "diary insert handles rejected network requests")
 require(app, 'console.warn("Workout diary delete:",error);', "diary delete handles rejected network requests")
-require(app, "обнови дневник перед повторной отправкой, чтобы не создать дубликат.", "diary form values preserved and duplicate risk explained")
+require(app, "обнови дневник перед повторной отправкой, чтобы исключить дубликаты.", "diary form values preserved and duplicate risk explained")
 require(app, "Обнови дневник перед повторной попыткой.", "diary delete failure requests state refresh")
 
 # Workout diary: client ownership fields are backed by RLS owner checks.
@@ -489,11 +489,21 @@ require(purchased_access_sql, "archived_at is null", "archived orders do not gra
 # Training PDF report must fetch the complete owner-scoped diary, not only the UI's first 100 rows.
 require(app, "function buildTrainingPrintReport(logRows=workoutDiaryRows){", "training report accepts a complete diary snapshot")
 require(app, "const logs=Array.isArray(logRows)?logRows:[];", "training report uses the supplied complete diary")
-require(app, 'fetchOwnedRowsForExport("workout_logs","id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at",owner,"workout_date")', "training report loads all owner-scoped diary pages")
+require(app, 'fetchOwnedRowsForExport("workout_logs","id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number",owner,"workout_date")', "training report loads all owner-scoped diary pages")
 require(app, "reportRows=await fetchOwnedRowsForExport(", "training report awaits full diary pagination")
 require(app, "if(verifyError||!verifyData.user||verifyData.user.id!==owner||diaryUserId!==owner)", "training report rejects account changes during export")
 require(app, "полная загруженная история дневника (до 20 000 записей; при превышении отчёт не создаётся).", "training report states full-history limit")
 
+
+# Per-set workout sessions extend diary metadata without weakening owner-only row security.
+workout_session_migration = (ROOT / "supabase/migrations/20261212135000_add_workout_set_sessions.sql").read_text(encoding="utf-8")
+for fragment, label in [
+    ("add column if not exists session_id uuid", "workout session ID migration"),
+    ("add column if not exists set_number smallint", "workout set number migration"),
+    ("check (set_number is null or set_number between 1 and 30)", "workout set number bounds"),
+    ("on public.workout_logs (user_id, session_id, set_number)", "workout session lookup index"),
+]:
+    require(workout_session_migration, fragment, label)
 
 # Checkout idempotency: the database prevents duplicate active purchases across tabs/retries.
 require(order_idempotency_sql, "create unique index if not exists orders_one_active_purchase_per_user_program_idx", "unique active order index")

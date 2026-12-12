@@ -654,6 +654,20 @@ for required_diary_feature in (
     if required_diary_feature not in diary_homepage:
         fail(f"Workout diary strength analytics is missing: {required_diary_feature!r}.")
 
+# Workout diary must support individual sets, session grouping and a usable rest timer.
+for required_workout_feature in (
+    'id="diarySetRows"',
+    'data-set-reps',
+    'data-set-weight',
+    'id="diaryRestStart"',
+    'id="diaryRestDisplay"',
+    'session_id:sessionId',
+    'set_number:set.set_number',
+    'Упражнение · "+rows.length+" подходов',
+):
+    if required_workout_feature not in diary_homepage:
+        fail(f"Set-by-set workout diary is missing: {required_workout_feature!r}.")
+
 # Mobile navigation accessible names must include their visible labels.
 homepage = (ROOT / "index.html").read_text(encoding="utf-8")
 for visible_label, accessible_name in (
