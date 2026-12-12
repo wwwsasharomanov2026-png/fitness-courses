@@ -645,6 +645,9 @@ check_program_seo()
 # Workout diary analytics must distinguish estimated strength from a tested one-rep max.
 diary_homepage = (ROOT / "index.html").read_text(encoding="utf-8")
 
+# Mobile navigation accessible names must include their visible labels.
+homepage = (ROOT / "index.html").read_text(encoding="utf-8")
+
 # Workout analytics summarize complete sessions and compare only against earlier loaded records.
 for analytics_fragment, label in (
     ('id="diaryWorkoutVolume"', "latest workout total volume"),
@@ -710,9 +713,6 @@ for fragment, label in [
 ]:
     if fragment not in workout_session_migration:
         fail(f"Complete workout session migration is missing {label}: {fragment!r}.")
-
-# Mobile navigation accessible names must include their visible labels.
-homepage = (ROOT / "index.html").read_text(encoding="utf-8")
 for visible_label, accessible_name in (
     ("<small>Домой</small>", 'aria-label="Домой — главная"'),
     ("<small>Прогр.</small>", 'aria-label="Прогр. — программы"'),
