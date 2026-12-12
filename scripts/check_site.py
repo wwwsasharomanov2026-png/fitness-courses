@@ -644,6 +644,24 @@ check_program_seo()
 
 # Workout diary analytics must distinguish estimated strength from a tested one-rep max.
 diary_homepage = (ROOT / "index.html").read_text(encoding="utf-8")
+
+# Mobile navigation accessible names must include their visible labels.
+homepage = (ROOT / "index.html").read_text(encoding="utf-8")
+
+# Workout analytics summarize complete sessions and compare only against earlier loaded records.
+for analytics_fragment, label in (
+    ('id="diaryWorkoutVolume"', "latest workout total volume"),
+    ('id="diaryWorkoutExerciseCount"', "exercise count"),
+    ('id="diaryWorkoutSetCount"', "set count"),
+    ('id="diaryWorkoutPrCount"', "new personal records"),
+    ('id="diaryWorkoutComparison"', "previous workout comparison"),
+    ("function renderLatestWorkoutInsights(rows)", "workout analytics renderer"),
+    ("row.workout_session_id!==current.id", "exclude current session from prior record baseline"),
+    ("item.first.program_name===current.first.program_name", "compare same training program"),
+    ("reps<=12?weight*(1+reps/30):null", "labelled estimated one-rep max range"),
+):
+    if analytics_fragment not in homepage:
+        fail(f"Workout analytics is missing {label}: {analytics_fragment!r}.")
 for required_diary_feature in (
     'id="diaryEstimatedMax"',
     'id="diaryEstimatedExercise"',
@@ -695,9 +713,6 @@ for fragment, label in [
 ]:
     if fragment not in workout_session_migration:
         fail(f"Complete workout session migration is missing {label}: {fragment!r}.")
-
-# Mobile navigation accessible names must include their visible labels.
-homepage = (ROOT / "index.html").read_text(encoding="utf-8")
 for visible_label, accessible_name in (
     ("<small>Домой</small>", 'aria-label="Домой — главная"'),
     ("<small>Прогр.</small>", 'aria-label="Прогр. — программы"'),
