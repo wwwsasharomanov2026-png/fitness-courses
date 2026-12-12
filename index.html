@@ -2697,12 +2697,13 @@ function setWorkoutDiaryUser(user){
  const form=document.getElementById("diaryForm"),hint=document.getElementById("diaryAccessHint"),status=document.getElementById("diarySyncStatus");
  if(!user){
   workoutDiaryLoadVersion++;diaryMutationVersion++;
-  resetWorkoutDiaryForm();diaryUserId=null;workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingMore=false;renderWorkoutCalendar();form.hidden=true;hint.textContent="Войди в аккаунт выше, чтобы сохранять результаты тренировок в своём профиле.";status.textContent="Нужен вход";renderWorkoutDiary();return;
+  resetWorkoutDiaryForm();activeWorkoutSession=null;renderWorkoutSessionPanel();diaryUserId=null;workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingMore=false;renderWorkoutCalendar();form.hidden=true;hint.textContent="Войди в аккаунт выше, чтобы сохранять результаты тренировок в своём профиле.";status.textContent="Нужен вход";renderWorkoutDiary();return;
  }
  if(diaryUserId===user.id)return;
  diaryMutationVersion++;diaryUserId=user.id;
  workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingMore=false;renderWorkoutCalendar();renderWorkoutDiary();resetWorkoutDiaryForm();
  const saveButton=document.getElementById("diarySaveBtn");saveButton.disabled=false;saveButton.textContent="Сохранить упражнение";form.hidden=false;hint.textContent="Каждая запись сохранится в твоём аккаунте и будет доступна после входа с другого устройства.";status.textContent="Загружаем…";
+ activeWorkoutSession=null;renderWorkoutSessionPanel();loadActiveWorkoutSession(user.id);
  document.getElementById("diaryDate").value=localDateString(new Date());
  loadWorkoutDiary();
 }
@@ -2713,7 +2714,7 @@ async function loadWorkoutDiary(){
  const loadVersion=++workoutDiaryLoadVersion;
  let result;
  try{
-  result=await formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number").eq("user_id",owner).order("workout_date",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(100);
+  result=await formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number,workout_session_id").eq("user_id",owner).order("workout_date",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(100);
  }catch(error){
   if(owner!==diaryUserId||loadVersion!==workoutDiaryLoadVersion)return;
   document.getElementById("diarySyncStatus").textContent="Ошибка загрузки";
@@ -2731,7 +2732,7 @@ async function loadMoreWorkoutDiary(){
  workoutDiaryLoadingMore=true;button.disabled=true;button.textContent="Загружаем…";
  try{
   const offset=workoutDiaryRows.length;
-  const {data,error}=await formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number").eq("user_id",owner).order("workout_date",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99);
+  const {data,error}=await formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number,workout_session_id").eq("user_id",owner).order("workout_date",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99);
   if(owner!==diaryUserId||loadVersion!==workoutDiaryLoadVersion)return;
   if(error)throw error;
   const existing=new Set(workoutDiaryRows.map(row=>row.id));
@@ -2869,6 +2870,7 @@ document.getElementById("diaryForm").addEventListener("submit",async e=>{
   workout_date:document.getElementById("diaryDate").value,
   notes:index===0?note:null,
   session_id:sessionId,
+  workout_session_id:activeWorkoutSession?.id||null,
   set_number:set.set_number
  }));
  btn.disabled=true;btn.textContent="Сохраняем подходы…";
