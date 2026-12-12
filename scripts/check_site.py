@@ -873,7 +873,7 @@ else:
 # All four standalone program pages must use the same blue visual identity as the homepage.
 for program_path in ("programs/fat/index.html", "programs/mass/index.html", "programs/start/index.html", "programs/strength/index.html"):
     program_source = (ROOT / program_path).read_text(encoding="utf-8")
-    program_style_match = re.search(r"<style>([\\s\\S]*?)</style>", program_source, re.IGNORECASE)
+    program_style_match = re.search(r"<style>([\s\S]*?)</style>", program_source, re.IGNORECASE)
     if not program_style_match:
         fail(f"{program_path} is missing its visual stylesheet.")
         continue
