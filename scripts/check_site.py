@@ -354,6 +354,12 @@ def check_program_seo() -> None:
         fail("Program catalog network failure handling is missing.")
     base_url = "https://wwwsasharomanov2026-png.github.io/fitness-courses/"
     slugs = ("fat", "mass", "start", "strength")
+    expected_frequency = {
+        "fat": "три занятия в неделю",
+        "mass": "4 тренировки в неделю по схеме «верх / низ тела»",
+        "start": "3 тренировки всего тела в неделю",
+        "strength": "три занятия в неделю",
+    }
     sitemap_path = ROOT / "sitemap.xml"
     robots_path = ROOT / "robots.txt"
     if not sitemap_path.is_file() or not robots_path.is_file():
@@ -410,6 +416,8 @@ def check_program_seo() -> None:
 
         title = title_match.group(1).strip()
         description = description_match.group(1).strip()
+        if expected_frequency[slug] not in page.lower():
+            fail(f"Program content: {relative} must clearly state its weekly training frequency.")
         canonical = canonical_match.group(1).strip()
         if not title or not description:
             fail(f"SEO: {relative} must have a non-empty title and description.")
