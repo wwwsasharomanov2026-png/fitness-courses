@@ -813,6 +813,8 @@ else:
     for fragment, label in (
         ("text-wrap:balance", "balanced heading wrapping"),
         ("overflow-wrap:anywhere", "long-text overflow protection"),
+        ("font-size:max(12px,.78em)", "minimum readable size for secondary labels"),
+        (".exercise-page-header-inner", "exercise page header wrapping"),
         ("min-width:0", "flex/grid overflow protection"),
         ("@media(max-width:760px)", "tablet/mobile reading adjustments"),
         ("@media(max-width:430px)", "small-screen reading adjustments"),

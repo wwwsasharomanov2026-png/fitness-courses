@@ -193,3 +193,29 @@ body{
   #progress .history-stats span{font-size:11px}
   #exercisePageRoot .exercise-page-section p{font-size:14px}
 }
+
+/* Keep secondary copy readable without turning labels into oversized headings. */
+small,.muted,.note,.caption,.eyebrow,.crumb{
+  font-size:max(12px,.78em);
+}
+label{line-height:1.55}
+#account #authForm label,
+#nutrition .nutrition-form label,
+#progress .diary-grid label,
+#adminPanel label{
+  font-size:13px;
+  line-height:1.55;
+}
+.nav,.navlinks,.exercise-page-header-inner,.exercise-page-footer-inner,
+.exercise-page-video-head{
+  flex-wrap:wrap;
+  min-width:0;
+}
+.navlinks{row-gap:9px}
+.exercise-page-header-inner,
+.exercise-page-footer-inner{gap:12px}
+@media(max-width:760px){
+  small,.muted,.note,.caption,.eyebrow,.crumb{font-size:max(12px,.82em)}
+  .exercise-page-header-inner{align-items:flex-start}
+  .exercise-page-header-inner>*{min-width:0}
+}
