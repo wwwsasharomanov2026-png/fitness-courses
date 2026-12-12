@@ -140,3 +140,56 @@ body{
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
 }
+
+/* High-specificity adjustments for dense app panels and dashboard labels. */
+.head,.section-head{flex-wrap:wrap;min-width:0}
+#client-area p,#account p,#adminPanel p,#nutrition p,#progress p,#reviews p{
+  font-size:14px;
+  line-height:1.75;
+}
+#adminPanel .admin-quality-note,
+#adminPanel .admin-quality-issue,
+#adminPanel .admin-quality-report,
+#adminPanel .admin-program-toolbar label,
+#adminPanel .admin-program-meta label{
+  font-size:13px;
+  line-height:1.7;
+  overflow-wrap:anywhere;
+}
+#progress .history-stats span,
+#progress .workout-calendar-weekday,
+#progress .diary-heading #diarySyncStatus,
+#nutrition .source-note,
+#client-area .client-note,
+#client-area .client-tile>span{
+  font-size:12px;
+  line-height:1.55;
+}
+#exercise-library .exercise-card p,
+#exercise-library .exercise-card .exercise-tip,
+#exercisePageRoot .exercise-page-intro,
+#exercisePageRoot .exercise-page-section p,
+#exercisePageRoot .exercise-page-aside-card{
+  font-size:14px;
+  line-height:1.75;
+}
+#customerOrdersList>article.week>div:first-child{
+  align-items:flex-start;
+  flex-wrap:wrap;
+}
+@media(max-width:760px){
+  #client-area p,#account p,#adminPanel p,#nutrition p,#progress p,#reviews p{
+    font-size:14px;
+    line-height:1.72;
+  }
+  #adminPanel .admin-quality-report>summary,
+  #adminPanel .admin-program-toolbar,
+  #adminPanel .admin-program-meta,
+  #progress .diary-heading,
+  #progress .history-heading{
+    align-items:flex-start;
+    flex-wrap:wrap;
+  }
+  #progress .history-stats span{font-size:11px}
+  #exercisePageRoot .exercise-page-section p{font-size:14px}
+}
