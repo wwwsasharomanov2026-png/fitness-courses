@@ -20,7 +20,7 @@ self.addEventListener("install", event => {
       })
     ));
     await self.skipWaiting();
-  })()));
+  })());
 });
 
 self.addEventListener("activate", event => {
@@ -72,5 +72,5 @@ self.addEventListener("fetch", event => {
         { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }
       );
     }
-  })());
+  })()));
 });
