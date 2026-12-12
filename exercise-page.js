@@ -177,14 +177,18 @@ const modal=document.getElementById("exercisePageVideoModal");
 const frame=document.getElementById("exercisePageVideoFrame");
 const closeButton=document.getElementById("exercisePageVideoClose");
 const openButton=document.getElementById("exercisePageVideoOpen");
+let videoOpener=null;
 function closeVideo(){
  modal.classList.remove("open");
  modal.hidden=true;
  frame.innerHTML="";
  document.body.style.overflow="";
+ if(videoOpener&&videoOpener.isConnected)videoOpener.focus();
+ videoOpener=null;
 }
 if(openButton&&videoId){
  openButton.addEventListener("click",()=>{
+  videoOpener=openButton;
   const iframe=document.createElement("iframe");
   iframe.src="https://www.youtube-nocookie.com/embed/"+videoId+"?playsinline=1&rel=0";
   iframe.title="Техника выполнения: "+item.name;
@@ -201,5 +205,14 @@ if(openButton&&videoId){
 }
 closeButton.addEventListener("click",closeVideo);
 modal.addEventListener("click",event=>{if(event.target===modal)closeVideo();});
-document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!modal.hidden)closeVideo();});
+document.addEventListener("keydown",event=>{
+ if(modal.hidden)return;
+ if(event.key==="Escape"){closeVideo();return;}
+ if(event.key!=="Tab")return;
+ const focusable=[...modal.querySelectorAll('button:not([disabled]),iframe,[href],[tabindex]:not([tabindex="-1"])')];
+ if(!focusable.length){event.preventDefault();closeButton.focus();return;}
+ const first=focusable[0],last=focusable[focusable.length-1];
+ if(event.shiftKey&&(document.activeElement===first||!modal.contains(document.activeElement))){event.preventDefault();last.focus();}
+ else if(!event.shiftKey&&(document.activeElement===last||!modal.contains(document.activeElement))){event.preventDefault();first.focus();}
+});
 })();
