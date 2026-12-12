@@ -135,3 +135,72 @@ footer{padding-bottom:max(42px,env(safe-area-inset-bottom))}
 @media(prefers-reduced-motion:reduce){
   .art,.hero-photo,.btn,.card,.client-tile,.journey-step,.journey-tool{transition:none!important}
 }
+
+
+/* Content sections — consistent rhythm, clearer cards and responsive reading */
+#outcomes .cards,
+#online-support .cards{align-items:stretch}
+#outcomes .card,
+#online-support .card{
+  min-height:250px;
+  padding:clamp(19px,2.2vw,26px);
+  border-color:rgba(113,184,245,.22);
+  background:linear-gradient(155deg,rgba(19,40,63,.96),rgba(9,20,34,.98));
+}
+#outcomes .card .tag,
+#online-support .card .tag{color:#8bcaff}
+#outcomes .card h3,
+#online-support .card h3{max-width:16ch;font-size:clamp(20px,2vw,24px);line-height:1.13}
+#outcomes .card p,
+#online-support .card p{font-size:14px;line-height:1.7;color:#c0d0e1}
+#how-to-start .steps{gap:0;overflow:hidden;border:1px solid rgba(113,184,245,.23);border-radius:20px;background:linear-gradient(145deg,rgba(17,37,59,.92),rgba(9,19,32,.98))}
+#how-to-start .step{align-items:flex-start;gap:19px;margin:0;padding:21px 24px;border-bottom:1px solid rgba(113,184,245,.16)}
+#how-to-start .step:last-child{border-bottom:0}
+#how-to-start .step>b{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid rgba(113,184,245,.35);border-radius:13px;background:rgba(48,126,194,.13);font-size:15px}
+#how-to-start .step strong{display:block;margin:2px 0 5px;font-size:17px;font-weight:800;letter-spacing:-.02em}
+#how-to-start .step span{font-size:14px;line-height:1.65;color:#bdcfe1}
+#equipment .consult,
+#consult .consult{
+  border-color:rgba(113,184,245,.23);
+  background:linear-gradient(155deg,rgba(18,38,60,.94),rgba(9,20,34,.98));
+  box-shadow:inset 0 1px rgba(190,220,255,.035);
+}
+#equipment .consult h3,
+#consult .consult h3{font-size:clamp(19px,2vw,23px);line-height:1.18;letter-spacing:-.025em}
+#equipment .consult p,
+#consult .consult p{line-height:1.65}
+#consult .consult .btn{margin-top:12px}
+#progress .aboutbox,
+#reviews .review-box{
+  border-color:rgba(113,184,245,.28);
+  background:linear-gradient(145deg,rgba(17,37,59,.94),rgba(8,19,32,.99));
+}
+#progress .aboutbox>h3,
+#reviews .review-box>h3{font-size:clamp(24px,3vw,32px);line-height:1.12;letter-spacing:-.04em}
+#progress .week{border-color:rgba(113,184,245,.2);background:rgba(6,17,29,.48)}
+#progress .week h4{color:#9bd5ff}
+#reviews .review-box form{max-width:760px}
+#reviews .review-box form>label:not(.review-consent){margin-top:5px;font-size:13px;font-weight:700;color:#d9e8f7}
+#reviews .review-box textarea{min-height:130px;resize:vertical}
+#contact .contact{border-color:rgba(113,184,245,.3);background:linear-gradient(145deg,rgba(17,37,59,.97),rgba(8,19,32,.99))}
+#contact .contact>div:first-child p{max-width:46ch;line-height:1.75;color:#c1d2e4}
+#contact form{gap:13px}
+#contact form>label{font-size:13px;font-weight:700;color:#d7e7f7}
+#contact input,#contact select,#contact textarea{background:rgba(5,15,27,.82);border-color:rgba(117,181,238,.25)}
+#contact input::placeholder,#contact textarea::placeholder{color:#8095aa}
+@media(max-width:700px){
+  #outcomes .card,#online-support .card{min-height:0;padding:18px}
+  #outcomes .card h3,#online-support .card h3{font-size:20px}
+  #how-to-start .steps{border-radius:16px}
+  #how-to-start .step{gap:13px;padding:16px 14px}
+  #how-to-start .step>b{flex-basis:36px;width:36px;height:36px;border-radius:11px}
+  #how-to-start .step strong{font-size:15px}
+  #how-to-start .step span{font-size:13px}
+  #equipment .consult,#consult .consult{padding:18px}
+  #progress .aboutbox,#reviews .review-box{padding:19px}
+  #contact .contact{gap:20px;padding:19px}
+  #contact .contact h2{font-size:clamp(28px,8vw,36px)}
+}
+@media(prefers-reduced-motion:reduce){
+  #outcomes .card,#online-support .card{transition:none}
+}
