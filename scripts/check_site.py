@@ -753,7 +753,7 @@ for program_path in ("programs/fat/index.html", "programs/mass/index.html", "pro
     program_html = program_file.read_text(encoding="utf-8")
     if '<h2>Как работать с планом</h2>' not in program_html:
         fail(f"Program guidance: {program_path} must explain how to execute the plan.")
-    for guidance in ("общей разминки", "RIR 3", "верхнюю границу", "время отдыха", "остановить тренировку"):
+    for guidance in ("общей разминки", "RIR 3", "верхняя граница", "время отдыха", "остановить тренировку"):
         if guidance not in program_html:
             fail(f"Program guidance: {program_path} is missing {guidance!r}.")
 
