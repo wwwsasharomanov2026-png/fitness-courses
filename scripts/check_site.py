@@ -228,6 +228,8 @@ def check_exercise_catalog() -> None:
         ("session-exercise-guide-missing", "clear fallback when a workout exercise has no technique guide"),
         ("Уникальных упражнений:", "exercise guide coverage count in admin quality report"),
         ("Упражнения без видеодемонстрации:", "prioritized list of exercises without verified videos"),
+        ("Заполненность библиотеки техники", "exercise card completeness audit in admin report"),
+        ("биомеханическую точность", "clear limitation of automated exercise text checks"),
     ]:
         if fragment not in page_source:
             fail(f"Workout guidance: missing {label}.")
