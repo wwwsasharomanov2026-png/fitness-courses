@@ -1,0 +1,65 @@
+/* FORM — premium motion layer: restrained, fast, mobile-safe */
+:root{
+  --form-ease:cubic-bezier(.2,.72,.24,1);
+  --form-blue:rgba(116,190,255,.62);
+}
+.top{
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+  transition:background .25s ease,border-color .25s ease;
+}
+main>.hero .hero-photo{
+  transform:scale(1.015);
+  animation:formHeroDrift 24s ease-in-out infinite alternate;
+  will-change:transform;
+}
+main>.hero .art{
+  overflow:hidden;
+  isolation:isolate;
+  transition:transform .55s var(--form-ease),border-color .3s ease,box-shadow .45s ease;
+}
+main>.hero .art:after{
+  pointer-events:none;
+  opacity:.9;
+  background:
+    linear-gradient(115deg,transparent 30%,rgba(164,218,255,.13) 49%,transparent 66%),
+    linear-gradient(0deg,rgba(3,10,19,.34),transparent 58%);
+  background-size:220% 100%,100% 100%;
+  animation:formHeroSheen 16s ease-in-out infinite;
+}
+main>.hero .art>div{position:relative;z-index:2}
+main>.hero .art:hover{transform:translateY(-3px);border-color:rgba(164,218,255,.7)}
+.card,.program-card,.client-tile,.journey-step,.exercise-card,.aboutbox,.contact,.consult,.nutrition-goal,.finder-option,.btn{
+  transition:transform .24s var(--form-ease),border-color .24s ease,box-shadow .28s ease,background-color .24s ease,filter .24s ease;
+}
+.card:hover,.program-card:hover,.journey-step:hover,.exercise-card:hover{
+  transform:translateY(-4px);
+}
+.program-card:hover{box-shadow:0 22px 48px rgba(0,0,0,.3),0 0 25px rgba(78,157,229,.1)}
+.btn:focus-visible,.navlinks a:focus-visible,.mobile-app-nav a:focus-visible{
+  outline:2px solid #a9dcff;
+  outline-offset:3px;
+}
+.navlinks a,.mobile-app-nav a{transition:color .2s ease,background .2s ease,border-color .2s ease,transform .2s ease}
+section .head h2{ text-wrap:balance }
+section .head p{ text-wrap:pretty }
+@keyframes formHeroDrift{
+  from{transform:scale(1.015) translate3d(-.35%,0,0)}
+  to{transform:scale(1.075) translate3d(.35%,-.25%,0)}
+}
+@keyframes formHeroSheen{
+  0%,58%{background-position:160% 0,0 0}
+  82%,100%{background-position:-80% 0,0 0}
+}
+@media(hover:none){
+  .card:hover,.program-card:hover,.journey-step:hover,.exercise-card:hover,main>.hero .art:hover{transform:none}
+}
+@media(max-width:700px){
+  main>.hero .hero-photo{animation-duration:30s}
+  main>.hero .art:after{animation-duration:22s}
+}
+@media(prefers-reduced-motion:reduce){
+  main>.hero .hero-photo,main>.hero .art:after{animation:none!important}
+  main>.hero .hero-photo{transform:none!important}
+  .card,.program-card,.client-tile,.journey-step,.exercise-card,.aboutbox,.contact,.consult,.nutrition-goal,.finder-option,.btn{transition:none!important}
+}
