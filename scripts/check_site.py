@@ -229,6 +229,8 @@ def check_exercise_catalog() -> None:
         ("Уникальных упражнений:", "exercise guide coverage count in admin quality report"),
         ("Упражнения без видеодемонстрации:", "prioritized list of exercises without verified videos"),
         ("Заполненность библиотеки техники", "exercise card completeness audit in admin report"),
+        ("Дыхание", "breathing cue section on exercise detail pages"),
+        ("подсказкой по дыханию", "admin report breathing cue coverage"),
         ("биомеханическую точность", "clear limitation of automated exercise text checks"),
     ]:
         if fragment not in page_source:
