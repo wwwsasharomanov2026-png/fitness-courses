@@ -226,6 +226,8 @@ def check_exercise_catalog() -> None:
         ("data-exercise-video", "verified exercise video control inside the workout session"),
         ("sessionContent.addEventListener", "delegated video playback for workout session controls"),
         ("session-exercise-guide-missing", "clear fallback when a workout exercise has no technique guide"),
+        ("Уникальных упражнений:", "exercise guide coverage count in admin quality report"),
+        ("Упражнения без видеодемонстрации:", "prioritized list of exercises without verified videos"),
     ]:
         if fragment not in page_source:
             fail(f"Workout guidance: missing {label}.")
