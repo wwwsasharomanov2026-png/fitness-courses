@@ -20,7 +20,7 @@ self.addEventListener("install", event => {
       })
     ));
     await self.skipWaiting();
-  })());
+  })()));
 });
 
 self.addEventListener("activate", event => {
@@ -42,8 +42,7 @@ self.addEventListener("fetch", event => {
     !requestUrl.pathname.startsWith(APP_SCOPE.pathname)
   ) return;
 
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
+  event.respondWith(caches.open(CACHE_NAME).then(cache => (async () => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), NETWORK_TIMEOUT_MS);
 
