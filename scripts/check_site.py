@@ -831,7 +831,7 @@ for page_path in (
     "terms.html", "privacy.html",
 ):
     page_source = (ROOT / page_path).read_text(encoding="utf-8")
-    if "readability.css?v=1" not in page_source:
+    if "readability.css?v=2" not in page_source:
         fail(f"{page_path} must load the shared readability layer.")
 
 # A service worker must only remove caches owned by this application.
