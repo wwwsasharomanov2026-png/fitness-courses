@@ -1,0 +1,88 @@
+/* FORM — reliable tab navigation with browser back/forward support */
+(() => {
+  const init = () => {
+    const nav = document.getElementById("siteNav");
+    const toggle = document.getElementById("menuToggle");
+    if (!nav || window.__FORM_NAV_POLISH__) return;
+    window.__FORM_NAV_POLISH__ = true;
+    const groups = {
+      home:["hero","quick-start","approach","my-path","outcomes","reviews","faq"],
+      programs:["programs"],
+      training:["exercise-library","progress"],
+      nutrition:["nutrition"],
+      profile:["client-area","account","adminPanel"],
+      contact:["how-to-start","equipment","consult","online-support","contact"]
+    };
+    const allIds=["hero","quick-start","client-area","account","adminPanel","programs","exercise-library","nutrition","approach","my-path","outcomes","how-to-start","equipment","consult","online-support","progress","reviews","faq","contact"];
+    const byId=id=>document.getElementById(id);
+    const screenForHash=hash=>{
+      const id=(hash||"").replace(/^#/,"");
+      for(const [screen,ids] of Object.entries(groups)) if(ids.includes(id)) return screen;
+      return "home";
+    };
+    let activeScreen=null;
+    const reduceMotion=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const showScreen=(name,updateHash=false)=>{
+      const screen=groups[name]?name:"home";
+      const ids=groups[screen];
+      const changed=activeScreen!==screen;
+      allIds.forEach(id=>{
+        const el=byId(id);
+        if(!el)return;
+        const visible=ids.includes(id);
+        el.classList.toggle("screen-hidden",!visible);
+        if(visible&&changed&&!reduceMotion()){
+          el.classList.remove("screen-enter");
+          void el.offsetWidth;
+          el.classList.add("screen-enter");
+          window.setTimeout(()=>el.classList.remove("screen-enter"),560);
+        }else if(!visible){el.classList.remove("screen-enter")}
+      });
+      document.querySelectorAll("[data-view]").forEach(link=>{
+        const current=link.dataset.view===screen;
+        link.classList.toggle("active",current);
+        if(current)link.setAttribute("aria-current","page");
+        else link.removeAttribute("aria-current");
+      });
+      if(updateHash){
+        const target=ids[0],nextHash=target==="hero"?"#top":"#"+target;
+        if(location.hash!==nextHash)history.pushState({screen},"",nextHash);
+      }
+      activeScreen=screen;
+      document.documentElement.dataset.activeScreen=screen;
+      window.scrollTo({top:0,behavior:reduceMotion()?"auto":"smooth"});
+      nav.classList.remove("open");
+      if(toggle)toggle.setAttribute("aria-expanded","false");
+      window.dispatchEvent(new CustomEvent("form:screen-change",{detail:{screen}}));
+    };
+    try{if("scrollRestoration" in history)history.scrollRestoration="manual"}catch(_){}
+    document.querySelectorAll("[data-view]").forEach(link=>{
+      link.addEventListener("click",event=>{
+        event.preventDefault();
+        showScreen(link.dataset.view,true);
+      });
+    });
+    document.addEventListener("click",event=>{
+      const link=event.target.closest('a[href^="#"]');
+      if(!link||link.dataset.view)return;
+      const id=(link.getAttribute("href")||"").slice(1);
+      if(!id)return;
+      const screen=screenForHash(id);
+      if(!groups[screen])return;
+      event.preventDefault();
+      showScreen(screen,true);
+      window.setTimeout(()=>{
+        const target=byId(id);
+        if(target&&id!=="hero")target.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"start"});
+      },changedScreenDelay(screen));
+    });
+    function changedScreenDelay(screen){return screen===activeScreen?80:90}
+    window.addEventListener("popstate",()=>showScreen(screenForHash(location.hash),false));
+    window.addEventListener("pageshow",event=>{
+      if(event.persisted)showScreen(screenForHash(location.hash),false);
+    });
+    showScreen(screenForHash(location.hash),false);
+  };
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
+  else init();
+})();
