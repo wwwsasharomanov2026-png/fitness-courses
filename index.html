@@ -2629,6 +2629,63 @@ document.getElementById("diaryRestReset").addEventListener("click",resetDiaryRes
 
 /* Account-backed workout diary */
 let diaryUserId=null,workoutDiaryLoadVersion=0,diaryMutationVersion=0,activeWorkoutSession=null;
+function renderWorkoutSessionPanel(){
+ const title=document.getElementById("diarySessionTitle"),status=document.getElementById("diarySessionStatus");
+ const start=document.getElementById("diaryStartWorkout"),finish=document.getElementById("diaryFinishWorkout");
+ if(!title||!status||!start||!finish)return;
+ const active=!!activeWorkoutSession;
+ start.hidden=active;finish.hidden=!active;
+ title.textContent=active?"Тренировка идёт":"Полноценная тренировка";
+ if(active){
+  const minutes=Math.max(0,Math.floor((Date.now()-Date.parse(activeWorkoutSession.started_at))/60000));
+  status.textContent=(activeWorkoutSession.program_name||"Тренировка")+" · начата "+new Date(activeWorkoutSession.started_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+" · "+minutes+" мин. Упражнения сохраняются в это занятие.";
+  document.getElementById("diaryDate").value=activeWorkoutSession.workout_date;
+  document.getElementById("diaryProgram").value=activeWorkoutSession.program_name;
+ }else status.textContent="Начни занятие, затем добавляй упражнения по очереди — они сохранятся вместе.";
+ document.getElementById("diaryDate").disabled=active;
+ document.getElementById("diaryProgram").disabled=active;
+}
+async function loadActiveWorkoutSession(owner){
+ const result=await formSupabase.from("workout_sessions").select("id,user_id,program_name,workout_date,started_at,finished_at").eq("user_id",owner).is("finished_at",null).order("started_at",{ascending:false}).limit(1).maybeSingle();
+ if(owner!==diaryUserId)return;
+ if(result.error){document.getElementById("diaryAccessHint").textContent="Не удалось проверить активную тренировку. Обнови дневник и попробуй снова.";console.warn("Active workout session:",result.error);return;}
+ activeWorkoutSession=result.data||null;renderWorkoutSessionPanel();
+}
+async function startWorkoutSession(){
+ if(!diaryUserId||activeWorkoutSession)return;
+ const owner=diaryUserId,program=document.getElementById("diaryProgram").value,date=document.getElementById("diaryDate").value||localDateString(new Date());
+ const button=document.getElementById("diaryStartWorkout");button.disabled=true;button.textContent="Начинаем…";
+ try{
+  const result=await formSupabase.from("workout_sessions").insert({user_id:owner,program_name:program,workout_date:date}).select("id,user_id,program_name,workout_date,started_at,finished_at").single();
+  if(owner!==diaryUserId)return;
+  if(result.error)throw result.error;
+  activeWorkoutSession=result.data;renderWorkoutSessionPanel();
+  document.getElementById("diaryAccessHint").textContent="Тренировка началась. Добавляй упражнения — они будут объединены в одно занятие.";
+ }catch(error){
+  if(owner!==diaryUserId)return;
+  document.getElementById("diaryAccessHint").textContent="Не удалось начать тренировку или уже есть активное занятие. Проверяю его статус.";
+  await loadActiveWorkoutSession(owner);
+ }finally{if(owner===diaryUserId){button.disabled=false;button.textContent="Начать тренировку";}}
+}
+async function finishWorkoutSession(){
+ if(!diaryUserId||!activeWorkoutSession)return;
+ const owner=diaryUserId,session=activeWorkoutSession,button=document.getElementById("diaryFinishWorkout");
+ button.disabled=true;button.textContent="Завершаем…";
+ try{
+  const finishedAt=new Date().toISOString();
+  const result=await formSupabase.from("workout_sessions").update({finished_at:finishedAt}).eq("id",session.id).eq("user_id",owner).is("finished_at",null).select("id").maybeSingle();
+  if(owner!==diaryUserId)return;
+  if(result.error)throw result.error;
+  if(!result.data)throw new Error("Статус занятия уже изменился. Обнови дневник.");
+  const minutes=Math.max(1,Math.round((Date.parse(finishedAt)-Date.parse(session.started_at))/60000));
+  activeWorkoutSession=null;renderWorkoutSessionPanel();
+  document.getElementById("diaryAccessHint").textContent="Тренировка завершена. Продолжительность: "+minutes+" мин. Все сохранённые упражнения остались в истории.";
+  await loadWorkoutDiary();
+ }catch(error){if(owner===diaryUserId)document.getElementById("diaryAccessHint").textContent="Не удалось завершить тренировку: "+(error?.message||"ошибка соединения");}
+ finally{if(owner===diaryUserId){button.disabled=false;button.textContent="Завершить тренировку";}}
+}
+document.getElementById("diaryStartWorkout").addEventListener("click",startWorkoutSession);
+document.getElementById("diaryFinishWorkout").addEventListener("click",finishWorkoutSession);
 function resetWorkoutDiaryForm(){
  ["diaryExercise","diaryNotes"].forEach(id=>{document.getElementById(id).value="";});
  document.getElementById("diaryProgram").selectedIndex=0;
