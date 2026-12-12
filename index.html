@@ -2542,6 +2542,14 @@ if ("serviceWorker" in navigator) {
 })();
 
 /* Per-set workout session controls */
+function createDiarySessionId(){
+ if(window.crypto?.randomUUID)return window.crypto.randomUUID();
+ const bytes=new Uint8Array(16);
+ window.crypto.getRandomValues(bytes);
+ bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+ const hex=[...bytes].map(value=>value.toString(16).padStart(2,"0")).join("");
+ return hex.slice(0,8)+"-"+hex.slice(8,12)+"-"+hex.slice(12,16)+"-"+hex.slice(16,20)+"-"+hex.slice(20);
+}
 function renderDiarySetRows(count=3){
  const container=document.getElementById("diarySetRows");
  if(!container)return;
@@ -2635,7 +2643,7 @@ function setWorkoutDiaryUser(user){
  if(diaryUserId===user.id)return;
  diaryMutationVersion++;diaryUserId=user.id;
  workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingMore=false;renderWorkoutCalendar();renderWorkoutDiary();resetWorkoutDiaryForm();
- const saveButton=document.getElementById("diarySaveBtn");saveButton.disabled=false;saveButton.textContent="Сохранить результат";form.hidden=false;hint.textContent="Каждая запись сохранится в твоём аккаунте и будет доступна после входа с другого устройства.";status.textContent="Загружаем…";
+ const saveButton=document.getElementById("diarySaveBtn");saveButton.disabled=false;saveButton.textContent="Сохранить упражнение";form.hidden=false;hint.textContent="Каждая запись сохранится в твоём аккаунте и будет доступна после входа с другого устройства.";status.textContent="Загружаем…";
  document.getElementById("diaryDate").value=localDateString(new Date());
  loadWorkoutDiary();
 }
@@ -2767,7 +2775,7 @@ function renderWorkoutDiary(){
  list.innerHTML=[...sessions.values()].map(rows=>{
   rows.sort((a,b)=>(Number(a.set_number)||1)-(Number(b.set_number)||1));
   const first=rows[0],sessionLabel=first.session_id?"Упражнение · "+rows.length+" подходов":"Запись";
-  const setMarkup=rows.map((row,index)=>'<div class="diary-set-entry"><small>Подход '+(row.set_number||index+1)+'</small><strong>'+(row.weight_kg===null?"Без веса":escapeAdminText(String(row.weight_kg))+" кг")+' × '+escapeAdminText(String(row.reps))+'</strong><button class="btn alt" type="button" data-delete-diary="'+escapeAdminText(row.id)+'" aria-label="Удалить подход '+(row.set_number||index+1)+'">Удалить</button></div>').join("");
+  const setMarkup=first.session_id?rows.map((row,index)=>'<div class="diary-set-entry"><small>Подход '+(row.set_number||index+1)+'</small><strong>'+(row.weight_kg===null?"Без веса":escapeAdminText(String(row.weight_kg))+" кг")+' × '+escapeAdminText(String(row.reps))+'</strong><button class="btn alt" type="button" data-delete-diary="'+escapeAdminText(row.id)+'" aria-label="Удалить подход '+(row.set_number||index+1)+'">Удалить</button></div>').join(""):'<div class="diary-set-entry"><small>Подходы</small><strong>'+(first.weight_kg===null?"Без веса":escapeAdminText(String(first.weight_kg))+" кг")+' · '+escapeAdminText(String(first.sets))+' × '+escapeAdminText(String(first.reps))+'</strong><button class="btn alt" type="button" data-delete-diary="'+escapeAdminText(first.id)+'" aria-label="Удалить запись">Удалить</button></div>';
   const note=rows.find(row=>row.notes)?.notes;
   return '<article class="diary-entry"><div class="diary-entry-top"><div><strong>'+escapeAdminText(first.exercise)+'</strong><small>'+escapeAdminText(first.program_name||"Тренировка")+' · '+new Date(first.workout_date+"T12:00:00").toLocaleDateString("ru-RU")+' · '+sessionLabel+'</small></div></div>'+setMarkup+(note?'<p class="note">'+escapeAdminText(note)+'</p>':"")+'</article>';
  }).join("");
@@ -2790,7 +2798,7 @@ document.getElementById("diaryForm").addEventListener("submit",async e=>{
   document.getElementById("diaryAccessHint").textContent="Проверь упражнение и подходы: повторения 1–100, вес от 0 до 2000 кг.";
   return;
  }
- const sessionId=crypto.randomUUID();
+ const sessionId=createDiarySessionId();
  const note=document.getElementById("diaryNotes").value.trim()||null;
  const payload=sets.map((set,index)=>({
   user_id:owner,
