@@ -351,6 +351,8 @@ for (const [name, expected] of Object.entries(expectedMatches)) {
   const actual = resolve(name);
   if (actual !== expected) throw new Error("Wrong exercise mapping for " + name + ": expected " + expected + ", got " + actual);
 }
+if (keys.filter(id => typeof catalog[id].breathing === "string" && catalog[id].breathing.trim()).length !== 48)
+  throw new Error("Every exercise must have a non-empty breathing cue");
 if (keys.filter(id => catalog[id].hasVerifiedVideo).length !== 12)
   throw new Error("Verified video flags changed unexpectedly");
 const allowedImageHosts = new Set([
