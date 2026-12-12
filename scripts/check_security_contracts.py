@@ -464,7 +464,10 @@ for fragment, label in [
 # Existing buyers must retain access to unpublished program metadata without exposing drafts to others.
 require(app, "let data=[],programsLoadVersion=0;", "program catalog request version")
 require(app, "data.filter(p=>p.is_published).map(p=>", "public catalog hides unpublished programs")
-require(app, 'result=await formSupabase.from("programs").select("id,slug,title,description,price,currency,is_published").order("created_at");', "program loader uses RLS rather than a published-only client filter")
+require(app, 'result=await formSupabase.from("programs").select("id,slug,title,description,price,currency,is_published").order("created_at").abortSignal(controller.signal);', "program loader uses bounded requests and RLS rather than a published-only client filter")
+require(app, "const timeout=window.setTimeout(()=>controller.abort(),12000);", "program catalog request timeout")
+require(app, "if(attempt===0)await new Promise(resolve=>window.setTimeout(resolve,700));", "program catalog transient failure retry")
+require(app, "id=\"retryPrograms\"", "program catalog exposes a manual retry action")
 require(app, "if(accountChanged)loadPrograms()", "program list refreshes when the account changes")
 session_restore_start = app.find("formSupabase.auth.getSession().then")
 session_restore_end = app.find("formSupabase.auth.onAuthStateChange", session_restore_start)
