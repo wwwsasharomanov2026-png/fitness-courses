@@ -663,7 +663,7 @@ for required_workout_feature in (
     'id="diaryRestDisplay"',
     'session_id:sessionId',
     'set_number:set.set_number',
-    'Упражнение · "+rows.length+" подходов',
+    'data-delete-diary="'+escapeAdminText(row.id)+'"',
 ):
     if required_workout_feature not in diary_homepage:
         fail(f"Set-by-set workout diary is missing: {required_workout_feature!r}.")
@@ -693,7 +693,8 @@ for fragment, label in [
     ("add column if not exists workout_session_id uuid", "workout log workout session reference"),
     ("on delete set null", "workout history survives session metadata deletion"),
 ]:
-    require(workout_session_migration, fragment, label)
+    if fragment not in workout_session_migration:
+        fail(f"Complete workout session migration is missing {label}: {fragment!r}.")
 
 # Mobile navigation accessible names must include their visible labels.
 homepage = (ROOT / "index.html").read_text(encoding="utf-8")
