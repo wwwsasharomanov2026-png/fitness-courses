@@ -3199,7 +3199,7 @@ document.getElementById("diaryEntries").addEventListener("click",async e=>{
     try{localStorage.setItem(KEY,choice)}catch(_){}
     window.FORM_ANALYTICS_CONSENT=choice;
     panel.hidden=true;
-    settings.hidden=false;
+    settings.hidden=true;
     window.dispatchEvent(new CustomEvent("form:analytics-consent-changed",{detail:{consent:choice}}));
   };
   const current=readChoice();
