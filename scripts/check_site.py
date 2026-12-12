@@ -878,6 +878,15 @@ for program_path in ("programs/fat/index.html", "programs/mass/index.html", "pro
         fail(f"{program_path} is missing its visual stylesheet.")
         continue
     program_style = program_style_match.group(1)
+    expected_hero_images = {
+        "programs/fat/index.html": "photo-1758875569118-ca98d110a1fa",
+        "programs/mass/index.html": "photo-1598268030450-7a476f602bf6",
+        "programs/start/index.html": "photo-1718633561231-864a4c466991",
+        "programs/strength/index.html": "photo-1654906546323-ceb7ee0d699b",
+    }
+    expected_hero_image = expected_hero_images[program_path]
+    if program_source.count(expected_hero_image) != 2:
+        fail(f"{program_path} must use its own verified hero image for desktop and mobile.")
     for fragment, label in (
         ("--bg:#08111f", "deep-blue page background"),
         ("--panel:#101d2d", "blue-toned surface"),
