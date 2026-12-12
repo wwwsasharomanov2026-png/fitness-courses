@@ -672,6 +672,16 @@ for required_diary_feature in (
     if required_diary_feature not in diary_homepage:
         fail(f"Workout diary strength analytics is missing: {required_diary_feature!r}.")
 
+# Admin program QA should surface large week-to-week workload changes for trainer review.
+for audit_fragment, label in (
+    ("weekSummaries.forEach((item,index)=>", "week-to-week comparison"),
+    ("Math.abs(percent)>=25", "large workload-change threshold"),
+    ("оценка рабочих подходов меняется на", "actionable workload-change warning"),
+    ("item.changeLabel", "visible weekly change label"),
+):
+    if audit_fragment not in homepage:
+        fail(f"Program progression audit is missing {label}: {audit_fragment!r}.")
+
 # Exercise history must aggregate individual sets into per-exercise training sessions.
 for history_fragment, label in (
     ('const exerciseSessions=new Map()', "per-exercise session grouping"),
