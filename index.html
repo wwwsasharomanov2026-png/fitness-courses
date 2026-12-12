@@ -2830,18 +2830,31 @@ function renderWorkoutDiary(){
  const latestByExercise=new Map();
  workoutDiaryRows.forEach(row=>{if(!latestByExercise.has(row.exercise))latestByExercise.set(row.exercise,row)});
  trends.innerHTML=[...latestByExercise.values()].slice(0,4).map(row=>'<div class="diary-trend"><b>'+escapeAdminText(row.exercise)+'</b><span>'+(row.weight_kg===null?"Вес не указан":escapeAdminText(String(row.weight_kg))+" кг")+' · '+escapeAdminText(String(row.sets))+' × '+escapeAdminText(String(row.reps))+'</span></div>').join("");
- const sessions=new Map();
+ const workouts=new Map();
  workoutDiaryRows.forEach(row=>{
-  const key=row.session_id||("legacy:"+row.id);
-  if(!sessions.has(key))sessions.set(key,[]);
-  sessions.get(key).push(row);
+  const key=row.workout_session_id||row.session_id||("legacy:"+row.id);
+  if(!workouts.has(key))workouts.set(key,[]);
+  workouts.get(key).push(row);
  });
- list.innerHTML=[...sessions.values()].map(rows=>{
-  rows.sort((a,b)=>(Number(a.set_number)||1)-(Number(b.set_number)||1));
-  const first=rows[0],sessionLabel=first.session_id?"Упражнение · "+rows.length+" подходов":"Запись";
-  const setMarkup=first.session_id?rows.map((row,index)=>'<div class="diary-set-entry"><small>Подход '+(row.set_number||index+1)+'</small><strong>'+(row.weight_kg===null?"Без веса":escapeAdminText(String(row.weight_kg))+" кг")+' × '+escapeAdminText(String(row.reps))+'</strong><button class="btn alt" type="button" data-delete-diary="'+escapeAdminText(row.id)+'" aria-label="Удалить подход '+(row.set_number||index+1)+'">Удалить</button></div>').join(""):'<div class="diary-set-entry"><small>Подходы</small><strong>'+(first.weight_kg===null?"Без веса":escapeAdminText(String(first.weight_kg))+" кг")+' · '+escapeAdminText(String(first.sets))+' × '+escapeAdminText(String(first.reps))+'</strong><button class="btn alt" type="button" data-delete-diary="'+escapeAdminText(first.id)+'" aria-label="Удалить запись">Удалить</button></div>';
-  const note=rows.find(row=>row.notes)?.notes;
-  return '<article class="diary-entry"><div class="diary-entry-top"><div><strong>'+escapeAdminText(first.exercise)+'</strong><small>'+escapeAdminText(first.program_name||"Тренировка")+' · '+new Date(first.workout_date+"T12:00:00").toLocaleDateString("ru-RU")+' · '+sessionLabel+'</small></div></div>'+setMarkup+(note?'<p class="note">'+escapeAdminText(note)+'</p>':"")+'</article>';
+ list.innerHTML=[...workouts.values()].map(workoutRows=>{
+  const first=workoutRows[0],exerciseGroups=new Map();
+  workoutRows.forEach(row=>{
+   const key=row.workout_session_id?row.exercise:(row.session_id||("legacy:"+row.id));
+   if(!exerciseGroups.has(key))exerciseGroups.set(key,[]);
+   exerciseGroups.get(key).push(row);
+  });
+  const exerciseMarkup=[...exerciseGroups.values()].map(rows=>{
+   rows.sort((a,b)=>(Number(a.set_number)||1)-(Number(b.set_number)||1));
+   const item=rows[0],isSetSession=!!item.session_id;
+   const setMarkup=isSetSession?rows.map((row,index)=>'<div class="diary-set-entry"><small>Подход '+(row.set_number||index+1)+'</small><strong>'+(row.weight_kg===null?"Без веса":escapeAdminText(String(row.weight_kg))+" кг")+' × '+escapeAdminText(String(row.reps))+'</strong><button class="btn alt" type="button" data-delete-diary="'+escapeAdminText(row.id)+'" aria-label="Удалить подход '+(row.set_number||index+1)+'">Удалить</button></div>').join(""):'<div class="diary-set-entry"><small>Подходы</small><strong>'+(item.weight_kg===null?"Без веса":escapeAdminText(String(item.weight_kg))+" кг")+' · '+escapeAdminText(String(item.sets))+' × '+escapeAdminText(String(item.reps))+'</strong><button class="btn alt" type="button" data-delete-diary="'+escapeAdminText(item.id)+'" aria-label="Удалить запись">Удалить</button></div>';
+   const note=rows.find(row=>row.notes)?.notes;
+   return '<section class="diary-exercise-group"><strong>'+escapeAdminText(item.exercise)+'</strong>'+setMarkup+(note?'<p class="note">'+escapeAdminText(note)+'</p>':"")+'</section>';
+  }).join("");
+  const exerciseCount=new Set(workoutRows.map(row=>row.exercise)).size;
+  const setCount=workoutRows.filter(row=>row.session_id).length;
+  const heading=first.workout_session_id?"Тренировка · "+exerciseCount+" упражн. · "+setCount+" подходов":first.exercise;
+  const kind=first.workout_session_id?"единое занятие":first.session_id?"упражнение":"запись";
+  return '<article class="diary-entry"><div class="diary-entry-top"><div><strong>'+escapeAdminText(heading)+'</strong><small>'+escapeAdminText(first.program_name||"Тренировка")+' · '+new Date(first.workout_date+"T12:00:00").toLocaleDateString("ru-RU")+' · '+kind+'</small></div></div>'+exerciseMarkup+'</article>';
  }).join("");
 }
 document.getElementById("diaryExerciseTrend").addEventListener("change",renderDiaryAnalytics);
