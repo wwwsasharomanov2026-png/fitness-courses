@@ -318,7 +318,7 @@ for (const id of keys) {
 }
 for (const [alias, id] of Object.entries(aliases))
   if (!alias.trim() || !catalog[id]) throw new Error("Alias points to unknown ID: " + alias);
-const normalize = value => String(value || "").toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/\\s+/g, " ").trim();
+const normalize = value => String(value || "").toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/\s+/g, " ").trim();
 const resolve = value => {
   const name = normalize(value);
   const alias = Object.entries(aliases).find(([label]) => name === normalize(label) || name.includes(normalize(label)));
