@@ -2628,7 +2628,7 @@ document.getElementById("diaryRestStart").addEventListener("click",()=>{
 document.getElementById("diaryRestReset").addEventListener("click",resetDiaryRest);
 
 /* Account-backed workout diary */
-let diaryUserId=null,workoutDiaryLoadVersion=0,diaryMutationVersion=0;
+let diaryUserId=null,workoutDiaryLoadVersion=0,diaryMutationVersion=0,activeWorkoutSession=null;
 function resetWorkoutDiaryForm(){
  ["diaryExercise","diaryNotes"].forEach(id=>{document.getElementById(id).value="";});
  document.getElementById("diaryProgram").selectedIndex=0;
