@@ -672,6 +672,17 @@ for required_diary_feature in (
     if required_diary_feature not in diary_homepage:
         fail(f"Workout diary strength analytics is missing: {required_diary_feature!r}.")
 
+# Exercise history must aggregate individual sets into per-exercise training sessions.
+for history_fragment, label in (
+    ('const exerciseSessions=new Map()', "per-exercise session grouping"),
+    ('row.session_id||((row.workout_session_id||"legacy-date:"+row.workout_date)+"|"+row.exercise)', "stable grouping for set and legacy records"),
+    ('previousSession=visibleHistory[visibleHistory.length-2]', "previous exercise-session comparison"),
+    ('Последние подходы', "latest individual working sets"),
+    ('до 10 последних тренировок из уже загруженных записей дневника', "transparent loaded-history scope"),
+):
+    if history_fragment not in homepage:
+        fail(f"Exercise progress history is missing {label}: {history_fragment!r}.")
+
 # Workout diary must support individual sets, session grouping and a usable rest timer.
 for required_workout_feature in (
     'id="diarySetRows"',
