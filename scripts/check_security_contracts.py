@@ -150,7 +150,7 @@ for fragment, label in [
     ('getElementById("exportAccountDataBtn").addEventListener("click",async()=>{', "account data export action is wired"),
     ('getElementById("exportAccountDataBtn").addEventListener("click",async()=>{', "single account export action is wired"),
     ('formSupabase.from("orders").select("id,program_id,amount,currency,status,created_at,confirmed_at,archived_at").eq("user_id",user.id)', "account export orders are owner-scoped"),
-    ('formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number").eq("user_id",user.id)', "account export diary is owner-scoped"),
+    ('formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number,workout_session_id").eq("user_id",user.id)', "account export diary is owner-scoped"),
     ('formSupabase.from("workout_progress").select("progress_data,updated_at").eq("user_id",user.id)', "account export progress is owner-scoped"),
     ('formSupabase.from("nutrition_data").select("nutrition_data,updated_at").eq("user_id",user.id)', "account export nutrition is owner-scoped"),
     ("range(offset,offset+499)", "account export paginates the full workout diary"),
@@ -331,13 +331,13 @@ require(app, "escapeAdminText(row.id)", "workout diary delete attribute escaping
 require(app, "escapeAdminText(item.text)", "admin quality issue text escaping")
 
 # Workout diary mutations must not update a different account's UI after an account switch.
-require(app, "diaryMutationVersion=0;", "diary mutation request version")
+require(app, "diaryMutationVersion=0,activeWorkoutSession=null;", "diary mutation request version")
 require(app, "const owner=diaryUserId,mutationVersion=diaryMutationVersion;", "diary mutation owner/version snapshot")
 require(app, "if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;", "stale diary mutation response guard")
 require(app, "diaryMutationVersion++;diaryUserId=user.id;", "diary mutation invalidation on account switch")
 require(app, "workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingMore=false;renderWorkoutCalendar();renderWorkoutDiary();", "clear previous account diary before loading next account")
 require(app, "function resetWorkoutDiaryForm(){", "diary draft reset helper")
-require(app, "resetWorkoutDiaryForm();diaryUserId=null;", "clear diary draft on sign-out")
+require(app, "resetWorkoutDiaryForm();activeWorkoutSession=null;renderWorkoutSessionPanel();diaryUserId=null;", "clear diary draft on sign-out")
 require(app, "renderWorkoutDiary();resetWorkoutDiaryForm();", "clear diary draft on account switch")
 require(app, "saveButton.disabled=false;saveButton.textContent=\"Сохранить упражнение\";", "diary form reset on account switch")
 require(app, '.eq("id",button.dataset.deleteDiary).eq("user_id",owner)', "diary delete captured-owner filter")
@@ -384,7 +384,7 @@ require(app, "if(owner!==nutritionSyncUserId||loadVersion!==nutritionSyncRequest
 require(app, "progressSyncRequestVersion=0;", "progress request version")
 require(app, "const loadVersion=++progressSyncRequestVersion;", "progress request sequence")
 require(app, "if(progressSyncUserId!==owner||loadVersion!==progressSyncRequestVersion)return;", "stale progress response guard")
-require(app, "workoutDiaryLoadVersion=0,diaryMutationVersion=0;", "diary request and mutation versions")
+require(app, "workoutDiaryLoadVersion=0,diaryMutationVersion=0,activeWorkoutSession=null;", "diary request and mutation versions")
 require(app, "const loadVersion=++workoutDiaryLoadVersion;", "diary request sequence")
 require(app, "if(owner!==diaryUserId||loadVersion!==workoutDiaryLoadVersion)return;", "stale diary response guard")
 
@@ -489,7 +489,7 @@ require(purchased_access_sql, "archived_at is null", "archived orders do not gra
 # Training PDF report must fetch the complete owner-scoped diary, not only the UI's first 100 rows.
 require(app, "function buildTrainingPrintReport(logRows=workoutDiaryRows){", "training report accepts a complete diary snapshot")
 require(app, "const logs=Array.isArray(logRows)?logRows:[];", "training report uses the supplied complete diary")
-require(app, 'fetchOwnedRowsForExport("workout_logs","id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number",owner,"workout_date")', "training report loads all owner-scoped diary pages")
+require(app, 'fetchOwnedRowsForExport("workout_logs","id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number,workout_session_id",owner,"workout_date")', "training report loads all owner-scoped diary pages")
 require(app, "reportRows=await fetchOwnedRowsForExport(", "training report awaits full diary pagination")
 require(app, "if(verifyError||!verifyData.user||verifyData.user.id!==owner||diaryUserId!==owner)", "training report rejects account changes during export")
 require(app, "полная загруженная история дневника (до 20 000 записей; при превышении отчёт не создаётся).", "training report states full-history limit")

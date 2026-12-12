@@ -318,6 +318,10 @@ footer{border-color:#1e3554}
 .exercise-video-foot{font-size:12px;color:#91a9c2;margin:10px 0 0;flex:0 0 auto}
 @media(max-width:600px){.exercise-video-box{padding:10px}.exercise-video-top{margin-bottom:9px}.exercise-video-close{width:40px;height:40px}.exercise-video-frame,.exercise-video-frame iframe{border-radius:10px}}
 
+.diary-session-panel{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 16px;padding:18px;border:1px solid #315d83;border-radius:16px;background:linear-gradient(130deg,#14283a,#0d1724)}
+.diary-session-panel>div:first-child{min-width:0}.diary-session-panel strong{font-size:17px;color:#f2f7ff}.diary-session-panel .note{margin:5px 0 0;color:#b9cde0}
+.diary-session-panel .actions{margin:0;flex-shrink:0}
+@media(max-width:600px){.diary-session-panel{align-items:flex-start;flex-direction:column}.diary-session-panel .actions{width:100%}.diary-session-panel .btn{flex:1}}
 #diaryForm[hidden]{display:none!important}
 /* Account-based progress analytics */
 .diary-analytics{margin:18px 0;padding:17px;border:1px solid #294564;border-radius:16px;background:#0a1728}
@@ -662,7 +666,8 @@ footer{border-color:#1e3554}
 <section id="how-to-start"><div class="wrap"><div class="head"><div><div class="eyebrow">Начать просто</div><h2>Как всё будет проходить</h2></div><p>Без сложных действий и обязательств. Сначала знакомимся, разбираемся в цели и выбираем подходящий формат.</p></div><div class="steps"><div class="step"><b>01</b><div><strong>Оставляешь заявку</strong><span>Выбираешь интересующую программу или пишешь, что пока не определился. Указываешь удобный способ связи.</span></div></div><div class="step"><b>02</b><div><strong>Обсуждаем твою задачу</strong><span>Уточняем цель, опыт, уровень подготовки, доступное оборудование, график и важные ограничения.</span></div></div><div class="step"><b>03</b><div><strong>Выбираем формат и начинаем</strong><span>Согласовываем подходящий вариант: готовая программа, индивидуальный план, сопровождение или видеотренировки.</span></div></div></div><p class="note" style="margin-top:16px">Отправка заявки ни к чему не обязывает. Сначала можно задать вопросы и спокойно обсудить детали.</p><div class="actions"><a class="btn" href="#contact" data-service="Персональная консультация">Оставить заявку</a></div></div></section>
 <section id="equipment"><div class="wrap"><div class="head"><div><div class="eyebrow">Подготовка к занятиям</div><h2>Что понадобится для тренировок</h2></div><p>Необязательно покупать много инвентаря. Начать можно с того, что уже есть, а оборудование подобрать под выбранный план.</p></div><div class="consults"><article class="consult"><div class="tag">Дома · без оборудования</div><h3>Простой старт</h3><p class="muted">Свободное пространство, удобная одежда, устойчивая опора или стул без колёс и немного места на полу. Коврик — по желанию.</p><p class="note">Упражнения подбираются с учётом доступного пространства и твоего уровня.</p></article><article class="consult"><div class="tag">Дома · с инвентарём</div><h3>Небольшой набор</h3><p class="muted">Пригодятся гантели подходящего веса и/или эластичные резинки. Покупать их заранее не нужно — сначала определим, что действительно пригодится.</p><p class="note">Вместо инвентаря не используй неустойчивые или повреждённые предметы.</p></article><article class="consult"><div class="tag">Тренажёрный зал</div><h3>Доступ к оборудованию</h3><p class="muted">Подойдёт обычный зал с гантелями, тренажёрами и базовыми силовыми станциями. Конкретные упражнения можно адаптировать под доступное оборудование.</p><p class="note">Не знаешь, как пользоваться тренажёром? Уточним технику до выполнения упражнения.</p></article><article class="consult"><div class="tag">Видеотренировка</div><h3>Телефон и связь</h3><p class="muted">Нужны телефон или компьютер с камерой, стабильный интернет и место, где тренеру будет хорошо видно выполнение упражнений.</p><p class="note">Перед занятием согласуем время, пространство и необходимый инвентарь.</p></article></div><div class="actions"><a class="btn" href="#contact" data-service="Персональная консультация">Подобрать формат под мои условия</a></div></div></section><section id="consult"><div class="wrap"><div class="head"><div><div class="eyebrow">Персональная работа</div><h2>Когда нужен не шаблон</h2></div><p>Можно начать с готовой программы или разобрать свою ситуацию на консультации.</p></div><div class="consults"><div class="consult"><div class="tag">Разовая встреча</div><h3>Персональная консультация</h3><p class="muted">Обсудим цель, активность, опыт, ограничения и составим следующий шаг.</p><p class="note">Формат и условия обсудим лично</p><a class="btn" href="#contact" data-service="Персональная консультация">Оставить заявку</a></div><div class="consult"><div class="tag">Сопровождение</div><h3>План + поддержка</h3><p class="muted">Индивидуальный план тренировок, контроль выполнения и корректировки по графику.</p><p class="note">Формат и условия обсудим лично</p><a class="btn" href="#contact" data-service="Персональное сопровождение">Обсудить сопровождение</a></div><div class="consult"><div class="tag">12 занятий · 60 минут</div><h3>Персональные видеотренировки</h3><p class="muted">Три занятия в неделю по видеосвязи, контроль техники и индивидуальный план. Расписание согласовывается заранее.</p><p class="note">Абонемент: 12 занятий по 60 минут</p><a class="btn" href="#contact" data-service="Персональные видеотренировки — абонемент на месяц">Оставить заявку</a></div></div></div></section>
 <section id="online-support"><div class="wrap"><div class="head"><div><div class="eyebrow">Онлайн-сопровождение</div><h2>Ты тренируешься — я помогаю держать курс</h2></div><p>Это формат для тех, кому нужен не только план упражнений, но и обратная связь по ходу работы.</p></div><div class="cards"><article class="card"><div class="tag">01 · Старт</div><h3>Разбираем твою ситуацию</h3><p>Обсуждаем цель, опыт, расписание, доступное оборудование и ограничения. На этой основе определяем реалистичный план.</p></article><article class="card"><div class="tag">02 · План</div><h3>Получаешь программу</h3><p>Понятная структура тренировок: упражнения, подходы, повторения и рекомендации по постепенному увеличению нагрузки.</p></article><article class="card"><div class="tag">03 · Обратная связь</div><h3>Разбираем выполнение</h3><p>Можно обсуждать вопросы по упражнениям и присылать видео выполнения для обратной связи по технике — детали согласуем заранее.</p></article><article class="card"><div class="tag">04 · Корректировка</div><h3>Следим за динамикой</h3><p>Обсуждаем регулярность, самочувствие и то, как даётся нагрузка. При необходимости корректируем план и сложность упражнений.</p></article></div><div class="aboutbox" style="margin-top:18px"><div class="eyebrow">Как устроена работа</div><h3>План под твою жизнь, а не наоборот.</h3><p class="muted">Формат связи, частоту обратной связи и способ передачи отчётов согласуем до начала занятий. Так ты заранее понимаешь, как будет проходить сопровождение и на что можешь рассчитывать.</p><p class="note">Онлайн-сопровождение не заменяет медицинскую помощь. При боли, травмах или медицинских ограничениях нагрузку нужно согласовать со специалистом.</p><a class="btn" href="#contact" data-service="Персональное сопровождение">Обсудить онлайн-сопровождение</a></div></div></section>
-<section id="progress"><div class="wrap"><div class="head"><div><div class="eyebrow">Твой путь · 4 недели</div><h2>Мой прогресс</h2></div><p>Отмечай выполненные занятия и записывай наблюдения. После входа данные синхронизируются с аккаунтом; без входа остаются на этом устройстве.</p></div><div class="aboutbox"><div class="eyebrow">Трекер тренировок</div><h3>Маленькие шаги складываются в результат.</h3><p class="muted">Выбери программу и отмечай занятия по мере выполнения. Не нужно тренироваться через силу: если нужен дополнительный отдых, сделай паузу.</p><label for="progressProgram">Моя программа</label><select id="progressProgram"><option value="Похудение за 4 недели">Похудение за 4 недели</option><option value="Набор мышечной массы">Набор мышечной массы</option><option value="Тело с нуля">Тело с нуля</option><option value="Сила и выносливость">Сила и выносливость</option></select><div class="week" style="margin-top:16px"><label for="scheduleStart">Дата начала программы</label><input id="scheduleStart" type="date"><p class="note" id="progressScheduleHint">Расписание занятий подстраивается под выбранную программу. Даты можно менять вручную.</p></div><div id="progressWeeks" class="consults" style="margin-top:16px" aria-live="polite"></div><p class="note">Между силовыми тренировками оставляй дни восстановления. В дни отдыха подойдут прогулка и лёгкая активность по самочувствию.</p><div class="week"><h4 id="progressCount">Выполнено 0 занятий</h4><div style="height:10px;background:#29352d;border-radius:20px;overflow:hidden"><div id="progressBar" style="height:100%;width:0;background:var(--lime);transition:width .2s"></div></div><p id="progressPercent" class="muted">0% программы</p></div><div class="history-panel"><div class="eyebrow">Вся история</div><h3>Тренировки за всё время</h3><div class="history-stats"><div><strong id="historyTotal">0</strong><span>выполнено всего</span></div><div><strong id="historyPrograms">0</strong><span>программ начато</span></div><div><strong id="historyLast">—</strong><span>последняя тренировка</span></div></div><div class="workout-calendar" id="workoutCalendar"><div class="workout-calendar-head"><div class="workout-calendar-title" id="workoutCalendarTitle">Тренировки по дням</div><div class="workout-calendar-nav"><button type="button" data-calendar-nav="-1" aria-label="Предыдущий месяц">‹</button><button type="button" data-calendar-nav="today">Сегодня</button><button type="button" data-calendar-nav="1" aria-label="Следующий месяц">›</button></div></div><div class="workout-calendar-grid" id="workoutCalendarGrid" aria-label="Календарь тренировок"></div><div class="workout-calendar-legend"><i></i> День с тренировкой или записью в дневнике</div><div class="workout-calendar-detail" id="workoutCalendarDetail" aria-live="polite"></div></div><div id="workoutHistory" class="history-list" aria-live="polite"></div><div class="activity-panel"><h4>Регулярность тренировок</h4><div class="activity-summary"><div><strong id="activeWeeks">0/8</strong><span>активных недель за последние 8</span></div><div><strong id="bestWeek">0</strong><span>тренировок за лучшую неделю</span></div></div><h4>Последние 8 недель</h4><div id="weeklyActivity" class="activity-bars"></div><h4>Последние 6 месяцев</h4><div id="monthlyActivity" class="activity-bars months"></div><h4>Мои достижения</h4><div id="workoutAchievements" class="achievement-list"></div></div><p class="note">Статистика считается по отметкам календаря и завершённым занятиям. После входа календарь и заметки синхронизируются с аккаунтом. Без входа история остаётся только в этом браузере.</p></div><div class="diary-panel" id="workoutDiary"><div class="diary-heading"><div><div class="eyebrow">ЛИЧНЫЙ ДНЕВНИК · СИНХРОНИЗАЦИЯ</div><h3 style="margin:5px 0">Рабочие веса и результаты</h3></div><span class="tag" id="diarySyncStatus">Проверяем аккаунт…</span></div><p class="note" id="diaryAccessHint">Войди в аккаунт, чтобы сохранять результаты и открывать их с другого устройства.</p><form id="diaryForm" class="diary-grid" hidden>
+<section id="progress"><div class="wrap"><div class="head"><div><div class="eyebrow">Твой путь · 4 недели</div><h2>Мой прогресс</h2></div><p>Отмечай выполненные занятия и записывай наблюдения. После входа данные синхронизируются с аккаунтом; без входа остаются на этом устройстве.</p></div><div class="aboutbox"><div class="eyebrow">Трекер тренировок</div><h3>Маленькие шаги складываются в результат.</h3><p class="muted">Выбери программу и отмечай занятия по мере выполнения. Не нужно тренироваться через силу: если нужен дополнительный отдых, сделай паузу.</p><label for="progressProgram">Моя программа</label><select id="progressProgram"><option value="Похудение за 4 недели">Похудение за 4 недели</option><option value="Набор мышечной массы">Набор мышечной массы</option><option value="Тело с нуля">Тело с нуля</option><option value="Сила и выносливость">Сила и выносливость</option></select><div class="week" style="margin-top:16px"><label for="scheduleStart">Дата начала программы</label><input id="scheduleStart" type="date"><p class="note" id="progressScheduleHint">Расписание занятий подстраивается под выбранную программу. Даты можно менять вручную.</p></div><div id="progressWeeks" class="consults" style="margin-top:16px" aria-live="polite"></div><p class="note">Между силовыми тренировками оставляй дни восстановления. В дни отдыха подойдут прогулка и лёгкая активность по самочувствию.</p><div class="week"><h4 id="progressCount">Выполнено 0 занятий</h4><div style="height:10px;background:#29352d;border-radius:20px;overflow:hidden"><div id="progressBar" style="height:100%;width:0;background:var(--lime);transition:width .2s"></div></div><p id="progressPercent" class="muted">0% программы</p></div><div class="history-panel"><div class="eyebrow">Вся история</div><h3>Тренировки за всё время</h3><div class="history-stats"><div><strong id="historyTotal">0</strong><span>выполнено всего</span></div><div><strong id="historyPrograms">0</strong><span>программ начато</span></div><div><strong id="historyLast">—</strong><span>последняя тренировка</span></div></div><div class="workout-calendar" id="workoutCalendar"><div class="workout-calendar-head"><div class="workout-calendar-title" id="workoutCalendarTitle">Тренировки по дням</div><div class="workout-calendar-nav"><button type="button" data-calendar-nav="-1" aria-label="Предыдущий месяц">‹</button><button type="button" data-calendar-nav="today">Сегодня</button><button type="button" data-calendar-nav="1" aria-label="Следующий месяц">›</button></div></div><div class="workout-calendar-grid" id="workoutCalendarGrid" aria-label="Календарь тренировок"></div><div class="workout-calendar-legend"><i></i> День с тренировкой или записью в дневнике</div><div class="workout-calendar-detail" id="workoutCalendarDetail" aria-live="polite"></div></div><div id="workoutHistory" class="history-list" aria-live="polite"></div><div class="activity-panel"><h4>Регулярность тренировок</h4><div class="activity-summary"><div><strong id="activeWeeks">0/8</strong><span>активных недель за последние 8</span></div><div><strong id="bestWeek">0</strong><span>тренировок за лучшую неделю</span></div></div><h4>Последние 8 недель</h4><div id="weeklyActivity" class="activity-bars"></div><h4>Последние 6 месяцев</h4><div id="monthlyActivity" class="activity-bars months"></div><h4>Мои достижения</h4><div id="workoutAchievements" class="achievement-list"></div></div><p class="note">Статистика считается по отметкам календаря и завершённым занятиям. После входа календарь и заметки синхронизируются с аккаунтом. Без входа история остаётся только в этом браузере.</p></div><div class="diary-panel" id="workoutDiary"><div class="diary-heading"><div><div class="eyebrow">ЛИЧНЫЙ ДНЕВНИК · СИНХРОНИЗАЦИЯ</div><h3 style="margin:5px 0">Рабочие веса и результаты</h3></div><span class="tag" id="diarySyncStatus">Проверяем аккаунт…</span></div><p class="note" id="diaryAccessHint">Войди в аккаунт, чтобы сохранять результаты и открывать их с другого устройства.</p><div class="diary-session-panel" id="diarySessionPanel" hidden><div><strong id="diarySessionTitle">Полноценная тренировка</strong><p id="diarySessionStatus" class="note">Начни занятие, затем добавляй упражнения по очереди — они сохранятся вместе.</p></div><div class="actions"><button class="btn" type="button" id="diaryStartWorkout">Начать тренировку</button><button class="btn alt" type="button" id="diaryFinishWorkout" hidden>Завершить тренировку</button></div></div>
+<form id="diaryForm" class="diary-grid" hidden>
  <label class="wide" for="diaryExercise">Упражнение<input id="diaryExercise" maxlength="120" placeholder="Например, жим ногами" required></label>
  <label for="diaryDate">Дата тренировки<input id="diaryDate" type="date" required></label>
  <label for="diaryProgram">Программа<select id="diaryProgram"><option>Похудение за 4 недели</option><option>Набор мышечной массы</option><option>Тело с нуля</option><option>Сила и выносливость</option></select></label>
@@ -1304,7 +1309,7 @@ document.getElementById("exportAccountDataBtn").addEventListener("click",async()
   const diary=[];
   let offset=0;
   while(true){
-   const pageResult=await formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number").eq("user_id",user.id).order("workout_date",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+499);
+   const pageResult=await formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number,workout_session_id").eq("user_id",user.id).order("workout_date",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+499);
    if(pageResult.error)throw pageResult.error;
    const page=pageResult.data||[];
    diary.push(...page);
@@ -2396,7 +2401,7 @@ document.getElementById("downloadProgress").addEventListener("click",async()=>{
   if(authData.user){
    const owner=authData.user.id;
    if(diaryUserId!==owner)throw new Error("Дневник ещё не загружен для текущего аккаунта. Обнови страницу и повтори попытку.");
-   reportRows=await fetchOwnedRowsForExport("workout_logs","id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number",owner,"workout_date");
+   reportRows=await fetchOwnedRowsForExport("workout_logs","id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number,workout_session_id",owner,"workout_date");
    const {data:verifyData,error:verifyError}=await formSupabase.auth.getUser();
    if(verifyError||!verifyData.user||verifyData.user.id!==owner||diaryUserId!==owner)throw new Error("Аккаунт изменился во время подготовки отчёта. Повтори попытку.");
   }
@@ -2627,7 +2632,71 @@ document.getElementById("diaryRestStart").addEventListener("click",()=>{
 document.getElementById("diaryRestReset").addEventListener("click",resetDiaryRest);
 
 /* Account-backed workout diary */
-let diaryUserId=null,workoutDiaryLoadVersion=0,diaryMutationVersion=0;
+let diaryUserId=null,workoutDiaryLoadVersion=0,diaryMutationVersion=0,activeWorkoutSession=null;
+function renderWorkoutSessionPanel(){
+ const panel=document.getElementById("diarySessionPanel"),title=document.getElementById("diarySessionTitle"),status=document.getElementById("diarySessionStatus");
+ const start=document.getElementById("diaryStartWorkout"),finish=document.getElementById("diaryFinishWorkout");
+ if(!panel||!title||!status||!start||!finish)return;
+ panel.hidden=!diaryUserId;
+ const active=!!activeWorkoutSession;
+ start.hidden=active;finish.hidden=!active;
+ title.textContent=active?"Тренировка идёт":"Полноценная тренировка";
+ if(active){
+  const minutes=Math.max(0,Math.floor((Date.now()-Date.parse(activeWorkoutSession.started_at))/60000));
+  status.textContent=(activeWorkoutSession.program_name||"Тренировка")+" · начата "+new Date(activeWorkoutSession.started_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+" · "+minutes+" мин. Упражнения сохраняются в это занятие.";
+  document.getElementById("diaryDate").value=activeWorkoutSession.workout_date;
+  document.getElementById("diaryProgram").value=activeWorkoutSession.program_name;
+ }else status.textContent="Начни занятие, затем добавляй упражнения по очереди — они сохранятся вместе.";
+ document.getElementById("diaryDate").disabled=active;
+ document.getElementById("diaryProgram").disabled=active;
+}
+async function loadActiveWorkoutSession(owner){
+ try{
+  const result=await formSupabase.from("workout_sessions").select("id,user_id,program_name,workout_date,started_at,finished_at").eq("user_id",owner).is("finished_at",null).order("started_at",{ascending:false}).limit(1).maybeSingle();
+  if(owner!==diaryUserId)return;
+  if(result.error)throw result.error;
+  activeWorkoutSession=result.data||null;renderWorkoutSessionPanel();
+ }catch(error){
+  if(owner!==diaryUserId)return;
+  document.getElementById("diaryAccessHint").textContent="Не удалось проверить активную тренировку. Обнови дневник и попробуй снова.";
+  console.warn("Active workout session:",error);
+ }
+}
+async function startWorkoutSession(){
+ if(!diaryUserId||activeWorkoutSession)return;
+ const owner=diaryUserId,program=document.getElementById("diaryProgram").value,date=document.getElementById("diaryDate").value||localDateString(new Date());
+ const button=document.getElementById("diaryStartWorkout");button.disabled=true;button.textContent="Начинаем…";
+ try{
+  const result=await formSupabase.from("workout_sessions").insert({user_id:owner,program_name:program,workout_date:date}).select("id,user_id,program_name,workout_date,started_at,finished_at").single();
+  if(owner!==diaryUserId)return;
+  if(result.error)throw result.error;
+  activeWorkoutSession=result.data;renderWorkoutSessionPanel();
+  document.getElementById("diaryAccessHint").textContent="Тренировка началась. Добавляй упражнения — они будут объединены в одно занятие.";
+ }catch(error){
+  if(owner!==diaryUserId)return;
+  document.getElementById("diaryAccessHint").textContent="Не удалось начать тренировку или уже есть активное занятие. Проверяю его статус.";
+  await loadActiveWorkoutSession(owner);
+ }finally{if(owner===diaryUserId){button.disabled=false;button.textContent="Начать тренировку";}}
+}
+async function finishWorkoutSession(){
+ if(!diaryUserId||!activeWorkoutSession)return;
+ const owner=diaryUserId,session=activeWorkoutSession,button=document.getElementById("diaryFinishWorkout");
+ button.disabled=true;button.textContent="Завершаем…";
+ try{
+  const finishedAt=new Date().toISOString();
+  const result=await formSupabase.from("workout_sessions").update({finished_at:finishedAt}).eq("id",session.id).eq("user_id",owner).is("finished_at",null).select("id").maybeSingle();
+  if(owner!==diaryUserId)return;
+  if(result.error)throw result.error;
+  if(!result.data)throw new Error("Статус занятия уже изменился. Обнови дневник.");
+  const minutes=Math.max(1,Math.round((Date.parse(finishedAt)-Date.parse(session.started_at))/60000));
+  activeWorkoutSession=null;renderWorkoutSessionPanel();
+  document.getElementById("diaryAccessHint").textContent="Тренировка завершена. Продолжительность: "+minutes+" мин. Все сохранённые упражнения остались в истории.";
+  await loadWorkoutDiary();
+ }catch(error){if(owner===diaryUserId)document.getElementById("diaryAccessHint").textContent="Не удалось завершить тренировку: "+(error?.message||"ошибка соединения");}
+ finally{if(owner===diaryUserId){button.disabled=false;button.textContent="Завершить тренировку";}}
+}
+document.getElementById("diaryStartWorkout").addEventListener("click",startWorkoutSession);
+document.getElementById("diaryFinishWorkout").addEventListener("click",finishWorkoutSession);
 function resetWorkoutDiaryForm(){
  ["diaryExercise","diaryNotes"].forEach(id=>{document.getElementById(id).value="";});
  document.getElementById("diaryProgram").selectedIndex=0;
@@ -2639,12 +2708,13 @@ function setWorkoutDiaryUser(user){
  const form=document.getElementById("diaryForm"),hint=document.getElementById("diaryAccessHint"),status=document.getElementById("diarySyncStatus");
  if(!user){
   workoutDiaryLoadVersion++;diaryMutationVersion++;
-  resetWorkoutDiaryForm();diaryUserId=null;workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingMore=false;renderWorkoutCalendar();form.hidden=true;hint.textContent="Войди в аккаунт выше, чтобы сохранять результаты тренировок в своём профиле.";status.textContent="Нужен вход";renderWorkoutDiary();return;
+  resetWorkoutDiaryForm();activeWorkoutSession=null;renderWorkoutSessionPanel();diaryUserId=null;workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingMore=false;renderWorkoutCalendar();form.hidden=true;hint.textContent="Войди в аккаунт выше, чтобы сохранять результаты тренировок в своём профиле.";status.textContent="Нужен вход";renderWorkoutDiary();return;
  }
  if(diaryUserId===user.id)return;
  diaryMutationVersion++;diaryUserId=user.id;
  workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingMore=false;renderWorkoutCalendar();renderWorkoutDiary();resetWorkoutDiaryForm();
  const saveButton=document.getElementById("diarySaveBtn");saveButton.disabled=false;saveButton.textContent="Сохранить упражнение";form.hidden=false;hint.textContent="Каждая запись сохранится в твоём аккаунте и будет доступна после входа с другого устройства.";status.textContent="Загружаем…";
+ activeWorkoutSession=null;renderWorkoutSessionPanel();loadActiveWorkoutSession(user.id);
  document.getElementById("diaryDate").value=localDateString(new Date());
  loadWorkoutDiary();
 }
@@ -2655,7 +2725,7 @@ async function loadWorkoutDiary(){
  const loadVersion=++workoutDiaryLoadVersion;
  let result;
  try{
-  result=await formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number").eq("user_id",owner).order("workout_date",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(100);
+  result=await formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number,workout_session_id").eq("user_id",owner).order("workout_date",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(100);
  }catch(error){
   if(owner!==diaryUserId||loadVersion!==workoutDiaryLoadVersion)return;
   document.getElementById("diarySyncStatus").textContent="Ошибка загрузки";
@@ -2673,7 +2743,7 @@ async function loadMoreWorkoutDiary(){
  workoutDiaryLoadingMore=true;button.disabled=true;button.textContent="Загружаем…";
  try{
   const offset=workoutDiaryRows.length;
-  const {data,error}=await formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number").eq("user_id",owner).order("workout_date",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99);
+  const {data,error}=await formSupabase.from("workout_logs").select("id,program_name,exercise,sets,reps,weight_kg,workout_date,notes,created_at,session_id,set_number,workout_session_id").eq("user_id",owner).order("workout_date",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99);
   if(owner!==diaryUserId||loadVersion!==workoutDiaryLoadVersion)return;
   if(error)throw error;
   const existing=new Set(workoutDiaryRows.map(row=>row.id));
@@ -2767,18 +2837,31 @@ function renderWorkoutDiary(){
  const latestByExercise=new Map();
  workoutDiaryRows.forEach(row=>{if(!latestByExercise.has(row.exercise))latestByExercise.set(row.exercise,row)});
  trends.innerHTML=[...latestByExercise.values()].slice(0,4).map(row=>'<div class="diary-trend"><b>'+escapeAdminText(row.exercise)+'</b><span>'+(row.weight_kg===null?"Вес не указан":escapeAdminText(String(row.weight_kg))+" кг")+' · '+escapeAdminText(String(row.sets))+' × '+escapeAdminText(String(row.reps))+'</span></div>').join("");
- const sessions=new Map();
+ const workouts=new Map();
  workoutDiaryRows.forEach(row=>{
-  const key=row.session_id||("legacy:"+row.id);
-  if(!sessions.has(key))sessions.set(key,[]);
-  sessions.get(key).push(row);
+  const key=row.workout_session_id||row.session_id||("legacy:"+row.id);
+  if(!workouts.has(key))workouts.set(key,[]);
+  workouts.get(key).push(row);
  });
- list.innerHTML=[...sessions.values()].map(rows=>{
-  rows.sort((a,b)=>(Number(a.set_number)||1)-(Number(b.set_number)||1));
-  const first=rows[0],sessionLabel=first.session_id?"Упражнение · "+rows.length+" подходов":"Запись";
-  const setMarkup=first.session_id?rows.map((row,index)=>'<div class="diary-set-entry"><small>Подход '+(row.set_number||index+1)+'</small><strong>'+(row.weight_kg===null?"Без веса":escapeAdminText(String(row.weight_kg))+" кг")+' × '+escapeAdminText(String(row.reps))+'</strong><button class="btn alt" type="button" data-delete-diary="'+escapeAdminText(row.id)+'" aria-label="Удалить подход '+(row.set_number||index+1)+'">Удалить</button></div>').join(""):'<div class="diary-set-entry"><small>Подходы</small><strong>'+(first.weight_kg===null?"Без веса":escapeAdminText(String(first.weight_kg))+" кг")+' · '+escapeAdminText(String(first.sets))+' × '+escapeAdminText(String(first.reps))+'</strong><button class="btn alt" type="button" data-delete-diary="'+escapeAdminText(first.id)+'" aria-label="Удалить запись">Удалить</button></div>';
-  const note=rows.find(row=>row.notes)?.notes;
-  return '<article class="diary-entry"><div class="diary-entry-top"><div><strong>'+escapeAdminText(first.exercise)+'</strong><small>'+escapeAdminText(first.program_name||"Тренировка")+' · '+new Date(first.workout_date+"T12:00:00").toLocaleDateString("ru-RU")+' · '+sessionLabel+'</small></div></div>'+setMarkup+(note?'<p class="note">'+escapeAdminText(note)+'</p>':"")+'</article>';
+ list.innerHTML=[...workouts.values()].map(workoutRows=>{
+  const first=workoutRows[0],exerciseGroups=new Map();
+  workoutRows.forEach(row=>{
+   const key=row.workout_session_id?row.exercise:(row.session_id||("legacy:"+row.id));
+   if(!exerciseGroups.has(key))exerciseGroups.set(key,[]);
+   exerciseGroups.get(key).push(row);
+  });
+  const exerciseMarkup=[...exerciseGroups.values()].map(rows=>{
+   rows.sort((a,b)=>(Number(a.set_number)||1)-(Number(b.set_number)||1));
+   const item=rows[0],isSetSession=!!item.session_id;
+   const setMarkup=isSetSession?rows.map((row,index)=>'<div class="diary-set-entry"><small>Подход '+(row.set_number||index+1)+'</small><strong>'+(row.weight_kg===null?"Без веса":escapeAdminText(String(row.weight_kg))+" кг")+' × '+escapeAdminText(String(row.reps))+'</strong><button class="btn alt" type="button" data-delete-diary="'+escapeAdminText(row.id)+'" aria-label="Удалить подход '+(row.set_number||index+1)+'">Удалить</button></div>').join(""):'<div class="diary-set-entry"><small>Подходы</small><strong>'+(item.weight_kg===null?"Без веса":escapeAdminText(String(item.weight_kg))+" кг")+' · '+escapeAdminText(String(item.sets))+' × '+escapeAdminText(String(item.reps))+'</strong><button class="btn alt" type="button" data-delete-diary="'+escapeAdminText(item.id)+'" aria-label="Удалить запись">Удалить</button></div>';
+   const note=rows.find(row=>row.notes)?.notes;
+   return '<section class="diary-exercise-group"><strong>'+escapeAdminText(item.exercise)+'</strong>'+setMarkup+(note?'<p class="note">'+escapeAdminText(note)+'</p>':"")+'</section>';
+  }).join("");
+  const exerciseCount=new Set(workoutRows.map(row=>row.exercise)).size;
+  const setCount=workoutRows.filter(row=>row.session_id).length;
+  const heading=first.workout_session_id?"Тренировка · "+exerciseCount+" упражн. · "+setCount+" подходов":first.exercise;
+  const kind=first.workout_session_id?"единое занятие":first.session_id?"упражнение":"запись";
+  return '<article class="diary-entry"><div class="diary-entry-top"><div><strong>'+escapeAdminText(heading)+'</strong><small>'+escapeAdminText(first.program_name||"Тренировка")+' · '+new Date(first.workout_date+"T12:00:00").toLocaleDateString("ru-RU")+' · '+kind+'</small></div></div>'+exerciseMarkup+'</article>';
  }).join("");
 }
 document.getElementById("diaryExerciseTrend").addEventListener("change",renderDiaryAnalytics);
@@ -2811,6 +2894,7 @@ document.getElementById("diaryForm").addEventListener("submit",async e=>{
   workout_date:document.getElementById("diaryDate").value,
   notes:index===0?note:null,
   session_id:sessionId,
+  workout_session_id:activeWorkoutSession?.id||null,
   set_number:set.set_number
  }));
  btn.disabled=true;btn.textContent="Сохраняем подходы…";

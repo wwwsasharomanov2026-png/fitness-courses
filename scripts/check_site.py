@@ -663,10 +663,38 @@ for required_workout_feature in (
     'id="diaryRestDisplay"',
     'session_id:sessionId',
     'set_number:set.set_number',
-    'Упражнение · "+rows.length+" подходов',
+    'data-delete-diary="',
 ):
     if required_workout_feature not in diary_homepage:
         fail(f"Set-by-set workout diary is missing: {required_workout_feature!r}.")
+
+# The diary can start, resume, and finish a complete multi-exercise workout.
+for required_session_feature in (
+    'id="diaryStartWorkout"',
+    'id="diaryFinishWorkout"',
+    'async function loadActiveWorkoutSession(owner)',
+    'async function startWorkoutSession()',
+    'async function finishWorkoutSession()',
+    'workout_session_id:activeWorkoutSession?.id||null',
+    'row.workout_session_id||row.session_id||("legacy:"+row.id)',
+    'Тренировка · "+exerciseCount+" упражн. · "+setCount+" подходов',
+):
+    if required_session_feature not in diary_homepage:
+        fail(f"Complete workout session workflow is missing: {required_session_feature!r}.")
+
+# Complete workout sessions are owner-scoped and preserve existing exercise-level set sessions.
+workout_session_migration = (ROOT / "supabase/migrations/20261212135638_add_complete_workout_sessions.sql").read_text(encoding="utf-8")
+for fragment, label in [
+    ("create table if not exists public.workout_sessions", "complete workout sessions table"),
+    ("alter table public.workout_sessions enable row level security", "complete workout session RLS"),
+    ("using ((select auth.uid()) = user_id)", "workout session owner policies"),
+    ("with check ((select auth.uid()) = user_id)", "workout session insert/update owner policies"),
+    ("workout_sessions_one_active_per_user_idx", "one active workout per account"),
+    ("add column if not exists workout_session_id uuid", "workout log workout session reference"),
+    ("on delete set null", "workout history survives session metadata deletion"),
+]:
+    if fragment not in workout_session_migration:
+        fail(f"Complete workout session migration is missing {label}: {fragment!r}.")
 
 # Mobile navigation accessible names must include their visible labels.
 homepage = (ROOT / "index.html").read_text(encoding="utf-8")
