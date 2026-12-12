@@ -58,19 +58,10 @@ self.addEventListener("fetch", event => {
       return response;
     } catch (error) {
       clearTimeout(timeout);
-      const cached = await cache.match(request);
+      const cached = await cache.match(event.request);
       if (cached) return cached;
-
-      if (request.mode === "navigate") {
-        const shell = await cache.match(new URL("./", APP_SCOPE).href) ||
-          await cache.match(new URL("./index.html", APP_SCOPE).href);
-        if (shell) return shell;
-      }
-
-      return new Response(
-        "Соединение временно недоступно. Проверь интернет и обнови страницу.",
-        { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }
-      );
+      if (event.request.mode === "navigate") return cache.match(APP_SCOPE.href);
+      return Response.error();
     }
   })()));
 });
