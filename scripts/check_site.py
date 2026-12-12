@@ -686,6 +686,16 @@ check_program_seo()
 # Workout diary analytics must distinguish estimated strength from a tested one-rep max.
 diary_homepage = (ROOT / "index.html").read_text(encoding="utf-8")
 
+# Archived orders are historical records, not automatically classified as test orders.
+for archive_fragment, label in (
+    ("Перенесён в архив ", "neutral archive timestamp label"),
+    ("Статус на момент архивации:", "preserved order status in archive"),
+):
+    if archive_fragment not in diary_homepage:
+        fail(f"Order archive history is missing {label}: {archive_fragment!r}.")
+if "Тестовая запись · перенесена в историю" in diary_homepage:
+    fail("Order archive must not label every archived order as a test record.")
+
 # Mobile navigation accessible names must include their visible labels.
 homepage = (ROOT / "index.html").read_text(encoding="utf-8")
 
