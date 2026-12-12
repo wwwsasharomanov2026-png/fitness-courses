@@ -1179,9 +1179,14 @@ function renderAdminProgramQualityReport(){
   if(activeDays!==null&&activeDays>5)issues.push({type:"warning",text:"Неделя "+(weekIndex+1)+": запланировано "+activeDays+" тренировочных дней. Проверь, хватает ли времени на восстановление."});
   if(activeDays===0)issues.push({type:"warning",text:"Неделя "+(weekIndex+1)+": не найдено ни одного заполненного тренировочного дня."});
   if(dayNumbers.length>=3){
+   const uniqueDays=[...new Set(dayNumbers)];
    let run=1,maxRun=1;
-   for(let i=1;i<dayNumbers.length;i++){run=dayNumbers[i]===dayNumbers[i-1]+1?run+1:1;maxRun=Math.max(maxRun,run);}
-   if(maxRun>=3)issues.push({type:"warning",text:"Неделя "+(weekIndex+1)+": есть "+maxRun+" тренировки подряд. Проверь чередование мышечных групп и восстановление."});
+   for(let i=1;i<uniqueDays.length*2;i++){
+    const current=uniqueDays[i%uniqueDays.length],previous=uniqueDays[(i-1)%uniqueDays.length];
+    run=current===(previous%7)+1?run+1:1;
+    maxRun=Math.max(maxRun,Math.min(run,uniqueDays.length));
+   }
+   if(maxRun>=3)issues.push({type:"warning",text:"Неделя "+(weekIndex+1)+": есть "+maxRun+" тренировочных дня подряд, включая переход через выходные. Проверь чередование мышечных групп и восстановление."});
   }
   mappedDays.forEach((day,dayIndex)=>{
    const names=day.exercises.map(ex=>ex.name.toLocaleLowerCase("ru").trim()).filter(Boolean);
