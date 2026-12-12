@@ -592,7 +592,7 @@ section[id],main[id],article[id]{scroll-margin-top:96px}
 <link rel="stylesheet" href="./visual-finish.css?v=4"><script src="./motion.js?v=3" defer></script><link rel="stylesheet" href="./readability.css?v=3">
 <style>
 /* Optional analytics consent */
-#formAnalyticsConsent{position:fixed;z-index:10050;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:min(760px,calc(100% - 32px));margin:0 auto;padding:20px 22px;border:1px solid rgba(139,202,255,.28);border-radius:20px;background:rgba(7,21,34,.97);color:#eff7ff;box-shadow:0 22px 70px rgba(0,0,0,.42);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font:14px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+#formAnalyticsConsent{position:fixed;z-index:10050;top:calc(12px + env(safe-area-inset-top));left:50%;right:auto;bottom:auto;transform:translateX(-50%);width:min(620px,calc(100% - 24px));max-height:min(72vh,420px);overflow:auto;margin:0;padding:16px 18px;border:1px solid rgba(139,202,255,.28);border-radius:20px;background:rgba(7,21,34,.97);color:#eff7ff;box-shadow:0 22px 70px rgba(0,0,0,.42);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font:14px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 #formAnalyticsConsent[hidden],#formAnalyticsSettings[hidden]{display:none!important}
 #formAnalyticsConsent .fac-title{margin:0 0 6px;font-size:16px;font-weight:900;letter-spacing:-.02em;color:#f5f9ff}
 #formAnalyticsConsent .fac-copy{margin:0;color:#c5d8e9;font-size:13px;line-height:1.6}
@@ -602,7 +602,7 @@ section[id],main[id],article[id]{scroll-margin-top:96px}
 #formAnalyticsConsent button.fac-accept{border-color:transparent;background:linear-gradient(135deg,#83c8ff,#438ed0);color:#061626}
 #formAnalyticsConsent button:focus-visible,#formAnalyticsSettings:focus-visible{outline:2px solid #a9d8ff;outline-offset:3px}
 #formAnalyticsSettings{position:fixed;z-index:10040;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));min-height:36px;padding:8px 12px;background:rgba(7,21,34,.92);font-size:11px;box-shadow:0 8px 24px rgba(0,0,0,.24)}
-@media(max-width:600px){#formAnalyticsConsent{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;padding:17px;border-radius:17px}#formAnalyticsConsent .fac-actions{display:grid;grid-template-columns:1fr 1fr}#formAnalyticsConsent button{min-height:44px;padding:10px 8px;font-size:11px}#formAnalyticsConsent .fac-copy{font-size:12px}#formAnalyticsSettings{right:10px;bottom:calc(10px + env(safe-area-inset-bottom))}}
+@media(max-width:600px){#formAnalyticsConsent{top:calc(8px + env(safe-area-inset-top));width:calc(100% - 20px);max-height:58vh;padding:14px;border-radius:15px}#formAnalyticsConsent .fac-actions{display:grid;grid-template-columns:1fr 1fr}#formAnalyticsConsent button{min-height:42px;padding:9px 7px;font-size:11px}#formAnalyticsConsent .fac-copy{font-size:12px}}
 @media(prefers-reduced-motion:no-preference){#formAnalyticsConsent{animation:fac-enter .24s ease-out}@keyframes fac-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}}
 </style>
 
@@ -3205,14 +3205,16 @@ document.getElementById("diaryEntries").addEventListener("click",async e=>{
   const current=readChoice();
   if(current==="granted"||current==="denied"){
     window.FORM_ANALYTICS_CONSENT=current;
-    settings.hidden=false;
+    panel.hidden=true;
+    settings.hidden=true;
   }else{
     window.FORM_ANALYTICS_CONSENT="unset";
     panel.hidden=false;
+    // The notice is temporary and never blocks the site's main controls for long.
+    window.setTimeout(()=>{if(readChoice()!=="granted"&&readChoice()!=="denied")panel.hidden=true;},8000);
   }
   document.getElementById("formAnalyticsAccept").addEventListener("click",()=>applyChoice("granted"));
   document.getElementById("formAnalyticsReject").addEventListener("click",()=>applyChoice("denied"));
-  settings.addEventListener("click",()=>{panel.hidden=false;settings.hidden=true;});
 })();
 </script>
 
