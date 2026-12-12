@@ -683,7 +683,7 @@ for required_session_feature in (
         fail(f"Complete workout session workflow is missing: {required_session_feature!r}.")
 
 # Complete workout sessions are owner-scoped and preserve existing exercise-level set sessions.
-workout_session_migration = (ROOT / "supabase/migrations/20261212165000_add_complete_workout_sessions.sql").read_text(encoding="utf-8")
+workout_session_migration = (ROOT / "supabase/migrations/20261212135638_add_complete_workout_sessions.sql").read_text(encoding="utf-8")
 for fragment, label in [
     ("create table if not exists public.workout_sessions", "complete workout sessions table"),
     ("alter table public.workout_sessions enable row level security", "complete workout session RLS"),
