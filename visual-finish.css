@@ -405,3 +405,182 @@ footer{background:linear-gradient(180deg,transparent,rgba(4,13,23,.28))}
   html{scroll-behavior:auto}
   .card img,.program-photo,.trainer-photo img,.path-photo img{transition:none!important}
 }
+
+
+/* Final dashboard pass — account, admin, nutrition and training workspace */
+:root{
+  --form-line:rgba(132,190,237,.2);
+  --form-card:linear-gradient(145deg,rgba(17,39,62,.94),rgba(8,21,36,.98));
+}
+:where(button,a,input,select,textarea,summary):focus-visible{
+  outline:2px solid #8dccff;
+  outline-offset:3px;
+}
+#client-area .client-tile{
+  min-height:220px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  border:1px solid var(--form-line);
+  background:linear-gradient(145deg,rgba(21,48,75,.9),rgba(8,22,38,.96));
+}
+#client-area .client-tile h3{letter-spacing:-.025em}
+#client-area .client-tile p{line-height:1.65}
+#client-area .client-tile>b{margin-top:auto;padding-top:16px;color:#a6d8ff}
+#customerOrdersPanel{
+  border-color:rgba(132,190,237,.28);
+  background:radial-gradient(ellipse at 100% 0,rgba(53,130,194,.13),transparent 46%),var(--form-card);
+}
+#customerOrdersList{display:grid;gap:12px;min-width:0}
+#customerOrdersList article,
+#ordersList article,
+#archivedOrdersList article{
+  min-width:0;overflow-wrap:anywhere;
+}
+#account .aboutbox{
+  border-color:rgba(132,190,237,.26);
+  background:radial-gradient(ellipse at 100% 0,rgba(48,117,178,.12),transparent 48%),var(--form-card);
+  box-shadow:0 20px 55px rgba(0,0,0,.2),inset 0 1px rgba(214,236,255,.04);
+}
+#account #authForm{display:grid;gap:11px}
+#account #authForm label{margin-top:5px}
+#account #authForm input{min-height:50px}
+#account #authForm .actions{gap:9px}
+#account #authStatus,#account #authUser{padding:11px 13px;border:1px solid var(--form-line);border-radius:12px;background:rgba(7,19,33,.72)}
+#adminPanel .aboutbox{
+  border-color:rgba(132,190,237,.24);
+  background:var(--form-card);
+  box-shadow:0 16px 42px rgba(0,0,0,.18),inset 0 1px rgba(214,236,255,.035);
+}
+#adminPanel .head{align-items:flex-end}
+#adminPanel .admin-program-editor{margin-top:20px}
+#adminPanel .admin-program-toolbar,
+#adminPanel .admin-program-meta{gap:13px}
+#adminPanel .admin-program-toolbar{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;
+}
+#adminPanel .admin-program-toolbar label,
+#adminPanel .admin-program-meta label{min-width:0}
+#adminPanel .admin-program-toolbar .btn{min-height:48px}
+#adminPanel .admin-week-editor,
+#adminPanel .admin-workout-day,
+#adminPanel .admin-quality-week,
+#adminPanel .preview-week{
+  border-color:rgba(132,190,237,.22);
+  background:linear-gradient(145deg,rgba(20,43,66,.94),rgba(9,24,40,.98));
+}
+#adminPanel .admin-quality-report,
+#adminPanel .admin-program-preview{
+  border-color:rgba(132,190,237,.26);
+  background:rgba(7,20,34,.76);
+}
+#adminPanel .admin-quality-report>summary,
+#adminPanel .admin-program-preview>summary{
+  min-height:52px;padding:13px 15px;color:#eaf5ff;
+}
+#adminPanel .admin-quality-chip{border-color:rgba(132,190,237,.25);background:#10263d}
+#adminPanel details>summary:focus-visible{outline-offset:2px}
+#nutrition .nutrition-layout>.aboutbox,
+#nutrition .nutrition-weekly,
+#nutrition .nutrition-block{
+  border-color:rgba(132,190,237,.23);
+  box-shadow:0 16px 42px rgba(0,0,0,.16),inset 0 1px rgba(214,236,255,.035);
+}
+#nutrition .nutrition-form{gap:13px}
+#nutrition .nutrition-form label{min-width:0}
+#nutrition .nutrition-form input,
+#nutrition .nutrition-form select,
+#nutrition .food-tools input,
+#nutrition .builder-meal select,
+#nutrition .builder-meal input{
+  min-width:0;max-width:100%;
+}
+#nutrition .nutrition-goal{
+  min-height:46px;border:1px solid rgba(132,190,237,.22);
+}
+#nutrition .nutrition-goal.active{
+  border-color:rgba(141,204,255,.65);
+  box-shadow:0 0 0 1px rgba(141,204,255,.12),0 8px 22px rgba(30,104,168,.16);
+}
+#nutrition .food-card,#nutrition .meal-card,
+#nutrition .supplement-card,#nutrition .supplement-avoid{
+  border-color:rgba(132,190,237,.2);
+  background:linear-gradient(145deg,rgba(18,40,62,.94),rgba(8,22,37,.98));
+}
+#nutrition .food-card h4,#nutrition .meal-card h4{color:#f2f7ff}
+#nutrition .food-macros span{background:rgba(4,15,27,.76);border:1px solid rgba(132,190,237,.1)}
+#nutrition .meal-builder-controls,
+#nutrition .builder-history-controls{gap:10px;flex-wrap:wrap}
+#nutrition .meal-builder-summary,
+#nutrition .meal-goal-progress,
+#nutrition .weekly-goal-comparison{
+  border-color:rgba(132,190,237,.2);
+  background:rgba(7,20,34,.76);
+}
+#progress .aboutbox,#progress .diary-panel,
+#progress .history-panel,#progress .activity-panel,
+#progress .workout-calendar,#progress .diary-analytics{
+  border-color:rgba(132,190,237,.2);
+}
+#progress .week,#progress .history-panel,
+#progress .activity-panel,#progress .diary-panel{
+  background:linear-gradient(145deg,rgba(15,35,55,.92),rgba(7,19,33,.96));
+}
+#progress .history-stats>div,
+#progress .diary-stat{
+  border:1px solid rgba(132,190,237,.15);
+  background:rgba(5,17,30,.76);
+}
+#progress .history-stats strong,
+#progress .diary-stat strong{color:#a6d8ff}
+#progress .workout-calendar-day{
+  min-height:44px;border-radius:10px;border-color:rgba(132,190,237,.14);
+}
+#progress .workout-calendar-day.active{
+  background:rgba(39,112,177,.22);
+  border-color:rgba(116,187,244,.42);
+}
+#progress .workout-calendar-day.selected{background:#1769b1;border-color:#8dccff}
+#progress .diary-entry{
+  border-color:rgba(132,190,237,.2);
+  border-radius:14px;
+  background:linear-gradient(145deg,rgba(16,37,58,.92),rgba(7,20,34,.98));
+}
+#progress .diary-empty{
+  border-color:rgba(132,190,237,.3);
+  background:rgba(7,20,34,.58);
+}
+#progress .diary-chart-block,
+#progress .diary-records,
+#progress .diary-trends{
+  min-width:0;border-color:rgba(132,190,237,.2);
+}
+#reviews .review-box{
+  border-color:rgba(132,190,237,.25);
+  background:radial-gradient(ellipse at 100% 0,rgba(48,117,178,.12),transparent 48%),var(--form-card);
+}
+#reviews #reviewForm{display:grid;gap:11px}
+#reviews #reviewForm input:not([type=checkbox]),
+#reviews #reviewForm select,
+#reviews #reviewForm textarea{width:100%;min-width:0}
+#reviews .review-consent{display:flex;align-items:flex-start;gap:10px}
+#reviews .review-consent input{flex:0 0 auto;margin-top:4px}
+@media(max-width:760px){
+  #client-area .client-tile{min-height:0}
+  #adminPanel .head{align-items:flex-start}
+  #adminPanel .admin-program-toolbar{grid-template-columns:1fr}
+  #adminPanel .admin-program-toolbar .btn{width:100%}
+  #nutrition .nutrition-layout{gap:13px}
+  #progress .workout-calendar-day{min-height:40px}
+}
+@media(max-width:430px){
+  #account .aboutbox{padding:17px}
+  #adminPanel .admin-quality-report>summary{align-items:flex-start}
+  #nutrition .nutrition-number strong{font-size:clamp(42px,13vw,60px)}
+  #progress .history-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #progress .history-stats>div:last-child{grid-column:1/-1}
+  #reviews .review-box{padding:17px}
+}
+@media(prefers-reduced-motion:reduce){
+  #client-area .client-tile,#nutrition .nutrition-goal{transition:none!important}
+}
