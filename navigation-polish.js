@@ -5,6 +5,11 @@
     const toggle = document.getElementById("menuToggle");
     if (!nav || window.__FORM_NAV_POLISH__) return;
     window.__FORM_NAV_POLISH__ = true;
+    const hero=document.querySelector("main>.hero");
+    if(hero)hero.id="hero";
+    const sections=[...document.querySelectorAll("main>section")];
+    const faq=sections.find(section=>!section.id);
+    if(faq)faq.id="faq";
     const groups = {
       home:["hero","quick-start","approach","my-path","outcomes","reviews","faq"],
       programs:["programs"],
