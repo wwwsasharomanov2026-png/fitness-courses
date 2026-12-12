@@ -3131,6 +3131,17 @@ document.getElementById("diaryEntries").addEventListener("click",async e=>{
   status.textContent="Открываю Telegram. Проверь текст и выбери чат для отправки.";
   window.location.href=url;
  });
+ const whatsapp=document.getElementById("reviewWhatsApp");
+ if(whatsapp)whatsapp.addEventListener("click",function(event){
+  const name=document.getElementById("reviewName").value.trim();
+  const program=document.getElementById("reviewProgram").value;
+  const review=document.getElementById("reviewText").value.trim();
+  const consent=document.getElementById("reviewConsent").checked;
+  const status=document.getElementById("reviewStatus");
+  if(!name||!program||review.length<10){event.preventDefault();status.textContent="Заполни имя, программу и отзыв не короче 10 символов перед отправкой.";return}
+  const message=["Здравствуйте! Хочу оставить отзыв для сайта SASHA ROMANOV × FORM.","Имя: "+name,"Программа: "+program,"Отзыв: "+review,"Разрешение на публикацию: "+(consent?"Да, после согласования":"Нет, только личная обратная связь")].join("\n");
+  whatsapp.href="https://wa.me/375256302262?text="+encodeURIComponent(message);
+ });
 })();
 </script>
 
