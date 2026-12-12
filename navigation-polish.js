@@ -102,6 +102,10 @@
       }
     };
     window.addEventListener("popstate",()=>{
+      if(window.__FORM_MODAL_SKIP_POPSTATE__){
+        window.__FORM_MODAL_SKIP_POPSTATE__=false;
+        return;
+      }
       const modal=document.getElementById("modal");
       if(modal?.classList.contains("open")&&window.__FORM_MODAL_HISTORY__){
         window.__FORM_MODAL_HISTORY__=false;
