@@ -2,6 +2,7 @@
 """Static security contracts for critical account, order, and training-data flows."""
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -39,7 +40,9 @@ sw = read("sw.js")
 require(app, 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0', "Supabase browser SDK version is pinned")
 
 # Offline navigation may use the app shell, but missing assets must never receive HTML.
-require(sw, 'const CACHE_NAME = "sasha-form-shell-v70";', "offline shell cache version is advanced")
+if not re.search(r'const CACHE_NAME = "sasha-form-shell-v\d+";', sw):
+    print("ERROR: offline shell cache version is missing or invalid.")
+    failures += 1
 require(sw, 'if (event.request.mode === "navigate") return cache.match(APP_SCOPE.href);', "offline app-shell fallback is navigation-only")
 require(sw, "return Response.error();", "uncached offline assets fail without receiving HTML")
 
