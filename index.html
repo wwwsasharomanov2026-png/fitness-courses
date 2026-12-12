@@ -2696,7 +2696,7 @@ async function loadActiveWorkoutSession(owner){
   const result=await formSupabase.from("workout_sessions").select("id,user_id,program_name,workout_date,started_at,finished_at").eq("user_id",owner).is("finished_at",null).order("started_at",{ascending:false}).limit(1).maybeSingle();
   if(owner!==diaryUserId)return;
   if(result.error)throw result.error;
-  activeWorkoutSession=result.data||null;renderWorkoutSessionPanel();
+  activeWorkoutSession=result.data||null;renderWorkoutSessionPanel();if(workoutDiaryRows.length)renderDiaryAnalytics();
  }catch(error){
   if(owner!==diaryUserId)return;
   document.getElementById("diaryAccessHint").textContent="Не удалось проверить активную тренировку. Обнови дневник и попробуй снова.";
@@ -2804,7 +2804,7 @@ function renderLatestWorkoutInsights(rows){
  const dateEl=document.getElementById("diaryWorkoutDate"),volumeEl=document.getElementById("diaryWorkoutVolume"),exerciseEl=document.getElementById("diaryWorkoutExerciseCount"),setsEl=document.getElementById("diaryWorkoutSetCount"),prEl=document.getElementById("diaryWorkoutPrCount"),comparisonEl=document.getElementById("diaryWorkoutComparison");
  if(!dateEl||!volumeEl||!exerciseEl||!setsEl||!prEl||!comparisonEl)return;
  const sessions=new Map();
- rows.filter(row=>row.workout_session_id&&row.workout_date).forEach(row=>{
+ rows.filter(row=>row.workout_session_id&&row.workout_date&&row.workout_session_id!==activeWorkoutSession?.id).forEach(row=>{
   if(!sessions.has(row.workout_session_id))sessions.set(row.workout_session_id,[]);
   sessions.get(row.workout_session_id).push(row);
  });
