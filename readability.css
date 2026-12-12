@@ -1,0 +1,195 @@
+/* Site-wide reading and layout safeguards.
+   Loaded after each page's visual layer so the same rules protect every viewport. */
+:root{
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  font-synthesis:none;
+}
+html{scroll-behavior:smooth}
+body{
+  font-size:16px;
+  line-height:1.68;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+:where(main,section,article,aside,form,fieldset,details,nav,header,footer,
+       .wrap,.container,.panel,.card,.aboutbox,.week,.item,.stat,.head,
+       .section-head,.hero,.exercise-card,.client-tile,.nutrition-block,
+       .diary-entry,.admin-quality-week,.exercise-page-wrap,.exercise-page-section){
+  min-width:0;
+}
+:where(h1,h2,h3,h4,h5,h6){
+  max-width:100%;
+  line-height:1.2;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
+:where(p,li,dd,dt,blockquote){
+  line-height:1.72;
+  overflow-wrap:anywhere;
+  text-wrap:pretty;
+}
+:where(p,li){max-width:72ch}
+:where(small,.muted,.note,.caption,.eyebrow,.crumb){
+  line-height:1.55;
+}
+:where(a,button){overflow-wrap:anywhere}
+:where(button,.btn,[role="button"]){
+  max-width:100%;
+  min-width:0;
+  white-space:normal;
+  text-align:center;
+  line-height:1.35;
+}
+:where(input,select,textarea){
+  max-width:100%;
+  min-width:0;
+  font:inherit;
+  line-height:1.4;
+}
+:where(textarea){resize:vertical}
+:where(img,video,iframe,svg,canvas){max-width:100%}
+:where(img,video){height:auto}
+:where(table){max-width:100%;border-collapse:collapse}
+:where(th,td){overflow-wrap:anywhere;line-height:1.55}
+:where(pre,code){white-space:pre-wrap;overflow-wrap:anywhere}
+:where(.grid,.list,.actions,.head,.section-head,.nav,.navlinks,.stats,
+       .history-stats,.diary-stat-grid,.nutrition-layout,.exercise-grid){
+  min-width:0;
+}
+:where(.head,.section-head){flex-wrap:wrap}
+:where(.head)>*,:where(.section-head)>*{min-width:0}
+:where(.actions)>*{min-width:0;max-width:100%}
+:where(.card,.panel,.aboutbox,.week,.item,.exercise-card,.client-tile,
+       .admin-quality-week,.diary-entry,.food-card,.meal-card,.supplement-card){
+  overflow-wrap:anywhere;
+}
+:where(.card,.panel,.aboutbox,.week,.item,.exercise-card,.client-tile,
+       .admin-quality-week,.diary-entry) :where(h3,h4,p,small,strong,span){
+  max-width:100%;
+}
+:where(.head p,.section-head p){max-width:64ch}
+:where(.hero h1,.hero p){max-width:100%}
+:where(.hero h1){line-height:1.08}
+:where(.hero p){line-height:1.72}
+:where(.exercise-page-main,#exercisePageRoot){font-size:16px;line-height:1.72}
+:where(#exercisePageRoot p,#exercisePageRoot li){font-size:15px;line-height:1.75}
+:where(#exercisePageRoot h1,#exercisePageRoot h2,#exercisePageRoot h3){line-height:1.2}
+:where(#account,#adminPanel,#client-area,#nutrition,#progress,#reviews){
+  overflow-wrap:anywhere;
+}
+:where(#account,#adminPanel,#client-area,#nutrition,#progress,#reviews) :where(p,li,label){
+  line-height:1.65;
+}
+:where(#adminPanel) :where(.admin-quality-week,.admin-quality-issue,.admin-program-toolbar,.admin-program-meta){
+  min-width:0;
+}
+:where(#progress) :where(.diary-heading,.history-heading,.workout-calendar-nav){
+  flex-wrap:wrap;
+  min-width:0;
+}
+:where(#progress) :where(.diary-stat,.history-stats>div,.workout-calendar-detail){
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+:where(#nutrition) :where(.nutrition-heading,.nutrition-number,.macro-list,.food-macros){
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+:where(#client-area) :where(.client-tile,.customerOrdersPanel,#customerOrdersPanel){
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+:where(#customerOrdersList>article.week>div:first-child){
+  min-width:0;
+  flex-wrap:wrap;
+  gap:8px;
+}
+:where(#customerOrdersList>article.week>div:first-child)>*{min-width:0}
+:where(#customerOrdersList>article.week>div:first-child>b){white-space:normal}
+:where(footer){line-height:1.7;overflow-wrap:anywhere}
+@media(min-width:1000px){
+  body{font-size:16px}
+  :where(p,li){line-height:1.78}
+}
+@media(max-width:760px){
+  body{font-size:15px;line-height:1.68}
+  :where(p,li,dd,dt){line-height:1.72}
+  :where(.head,.section-head){align-items:flex-start;gap:12px}
+  :where(.actions){gap:9px}
+  :where(.actions) .btn,:where(.actions) button{min-height:46px;padding:11px 15px}
+  :where(input,select,textarea){font-size:16px}
+  :where(.hero h1){line-height:1.08;letter-spacing:-.035em}
+  :where(.hero p){font-size:15px;line-height:1.72}
+  :where(.card,.panel,.aboutbox,.week,.item,.exercise-card,.client-tile){
+    overflow-wrap:anywhere;
+  }
+  :where(th,td){padding:9px 8px}
+}
+@media(max-width:430px){
+  body{font-size:15px}
+  :where(h1){letter-spacing:-.035em}
+  :where(.head h2,.section-head h2){line-height:1.16}
+  :where(.muted,small,.note){font-size:12px}
+  :where(.actions) .btn,:where(.actions) button{width:100%}
+  :where(.wrap,.container){max-width:100%}
+  :where(#account,#adminPanel,#client-area,#nutrition,#progress,#reviews){
+    min-width:0;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+
+/* High-specificity adjustments for dense app panels and dashboard labels. */
+.head,.section-head{flex-wrap:wrap;min-width:0}
+#client-area p,#account p,#adminPanel p,#nutrition p,#progress p,#reviews p{
+  font-size:14px;
+  line-height:1.75;
+}
+#adminPanel .admin-quality-note,
+#adminPanel .admin-quality-issue,
+#adminPanel .admin-quality-report,
+#adminPanel .admin-program-toolbar label,
+#adminPanel .admin-program-meta label{
+  font-size:13px;
+  line-height:1.7;
+  overflow-wrap:anywhere;
+}
+#progress .history-stats span,
+#progress .workout-calendar-weekday,
+#progress .diary-heading #diarySyncStatus,
+#nutrition .source-note,
+#client-area .client-note,
+#client-area .client-tile>span{
+  font-size:12px;
+  line-height:1.55;
+}
+#exercise-library .exercise-card p,
+#exercise-library .exercise-card .exercise-tip,
+#exercisePageRoot .exercise-page-intro,
+#exercisePageRoot .exercise-page-section p,
+#exercisePageRoot .exercise-page-aside-card{
+  font-size:14px;
+  line-height:1.75;
+}
+#customerOrdersList>article.week>div:first-child{
+  align-items:flex-start;
+  flex-wrap:wrap;
+}
+@media(max-width:760px){
+  #client-area p,#account p,#adminPanel p,#nutrition p,#progress p,#reviews p{
+    font-size:14px;
+    line-height:1.72;
+  }
+  #adminPanel .admin-quality-report>summary,
+  #adminPanel .admin-program-toolbar,
+  #adminPanel .admin-program-meta,
+  #progress .diary-heading,
+  #progress .history-heading{
+    align-items:flex-start;
+    flex-wrap:wrap;
+  }
+  #progress .history-stats span{font-size:11px}
+  #exercisePageRoot .exercise-page-section p{font-size:14px}
+}
