@@ -204,3 +204,94 @@ footer{padding-bottom:max(42px,env(safe-area-inset-bottom))}
 @media(prefers-reduced-motion:reduce){
   #outcomes .card,#online-support .card{transition:none}
 }
+
+
+/* Final visual pass — stronger rhythm, form clarity and tactile controls */
+:root{
+  --form-glow:rgba(78,157,226,.16);
+  --form-focus:rgba(133,199,255,.82);
+}
+body{
+  background:
+    radial-gradient(ellipse at 50% -18%,rgba(38,100,154,.16),transparent 42%),
+    #080f19;
+}
+section+section{position:relative}
+section+section:before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:50%;
+  width:min(1120px,calc(100% - 36px));
+  height:1px;
+  transform:translateX(-50%);
+  background:linear-gradient(90deg,transparent,rgba(111,179,238,.13) 16%,rgba(111,179,238,.13) 84%,transparent);
+  pointer-events:none;
+}
+.head .eyebrow{letter-spacing:.16em;color:#8bcaff}
+.head h2{max-width:19ch;text-wrap:balance}
+.head>p{max-width:52ch}
+.program-assurance{
+  border-color:rgba(117,181,238,.2);
+  background:linear-gradient(110deg,rgba(17,39,62,.8),rgba(8,20,34,.72));
+}
+.finder{
+  border:1px solid rgba(117,181,238,.28);
+  border-radius:22px;
+  background:linear-gradient(145deg,rgba(19,43,68,.94),rgba(8,19,33,.98));
+  box-shadow:0 20px 55px rgba(0,0,0,.2),inset 0 1px rgba(190,220,255,.05);
+}
+.finder h3{font-weight:850;letter-spacing:-.035em;line-height:1.12}
+.finder-progress{overflow:hidden;border-radius:99px;background:rgba(130,178,220,.16)}
+.finder-progress>span{border-radius:inherit;background:linear-gradient(90deg,#398bd3,#9bd5ff);box-shadow:0 0 14px rgba(85,170,255,.3)}
+.finder fieldset{border-color:rgba(117,181,238,.17)}
+.finder legend{font-weight:800;letter-spacing:-.02em}
+.finder-option{
+  border-color:rgba(117,181,238,.22);
+  background:rgba(7,19,33,.62);
+  transition:background .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+.finder-option:hover{border-color:rgba(139,202,255,.58);background:rgba(35,81,123,.25)}
+.finder-option:focus-visible,
+.nutrition-goal:focus-visible,
+.food-filter:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible{
+  outline:2px solid var(--form-focus);
+  outline-offset:3px;
+}
+input,select,textarea{
+  accent-color:#69b5f5;
+}
+input:not([type=checkbox]):not([type=radio]),
+select,textarea{
+  border-radius:12px;
+  transition:border-color .2s ease,box-shadow .2s ease,background .2s ease;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:rgba(139,202,255,.72)!important;
+  box-shadow:0 0 0 3px var(--form-glow);
+}
+.btn{box-shadow:0 8px 22px rgba(45,126,194,.13)}
+.btn:hover{box-shadow:0 12px 30px rgba(45,126,194,.25)}
+details{
+  border-color:rgba(117,181,238,.2);
+  background:linear-gradient(145deg,rgba(17,37,59,.76),rgba(8,19,32,.88));
+}
+details summary{font-weight:750}
+details[open] summary{color:#a6d8ff}
+footer{border-top:1px solid rgba(117,181,238,.15)}
+@media(max-width:700px){
+  section+section:before{width:calc(100% - 30px)}
+  .head{align-items:flex-start;flex-direction:column;gap:8px}
+  .head h2{max-width:22ch}
+  .finder{border-radius:17px}
+  .finder h3{font-size:21px}
+  .btn{box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .finder-option,input,select,textarea{transition:none!important}
+}
