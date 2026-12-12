@@ -870,6 +870,26 @@ else:
         if legacy_green in homepage_style:
             fail(f"Homepage still contains legacy green palette color {legacy_green}.")
 
+# All four standalone program pages must use the same blue visual identity as the homepage.
+for program_path in ("programs/fat/index.html", "programs/mass/index.html", "programs/start/index.html", "programs/strength/index.html"):
+    program_source = (ROOT / program_path).read_text(encoding="utf-8")
+    program_style_match = re.search(r"<style>([\s\S]*?)</style>", program_source, re.IGNORECASE)
+    if not program_style_match:
+        fail(f"{program_path} is missing its visual stylesheet.")
+        continue
+    program_style = program_style_match.group(1)
+    for fragment, label in (
+        ("--bg:#08111f", "deep-blue page background"),
+        ("--panel:#101d2d", "blue-toned surface"),
+        ("--line:#26384d", "blue-toned borders"),
+        ("--muted:#aab8cf", "blue-toned secondary text"),
+    ):
+        if fragment not in program_style:
+            fail(f"{program_path} is missing {label}.")
+    for legacy_color in ("#090b0a", "#121713", "#29352d", "#aab4ac", "#f5f7f5", "#c6d1c9", "#0d1210"):
+        if legacy_color in program_style:
+            fail(f"{program_path} still contains legacy green palette color {legacy_color}.")
+
 # A service worker must only remove caches owned by this application.
 service_worker_path = ROOT / "sw.js"
 if not service_worker_path.is_file():
