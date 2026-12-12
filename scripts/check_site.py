@@ -647,6 +647,12 @@ for visible_label, accessible_name in (
 if '"@type":"Person"' not in homepage or '"name":"Саша Романов"' not in homepage or '"creator":{"@id":"https://wwwsasharomanov2026-png.github.io/fitness-courses/#person"}' not in homepage:
     fail("SEO: homepage structured data must identify Sasha Romanov as the website creator.")
 
+# Each public program page should identify the same trainer as its author.
+for program_path in ("programs/fat/index.html", "programs/mass/index.html", "programs/start/index.html", "programs/strength/index.html"):
+    program_file = ROOT / program_path
+    if not program_file.is_file() or '"author":{"@id":"https://wwwsasharomanov2026-png.github.io/fitness-courses/#person"}' not in program_file.read_text(encoding="utf-8"):
+        fail(f"SEO: {program_path} must link its author to the trainer person entity.")
+
 # A service worker must only remove caches owned by this application.
 service_worker_path = ROOT / "sw.js"
 if not service_worker_path.is_file():
