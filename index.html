@@ -656,7 +656,7 @@ section[id],main[id],article[id]{scroll-margin-top:96px}
  <div class="finder-footer"><button class="btn" type="button" id="findMyProgram">Подобрать программу</button><span class="note">Подбор ориентировочный — без регистрации и оплаты.</span></div>
  <div class="finder-result" id="finderResult" aria-live="polite"></div>
 </div>
-<div class="cards" id="cards"></div></div></section>
+<div class="cards" id="cards"><p class="note" role="status" aria-live="polite">Загружаю программы…</p></div></div></section>
 <section id="exercise-library"><div class="wrap"><div class="head"><div><div class="eyebrow">Техника без спешки</div><h2>Библиотека упражнений</h2></div><p>Короткие подсказки по основным движениям из программ. Открой упражнение, чтобы посмотреть исходное положение и ключевые моменты техники.</p></div><div class="exercise-search"><input id="exerciseSearch" type="search" placeholder="Найти упражнение: присед, планка, тяга..." aria-label="Поиск упражнения"><span class="note" id="exerciseCount">12 упражнений</span></div><div class="exercise-filters" id="exerciseFilters" aria-label="Фильтр по группам мышц"><button type="button" class="exercise-filter active" data-muscle="all">Все</button><button type="button" class="exercise-filter" data-muscle="legs">Ноги и ягодицы</button><button type="button" class="exercise-filter" data-muscle="chest">Грудь</button><button type="button" class="exercise-filter" data-muscle="back">Спина</button><button type="button" class="exercise-filter" data-muscle="shoulders">Плечи</button><button type="button" class="exercise-filter" data-muscle="core">Пресс и корпус</button><button type="button" class="exercise-filter" data-muscle="cardio">Кардио</button></div><div class="exercise-grid" id="exerciseLibrary"></div><p class="note">Подсказки помогают вспомнить основные ориентиры, но не заменяют индивидуальную оценку техники. Начинай с комфортного варианта и без дополнительного веса. При боли или головокружении остановись.</p></div></section>
 <section id="nutrition"><div class="wrap">
 <div class="head"><div><div class="eyebrow">Питание без крайностей</div><h2>Питание, которое работает</h2></div><p>Обычные доступные продукты, понятные порции и ориентиры под твою цель. Без жёстких диет и дорогих обязательных добавок.</p></div>
@@ -1473,18 +1473,36 @@ function renderProgramCards(){
 }
 async function loadPrograms(){
  const loadVersion=++programsLoadVersion;
- let result;
- try{
-  // RLS returns published programs plus unpublished programs already purchased by this account.
-  result=await formSupabase.from("programs").select("id,slug,title,description,price,currency,is_published").order("created_at");
- }catch(error){
-  if(loadVersion!==programsLoadVersion)return;
-  document.getElementById("cards").innerHTML='<p class="note">Не удалось загрузить программы из-за ошибки соединения. Обнови страницу чуть позже.</p>';
-  console.error("Supabase programs:",error);return;
+ const cards=document.getElementById("cards");
+ if(!data.length)cards.innerHTML='<p class="note" role="status" aria-live="polite">Загружаю программы…</p>';
+ let result=null,lastError=null;
+ // Retry transient network/server failures; abort each request so the page cannot wait forever.
+ for(let attempt=0;attempt<2;attempt++){
+  const controller=new AbortController();
+  const timeout=window.setTimeout(()=>controller.abort(),12000);
+  try{
+   // RLS returns published programs plus unpublished programs already purchased by this account.
+   result=await formSupabase.from("programs").select("id,slug,title,description,price,currency,is_published").order("created_at").abortSignal(controller.signal);
+   window.clearTimeout(timeout);
+   if(!result.error)break;
+   lastError=result.error;
+  }catch(error){
+   window.clearTimeout(timeout);
+   lastError=error;
+  }
+  if(attempt===0)await new Promise(resolve=>window.setTimeout(resolve,700));
  }
  if(loadVersion!==programsLoadVersion)return;
+ if(!result||result.error){
+  const message=lastError?.name==="AbortError"||lastError?.code==="20"
+   ?"Сервер отвечает слишком долго. Проверь соединение и попробуй ещё раз."
+   :"Не удалось загрузить программы. Проверь соединение и попробуй ещё раз.";
+  cards.innerHTML='<div class="note" role="alert">'+message+' <button class="btn alt" type="button" id="retryPrograms">Повторить загрузку</button></div>';
+  document.getElementById("retryPrograms")?.addEventListener("click",()=>loadPrograms());
+  console.error("Supabase programs:",lastError||result?.error);return;
+ }
  const {data:rows,error}=result;
- if(error){document.getElementById("cards").innerHTML='<p class="note">Не удалось загрузить программы. Обнови страницу чуть позже.</p>';console.error("Supabase programs:",error);return}
+ if(error){cards.innerHTML='<p class="note" role="alert">Не удалось загрузить программы. Попробуй ещё раз.</p>';console.error("Supabase programs:",error);return}
  data=(rows||[]).map(row=>({...row,id:row.slug,dbId:row.id,name:row.title,desc:row.description,...(programCardInfo[row.slug]||{})}));
  renderProgramCards();
  const requestedProgram=new URLSearchParams(window.location.search).get("program");
