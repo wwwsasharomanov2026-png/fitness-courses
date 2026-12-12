@@ -747,6 +747,16 @@ for visible_label, accessible_name in (
 if '"@type":"Person"' not in homepage or '"name":"Саша Романов"' not in homepage or '"creator":{"@id":"https://wwwsasharomanov2026-png.github.io/fitness-courses/#person"}' not in homepage:
     fail("SEO: homepage structured data must identify Sasha Romanov as the website creator.")
 
+# Public program pages explain how to execute the prescribed plan safely and consistently.
+for program_path in ("programs/fat/index.html", "programs/mass/index.html", "programs/start/index.html", "programs/strength/index.html"):
+    program_file = ROOT / program_path
+    program_html = program_file.read_text(encoding="utf-8")
+    if '<h2>Как работать с планом</h2>' not in program_html:
+        fail(f"Program guidance: {program_path} must explain how to execute the plan.")
+    for guidance in ("общей разминки", "RIR 3", "верхняя граница", "время отдыха", "остановить тренировку"):
+        if guidance not in program_html:
+            fail(f"Program guidance: {program_path} is missing {guidance!r}.")
+
 # Each public program page should identify the same trainer as its author.
 for program_path in ("programs/fat/index.html", "programs/mass/index.html", "programs/start/index.html", "programs/strength/index.html"):
     program_file = ROOT / program_path
