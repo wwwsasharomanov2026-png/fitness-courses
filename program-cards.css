@@ -1,0 +1,5 @@
+.program-purchase-meta{display:flex;align-items:flex-start;gap:7px;margin:-5px 0 12px;color:#a9c5df;font-size:11px;line-height:1.45}
+.program-purchase-meta span{flex:0 0 auto;color:#79c6a1;font-weight:900}
+.program-payment-note{margin:9px 2px 0;color:#91a9bf;font-size:10px;line-height:1.5;text-align:center}
+.program-card-bottom .program-page-link{margin-top:9px}
+@media(max-width:600px){.program-purchase-meta{font-size:10px}.program-payment-note{font-size:10px}}
