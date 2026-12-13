@@ -16,3 +16,39 @@
 .plan-day li small{color:var(--muted);font-size:10px}
 #plannedExerciseNav{margin-top:8px}
 @media(min-width:650px){.week-card{padding:18px}.plan-day{padding:15px}}
+
+/* Weekly progress and detailed training diary */
+.weekly-progress{display:grid;grid-template-columns:1fr 1px 1.25fr;align-items:center;gap:16px;margin-top:12px;padding:15px 17px;border:1px solid #2b4964;border-radius:16px;background:linear-gradient(110deg,#102a42,#0d1d2e)}
+.weekly-progress .eyebrow{font-size:9px;letter-spacing:1.2px;margin-bottom:3px}
+.weekly-progress strong{display:block;font-size:23px;line-height:1.25;font-variant-numeric:tabular-nums}
+.weekly-progress small{font-size:10px;color:var(--muted)}
+.weekly-divider{height:42px;background:var(--line)}
+.history-filters{display:flex;gap:7px;margin:12px 0}
+.filter-chip{border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:#0d1c2b;color:var(--muted);font:inherit;font-size:11px;font-weight:700}
+.filter-chip.active{background:#173a58;border-color:#4b8fc3;color:#d9efff}
+.history-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.history-summary>div{padding:12px 9px;border:1px solid var(--line);border-radius:12px;background:#102033;text-align:center;min-width:0}
+.history-summary strong{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history-summary small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+.history-session{border:1px solid var(--line);border-radius:14px;background:#0c1a29;overflow:hidden}
+.history-session summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;cursor:pointer;list-style:none}
+.history-session summary::-webkit-details-marker{display:none}
+.history-session summary:after{content:"＋";color:var(--blue);font-size:16px;margin-left:2px}
+.history-session[open] summary:after{content:"−"}
+.history-session-main,.history-session-meta{display:grid;gap:3px;min-width:0}
+.history-session-main b{font-size:13px;overflow-wrap:anywhere}
+.history-session-main small,.history-session-meta small{color:var(--muted);font-size:10px}
+.history-session-meta{text-align:right;white-space:nowrap}
+.history-session-meta b{font-size:11px;color:#cfe8ff}
+.history-session-details{padding:0 13px 13px;border-top:1px solid #ffffff0d}
+.history-metrics{display:flex;justify-content:space-between;gap:8px;padding:11px 0;color:var(--muted);font-size:10px}
+.history-metrics b{display:block;color:var(--text);font-size:13px;margin-top:2px}
+.history-exercise{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #ffffff0b}
+.history-exercise>span:first-child{display:grid;gap:2px;min-width:0}
+.history-exercise b{font-size:12px;overflow-wrap:anywhere}
+.history-exercise small{font-size:10px;color:var(--muted)}
+.history-exercise-value{font-size:11px;font-weight:800;white-space:nowrap;color:#b9e0ff}
+.empty-state{padding:22px 15px;text-align:center;border:1px dashed #35506b;border-radius:14px}
+.empty-state strong{font-size:14px}
+.empty-state p{margin:6px 0 0;color:var(--muted);font-size:11px}
+@media(max-width:360px){.weekly-progress{gap:10px;padding:13px}.weekly-progress strong{font-size:20px}.history-session summary{padding:11px}}
