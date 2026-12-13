@@ -1,6 +1,12 @@
 -- Draft migration for SASHA UP Telegram Mini App.
 -- Not applied to the live database.
 
+-- Keep the selected program day attached to the existing diary session.
+alter table public.workout_sessions
+  add column if not exists program_slug text,
+  add column if not exists program_week integer,
+  add column if not exists program_day text;
+
 -- Prevent two concurrent active sessions for the same account.
 create unique index if not exists workout_sessions_one_active_per_user
   on public.workout_sessions(user_id)
