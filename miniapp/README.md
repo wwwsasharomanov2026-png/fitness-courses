@@ -121,3 +121,11 @@ Still required before production:
 - Estimated training volume is calculated only from saved sets with an explicitly entered weight and repetitions; unweighted work is not silently treated as loaded volume.
 - The recap is rendered from a snapshot taken before the active session state is cleared. A failed finish request does not show a success recap.
 - Dashboard-stat refresh failure does not incorrectly report the already-completed workout as failed.
+
+
+### Diary and progress hub
+- Expanded the diary into a progress hub with 7-, 30-, 90-day and all-time filters.
+- Summary metrics show completed sessions, saved sets, recorded training volume and average duration for the selected period.
+- A six-week volume chart and best recorded exercise weights are calculated from the existing history RPC response; no new API action, schema, or fabricated data was added.
+- Session cards retain expandable exercise-level details and show when an exercise has no recorded external weight.
+- Added retry handling, accessible filter state, compact mobile layout, and reduced-motion support.
