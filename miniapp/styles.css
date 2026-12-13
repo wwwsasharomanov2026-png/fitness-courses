@@ -1265,6 +1265,10 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 }
 
 
+/* Planned workout progress: values are derived from confirmed saved sets. */
+.workout-progress-card{margin:0 0 16px;padding:16px;border:1px solid rgba(120,196,245,.2);border-radius:18px;background:linear-gradient(145deg,rgba(17,43,66,.9),rgba(7,19,33,.94));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 28px rgba(0,0,0,.18)}
+.workout-progress-head,.workout-progress-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}.workout-progress-head strong{display:block;margin-top:5px;font-size:14px}.workout-progress-head>b{font-size:15px;font-variant-numeric:tabular-nums;color:#bcecff}.workout-progress-track{height:9px;margin:14px 0 9px;overflow:hidden;border-radius:99px;background:rgba(132,177,211,.14);box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}.workout-progress-track>span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#398eea,#72e1ff);box-shadow:0 0 16px rgba(91,192,255,.42);transition:width .3s ease}.workout-progress-foot{color:var(--muted);font-size:11px}.workout-progress-foot span:last-child{color:#aee6ff;font-weight:800;font-variant-numeric:tabular-nums}.next-exercise-preview{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;align-items:center;margin-top:13px;padding:10px 12px;border:1px solid rgba(133,198,239,.13);border-radius:12px;background:rgba(5,16,29,.48)}.next-exercise-preview>span{grid-row:span 2;color:#85cfff;font-size:9px;font-weight:900;letter-spacing:.1em}.next-exercise-preview>b{font-size:12px}.next-exercise-preview>small{color:var(--muted);font-size:10px}
+
 /* Animated rest timer: progress reflects the actual selected rest duration. */
 .rest-card{
   position:relative;overflow:hidden;

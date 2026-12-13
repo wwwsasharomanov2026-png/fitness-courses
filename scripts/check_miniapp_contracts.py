@@ -67,6 +67,12 @@ require('id="restClock"' in HTML and "restDurationSeconds" in APP and "restClock
         "Animated rest timer must reflect the selected exercise rest duration.")
 require(".rest-clock" in CSS and "--rest-progress" in CSS,
         "Animated rest timer visual ring is missing.")
+require('id="plannedProgress"' in HTML and "updateWorkoutProgress()" in APP,
+        "Planned workout progress UI or updater is missing.")
+require("savedSets.filter(set=>set.exercise===item.name)" in APP and "aria-valuenow" in APP,
+        "Planned progress must derive from confirmed saved sets and expose accessible progress.")
+require(".workout-progress-card" in CSS and ".next-exercise-preview" in CSS,
+        "Planned workout progress styling or next-exercise preview is missing.")
 require("Premium polish pass" in CSS and "position:sticky;top:0;z-index:30" in CSS,
         "Premium WebView visual polish or sticky top bar is missing.")
 require('"Избранное"' in APP and 'aria-pressed="' in APP and "data-favorite" in APP,

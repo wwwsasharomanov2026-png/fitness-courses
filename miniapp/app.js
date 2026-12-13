@@ -83,6 +83,25 @@ function renderSets() {
   $("setCount").textContent = savedSets.length + " подходов";
   $("statSets").textContent = savedSets.length;
   $("setList").innerHTML = savedSets.length ? savedSets.map((set,index)=>'<div class="set-row"><span><strong>'+escapeHtml(set.exercise)+'</strong><br><small>Подход '+set.set_number+'</small></span><b>'+(set.weight_kg===null?"Без веса":set.weight_kg+" кг")+' × '+set.reps+'</b></div>').join("") : '<p class="muted">Пока нет подходов.</p>';
+  updateWorkoutProgress();
+}
+function updateWorkoutProgress(){
+  const card=$("plannedProgress");if(!card)return;
+  if(!plannedExercises.length){card.hidden=true;return;}
+  const total=plannedExercises.reduce((sum,item)=>sum+Math.max(1,Number(item.sets)||1),0);
+  const completed=plannedExercises.reduce((sum,item)=>sum+Math.min(Math.max(1,Number(item.sets)||1),savedSets.filter(set=>set.exercise===item.name).length),0);
+  const percent=total?Math.round(completed/total*100):0;
+  const current=plannedExercises[plannedExerciseIndex];
+  card.hidden=false;
+  $("plannedProgressTitle").textContent=plannedDayTitle||"Выполнение плана";
+  $("plannedProgressCount").textContent=completed+" / "+total;
+  $("plannedProgressDetail").textContent=current?"Сейчас: "+current.name:"Подходы по плану";
+  $("plannedProgressPercent").textContent=percent+"%";
+  $("plannedProgressFill").style.width=percent+"%";
+  $("plannedProgressBar").setAttribute("aria-valuenow",String(percent));
+  const next=plannedExercises[plannedExerciseIndex+1],preview=$("nextExercisePreview");
+  preview.hidden=!next;
+  preview.innerHTML=next?'<span>ДАЛЕЕ</span><b>'+escapeHtml(next.name)+'</b><small>'+Math.max(1,Number(next.sets)||1)+' подход(а/ов) · '+escapeHtml(next.reps||"по плану")+'</small>':"";
 }
 function escapeHtml(value) { return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function renderSession() {
@@ -211,7 +230,7 @@ async function finishWorkout() {
   const button=$("finishWorkout");button.disabled=true;button.textContent="Завершаем…";
   try{
     await api("finish_workout",{session_id:activeSession.id});
-    hapticFeedback("success");activeSession=null;savedSets=[];plannedExercises=[];plannedExerciseIndex=0;plannedDayTitle="";$("plannedExerciseNav").hidden=true;stopRest();renderSession();
+    hapticFeedback("success");activeSession=null;savedSets=[];plannedExercises=[];plannedExerciseIndex=0;plannedDayTitle="";$("plannedExerciseNav").hidden=true;$("plannedProgress").hidden=true;stopRest();renderSession();
     $("sessionDescription").textContent="Занятие завершено. Отличная работа — прогресс сохранён.";
     $("activeWorkout").hidden=true;
     const data=await api("bootstrap");$("statSessions").textContent=data.stats?.sessions??"—";$("statSets").textContent=data.stats?.sets??"—";
@@ -446,6 +465,7 @@ function loadPlannedExercise(index) {
   $("plannedExerciseNav").hidden = false;
   $("plannedExerciseNav").textContent = index + 1 < plannedExercises.length ? "Следующее упражнение →" : "Последнее упражнение";
   $("plannedExerciseNav").disabled = index + 1 >= plannedExercises.length;
+  updateWorkoutProgress();
 }
 async function startPlannedDay(slug, weekNo, dayCode, exercises) {
   if (!exercises.length) { alert("В этом дне пока не удалось распознать список упражнений."); return; }
