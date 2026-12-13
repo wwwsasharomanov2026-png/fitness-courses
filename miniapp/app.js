@@ -306,16 +306,19 @@ function writeFavoriteExercises(names){
   catch(error){console.warn("Could not save favorite exercises:",error);return false;}
 }
 function renderMuscleMap(group){
-  const zones={
-    "Грудь":'<ellipse cx="50" cy="48" rx="14" ry="7"/>',
-    "Спина":'<ellipse cx="50" cy="45" rx="13" ry="10"/>',
-    "Ноги":'<ellipse cx="42" cy="83" rx="6" ry="13"/><ellipse cx="58" cy="83" rx="6" ry="13"/>',
-    "Плечи":'<circle cx="32" cy="37" r="6"/><circle cx="68" cy="37" r="6"/>',
-    "Руки":'<ellipse cx="25" cy="56" rx="5" ry="12"/><ellipse cx="75" cy="56" rx="5" ry="12"/>',
-    "Кор":'<ellipse cx="50" cy="62" rx="10" ry="12"/>',
-    "Кардио":'<path d="M50 54 C39 44 31 57 50 72 C69 57 61 44 50 54Z"/>'
+  const back=group==="Спина";
+  const cardio=group==="Кардио";
+  const highlights={
+    "Грудь":'<path d="M37 31 Q49 27 49 43 Q45 48 36 44 Q30 40 37 31Z"/><path d="M51 43 Q51 27 63 31 Q70 40 64 44 Q55 48 51 43Z"/>',
+    "Спина":'<path d="M37 28 Q27 31 30 47 L42 58 L48 48 L48 31Z"/><path d="M63 28 Q73 31 70 47 L58 58 L52 48 L52 31Z"/>',
+    "Ноги":'<path d="M39 66 Q48 66 48 77 L46 91 L39 91 L35 78Z"/><path d="M52 77 Q52 66 61 66 L65 78 L61 91 L54 91Z"/>',
+    "Плечи":'<circle cx="31" cy="31" r="7"/><circle cx="69" cy="31" r="7"/>',
+    "Руки":'<path d="M27 37 Q20 42 23 54 L29 58 Q34 49 34 41Z"/><path d="M73 37 Q80 42 77 54 L71 58 Q66 49 66 41Z"/>',
+    "Кор":'<rect x="43" y="46" width="6" height="8" rx="2"/><rect x="51" y="46" width="6" height="8" rx="2"/><rect x="43" y="56" width="6" height="8" rx="2"/><rect x="51" y="56" width="6" height="8" rx="2"/><rect x="43" y="66" width="6" height="7" rx="2"/><rect x="51" y="66" width="6" height="7" rx="2"/>'
   };
-  return '<div class="muscle-map-wrap"><svg class="muscle-map" viewBox="0 0 100 112" role="img" aria-label="Схематичная зона нагрузки: '+escapeHtml(group)+'"><circle class="muscle-body" cx="50" cy="12" r="8"/><path class="muscle-body" d="M39 25 Q50 21 61 25 L66 56 L60 70 L58 103 L51 103 L50 75 L49 103 L42 103 L40 70 L34 56Z"/><path class="muscle-body" d="M39 27 L24 55 L28 59 L43 39 M61 27 L76 55 L72 59 L57 39" /><g class="muscle-highlight">'+(zones[group]||"")+'</g></svg><span>Зона нагрузки · схема</span></div>';
+  const body='<circle class="muscle-body" cx="50" cy="10" r="7"/><path class="muscle-body" d="M44 18 L56 18 L59 25 Q68 27 67 43 L62 69 L57 69 L56 52 L55 74 L61 104 L53 105 L49 77 L46 105 L38 104 L44 74 L45 52 L43 69 L38 69 L33 43 Q32 27 41 25Z"/><path class="muscle-body" d="M39 27 Q32 27 29 38 L21 57 L26 60 L39 43 M61 27 Q68 27 71 38 L79 57 L74 60 L61 43"/>';
+  const cardioIcon='<path class="cardio-heart" d="M50 78 C42 70 24 57 29 43 C33 31 46 32 50 42 C55 31 68 31 72 43 C77 57 58 71 50 78Z"/><path class="cardio-pulse" d="M24 55h14l6-11 9 23 7-14h16"/>';
+  return '<div class="muscle-map-wrap '+(back?'is-back':'')+(cardio?' is-cardio':'')+'"><svg class="muscle-map" viewBox="0 0 100 112" role="img" aria-label="Условная схема нагрузки: '+escapeHtml(group)+'">'+(cardio?cardioIcon:body+'<g class="muscle-highlight">'+(highlights[group]||"")+'</g>')+'</svg><span><b>'+escapeHtml(group)+'</b><small>'+(cardio?'Кардионагрузка':back?'Вид сзади · основные мышцы':'Вид спереди · основные мышцы')+'</small></span></div>';
 }
 function loadExerciseLibrary(){
   const categories=["Все","Избранное","Грудь","Спина","Ноги","Плечи","Руки","Кор","Кардио"];
