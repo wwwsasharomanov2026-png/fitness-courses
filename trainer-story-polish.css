@@ -1,0 +1,31 @@
+/* SASHA ROMANOV × FORM — trainer philosophy section. Presentation only. */
+#trainer-story{padding-top:clamp(48px,7vw,88px);padding-bottom:clamp(48px,7vw,88px)}
+#trainer-story .trainer-story-shell{
+  position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);
+  gap:clamp(22px,4vw,54px);align-items:stretch;padding:clamp(22px,4vw,44px);
+  overflow:hidden;border:1px solid rgba(126,190,242,.28);border-radius:26px;
+  background:radial-gradient(ellipse at 4% 0%,rgba(55,130,194,.19),transparent 42%),linear-gradient(145deg,#122b43,#0a1929 72%);
+  box-shadow:0 24px 70px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.04)
+}
+#trainer-story .trainer-story-copy{position:relative;z-index:1;align-self:center}
+#trainer-story .trainer-story-copy h2{max-width:13ch;margin:12px 0 18px;font-size:clamp(32px,4.4vw,54px);line-height:.98;letter-spacing:-.055em}
+#trainer-story .trainer-story-copy h2 em{font-style:normal;color:#9bd3ff}
+#trainer-story .trainer-story-copy>p{max-width:610px;color:#c0d2e3;font-size:15px;line-height:1.75}
+#trainer-story .trainer-story-signature{display:flex;align-items:center;gap:12px;margin-top:24px;padding-top:19px;border-top:1px solid rgba(153,196,231,.2)}
+#trainer-story .trainer-story-signature strong{display:block;color:#f4f9ff;font-size:14px}
+#trainer-story .trainer-story-signature span{display:block;color:#9eb6cc;font-size:12px}
+#trainer-story .trainer-story-mark{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid rgba(141,201,247,.35);border-radius:50%;color:#a9d9ff;font-weight:900;letter-spacing:-.06em}
+#trainer-story .trainer-story-principles{display:grid;grid-template-columns:1fr;gap:10px;align-content:center}
+#trainer-story .trainer-principle{display:grid;grid-template-columns:38px minmax(0,1fr);gap:13px;align-items:start;padding:17px;border:1px solid rgba(133,180,220,.2);border-radius:16px;background:rgba(5,19,33,.42)}
+#trainer-story .trainer-principle>span{color:#8fcaff;font-size:12px;font-weight:900;letter-spacing:1px}
+#trainer-story .trainer-principle strong{display:block;color:#f0f7ff;font-size:15px}
+#trainer-story .trainer-principle p{margin:5px 0 0;color:#aebfd0;font-size:13px;line-height:1.55}
+#trainer-story .trainer-story-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:23px}
+#trainer-story .trainer-story-cta .btn{min-height:44px}
+@media(max-width:760px){
+ #trainer-story .trainer-story-shell{grid-template-columns:1fr;gap:22px;padding:22px;border-radius:20px}
+ #trainer-story .trainer-story-copy h2{max-width:12ch;font-size:clamp(34px,10vw,46px)}
+ #trainer-story .trainer-story-copy>p{font-size:14px}
+ #trainer-story .trainer-story-principles{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){#trainer-story *{scroll-behavior:auto;transition:none!important}}
