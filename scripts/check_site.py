@@ -870,6 +870,25 @@ if "Белорусские рубли (BYN)" not in homepage_payment_source:
 if "российские рубли (RUB)" in homepage_payment_source:
     fail("Homepage must not advertise RUB payment before that option is enabled.")
 
+# The trainer portrait must keep its original PNG fallback and use a generated, smaller WebP copy.
+trainer_png = ROOT / "IMG_0042.png"
+trainer_webp = ROOT / "IMG_0042.webp"
+optimizer_script = ROOT / "scripts/optimize_images.py"
+if not trainer_png.is_file() or not trainer_webp.is_file():
+    fail("Trainer portrait source PNG and generated WebP must both be present in the site build.")
+elif trainer_webp.stat().st_size >= trainer_png.stat().st_size:
+    fail("Trainer portrait WebP must be smaller than its original PNG.")
+if not optimizer_script.is_file():
+    fail("Trainer portrait WebP build script is missing.")
+if '<picture class="trainer-picture"><source type="image/webp" srcset="./IMG_0042.webp">' not in homepage_source:
+    fail("Trainer portrait must prefer the generated WebP image.")
+if 'src="./IMG_0042.png"' not in homepage_source:
+    fail("Trainer portrait must retain the original PNG fallback.")
+for workflow_path in (".github/workflows/site-quality.yml", ".github/workflows/pages.yml"):
+    workflow_file = ROOT / workflow_path
+    if not workflow_file.is_file() or "python scripts/optimize_images.py" not in workflow_file.read_text(encoding="utf-8"):
+        fail(f"{workflow_path} must generate the trainer WebP before checking or deploying the site.")
+
 # The homepage shell and hero artwork must follow the blue brand palette.
 homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
 if "<style>" not in homepage_source or "</style>" not in homepage_source:
