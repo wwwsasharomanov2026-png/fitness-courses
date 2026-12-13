@@ -146,6 +146,13 @@ require('.library-card-heading' in CSS and '.technique-details' in CSS
         and '.muscle-highlight' in CSS,
         "Exercise anatomy and technique visual styling is missing.")
 
+
+require("pendingLibraryExercise" in APP and "data-library-start-workout" in APP
+        and "Выбрано из библиотеки:" in APP,
+        "Exercise selection must carry through the start-workout flow and confirm the selected exercise.")
+require(".library-prompt" in CSS and "@media(max-width:480px)" in CSS,
+        "Library-to-workout handoff must remain clear and usable on mobile.")
+
 if errors:
     print("SASHA UP Mini App checks: FAIL")
     for error in errors:
