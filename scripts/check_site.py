@@ -1285,6 +1285,18 @@ for fragment, label in (
         fail(f"Diary readability rule is missing {label}: {fragment!r}.")
 
 
+# Exercise progress compares the latest two sessions that actually contain a working weight.
+progress_trend_source = (ROOT / "index.html").read_text(encoding="utf-8")
+for fragment, label in (
+    ("const weightedSessions=visibleHistory.filter(item=>item.topSet);", "weighted-session filtering"),
+    ("const previousWeighted=weightedSessions[weightedSessions.length-2]||null;", "previous weighted-session lookup"),
+    ("latestWeighted&&previousWeighted", "comparison only when two weighted sessions exist"),
+    ("В последней тренировке вес не указан.", "clear note when latest session has no recorded weight"),
+    ("следующая запись позволит сравнить динамику", "first weighted session guidance"),
+):
+    if fragment not in progress_trend_source:
+        fail(f"Exercise progress comparison is missing {label}: {fragment!r}.")
+
 # Workout history entries must remain compact and scannable on small screens.
 training_diary_css = (ROOT / "training-diary-polish.css").read_text(encoding="utf-8")
 for fragment, label in (
