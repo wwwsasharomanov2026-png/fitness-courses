@@ -106,7 +106,7 @@ async function saveSet() {
     renderSets(); $("saveHint").textContent="Подход сохранён. Можно переходить к следующему.";
     $("setNumber").value=Math.min(30,setNumber+1);
     $("reps").focus();
-    startRest();
+    const plannedItem=plannedExercises[plannedExerciseIndex];\n    if(plannedItem && savedSets.filter(x=>x.exercise===plannedItem.name).length>=plannedItem.sets && plannedExerciseIndex<plannedExercises.length-1) loadPlannedExercise(plannedExerciseIndex+1);\n    startRest(plannedItem?.rest || 90);
   }catch(error){
     $("saveHint").textContent="Не получилось получить подтверждение. Нажми «Повторить сохранение» с теми же данными — система проверит прежний запрос и не добавит дубль. "+error.message;
   }finally{
@@ -121,14 +121,14 @@ async function finishWorkout() {
   const button=$("finishWorkout");button.disabled=true;button.textContent="Завершаем…";
   try{
     await api("finish_workout",{session_id:activeSession.id});
-    activeSession=null;savedSets=[];stopRest();renderSession();
+    activeSession=null;savedSets=[];plannedExercises=[];plannedExerciseIndex=0;plannedDayTitle="";$("plannedExerciseNav").hidden=true;stopRest();renderSession();
     $("sessionDescription").textContent="Занятие завершено. Отличная работа — прогресс сохранён.";
     $("activeWorkout").hidden=true;
     const data=await api("bootstrap");$("statSessions").textContent=data.stats?.sessions??"—";$("statSets").textContent=data.stats?.sets??"—";
   }catch(error){alert("Не удалось завершить тренировку: "+error.message);}
   finally{button.disabled=false;button.textContent="Завершить тренировку";}
 }
-function startRest(){stopRest();restDeadline=Date.now()+90_000;tickRest();restInterval=setInterval(tickRest,250);}
+function startRest(seconds=90){stopRest();restDeadline=Date.now()+Math.max(1,Number(seconds)||90)*1000;tickRest();restInterval=setInterval(tickRest,250);}
 function tickRest(){const remaining=Math.max(0,Math.ceil((restDeadline-Date.now())/1000));$("restDisplay").textContent=formatTime(remaining);if(remaining===0)stopRest();}
 function stopRest(){if(restInterval)clearInterval(restInterval);restInterval=null;restDeadline=0;}
 function openTab(tab){
@@ -158,11 +158,11 @@ async function loadPrograms(){
 }
 function parseWeekDays(text) {
   const days = [];
-  const pattern = /(?:^|\\n)\\s*(Пн|Вт|Ср|Чт|Пт|Сб|Вс)\\s*:\\s*([^\\n]+)/g;
+  const pattern = /(?:^|\n)\s*(Пн|Вт|Ср|Чт|Пт|Сб|Вс)\s*:\s*([^\n]+)/g;
   let match;
   while ((match = pattern.exec(String(text || ""))) !== null) {
     const exercises = match[2].split(";").map(part => part.trim()).filter(Boolean).map(raw => {
-      const parsed = raw.match(/^(.+?)\\s+(\\d+)\\s*[×xх]\\s*([\\d–—-]+(?:\\s*на сторону)?)\\s*·\\s*отдых\\s*(\\d+)\\s*с/i);
+      const parsed = raw.match(/^(.+?)\s+(\d+)\s*[×xх]\s*([\d–—-]+(?:\s*на сторону)?)\s*·\s*отдых\s*(\d+)\s*с/i);
       if (!parsed) return { name: raw, sets: 1, reps: "", rest: 90, raw };
       return { name: parsed[1].trim(), sets: Number(parsed[2]), reps: parsed[3].trim(), rest: Number(parsed[4]), raw };
     });
@@ -176,7 +176,7 @@ function loadPlannedExercise(index) {
   const item = plannedExercises[index];
   $("exercise").value = item.name;
   $("setNumber").value = 1;
-  $("reps").value = Number((item.reps.match(/\\d+/) || [10])[0]);
+  $("reps").value = Number((item.reps.match(/\d+/) || [10])[0]);
   $("saveHint").textContent = `План: ${plannedDayTitle} · упражнение ${index + 1} из ${plannedExercises.length} · ${item.sets} подход(а/ов) × ${item.reps || "по плану"} · отдых ${item.rest} с.`;
   $("restDisplay").textContent = formatTime(item.rest);
   $("plannedExerciseNav").hidden = false;
@@ -196,7 +196,7 @@ function renderProgramWeeks(content, slug) {
     const title = Array.isArray(week) ? week[0] : week.title;
     const body = Array.isArray(week) ? week[1] : week.content;
     const days = parseWeekDays(body);
-    const intro = String(body || "").split(/\\n\\s*\\n/)[0];
+    const intro = String(body || "").split(/\n\s*\n/)[0];
     const dayHtml = days.length ? days.map(day => {
       const safeData = encodeURIComponent(JSON.stringify(day.exercises));
       return '<article class="plan-day"><div class="plan-day-head"><strong>' + escapeHtml(day.name) + '</strong><span>' + day.exercises.length + ' упражнений</span></div><ul>' + day.exercises.map(x => '<li><b>' + escapeHtml(x.name) + '</b><small>' + (x.sets ? x.sets + ' × ' : '') + escapeHtml(x.reps || x.raw) + (x.rest ? ' · отдых ' + x.rest + ' с' : '') + '</small></li>').join("") + '</ul><button class="primary full" data-start-day="' + escapeHtml(slug) + '" data-week="' + weekIndex + '" data-day="' + escapeHtml(day.name) + '" data-exercises="' + safeData + '">Начать эту тренировку →</button></article>';
