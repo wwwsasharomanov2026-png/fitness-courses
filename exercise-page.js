@@ -13,7 +13,7 @@ const videos={
   hyperextension:"xIr3O7aT-cM",
   farmersWalk:"lLAw6fUccKA",
   oneArmRow:"ze6J_KJtJJ8",
-  bike:"bK9ZwzDDrM",
+  bike:"8DbpBXGAB8Q",
   neutralLatPulldown:"ywhh5jbw1PI",
   cableCrunch:"aBd6T01PBqw",
   hipAbduction:"h9BqUMqK-SY",
