@@ -67,6 +67,7 @@
         </section>
         <section class="onboarding-card" id="onboardingCard" hidden>
           <p class="eyebrow">ПЕРВЫЙ ШАГ</p><h2>Давай познакомимся.</h2><p class="auth-help">Пара ответов поможет настроить стартовую точку.</p>
+          <label>Как к тебе обращаться?<input id="onboardingName" type="text" maxlength="60" placeholder="Твоё имя"></label>
           <label>Твоя цель<select id="onboardingGoal"><option value="start">Начать тренироваться</option><option value="fat">Снизить вес</option><option value="mass">Набрать мышечную массу</option><option value="strength">Стать сильнее и выносливее</option></select></label>
           <label>Опыт тренировок<select id="onboardingExperience"><option value="new">Новичок / после перерыва</option><option value="some">Есть небольшой опыт</option><option value="regular">Тренируюсь регулярно</option></select></label>
           <label>Где тренируешься?<select id="onboardingPlace"><option value="gym">В тренажёрном зале</option><option value="home">Дома</option><option value="mix">Дома и в зале</option></select></label>
@@ -104,7 +105,7 @@
       <p class="eyebrow">ДЕМО-СЕССИЯ</p><h2 id="trainingTitle">Тренировка</h2><p class="muted">Показываем механику. Сохранение подключим к аккаунту на сервере.</p>
       <div class="exercise-card"><small>УПРАЖНЕНИЕ 01</small><h3>Жим лёжа</h3><p>Контролируй движение и сохраняй технику.</p></div>
       <div class="set-header"><b>Подходы</b><span>Вес · кг / Повторения</span></div>
-      <div id="setRows"><div class="set-row"><b>1</b><input type="number" min="0" placeholder="Вес"><input type="number" min="0" placeholder="Повторы"><span class="set-check">○</span></div><div class="set-row"><b>2</b><input type="number" min="0" placeholder="Вес"><input type="number" min="0" placeholder="Повторы"><span class="set-check">○</span></div><div class="set-row"><b>3</b><input type="number" min="0" placeholder="Вес"><input type="number" min="0" placeholder="Повторы"><span class="set-check">○</span></div></div>
+      <div id="setRows"><div class="set-row"><b>1</b><input type="number" min="0" placeholder="Вес"><input type="number" min="0" placeholder="Повторы"><button type="button" class="set-check" aria-label="Сохранить подход">○</button></div><div class="set-row"><b>2</b><input type="number" min="0" placeholder="Вес"><input type="number" min="0" placeholder="Повторы"><span class="set-check">○</span></div><div class="set-row"><b>3</b><input type="number" min="0" placeholder="Вес"><input type="number" min="0" placeholder="Повторы"><span class="set-check">○</span></div></div>
       <button class="text-btn add-set" id="addSet">+ Добавить подход</button>
       <div class="rest-box"><div><small>ОТДЫХ МЕЖДУ ПОДХОДАМИ</small><b id="timerValue">01:30</b></div><button class="btn secondary" id="startTimer">Запустить таймер</button></div>
       <button class="btn primary full" id="finishTraining">Завершить демо-тренировку</button>
