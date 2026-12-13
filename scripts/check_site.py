@@ -359,7 +359,7 @@ if (keys.filter(id => typeof catalog[id].breathing === "string" && catalog[id].b
 if (keys.filter(id => catalog[id].media && catalog[id].media.alt && catalog[id].media.source &&
     (catalog[id].media.id || (Array.isArray(catalog[id].media.images) && catalog[id].media.images.length))).length !== 48)
   throw new Error("Every exercise must have a photo source in the catalog");
-if (keys.filter(id => catalog[id].hasVerifiedVideo).length !== 38)
+if (keys.filter(id => catalog[id].hasVerifiedVideo).length !== 37)
   throw new Error("Verified video flags changed unexpectedly");
 const allowedImageHosts = new Set([
   "raw.githubusercontent.com", "domf5oio6qrcr.cloudfront.net", "images.pexels.com"
@@ -398,28 +398,23 @@ if (!window.FORM_EXERCISE_VISUAL("squat").includes("Приседание"))
             print("Exercise catalog integrity passed: 48 canonical records, metadata, aliases, media, visuals, video flags, and frozen exports.")
 
 
-# Keep exercise catalog video flags synchronized with the embedded YouTube map.
+# Keep the exercise catalog, detail-page videos, and in-workout controls synchronized.
 index_html = (ROOT / "index.html").read_text(encoding="utf-8")
-for video_mapping in (
-    'dumbbellBench:"Y_7aHqXeCfQ"',
-    'machineChestPress:"P8Hx90LdGH4"',
-    'seatedLegCurl:"ELOCsoDSmrg"',
-    'inclinePress:"IP4oeKh1Sd4"',
-    'cableRow:"7BkgqzC6WsM"',
-    'legExtension:"YyvSfVjQeL0"',
-    'tricepsPushdown:"2-LAMcpzODU"',
-    'legPress:"uRFWe2nOUjg',
-    'latPulldown:"SALxEARiMkw',
-    'lateralRaise:"4p_m96HXMLk',
-    'bench:"JY2PW3LhHtQ',
-    'barbellGluteBridge:"5bFJkMWCRS4',
-    'splitSquat:"rah3eJCPXHA',
-    'legCurlLying:"-wtNnyXdWTc',
-    'facePull:"ljgqer1ZpXg',
-):
-    if video_mapping not in index_html:
-        fail(f"Missing embedded exercise video mapping: {video_mapping}.")
-
+detail_page_source = (ROOT / "exercise-page.js").read_text(encoding="utf-8")
+catalog_source = (ROOT / "exercise-catalog.js").read_text(encoding="utf-8")
+catalog_records = extract_js_object_entries(catalog_source, "const exerciseCatalog=Object.freeze(")
+detail_video_map = extract_js_object_entries(detail_page_source, "const videos=")
+session_video_map = extract_js_object_entries(index_html, "const videos=")
+verified_video_keys = {
+    key for key, record in catalog_records.items()
+    if "hasVerifiedVideo:true" in record
+}
+if set(detail_video_map) != verified_video_keys:
+    fail("Exercise detail video map must match the verified exercise catalog flags.")
+if set(session_video_map) != verified_video_keys:
+    fail("Workout-session video map must match the verified exercise catalog flags.")
+if detail_video_map != session_video_map:
+    fail("Exercise detail and workout-session video IDs must match exactly.")
 
 def check_program_seo() -> None:
     """Keep the four public program landing pages discoverable and self-consistent."""
