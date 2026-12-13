@@ -1,0 +1,32 @@
+/* SASHA ROMANOV × FORM — FAQ and contact conversion polish. CSS only. */
+.faq{max-width:980px}
+.faq details{margin:10px 0;padding:0 20px;border:1px solid rgba(133,180,220,.2);border-radius:15px;background:linear-gradient(145deg,rgba(18,43,67,.82),rgba(8,24,39,.88));transition:border-color .2s,background .2s}
+.faq details[open]{border-color:rgba(105,180,239,.55);background:linear-gradient(145deg,rgba(22,53,81,.94),rgba(8,24,39,.94))}
+.faq summary{position:relative;padding:19px 32px 19px 0;color:#edf6ff;font-weight:750;line-height:1.4;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";position:absolute;right:2px;top:50%;transform:translateY(-50%);color:#9bd3ff;font-size:23px;font-weight:500}
+.faq details[open] summary:after{content:"−"}
+.faq details p{max-width:780px;margin:0;padding:0 0 19px;color:#b8cadb;font-size:14px;line-height:1.7}
+#contact{padding-top:clamp(48px,7vw,88px);padding-bottom:clamp(48px,7vw,88px)}
+#contact>.wrap>.contact{display:grid;grid-template-columns:minmax(0,.92fr) minmax(320px,1.08fr);gap:clamp(22px,4vw,48px);align-items:start;padding:clamp(20px,4vw,42px);border:1px solid rgba(126,190,242,.28);border-radius:25px;background:radial-gradient(ellipse at 0 0,rgba(55,130,194,.17),transparent 42%),linear-gradient(145deg,#122b43,#091a2b 75%);box-shadow:0 24px 70px rgba(0,0,0,.2)}
+#contact .contact>div:first-child{align-self:center}
+#contact .contact h2{max-width:12ch;margin:12px 0 15px;font-size:clamp(31px,4vw,48px);line-height:1.02;letter-spacing:-.05em}
+#contact .contact>div:first-child>p{color:#bfd0df;line-height:1.65}
+#contact .contact .payment-info{margin-top:24px;padding:19px;border:1px solid rgba(133,180,220,.2);border-radius:16px;background:rgba(4,17,30,.38)}
+#contact .contact .payment-info h3{margin:7px 0 12px;color:#f0f7ff}
+#contact .contact form{display:grid;gap:12px;padding:clamp(17px,3vw,26px);border:1px solid rgba(151,198,235,.22);border-radius:18px;background:rgba(4,16,28,.54)}
+#contact .contact form input:not([type=checkbox]),#contact .contact form select,#contact .contact form textarea{width:100%;min-width:0;min-height:48px;padding:13px 14px;border:1px solid rgba(151,190,222,.25);border-radius:11px;background:#10263b;color:#f1f7fc;font:inherit}
+#contact .contact form textarea{min-height:112px;resize:vertical}
+#contact .contact form input::placeholder,#contact .contact form textarea::placeholder{color:#8fa8be}
+#contact .contact form input:focus,#contact .contact form select:focus,#contact .contact form textarea:focus{outline:2px solid #68b7f4;outline-offset:2px}
+#contact .contact form .consent{display:flex;align-items:flex-start;gap:10px;color:#b9cad9;font-size:12px;line-height:1.55}
+#contact .contact form .consent input{flex:0 0 auto;margin-top:3px;accent-color:#58aef0}
+#contact .contact form button{width:100%;min-height:50px}
+#contact .contact form .note{margin:0;color:#a8bed1;font-size:12px;line-height:1.55}
+@media(max-width:780px){
+ #contact>.wrap>.contact{grid-template-columns:1fr;padding:20px;border-radius:20px}
+ #contact .contact h2{max-width:13ch;font-size:clamp(32px,9vw,43px)}
+ #contact .contact form{padding:16px}
+ #contact .contact>div:first-child>p .btn{margin:4px 4px 4px 0}
+}
+@media(prefers-reduced-motion:reduce){.faq details{transition:none}}
