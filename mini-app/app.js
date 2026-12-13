@@ -353,6 +353,7 @@
 
 
   let telegramLinked = false;
+  let telegramLinkPromise = null;
   let activeWorkoutSessionId = null;
   let activeWorkoutProgramName = null;
   const localDateString = () => {
@@ -536,6 +537,8 @@
 
   async function linkTelegramAccount(session) {
     if (!initData || !session?.access_token || !supabaseClient) return false;
+    if (telegramLinkPromise) return telegramLinkPromise;
+    telegramLinkPromise = (async () => {
     const invokeAuth = (body) => supabaseClient.functions.invoke("sasha-up-miniapp-auth", {
       body,
       headers: { Authorization: "Bearer " + session.access_token },
@@ -578,6 +581,9 @@
     await loadMemberProfile(session);
     await loadProgressData(session);
     return true;
+    })();
+    try { return await telegramLinkPromise; }
+    finally { telegramLinkPromise = null; }
   }
 
   async function loadMemberProfile(session) {
