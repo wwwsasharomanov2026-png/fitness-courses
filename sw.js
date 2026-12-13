@@ -1,5 +1,5 @@
 /* FORM offline shell: bounded network requests and resilient cache installation. */
-const CACHE_NAME = "sasha-form-shell-v147";
+const CACHE_NAME = "sasha-form-shell-v148";
 const APP_SHELL = [
   "./", "./index.html", "./exercise-catalog.js", "./exercise.html",
   "./exercise-page.js", "./manifest.webmanifest", "./icon.svg",
@@ -10,6 +10,7 @@ const APP_SHELL = [
   "./program-effects.js", "./mentorship/"
 ];
 const APP_SCOPE = new URL("./", self.location.href);
+const APP_SHELL_URLS = new Set(APP_SHELL.map(path => new URL(path, self.location.href).href));
 const NETWORK_TIMEOUT_MS = 6500;
 
 self.addEventListener("install", event => {
@@ -45,6 +46,14 @@ self.addEventListener("fetch", event => {
   ) return;
 
   event.respondWith(caches.open(CACHE_NAME).then(cache => (async () => {
+    // Serve precached, versioned app-shell assets immediately on repeat visits.
+    // HTML navigations stay network-first so users always receive current content.
+    const isDocument = request.mode === "navigate" || request.destination === "document";
+    if (!isDocument && APP_SHELL_URLS.has(request.url)) {
+      const cachedAsset = await cache.match(request);
+      if (cachedAsset) return cachedAsset;
+    }
+
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), NETWORK_TIMEOUT_MS);
 
