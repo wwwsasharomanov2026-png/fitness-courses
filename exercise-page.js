@@ -8,7 +8,7 @@ const videos={
  squat:"pSRbiqeM12Q",push:"zR31Ytxj9E4",bridge:"iU423T5b99w",
  row:"rsd9ul7QIpc",lunge:"f7EBbPsfPWI",hinge:"ZaeoXY6Ikq4",
  plank:"CJLfecsC9KQ",dead:"r7thg-rW5W8",bird:"uWLFT9MJQ18",
- calf:"CtpPV2FBkG4",press:"rO_iEImwHyo",walk:"AdqrTg_hpEQ",seatedLegCurl:"ELOCsoDSmrg",dumbbellBench:"Y_7aHqXeCfQ",machineChestPress:"P8Hx90LdGH4",legPress:"uRFWe2nOUjg",latPulldown:"SALxEARiMkw",lateralRaise:"4p_m96HXMLk",inclinePress:"IP4oeKh1Sd4",cableRow:"7BkgqzC6WsM",legExtension:"YyvSfVjQeL0",tricepsPushdown:"2-LAMcpzODU"
+ calf:"CtpPV2FBkG4",press:"rO_iEImwHyo",walk:"AdqrTg_hpEQ",seatedLegCurl:"ELOCsoDSmrg",dumbbellBench:"Y_7aHqXeCfQ",machineChestPress:"P8Hx90LdGH4",legPress:"uRFWe2nOUjg",latPulldown:"SALxEARiMkw",lateralRaise:"4p_m96HXMLk",inclinePress:"IP4oeKh1Sd4",cableRow:"7BkgqzC6WsM",legExtension:"YyvSfVjQeL0",tricepsPushdown:"2-LAMcpzODU",barbellGluteBridge:"mJObkwsEkWs",splitSquat:"EiBXgDJ_g-Q",legCurlLying:"1Tq3QdYUuHs",dumbbellCurl:"in7PaeYlhrM",seatedCalfRaise:"ORY-ke6vcgk"
 };
 const groups={
  legs:"Ноги и ягодицы",chest:"Грудь",back:"Спина",
