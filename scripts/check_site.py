@@ -953,6 +953,24 @@ for program_path in ("programs/fat/index.html", "programs/mass/index.html", "pro
         if legacy_color in program_style:
             fail(f"{program_path} still contains legacy green palette color {legacy_color}.")
 
+# Navigation transitions must not force synchronous layout to restart CSS animation.
+navigation_polish_path = ROOT / "navigation-polish.js"
+if not navigation_polish_path.is_file():
+    fail("navigation-polish.js is missing.")
+else:
+    navigation_polish = navigation_polish_path.read_text(encoding="utf-8")
+    if "void el.offsetWidth" in navigation_polish or "void el.offsetHeight" in navigation_polish:
+        fail("Navigation transitions must not force synchronous layout recalculation.")
+    if "const restartScreenEnter=el=>" not in navigation_polish:
+        fail("Navigation transitions must use the shared animation restart helper.")
+    if navigation_polish.count("window.requestAnimationFrame(") < 2:
+        fail("Navigation transitions must restart animations across separate animation frames.")
+    if "!el.isConnected||el.classList.contains(\"screen-hidden\")" not in navigation_polish:
+        fail("Deferred navigation animations must skip detached or hidden screens.")
+    if "restartScreenEnter(el);" not in navigation_polish:
+        fail("Screen changes must use the non-blocking animation restart helper.")
+
+
 # A service worker must only remove caches owned by this application.
 service_worker_path = ROOT / "sw.js"
 if not service_worker_path.is_file():
