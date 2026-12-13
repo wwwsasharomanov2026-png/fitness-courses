@@ -58,7 +58,7 @@ Deno.serve(async(req)=>{
     if(action==="bootstrap"){
       const [profiles,active,stats]=await Promise.all([
         db("sasha_up_member_profiles?user_id=eq."+userId+"&select=goal,experience,training_place,preferred_days"),
-        db("workout_sessions?user_id=eq."+userId+"&finished_at=is.null&select=id,user_id,program_name,workout_date,started_at,finished_at&order=started_at.desc&limit=1"),
+        db("workout_sessions?user_id=eq."+userId+"&finished_at=is.null&select=id,user_id,program_name,program_slug,program_week,program_day,workout_date,started_at,finished_at&order=started_at.desc&limit=1"),
         rpc("sasha_up_miniapp_stats",{p_user_id:userId})
       ]);
       const session=active?.[0]||null;
@@ -69,6 +69,8 @@ Deno.serve(async(req)=>{
       const active=await db("workout_sessions?user_id=eq."+userId+"&finished_at=is.null&select=id&limit=1");
       if(active?.length)throw new Error("У тебя уже есть активная тренировка.");
       const slug=String(input.program_slug||"");
+      const weekNo=Number(input.program_week||0);
+      const dayCode=String(input.program_day||"");
       let programName="Свободная тренировка";
       if(slug){
         if(!/^[a-z0-9-]{1,60}$/.test(slug))throw new Error("Некорректная программа.");
@@ -77,9 +79,19 @@ Deno.serve(async(req)=>{
         if(!program)throw new Error("Программа не найдена или снята с публикации.");
         const orders=await db("orders?user_id=eq."+userId+"&program_id=eq."+program.id+"&status=eq.paid&archived_at=is.null&select=id&limit=1");
         if(!orders?.length)throw new Error("Эта программа пока недоступна. Сначала оплати её и дождись подтверждения.");
+        if((weekNo>0)||dayCode){
+          if(!Number.isInteger(weekNo)||weekNo<1||weekNo>16||!["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].includes(dayCode))throw new Error("Некорректный день программы.");
+          const contentRows=await db("program_content?program_id=eq."+program.id+"&select=content&limit=1");
+          const weeks=contentRows?.[0]?.content?.weeks||[];
+          const week=weeks[weekNo-1];
+          const weekText=Array.isArray(week)?week[1]:week?.content;
+          const normalized=String(weekText||"").replace(/\\n/g,"\n");
+          const dayPattern=new RegExp("(?:^|\\n)\\s*"+dayCode+"\\s*:");
+          if(!week||!dayPattern.test(normalized))throw new Error("Этот день не найден в выбранной неделе программы.");
+        }
         programName=program.title;
-      }
-      const rows=await db("workout_sessions","POST",{user_id:userId,program_name:programName,workout_date:new Date().toISOString().slice(0,10)},"return=representation");
+      } else if(weekNo||dayCode) throw new Error("Нельзя выбрать день без программы.");
+      const rows=await db("workout_sessions","POST",{user_id:userId,program_name:programName,program_slug:slug||null,program_week:weekNo||null,program_day:dayCode||null,workout_date:new Date().toISOString().slice(0,10)},"return=representation");
       return json({session:rows[0]});
     }
     if(action==="save_set"){
