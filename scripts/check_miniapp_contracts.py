@@ -117,6 +117,12 @@ require("@keyframes suEmblemFloat" in CSS,
 require("@media(max-width:390px)" in CSS and "prefers-reduced-motion:reduce" in CSS,
         "Signature artwork must adapt to small screens and reduced-motion preferences.")
 
+require('class="progress-showcase"' in HTML and 'class="progress-orbit"' in HTML,
+        "Premium progress showcase markup is missing.")
+require(".progress-showcase-head" in CSS and ".progress-orbit svg" in CSS,
+        "Progress showcase visual styling is missing.")
+require(".welcome:before" in CSS and ".workout-card:before" in CSS,
+        "Layered hero and workout card surfaces are missing.")
 if errors:
     print("SASHA UP Mini App checks: FAIL")
     for error in errors:
