@@ -139,7 +139,7 @@ require("function renderMuscleMap(group)" in APP and "Вид сзади · ос�
         "Exercise anatomy map front/back and cardio variants are missing.")
 require(".muscle-map-wrap.is-back" in CSS and ".muscle-map-wrap.is-cardio" in CSS and ".cardio-pulse" in CSS,
         "Exercise anatomy diagram visual variants are missing.")
-require("function renderMotionGuide(item)" in APP and "Исходное" in APP and "Движение" in APP and "Завершение" in APP,
+require("function renderMotionGuide(item)" in APP and "Исходное" in APP and "Движение" in APP and "Завершение" in APP and "overhead:[" in APP and "pushup:[" in APP and "bike:[" in APP,
         "Three-stage exercise movement guide is missing.")
 require("renderMotionGuide(item)" in APP and "Схема условная" in APP,
         "Exercise movement guide is not rendered or lacks a schematic disclaimer.")
