@@ -1,69 +1,66 @@
-# Backup and recovery runbook
+# Резервное копирование и восстановление SASHA ROMANOV × FORM
 
-This runbook describes the safe recovery procedure for the production Supabase project used by SASHA ROMANOV × FORM.
+Документ описывает безопасное восстановление production-проекта Supabase. Здесь нет паролей, ключей, дампов базы или персональных данных.
 
-## Important boundaries
+## Что уже защищено
 
-- Never test a restore against the production project.
-- Prefer restoring a backup to a separate project first, then validate it before planning any production recovery.
-- Do not run historical migrations against the live database as a substitute for restoring data.
-- Keep database exports, Storage object exports, and configuration records as separate recovery assets.
-- Never commit database passwords, access tokens, service-role keys, publishable keys, or backup files to this repository.
+- Исходный код сайта хранится в GitHub; историю изменений можно использовать для возврата к предыдущей версии кода.
+- Код в GitHub **не является резервной копией базы данных Supabase**.
+- На тарифе Supabase Free нельзя рассчитывать на автоматические ежедневные бэкапы платформы. Состояние и доступные функции тарифа нужно проверять в Dashboard.
 
-## 1. Verify that a recoverable backup exists
+## 1. Независимая копия базы
 
-In the Supabase Dashboard:
+Для проекта без автоматических резервных копий нужен регулярный логический экспорт PostgreSQL через Supabase CLI:
 
-1. Open the production project.
-2. Go to **Database → Backups**.
-3. Check the latest successful daily backup and its timestamp, or the available recovery window under **Point in Time** if PITR is enabled.
-4. Record the backup timestamp and retention window in the team's private operations notes.
-5. If neither a daily backup nor PITR is available, arrange a manual database export and keep it outside the project.
+1. Запускать CLI на доверенном компьютере или в защищённом CI runner.
+2. Выполнять экспорт по актуальной инструкции Supabase: https://supabase.com/docs/guides/platform/migrating-and-upgrading-your-project
+3. Проверять, что архив создан, не пустой и читается.
+4. Шифровать архив **до** отправки во внешнее хранилище.
+5. Хранить копии в приватном хранилище с ограниченным доступом и несколькими поколениями (например, ежедневные за 7 дней и еженедельные за 4 недели).
+6. Периодически проводить тестовое восстановление в отдельный проект, не поверх production.
 
-Supabase currently documents automatic daily backups for Pro, Team, and Enterprise projects. The documented retention is 7 days for Pro, 14 days for Team, and up to 30 days for Enterprise. Free projects should create and retain their own exports. Do not assume the project's plan or backup state from the fact that the database is running.
+Не хранить дампы и пользовательские данные в публичном GitHub, GitHub Pages, открытых GitHub Actions artifacts или чатах.
 
-## 2. Maintain an independent database export
+## 2. Что экспорт базы не покрывает полностью
 
-For projects without automatic backups, or as an additional independent copy, use the Supabase CLI database dump workflow documented by Supabase:
+Обычный `supabase db dump` не является полной копией всего проекта. Управляемые схемы Supabase, включая Auth и Storage, не входят в обычный экспорт таким образом, чтобы восстановить пользователей и файлы целиком.
 
-- Install and authenticate the Supabase CLI on a trusted machine.
-- Generate a database dump using the documented `supabase db dump` workflow.
-- Store the export in encrypted, access-controlled storage outside the Supabase project.
-- Keep a timestamp, project reference, Postgres version, and export result alongside the backup.
-- Never put credentials in shell history, source control, or this repository.
+Отдельно предусмотрите:
+- **Storage:** сами файлы объектов нужно отдельно выгружать и сохранять; одних записей метаданных недостаточно.
+- **Auth:** настройки провайдеров и пользователей требуют отдельного поддерживаемого Supabase процесса; не считать SQL dump копией Auth users.
+- **Edge Functions:** хранить исходный код функций отдельно и вести список имён нужных secrets. Значения secrets хранить только в защищённом менеджере.
+- **Настройки проекта:** фиксировать необходимые настройки Auth, интеграций, webhooks, DNS и GitHub Pages в приватной операционной документации.
 
-A database dump is not a complete copy of the whole application environment.
+## 3. Безопасное хранение секретов
 
-## 3. Preserve items that database backups do not contain
+- Не отправлять пароль базы, service-role key, токены или другие secrets в чат.
+- Не записывать их в Git, исходники, логи или команды, которые сохраняются в shell history.
+- Для автоматизации использовать GitHub Actions secrets только для доступа и шифрования, а архивы отправлять в выбранное приватное внешнее хранилище.
+- Не включать workflow, пока не выбран storage destination, не настроено шифрование и не проверено, что архивы недоступны публично.
+- Ключ шифрования хранить отдельно от самих архивов.
 
-Maintain separate recovery copies or setup notes for:
+## 4. Восстановление
 
-- Storage bucket file contents (database backups contain Storage metadata, not the actual uploaded objects).
-- Auth configuration and provider settings.
-- API keys and secrets (store securely; never commit them).
-- Edge Functions and their environment secrets.
-- Realtime, integrations, webhooks, and project-level settings.
-- DNS, GitHub Pages, and repository deployment configuration.
+1. Выбрать последнюю заведомо исправную копию и зафиксировать её дату.
+2. Восстанавливать сначала в отдельный Supabase project.
+3. Восстановить базу по инструкции Supabase CLI для соответствующей версии PostgreSQL.
+4. Отдельно восстановить Storage-файлы и пройти поддерживаемый процесс восстановления Auth.
+5. Повторно проверить RLS, политики, триггеры, функции, миграции и настройки проекта.
+6. Проверить вход, опубликованные программы, заявки, доступ к оплаченному контенту и изоляцию дневников между аккаунтами.
+7. Проверить сайт в закрытом preview на восстановленном проекте.
+8. Только после проверки принимать отдельное решение о переключении production.
 
-## 4. Restore safely
+Никогда не проверять восстановление поверх рабочей базы. Восстановление может заменить данные и вызвать простой.
 
-1. Choose the most recent known-good backup before the incident.
-2. Prefer **Restore to a New Project** where available, so the current production project remains untouched during validation.
-3. Reconfigure the new project settings that are not included in the database restore.
-4. Restore or separately transfer Storage object contents.
-5. Verify schema, row counts, RLS policies, database functions and triggers, Auth sign-in, and representative customer-owned records.
-6. Verify that a test customer can see only their own data and only programs backed by an active paid order.
-7. Verify that an administrator can review orders and confirm a test pending order in the isolated recovery project.
-8. Check the application against the recovered project in a private preview before considering any production cutover.
-9. Document the recovery point, data-loss window, validation results, and any manual configuration still outstanding.
+## 5. Ограничение текущей истории миграций
 
-A restore replaces database state and can cause downtime. Never start a production restore without a deliberate incident decision, a verified recovery point, and a plan for downtime.
+В репозитории есть девять миграций, зарегистрированных production-базой, и отдельные SQL-файлы настройки/справки. Это полезная история изменений, но пока не доказанный сценарий запуска нового пустого Supabase-проекта одной командой. Не считать повторное применение миграций на пустой базе проверенным восстановлением. Сначала нужен clean-room тест на отдельном временном проекте.
 
-## 5. Repository migration limitation
+## Что остаётся для автоматизации
 
-The repository contains the nine incremental migrations currently recorded by the production database, plus separate SQL setup/reference files. This is useful migration history, but it is not yet a proven one-command bootstrap for a brand-new Supabase project. Do not treat replaying these migrations on an empty database as a validated recovery procedure. A clean-room bootstrap must be assembled and tested against a disposable project before it is relied upon.
+Нужно выбрать приватное внешнее хранилище и настроить его доступ непосредственно в защищённых настройках сервиса. После этого можно отдельно подготовить автоматический зашифрованный backup workflow и проверить тестовое восстановление. До выбора хранилища безопаснее не создавать автоматическую выгрузку.
 
-## Official documentation
+## Официальные материалы
 
 - [Supabase Database Backups](https://supabase.com/docs/guides/platform/backups)
 - [Supabase Restore to a New Project](https://supabase.com/docs/guides/platform/clone-project)
