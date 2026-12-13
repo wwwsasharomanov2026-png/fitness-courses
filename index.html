@@ -2899,7 +2899,7 @@ function renderLatestWorkoutInsights(rows){
  const setCount=current.rows.reduce((sum,row)=>sum+Math.max(1,Number(row.sets)||1),0);
  const estimate=row=>{const weight=Number(row.weight_kg),reps=Number(row.reps);return Number.isFinite(weight)&&weight>0&&Number.isInteger(reps)&&reps>=1&&reps<=12?weight*(1+reps/30):null};
  const bestBefore=new Map();
- rows.filter(row=>row.workout_session_id!==current.id).forEach(row=>{const value=estimate(row);if(value===null)return;bestBefore.set(row.exercise,Math.max(bestBefore.get(row.exercise)||0,value));});
+ rows.filter(row=>row.workout_session_id!==current.id&&row.workout_session_id!==activeWorkoutSession?.id).forEach(row=>{const value=estimate(row);if(value===null)return;bestBefore.set(row.exercise,Math.max(bestBefore.get(row.exercise)||0,value));});
  const bestNow=new Map();
  current.rows.forEach(row=>{const value=estimate(row);if(value===null)return;bestNow.set(row.exercise,Math.max(bestNow.get(row.exercise)||0,value));});
  const records=[...bestNow.entries()].filter(([name,value])=>bestBefore.has(name)&&value>bestBefore.get(name)+0.01).length;
