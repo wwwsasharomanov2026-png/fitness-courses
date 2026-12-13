@@ -211,7 +211,8 @@ function openTab(tab){
     notifications:["Уведомления",'<p class="muted">Выбери, какие напоминания хочешь получать в Telegram.</p>'+["Тренировки","Достижения","Привычки","Сообщения"].map((x,i)=>'<label class="setting-row"><span>'+x+'<small>Настройка категории уведомлений</small></span><input type="checkbox" data-notification="'+["training","achievements","habits","messages"][i]+'" checked></label>').join("")+'<button class="primary full" id="saveNotifications">Сохранить настройки</button><p id="notificationStatus" class="muted"></p>']
   };
   title.textContent=views[tab][0];content.innerHTML=views[tab][1];
-  if(tab==="templates")loadWorkoutTemplates();\n  if(tab==="library")loadExerciseLibrary();
+  if(tab==="templates")loadWorkoutTemplates();
+  if(tab==="library")loadExerciseLibrary();
   if(tab==="history")loadHistory();
   if(tab==="profile")loadProfile();
   if(tab==="programs")loadPrograms();
