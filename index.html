@@ -1190,7 +1190,7 @@ function resolveAdminExerciseKey(name){
   .map(([label,key])=>({label:normalize(label),key}))
   .filter(item=>item.label)
   .sort((a,b)=>b.label.length-a.label.length);
- const alias=aliases.find(item=>normalized===item.label||normalized.includes(item.label));
+ const alias=aliases.find(item=>normalized===item.label);
  if(alias&&exerciseCatalog[alias.key])return alias.key;
  // Fallback only on an exact catalog title; fuzzy substring matching can select the wrong exercise.
  return Object.keys(exerciseCatalog).find(key=>normalize(exerciseCatalog[key]?.name)===normalized)||null;
