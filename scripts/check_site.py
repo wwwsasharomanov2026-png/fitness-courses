@@ -280,7 +280,7 @@ def check_exercise_catalog() -> None:
         ]:
             if fragment not in popstate_handler:
                 fail(f"Navigation: missing {label}.")
-        if popstate_handler.find('modal?.classList.contains("open")') > popstate_handler.find('const current=resolveScreen(location.hash)'):
+        if popstate_handler.find('modal?.classList.contains("open")') > popstate_handler.find("restoreLocation()"):
             fail("Navigation: browser Back must close the open program modal before changing tabs.")
 
     catalog_script = page_source.find('<script src="./exercise-catalog.js"></script>')
