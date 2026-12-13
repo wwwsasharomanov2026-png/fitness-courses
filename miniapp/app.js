@@ -102,6 +102,26 @@ async function startWorkout(programSlugOverride = null, programWeek = null, prog
   } catch (error) { alert(error.message); }
   finally { if ($("startWorkout")) $("startWorkout").disabled = false; }
 }
+
+async function loadExerciseHistory(){
+  const name=$("exercise").value.trim(),hint=$("exerciseHistoryHint");
+  if(!name||!activeSession){hint.textContent="";return;}
+  hint.textContent="Ищем предыдущий результат…";
+  try{
+    const data=await api("exercise_history",{exercise:name}),rows=data.history||[];
+    if(!rows.length){hint.textContent="Для этого упражнения пока нет прошлых записей.";return;}
+    const latest=rows[0],weight=latest.weight_kg===null||latest.weight_kg===undefined?null:Number(latest.weight_kg);
+    const date=latest.workout_date?new Date(latest.workout_date+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"}):"ранее";
+    hint.innerHTML='Последний раз ('+escapeHtml(date)+'): <b>'+(weight===null?"без веса":weight+" кг")+' × '+Number(latest.reps||0)+'</b> · подход '+Number(latest.set_number||1)+' <button type="button" class="history-use-button" id="usePreviousSet">Подставить</button>';
+    $("usePreviousSet")?.addEventListener("click",()=>{
+      $("weight").value=weight===null?"":weight;
+      $("reps").value=Number(latest.reps||10);
+      $("setNumber").value=1;
+      hint.textContent="Предыдущие значения подставлены. При необходимости измени их перед сохранением.";
+    });
+  }catch(error){hint.textContent="Не удалось загрузить прошлый результат.";}
+}
+
 async function saveSet() {
   if(!activeSession)return;
   const exercise=$("exercise").value.trim(), setNumber=Number($("setNumber").value), reps=Number($("reps").value), weight=$("weight").value===""?null:Number($("weight").value);
@@ -337,6 +357,8 @@ async function loadNotificationSettings(){
 }
 $("retry").addEventListener("click",()=>{ $("error").hidden=true;$("loading").hidden=false;bootstrap().catch(e=>showError(e.message));});
 $("saveSet").addEventListener("click",saveSet);
+$("exercise").addEventListener("change",loadExerciseHistory);
+$("exercise").addEventListener("blur",loadExerciseHistory);
 $("plannedExerciseNav").addEventListener("click",()=>loadPlannedExercise(plannedExerciseIndex+1));
 $("finishWorkout").addEventListener("click",finishWorkout);
 $("restStart").addEventListener("click",startRest);
