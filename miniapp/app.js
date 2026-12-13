@@ -164,6 +164,7 @@ async function startWorkout(programSlugOverride = null, programWeek = null, prog
     const programSlug = programSlugOverride ?? ($("workoutProgram")?.value || "");
     const data = await api("start_workout", { program_slug: programSlug, program_week: programWeek, program_day: programDay });
     activeSession = data.session; savedSets = []; hapticFeedback("light");
+    $("workoutComplete").hidden = true;
     renderSession();
     if (plannedExercises.length) loadPlannedExercise(0);
     if (pendingLibraryExercise) {
@@ -232,18 +233,61 @@ async function saveSet() {
     button.textContent=pendingSet?"Повторить сохранение":"Сохранить подход";
   }
 }
+function buildWorkoutCompletionSummary(){
+  const rows=Array.isArray(savedSets)?savedSets.slice():[];
+  const byExercise=new Map();
+  let volume=0,weightedSets=0;
+  for(const row of rows){
+    const name=String(row.exercise||"Упражнение");
+    byExercise.set(name,(byExercise.get(name)||0)+1);
+    const weight=row.weight_kg===null||row.weight_kg===undefined?null:Number(row.weight_kg);
+    const reps=Number(row.reps||0);
+    if(weight!==null&&Number.isFinite(weight)&&weight>=0&&Number.isFinite(reps)&&reps>0){volume+=weight*reps;weightedSets++;}
+  }
+  const started=Date.parse(activeSession?.started_at||"");
+  const durationSeconds=Number.isFinite(started)?Math.max(0,Math.floor((Date.now()-started)/1000)):0;
+  return {title:activeSession?.program_name||"Тренировка",rows,exerciseCount:byExercise.size,setCount:rows.length,volume,weightedSets,durationSeconds,exercises:[...byExercise.entries()]};
+}
+function renderWorkoutCompletion(summary){
+  const panel=$("workoutComplete");
+  if(!panel)return;
+  $("completionSubtitle").textContent=summary.rows.length
+    ? "Занятие сохранено. Посмотри на объём работы и зафиксируй свой результат."
+    : "Занятие завершено. В следующий раз добавь упражнения и сохрани подходы — они появятся в итогах.";
+  const volumeLabel=summary.weightedSets?Math.round(summary.volume).toLocaleString("ru-RU")+" кг":"—";
+  $("completionMetrics").innerHTML=[
+    ["Время",formatTime(summary.durationSeconds)],
+    ["Подходы",String(summary.setCount)],
+    ["Упражнения",String(summary.exerciseCount)],
+    ["Объём с указанным весом",volumeLabel]
+  ].map(([label,value])=>'<div><small>'+escapeHtml(label)+'</small><strong>'+escapeHtml(value)+'</strong></div>').join("");
+  $("completionExercises").innerHTML=summary.exercises.length
+    ?summary.exercises.map(([name,count])=>'<div><span>'+escapeHtml(name)+'</span><b>'+count+' '+(count===1?"подход":count>=2&&count<=4?"подхода":"подходов")+'</b></div>').join("")
+    :'<p class="muted">Нет сохранённых подходов.</p>';
+  panel.hidden=false;
+  panel.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+}
 async function finishWorkout() {
   if(!activeSession)return;
   if(pendingSet){$("saveHint").textContent="Сначала повтори сохранение последнего подхода и дождись подтверждения. После этого можно завершить тренировку.";return;}
   const confirmed=await (tg.showConfirm?new Promise(resolve=>tg.showConfirm("Завершить тренировку? Все сохранённые подходы останутся в дневнике.",resolve)):Promise.resolve(confirm("Завершить тренировку? Все сохранённые подходы останутся в дневнике.")));
   if(!confirmed)return;
   const button=$("finishWorkout");button.disabled=true;button.textContent="Завершаем…";
+  const summary=buildWorkoutCompletionSummary();
   try{
     await api("finish_workout",{session_id:activeSession.id});
-    hapticFeedback("success");activeSession=null;savedSets=[];plannedExercises=[];plannedExerciseIndex=0;plannedDayTitle="";$("plannedExerciseNav").hidden=true;$("plannedProgress").hidden=true;stopRest();renderSession();
+    hapticFeedback("success");
+    activeSession=null;savedSets=[];plannedExercises=[];plannedExerciseIndex=0;plannedDayTitle="";
+    $("plannedExerciseNav").hidden=true;$("plannedProgress").hidden=true;$("activeMusclePanel").hidden=true;
+    stopRest();renderSession();
     $("sessionDescription").textContent="Занятие завершено. Отличная работа — прогресс сохранён.";
     $("activeWorkout").hidden=true;
-    const data=await api("bootstrap");$("statSessions").textContent=data.stats?.sessions??"—";$("statSets").textContent=data.stats?.sets??"—";
+    renderWorkoutCompletion(summary);
+    try{
+      const data=await api("bootstrap");
+      $("statSessions").textContent=data.stats?.sessions??"—";
+      $("statSets").textContent=data.stats?.sets??"—";
+    }catch(refreshError){console.warn("Workout saved, but dashboard stats refresh failed:",refreshError);}
   }catch(error){alert("Не удалось завершить тренировку: "+error.message);}
   finally{button.disabled=false;button.textContent="Завершить тренировку";}
 }
@@ -578,6 +622,10 @@ $("exercise").addEventListener("input",updateActiveExerciseGuide);
 $("exercise").addEventListener("change",()=>{updateActiveExerciseGuide();loadExerciseHistory();});
 $("plannedExerciseNav").addEventListener("click",()=>loadPlannedExercise(plannedExerciseIndex+1));
 $("finishWorkout").addEventListener("click",finishWorkout);
+$("completionHome").addEventListener("click",()=>{
+  $("workoutComplete").hidden=true;
+  window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+});
 $("restStart").addEventListener("click",startRest);
 $("restReset").addEventListener("click",()=>{stopRest();$("restDisplay").textContent=formatTime(restDurationSeconds);$("restClock")?.style.setProperty("--rest-progress","0deg");});
 document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>openTab(button.dataset.tab)));
