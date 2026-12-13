@@ -917,7 +917,7 @@ for audit_fragment, label in (
 for history_fragment, label in (
     ('const exerciseSessions=new Map()', "per-exercise session grouping"),
     ('row.session_id||((row.workout_session_id||"legacy-date:"+row.workout_date)+"|"+row.exercise)', "stable grouping for set and legacy records"),
-    ('previousSession=visibleHistory[visibleHistory.length-2]', "previous exercise-session comparison"),
+    ('const previousWeighted=weightedSessions[weightedSessions.length-2]||null;', "previous weighted exercise-session comparison"),
     ('Последние подходы', "latest individual working sets"),
     ('до 10 последних тренировок из уже загруженных записей дневника', "transparent loaded-history scope"),
 ):
