@@ -267,6 +267,7 @@ function loadPlannedExercise(index) {
   plannedExerciseIndex = index;
   const item = plannedExercises[index];
   $("exercise").value = item.name;
+  loadExerciseHistory();
   $("setNumber").value = 1;
   $("reps").value = Number((item.reps.match(/\d+/) || [10])[0]);
   $("saveHint").textContent = `План: ${plannedDayTitle} · упражнение ${index + 1} из ${plannedExercises.length} · ${item.sets} подход(а/ов) × ${item.reps || "по плану"} · отдых ${item.rest} с.`;
@@ -358,7 +359,6 @@ async function loadNotificationSettings(){
 $("retry").addEventListener("click",()=>{ $("error").hidden=true;$("loading").hidden=false;bootstrap().catch(e=>showError(e.message));});
 $("saveSet").addEventListener("click",saveSet);
 $("exercise").addEventListener("change",loadExerciseHistory);
-$("exercise").addEventListener("blur",loadExerciseHistory);
 $("plannedExerciseNav").addEventListener("click",()=>loadPlannedExercise(plannedExerciseIndex+1));
 $("finishWorkout").addEventListener("click",finishWorkout);
 $("restStart").addEventListener("click",startRest);
