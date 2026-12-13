@@ -752,6 +752,8 @@ for required_diary_feature in (
     'id="diaryEstimatedMax"',
     'id="diaryFourWeekReport"',
     'id="diaryFourWeekSessions"',
+    'id="diaryFourWeekNote"',
+    'workoutDiaryHasMore?"Отчёт рассчитан по уже загруженным записям.',
     'const activeSessionId=activeWorkoutSession?.id||null;',
     'row.workout_session_id!==activeSessionId&&row.session_id!==activeSessionId',
     'id="diaryEstimatedExercise"',
