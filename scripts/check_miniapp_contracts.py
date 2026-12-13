@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Dependency-free contract checks for the SASHA UP Telegram Mini App."""
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+APP = (ROOT / "miniapp/app.js").read_text(encoding="utf-8")
+HTML = (ROOT / "miniapp/index.html").read_text(encoding="utf-8")
+API = (ROOT / "supabase/functions/sasha-up-miniapp-api/index.ts").read_text(encoding="utf-8")
+MIGRATION = (ROOT / "supabase/migrations/202612130001_sasha_up_miniapp.sql").read_text(encoding="utf-8")
+
+errors = []
+
+def require(condition, message):
+    if not condition:
+        errors.append(message)
+
+client_actions = set(re.findall(r'\bapi\(\s*["\']([^"\']+)["\']', APP))
+server_actions = set(re.findall(r'if\s*\(\s*action\s*===\s*["\']([^"\']+)["\']', API))
+require(bool(client_actions), "No Mini App API calls were detected in miniapp/app.js.")
+require(client_actions == server_actions,
+        "Client/API action mismatch: client-only="
+        + repr(sorted(client_actions - server_actions))
+        + ", server-only=" + repr(sorted(server_actions - client_actions)))
+
+element_refs = set(re.findall(r'\$\(\s*["\']([^"\']+)["\']\s*\)', APP))
+declared_ids = set(re.findall(r'\bid=["\']([^"\']+)["\']', HTML + "\\n" + APP))
+require(not (element_refs - declared_ids),
+        "Missing DOM IDs: " + ", ".join(sorted(element_refs - declared_ids)))
+
+require("async function validateInitData" in API, "Telegram initData validation is missing.")
+require("auth_date" in API and "86400" in API, "Telegram initData expiry validation is missing.")
+require("sasha_up_telegram_accounts" in API and "telegram_user_id" in API,
+        "Telegram account-to-user mapping is missing.")
+require("user_id:userId" not in APP and "user_id: userId" not in APP,
+        "Client must not choose the database user_id.")
+require("SUPABASE_SERVICE_ROLE_KEY" not in APP and "SUPABASE_SECRET_KEYS" not in APP,
+        "A server-only Supabase secret appears in the browser app.")
+
+for column in ("program_slug", "program_week", "program_day"):
+    require(bool(re.search(r"add\\s+column\\s+if\\s+not\\s+exists\\s+" + column, MIGRATION, re.I)),
+            "Draft migration is missing column " + column + ".")
+    require(column in API, "API does not reference expected session column " + column + ".")
+
+require("workout_sessions_one_active_per_user_idx" in MIGRATION,
+        "The single-active-workout invariant is missing from the draft migration.")
+require("client_set_id" in MIGRATION and "sasha_up_miniapp_save_set" in MIGRATION,
+        "Idempotent set-save database contract is missing from the draft migration.")
+
+if errors:
+    print("SASHA UP Mini App checks: FAIL")
+    for error in errors:
+        print(" - " + error)
+    sys.exit(1)
+
+print("SASHA UP Mini App checks: PASS")
+print(f" - {len(client_actions)} client API actions match server handlers")
+print(f" - {len(element_refs)} referenced DOM IDs are declared")
+print(" - Telegram auth, account mapping, server secrets, and migration contracts checked")
