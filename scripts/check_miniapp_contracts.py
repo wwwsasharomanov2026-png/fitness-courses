@@ -42,7 +42,7 @@ require("SUPABASE_SERVICE_ROLE_KEY" not in APP and "SUPABASE_SECRET_KEYS" not in
         "A server-only Supabase secret appears in the browser app.")
 
 # Mobile layout and accessibility contracts.
-require(bool(re.search(r'<meta[^>]+name=["\\']viewport["\\'][^>]+width=device-width', HTML, re.I)),
+require('name="viewport"' in HTML and "width=device-width" in HTML,
         "Responsive viewport metadata is missing.")
 require("env(safe-area-inset-left)" in CSS and "env(safe-area-inset-right)" in CSS,
         "Mobile safe-area horizontal insets are missing.")
