@@ -288,7 +288,7 @@
     $("#notifyHabits").checked = value.habits !== false;
     $("#notifyAchievements").checked = value.achievements !== false;
     $("#notifyMessages").checked = value.messages !== false;
-    $("#notifyTime").value = /^([01]\\d|2[0-3]):[0-5]\\d$/.test(value.time) ? value.time : "19:00";
+    $("#notifyTime").value = /^([01]\d|2[0-3]):[0-5]\d$/.test(value.time) ? value.time : "19:00";
     $("#notifyPaused").checked = value.paused === true;
     const days = Array.isArray(value.days) ? value.days.map(Number) : defaultNotificationSettings.days;
     $("#notifyDays input").forEach(input => { input.checked = days.includes(Number(input.value)); });
