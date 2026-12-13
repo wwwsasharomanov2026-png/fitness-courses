@@ -68,7 +68,18 @@ Deno.serve(async(req)=>{
     if(action==="start_workout"){
       const active=await db("workout_sessions?user_id=eq."+userId+"&finished_at=is.null&select=id&limit=1");
       if(active?.length)throw new Error("У тебя уже есть активная тренировка.");
-      const rows=await db("workout_sessions","POST",{user_id:userId,program_name:"Свободная тренировка",workout_date:new Date().toISOString().slice(0,10)},"return=representation");
+      const slug=String(input.program_slug||"");
+      let programName="Свободная тренировка";
+      if(slug){
+        if(!/^[a-z0-9-]{1,60}$/.test(slug))throw new Error("Некорректная программа.");
+        const found=await db("programs?slug=eq."+slug+"&is_published=eq.true&select=id,title&limit=1");
+        const program=found?.[0];
+        if(!program)throw new Error("Программа не найдена или снята с публикации.");
+        const orders=await db("orders?user_id=eq."+userId+"&program_id=eq."+program.id+"&status=eq.paid&archived_at=is.null&select=id&limit=1");
+        if(!orders?.length)throw new Error("Эта программа пока недоступна. Сначала оплати её и дождись подтверждения.");
+        programName=program.title;
+      }
+      const rows=await db("workout_sessions","POST",{user_id:userId,program_name:programName,workout_date:new Date().toISOString().slice(0,10)},"return=representation");
       return json({session:rows[0]});
     }
     if(action==="save_set"){
