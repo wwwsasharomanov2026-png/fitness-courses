@@ -1463,3 +1463,33 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
  .workout-stage-time{padding:6px 7px}
 }
 @media(prefers-reduced-motion:reduce){.stage-ring-outer{animation:none}#activeWorkout #saveSet:after{display:none}}
+
+/* Exercise library — anatomy and technique reading pass */
+.exercise-library-card{display:flex;flex-direction:column;min-width:0}
+.library-card-heading{display:grid;gap:4px;margin-top:8px}
+.library-card-index{font-size:8px;font-weight:800;letter-spacing:1.55px;color:#75bfe9;opacity:.86}
+.exercise-library-card .library-card-heading h3{margin:0;font-size:17px;line-height:1.28;letter-spacing:-.3px}
+.exercise-library-card .library-target{margin-top:7px;min-height:34px;color:#c0d3e4;font-size:11px;line-height:1.55}
+.muscle-map-wrap{position:relative;min-height:86px;justify-content:flex-start;gap:14px;margin:13px 0 10px;padding:10px 14px;border:1px solid rgba(111,184,231,.2);border-radius:14px;background:radial-gradient(ellipse at 15% 50%,rgba(54,151,213,.2),transparent 65%),linear-gradient(105deg,rgba(8,25,42,.98),rgba(17,44,66,.85));box-shadow:inset 0 1px 0 rgba(220,245,255,.045)}
+.muscle-map-wrap:after{content:"";position:absolute;right:13px;top:50%;width:46px;height:46px;transform:translateY(-50%);border:1px solid rgba(113,200,249,.1);border-radius:50%;box-shadow:0 0 0 8px rgba(90,174,226,.025),0 0 24px rgba(55,150,215,.08)}
+.muscle-map{position:relative;z-index:1;width:54px;height:64px;filter:drop-shadow(0 0 9px rgba(74,176,235,.2))}
+.muscle-map-wrap span{position:relative;z-index:1;display:grid;gap:4px;color:#8daec8;font-size:8px;letter-spacing:1.15px}
+.muscle-map-wrap span b{color:#c9e9fc;font-size:9px;letter-spacing:1.3px}
+.muscle-map-wrap span small{font-size:10px;letter-spacing:.1px;color:#91aac0}
+.muscle-body{fill:rgba(132,170,199,.13);stroke:rgba(165,204,230,.38);stroke-width:1.7;stroke-linejoin:round}
+.muscle-highlight{fill:#63caff;stroke:#b8efff;stroke-width:1.5;filter:drop-shadow(0 0 5px rgba(87,197,255,.85))}
+.library-meta{display:flex;align-items:center;gap:7px;padding:2px 1px;color:#9eb8ce;font-size:10px}
+.library-equipment-icon{display:grid;place-items:center;width:20px;height:20px;border:1px solid rgba(113,183,229,.2);border-radius:7px;background:rgba(44,119,171,.13);color:#8ed8ff;font-size:13px}
+.exercise-library-card .technique-details{margin:11px 0 12px;padding:0;border:1px solid rgba(115,183,230,.2);border-radius:13px;background:linear-gradient(130deg,rgba(12,31,49,.92),rgba(7,19,32,.92));overflow:hidden}
+.exercise-library-card .technique-details summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;color:#d5efff;font-size:11px;letter-spacing:.15px}
+.exercise-library-card .technique-details summary small{flex:none;padding:4px 7px;border:1px solid rgba(114,194,241,.18);border-radius:20px;background:rgba(52,137,192,.13);color:#8fd4ff;font-size:8px;font-weight:700}
+.exercise-library-card .technique-details[open] summary{border-bottom:1px solid rgba(112,177,218,.14);background:rgba(36,91,130,.13)}
+.exercise-library-card .technique-details ol{display:grid;gap:0;margin:0;padding:9px 13px 8px 36px;color:#c0d2e2;font-size:11px;line-height:1.55}
+.exercise-library-card .technique-details li{position:relative;padding:9px 0 9px 3px;border-bottom:1px solid rgba(115,160,197,.1)}
+.exercise-library-card .technique-details li:last-child{border-bottom:0}
+.exercise-library-card .technique-details li::marker{color:#78cfff;font-weight:900}
+.exercise-library-card .library-mistakes{margin:0 11px 11px;padding:10px 11px;border:1px solid rgba(226,177,103,.17);border-left:2px solid #d5a45f;border-radius:9px;background:rgba(100,67,30,.12);color:#d8c29f;font-size:10px;line-height:1.55}
+.exercise-library-card>[data-library-use]{margin-top:auto;min-height:45px;display:flex;align-items:center;justify-content:center;gap:9px}
+.exercise-library-card>[data-library-use] span{font-size:16px;color:#a6e5ff}
+@media(max-width:380px){.muscle-map-wrap{min-height:80px;padding:8px 11px}.muscle-map{width:49px;height:59px}.exercise-library-card .library-card-heading h3{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.muscle-map-wrap:after{box-shadow:none}}
