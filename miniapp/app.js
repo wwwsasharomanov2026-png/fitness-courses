@@ -442,7 +442,7 @@ function loadPlannedExercise(index) {
   $("setNumber").value = 1;
   $("reps").value = Number((item.reps.match(/\d+/) || [10])[0]);
   $("saveHint").textContent = `План: ${plannedDayTitle} · упражнение ${index + 1} из ${plannedExercises.length} · ${item.sets} подход(а/ов) × ${item.reps || "по плану"} · отдых ${item.rest} с.`;
-  $("restDurationSeconds");restDurationSeconds=Math.max(1,Number(item.rest)||90);$("restDisplay").textContent = formatTime(restDurationSeconds);$("restClock")?.style.setProperty("--rest-progress","0deg");
+  restDurationSeconds=Math.max(1,Number(item.rest)||90);$("restDisplay").textContent = formatTime(restDurationSeconds);$("restClock")?.style.setProperty("--rest-progress","0deg");
   $("plannedExerciseNav").hidden = false;
   $("plannedExerciseNav").textContent = index + 1 < plannedExercises.length ? "Следующее упражнение →" : "Последнее упражнение";
   $("plannedExerciseNav").disabled = index + 1 >= plannedExercises.length;
