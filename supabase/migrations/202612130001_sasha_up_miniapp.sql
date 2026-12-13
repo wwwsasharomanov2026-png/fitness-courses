@@ -141,12 +141,12 @@ as $
   ) order by s.started_at desc), '[]'::jsonb)
   from public.workout_sessions s
   left join lateral (
-    select count(*)::integer as set_count,
-      coalesce(round(sum(coalesce(l.weight_kg,0) * l.reps),1),0) as volume_kg,
+    select coalesce(sum(e.set_count),0)::integer as set_count,
+      coalesce(round(sum(e.volume_kg),1),0) as volume_kg,
       coalesce(jsonb_agg(jsonb_build_object(
-        'exercise', l.exercise, 'sets', l.set_count, 'reps', l.reps_total,
-        'best_weight_kg', l.best_weight_kg, 'volume_kg', l.volume_kg
-      ) order by l.exercise),'[]'::jsonb) as exercises
+        'exercise', e.exercise, 'sets', e.set_count, 'reps', e.reps_total,
+        'best_weight_kg', e.best_weight_kg, 'volume_kg', e.volume_kg
+      ) order by e.exercise),'[]'::jsonb) as exercises
     from (
       select exercise, count(*)::integer as set_count,
         sum(reps)::integer as reps_total,
@@ -155,7 +155,7 @@ as $
       from public.workout_logs
       where workout_session_id=s.id and user_id=p_user_id
       group by exercise
-    ) l
+    ) e
   ) x on true
   where s.user_id = p_user_id and s.finished_at is not null;
 $;
