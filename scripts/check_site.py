@@ -396,7 +396,7 @@ for (const [name, expected] of Object.entries(expectedMatches)) {
   const actual = resolve(name);
   if (actual !== expected) throw new Error("Wrong exercise mapping for " + name + ": expected " + expected + ", got " + actual);
 }
-for (const ambiguous of ["жим гантелей", "тяга верхнего блока нейтраль"]) {
+for (const ambiguous of ["жим гантелей лё", "тяга верхнего блока нейтраль"]) {
   if (resolve(ambiguous) !== null)
     throw new Error("Ambiguous partial exercise name must not resolve: " + ambiguous);
 }
