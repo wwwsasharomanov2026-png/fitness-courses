@@ -153,6 +153,17 @@ require("pendingLibraryExercise" in APP and "data-library-start-workout" in APP
 require(".library-prompt" in CSS and "@media(max-width:480px)" in CSS,
         "Library-to-workout handoff must remain clear and usable on mobile.")
 
+require('id="activeMusclePanel"' in HTML and "function updateActiveExerciseGuide()" in APP,
+        "Active workout muscle-focus panel or live updater is missing.")
+require("EXERCISE_LIBRARY.find(entry=>entry.name.toLocaleLowerCase" in APP
+        and "savedSets.filter(set=>set.exercise===item.name).length" in APP,
+        "Active workout muscle guide must use the exact exercise library entry and real saved-set count.")
+require(".active-muscle-panel" in CSS and ".set-row.is-latest" in CSS
+        and ".set-row-main" in CSS,
+        "Active workout guidance or latest saved-set styling is missing.")
+require('class="set-row '+(index===latestIndex?'is-latest':'')+'"' in APP,
+        "Saved sets must identify the most recently confirmed set.")
+
 if errors:
     print("SASHA UP Mini App checks: FAIL")
     for error in errors:
@@ -164,11 +175,4 @@ print(f" - {len(client_actions)} client API actions match server handlers")
 print(f" - {len(element_refs)} referenced DOM IDs are declared")
 print(" - Telegram auth, account mapping, server secrets, migration, mobile layout, and accessibility contracts checked")
 
-require('class="workout-stage"' in HTML and 'id="elapsed"' in HTML and 'class="workout-stage-visual"' in HTML,
-        "Active workout focus header or existing elapsed timer hook is missing.")
-require('#activeWorkout .exercise-form' in CSS and '#activeWorkout .rest-card' in CSS
-        and '#activeWorkout .set-row:before' in CSS,
-        "Active workout form, rest timer, or saved-set visual styling is missing.")
-require('.workout-stage-visual' in CSS and '@media(max-width:380px)' in CSS
-        and '@media(prefers-reduced-motion:reduce)' in CSS,
-        "Active workout responsive or reduced-motion styling is missing.")
+
