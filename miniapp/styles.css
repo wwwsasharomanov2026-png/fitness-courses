@@ -260,3 +260,52 @@ button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
 @keyframes suEmblemFloat{0%,100%{transform:translate3d(0,0,0) rotate(-2deg)}50%{transform:translate3d(0,-7px,0) rotate(3deg)}}
 @media(max-width:390px){.hero-emblem{right:-22px;width:145px;height:145px;opacity:.78}.welcome-copy{max-width:79%}.welcome{min-height:174px}.workout-art{right:-22px;opacity:.13}}
 @media(prefers-reduced-motion:reduce){.hero-emblem svg,.workout-art svg{animation:none}}
+
+
+/* Premium SASHA UP visual system — depth, hierarchy, responsive surfaces */
+body{background:radial-gradient(ellipse at 12% 8%,rgba(35,108,157,.22),transparent 31%),radial-gradient(ellipse at 92% 23%,rgba(72,73,155,.16),transparent 30%),linear-gradient(180deg,#07111e 0%,#091727 48%,#07111d 100%)}
+.app-shell{position:relative}
+.topbar{position:relative;border-bottom-color:rgba(151,207,255,.13)}
+.brand{gap:11px}
+.brand-mark{position:relative;width:38px;height:38px;border:1px solid rgba(202,239,255,.38);box-shadow:0 5px 22px rgba(48,148,220,.25),inset 0 1px 0 rgba(255,255,255,.4)}
+.connection{padding:6px 10px;border:1px solid rgba(116,213,183,.2);border-radius:999px;background:rgba(24,92,76,.15)}
+.welcome{position:relative;padding:23px 20px;margin:17px 0 14px;border:1px solid rgba(120,192,241,.2);border-radius:25px;background:linear-gradient(118deg,rgba(20,52,79,.94),rgba(12,27,45,.94) 62%,rgba(26,35,69,.9));box-shadow:0 18px 48px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.07)}
+.welcome:before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(110,200,255,.08),transparent 42%,rgba(153,132,255,.07));pointer-events:none}
+.welcome h1{font-size:clamp(27px,6vw,36px);letter-spacing:-1.2px;text-wrap:balance}
+.welcome-copy{max-width:70%}
+.hero-emblem{right:12px}
+.avatar{box-shadow:0 8px 24px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12)}
+.stats-grid{gap:10px}
+.stat{position:relative;overflow:hidden;padding:15px 13px;border-color:rgba(130,183,224,.17);background:linear-gradient(150deg,rgba(20,39,60,.95),rgba(12,26,42,.96));box-shadow:0 10px 24px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.035);transition:transform .22s ease,border-color .22s ease}
+.stat:after{content:"";position:absolute;right:-20px;top:-25px;width:65px;height:65px;border-radius:50%;background:rgba(91,179,241,.08);filter:blur(2px)}
+.stat span{font-size:10px;letter-spacing:.25px}
+.stat strong{font-size:25px;letter-spacing:-.7px;color:#e8f6ff}
+.progress-showcase{position:relative;overflow:hidden;margin-top:12px;padding:18px;border:1px solid rgba(117,180,224,.2);border-radius:22px;background:linear-gradient(135deg,rgba(16,43,66,.96),rgba(11,25,42,.97) 66%,rgba(29,34,66,.92));box-shadow:0 18px 42px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.05)}
+.progress-showcase:after{content:"";position:absolute;right:-75px;bottom:-110px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(77,157,225,.13),transparent 68%);pointer-events:none}
+.progress-showcase-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:96px}
+.progress-showcase-head>div:first-child{position:relative;z-index:1;max-width:72%}
+.progress-showcase-head h2{margin:0 0 5px;font-size:21px;letter-spacing:-.6px}
+.progress-showcase-head p:not(.eyebrow){margin:0;color:var(--muted);font-size:11px;line-height:1.45}
+.progress-orbit{flex:0 0 94px;width:94px;height:94px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,rgba(70,154,216,.18),rgba(70,154,216,.015) 68%);filter:drop-shadow(0 0 15px rgba(80,173,237,.18))}
+.progress-orbit svg{width:100%;height:100%;overflow:visible;animation:suEmblemFloat 8s ease-in-out infinite}
+.progress-showcase .weekly-progress{position:relative;z-index:1;margin-top:12px;padding:15px 0 0;border:0;border-top:1px solid rgba(155,205,241,.14);border-radius:0;background:transparent}
+.progress-showcase .weekly-progress strong{font-size:26px;letter-spacing:-.6px;color:#f1f9ff}
+.progress-showcase .weekly-progress small{font-size:10px}
+.section{margin-top:32px}
+.section-heading h2{letter-spacing:-.7px}
+.workout-card{position:relative;border-color:rgba(115,183,230,.22);background:linear-gradient(135deg,#18334d 0%,#102238 55%,#111d36 100%);box-shadow:0 18px 40px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.06)}
+.workout-card:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(109,196,255,.08),transparent 44%,rgba(135,127,255,.07));pointer-events:none}
+.workout-card h3{font-size:25px;letter-spacing:-.7px}
+.tag{padding:6px 9px;border:1px solid rgba(104,185,246,.2);border-radius:999px;background:rgba(45,126,185,.12)}
+.primary{background:linear-gradient(105deg,#a4e4ff 0%,#6dbdff 48%,#5599f4 100%);box-shadow:0 9px 24px rgba(59,150,225,.22),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.quick-card{position:relative;overflow:hidden;min-height:112px;padding:16px;border-color:rgba(125,178,218,.16);background:linear-gradient(145deg,rgba(19,39,60,.96),rgba(12,26,42,.98));box-shadow:0 9px 24px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.035);transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.quick-card:after{content:"";position:absolute;right:-25px;bottom:-38px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(87,177,239,.13),transparent 70%);pointer-events:none}
+.quick-card span{position:relative;z-index:1;font-size:22px;text-shadow:0 0 16px rgba(103,192,255,.38)}
+.quick-card b,.quick-card small{position:relative;z-index:1}
+.bottom-nav{border-color:rgba(139,192,232,.16);background:rgba(8,20,34,.91);backdrop-filter:blur(18px);box-shadow:0 -8px 28px rgba(0,0,0,.2)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #9cddff;outline-offset:3px}
+@media(hover:hover){.stat:hover,.quick-card:hover{transform:translateY(-3px);border-color:rgba(117,199,255,.38)}.quick-card:hover{background:linear-gradient(145deg,#193a58,#11263e)}.primary:hover{filter:brightness(1.06);box-shadow:0 12px 30px rgba(59,150,225,.3)}}
+.primary:active,.quick-card:active{transform:scale(.985)}
+@media(max-width:390px){.welcome{padding:19px 15px;border-radius:21px}.hero-emblem{right:-13px}.progress-showcase{padding:15px}.progress-showcase-head>div:first-child{max-width:74%}.progress-orbit{flex-basis:76px;width:76px;height:76px}.progress-showcase-head h2{font-size:19px}.stat{padding:13px 10px}.stat strong{font-size:22px}}
+@media(min-width:650px){.welcome{padding:28px 30px}.progress-showcase{padding:22px}.progress-showcase-head{min-height:112px}.progress-orbit{width:110px;height:110px;flex-basis:110px}.quick-card{min-height:126px;padding:18px}}
+@media(prefers-reduced-motion:reduce){.stat,.quick-card,.primary{transition:none}.progress-orbit svg{animation:none}}
