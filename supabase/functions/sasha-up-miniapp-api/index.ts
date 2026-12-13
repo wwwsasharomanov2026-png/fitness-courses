@@ -114,6 +114,13 @@ Deno.serve(async(req)=>{
       if(!updated?.length)throw new Error("Не удалось подтвердить завершение тренировки.");
       return json({ok:true});
     }
+    if(action==="exercise_history"){
+      const exercise=String(input.exercise||"").trim();
+      if(!exercise||exercise.length>120)throw new Error("Укажи название упражнения.");
+      const encoded=encodeURIComponent(exercise);
+      const rows=await db("workout_logs?user_id=eq."+userId+"&exercise=ilike."+encoded+"&select=exercise,set_number,reps,weight_kg,workout_date,created_at&order=created_at.desc&limit=12");
+      return json({history:rows||[]});
+    }
     if(action==="history"){
       const sessions=await rpc("sasha_up_miniapp_history",{p_user_id:userId});
       return json({sessions:sessions||[]});
