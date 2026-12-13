@@ -100,3 +100,10 @@ Still required before production:
 - Reworked the muscle map into a focused anatomy panel with an explicit primary-zone label and brighter highlighted region.
 - Made technique instructions easier to scan: visible step count, separated numbered steps, and a distinct caution note.
 - Preserved existing exercise data, search/filter/favorites, exercise selection, and all API behavior.
+
+
+### Exercise selection handoff
+- Selecting an exercise before a session now creates a clear handoff prompt and preserves that choice until the user starts a workout.
+- After the session starts, the chosen exercise is placed into the active workout form and its previous performance is loaded.
+- When a session is already active, selection immediately switches to the workout form and confirms the chosen exercise.
+- The handoff prompt stacks its action button on narrow screens and respects reduced-motion preferences.
