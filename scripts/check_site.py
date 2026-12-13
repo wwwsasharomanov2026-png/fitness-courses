@@ -796,6 +796,25 @@ for visible_label, accessible_name in (
     if visible_label not in homepage or accessible_name not in homepage:
         fail(f"Accessibility: mobile navigation label {visible_label} must be included in its accessible name.")
 
+# Homepage hero must use one stable responsive image for preload and rendering.
+hero_image_id = "photo-1549476464-37392f717541"
+hero_srcset_widths = (480, 768, 1100)
+hero_preload = re.search(r'<link rel="preload" as="image"[^>]+>', homepage)
+hero_image = re.search(r'<img class="hero-photo"[^>]+>', homepage)
+if not hero_preload or not hero_image:
+    fail("Homepage hero must preload and render its lead image.")
+else:
+    for width in hero_srcset_widths:
+        candidate = f"https://images.unsplash.com/{hero_image_id}?auto=format&fit=crop&w={width}&q=70"
+        if candidate not in hero_preload.group(0) or candidate not in hero_image.group(0):
+            fail(f"Homepage hero image candidate {width}w must match between preload and img srcset.")
+    if "elevenlabsusercontent.com/database/workspace/" in homepage:
+        fail("Homepage must not depend on expiring signed image URLs.")
+    if 'fetchpriority="high"' not in hero_preload.group(0) or 'fetchpriority="high"' not in hero_image.group(0):
+        fail("Homepage hero preload and image must both use high fetch priority.")
+    if 'auto=format' not in hero_image.group(0):
+        fail("Homepage hero must request an automatically optimized image format.")
+
 # Homepage structured data must identify the actual trainer and link the website creator.
 if '"@type":"Person"' not in homepage or '"name":"Саша Романов"' not in homepage or '"creator":{"@id":"https://wwwsasharomanov2026-png.github.io/fitness-courses/#person"}' not in homepage:
     fail("SEO: homepage structured data must identify Sasha Romanov as the website creator.")
