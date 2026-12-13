@@ -6,6 +6,7 @@ let profile = null;
 let activeSession = null;
 let savedSets = [];
 let pendingSet = null;
+let availablePrograms = [];
 let restInterval = null;
 let restDeadline = 0;
 let sessionStartedAt = 0;
@@ -41,6 +42,7 @@ function renderSession() {
   $("sessionDescription").textContent = active ? "Тренировка уже идёт. Каждый сохранённый подход останется в дневнике." : "Запусти занятие, добавляй упражнения и сохраняй каждый подход по мере выполнения.";
   $("sessionActions").innerHTML = active ? '<button class="secondary full" id="resumeWorkout">Продолжить тренировку ↓</button>' : '<button class="primary full" id="startWorkout">Начать тренировку <span>→</span></button>';
   $("startWorkout")?.addEventListener("click",startWorkout);
+  populateProgramPicker();
   $("resumeWorkout")?.addEventListener("click",()=>$("activeWorkout").scrollIntoView({behavior:"smooth"}));
   if(active){sessionStartedAt=Date.parse(activeSession.started_at);tickElapsed();renderSets();}
 }
@@ -51,7 +53,8 @@ async function bootstrap() {
   tg.setHeaderColor?.("#081321"); tg.setBackgroundColor?.("#081321");
   initData = tg.initData || "";
   if(!initData) throw new Error("Telegram не передал данные авторизации. Закрой приложение и открой его заново через бота.");
-  const data = await api("bootstrap");
+  const [data,programData] = await Promise.all([api("bootstrap"),api("programs")]);
+  availablePrograms = programData.programs || [];
   profile = data.profile || {};
   activeSession = data.active_session || null;
   savedSets = data.active_sets || [];
@@ -65,10 +68,17 @@ async function bootstrap() {
   $("loading").hidden = true; $("error").hidden = true; $("app").hidden = false;
   renderSession();
 }
+function populateProgramPicker(){
+  const select=$("workoutProgram");if(!select)return;
+  const selected=select.value;
+  select.innerHTML='<option value="">Свободная тренировка</option>'+availablePrograms.map(p=>'<option value="'+escapeHtml(p.slug)+'" '+(!p.owned?'disabled':'')+'>'+escapeHtml(p.title)+(p.owned?'':' · не куплена')+'</option>').join("");
+  if([...select.options].some(option=>option.value===selected))select.value=selected;
+}
 async function startWorkout() {
   $("startWorkout").disabled = true;
   try {
-    const data = await api("start_workout");
+    const programSlug=$("workoutProgram")?.value||"";
+    const data = await api("start_workout",{program_slug:programSlug});
     activeSession = data.session; savedSets = [];
     renderSession(); $("activeWorkout").scrollIntoView({behavior:"smooth"});
   } catch(error) { alert(error.message); }
