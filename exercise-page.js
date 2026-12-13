@@ -32,7 +32,7 @@ if(!key||!Object.prototype.hasOwnProperty.call(catalog,key)){
 }
 const item=catalog[key];
 const group=groups[item.muscleGroup]||"Упражнения";
-const image=visual(key);
+const image=visual(key).replace('loading="lazy" decoding="async"','loading="eager" fetchpriority="high" decoding="async"');
 const related=keys.filter(other=>other!==key&&catalog[other].muscleGroup===item.muscleGroup).slice(0,3);
 const videoId=videos[key]||"";
 const title=item.name+" — техника выполнения";
