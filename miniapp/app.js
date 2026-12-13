@@ -483,4 +483,23 @@ $("restStart").addEventListener("click",startRest);
 $("restReset").addEventListener("click",()=>{stopRest();$("restDisplay").textContent="01:30";});
 document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>openTab(button.dataset.tab)));
 $("closeTab").addEventListener("click",()=>{$("tabPanel").hidden=true;});
+document.querySelectorAll("[data-bottom-tab]").forEach(button=>button.addEventListener("click",()=>{
+  document.querySelectorAll(".bottom-nav-item").forEach(item=>{item.classList.remove("is-active");item.removeAttribute("aria-current");});
+  button.classList.add("is-active");button.setAttribute("aria-current","page");
+  openTab(button.dataset.bottomTab);
+  $("tabPanel").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+}));
+$("[data-bottom-home]")?.addEventListener("click",()=>{
+  document.querySelectorAll(".bottom-nav-item").forEach(item=>{item.classList.remove("is-active");item.removeAttribute("aria-current");});
+  $("[data-bottom-home]").classList.add("is-active");$("[data-bottom-home]").setAttribute("aria-current","page");
+  $("tabPanel").hidden=true;
+  window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+});
+$("[data-bottom-workout]")?.addEventListener("click",()=>{
+  document.querySelectorAll(".bottom-nav-item").forEach(item=>{item.classList.remove("is-active");item.removeAttribute("aria-current");});
+  $("[data-bottom-workout]").classList.add("is-active");$("[data-bottom-workout]").setAttribute("aria-current","page");
+  $("tabPanel").hidden=true;
+  (activeSession?$("activeWorkout"):$("startWorkout")?.closest(".section"))?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+});
+
 bootstrap().catch(error=>{setConnection("Нет соединения",false);showError(error.message);});
