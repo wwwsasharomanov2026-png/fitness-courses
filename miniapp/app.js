@@ -14,6 +14,7 @@ let elapsedInterval = null;
 let plannedExercises = [];
 let plannedExerciseIndex = 0;
 let plannedDayTitle = "";
+let historyCache = [];
 
 function showError(message) {
   $("loading").hidden = true; $("app").hidden = true; $("error").hidden = false;
@@ -44,7 +45,9 @@ function renderSession() {
   $("sessionBadge").classList.toggle("active",active);
   $("sessionTitle").textContent = active ? (activeSession.program_name || "Тренировка") : "Готов начать?";
   $("sessionDescription").textContent = active ? "Тренировка уже идёт. Каждый сохранённый подход останется в дневнике." : "Запусти занятие, добавляй упражнения и сохраняй каждый подход по мере выполнения.";
-  $("sessionActions").innerHTML = active ? '<button class="secondary full" id="resumeWorkout">Продолжить тренировку ↓</button>' : '<button class="primary full" id="startWorkout">Начать тренировку <span>→</span></button>';
+  $("sessionActions").innerHTML = active
+    ? '<button class="secondary full" id="resumeWorkout">Продолжить тренировку ↓</button>'
+    : '<label class="program-picker">План тренировки<select id="workoutProgram"><option value="">Свободная тренировка</option></select></label><button id="startWorkout" class="primary full">Начать тренировку <span>→</span></button>';
   $("startWorkout")?.addEventListener("click",startWorkout);
   populateProgramPicker();
   $("resumeWorkout")?.addEventListener("click",()=>$("activeWorkout").scrollIntoView({behavior:"smooth"}));
@@ -70,6 +73,8 @@ async function bootstrap() {
   $("statSessions").textContent = data.stats?.sessions ?? "0";
   $("statSets").textContent = data.stats?.sets ?? savedSets.length;
   $("statGoal").textContent = profile.goal || "Не задана";
+  $("weekSessions").textContent = data.stats?.week_sessions ?? "—";
+  $("weekVolume").textContent = data.stats?.week_volume_kg !== undefined ? Number(data.stats.week_volume_kg).toLocaleString("ru-RU") + " кг" : "—";
   setConnection("Подключено");
   $("loading").hidden = true; $("error").hidden = true; $("app").hidden = false;
   renderSession();
@@ -143,19 +148,44 @@ function stopRest(){if(restInterval)clearInterval(restInterval);restInterval=nul
 function openTab(tab){
   const panel=$("tabPanel"),title=$("tabTitle"),content=$("tabContent");panel.hidden=false;
   const views={
-    history:["Дневник",'<p class="muted">История тренировок будет загружаться из общего дневника SASHA UP.</p><button class="secondary" id="loadHistory">Обновить историю</button><div id="historyRows" class="tab-content-list"></div>'],
+    history:["Дневник",'<p class="muted">Все завершённые занятия и нагрузка — из общего дневника SASHA UP.</p><div class="history-filters"><button class="filter-chip active" data-history-filter="all">Всё время</button><button class="filter-chip" data-history-filter="30">30 дней</button></div><div id="historySummary" class="history-summary"></div><div id="historyRows" class="tab-content-list"></div>'],
     programs:["Программы",'<p class="muted">Доступные и купленные программы SASHA UP.</p><div id="programRows" class="tab-content-list"></div>'],
-    profile:["Профиль",'<div class="history-item"><strong>'+escapeHtml(profile.goal||"Цель пока не указана")+'</strong><small>Цель · '+escapeHtml(profile.experience||"Опыт не указан")+' · '+escapeHtml(profile.training_place||"Место не указано")+'</small></div><p class="muted">Редактирование профиля подключим к единому аккаунту сайта.</p>'],
+    profile:["Профиль",'<div class="history-item"><strong>'+escapeHtml(profile.goal||"Цель пока не указана")+'</strong><small>Цель · '+escapeHtml(profile.experience||"Опыт не указан")+' · '+escapeHtml(profile.training_place||"Место не указано")+'</small></div><p class="muted">Профиль пока доступен для просмотра. Редактирование подключим после согласования полей с основным сайтом.</p>'],
     notifications:["Уведомления",'<p class="muted">Выбери, какие напоминания хочешь получать в Telegram.</p>'+["Тренировки","Достижения","Привычки","Сообщения"].map((x,i)=>'<label class="setting-row"><span>'+x+'<small>Настройка категории уведомлений</small></span><input type="checkbox" data-notification="'+["training","achievements","habits","messages"][i]+'" checked></label>').join("")+'<button class="primary full" id="saveNotifications">Сохранить настройки</button><p id="notificationStatus" class="muted"></p>']
   };
   title.textContent=views[tab][0];content.innerHTML=views[tab][1];
-  if(tab==="history")$("loadHistory").addEventListener("click",loadHistory);
+  if(tab==="history")loadHistory();
   if(tab==="programs")loadPrograms();
   if(tab==="notifications")loadNotificationSettings();
 }
+function formatHistoryDate(value){
+  if(!value)return "Дата не указана";
+  const date=new Date(value+"T12:00:00");
+  return Number.isNaN(date.getTime())?escapeHtml(value):date.toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
+}
+function renderHistory(filter="all"){
+  const target=$("historyRows"),summary=$("historySummary");
+  const sessions=filter==="30"?historyCache.filter(x=>Date.now()-new Date(x.workout_date+"T23:59:59").getTime()<=30*86400000):historyCache;
+  const sets=sessions.reduce((sum,x)=>sum+Number(x.set_count||0),0);
+  const volume=sessions.reduce((sum,x)=>sum+Number(x.volume_kg||0),0);
+  summary.innerHTML='<div><strong>'+sessions.length+'</strong><small>тренировок</small></div><div><strong>'+sets+'</strong><small>подходов</small></div><div><strong>'+Math.round(volume).toLocaleString("ru-RU")+' кг</strong><small>объём</small></div>';
+  if(!sessions.length){target.innerHTML='<div class="empty-state"><strong>Пока нет тренировок</strong><p>Завершённые занятия появятся здесь. Начни с одной тренировки — дальше будет что сравнивать.</p></div>';return;}
+  target.innerHTML=sessions.map((x,index)=>{
+    const exercises=Array.isArray(x.exercises)?x.exercises:[];
+    const details=exercises.map(e=>'<div class="history-exercise"><span><b>'+escapeHtml(e.exercise)+'</b><small>'+Number(e.sets||0)+' подходов · '+Number(e.reps||0)+' повторений</small></span><span class="history-exercise-value">'+(e.best_weight_kg!==null&&e.best_weight_kg!==undefined?escapeHtml(e.best_weight_kg)+' кг':'—')+'</span></div>').join("");
+    return '<details class="history-session"><summary><span class="history-session-main"><b>'+escapeHtml(x.program_name||"Тренировка")+'</b><small>'+formatHistoryDate(x.workout_date)+'</small></span><span class="history-session-meta"><b>'+Number(x.set_count||0)+' подх.</b><small>'+Number(x.duration_minutes||0)+' мин</small></span></summary><div class="history-session-details"><div class="history-metrics"><span>Объём <b>'+Math.round(Number(x.volume_kg||0)).toLocaleString("ru-RU")+' кг</b></span><span>Упражнений <b>'+exercises.length+'</b></span></div>'+(details||'<p class="muted">Нет детализации упражнений для этого занятия.</p>')+'</div></details>';
+  }).join("");
+}
 async function loadHistory(){
-  const target=$("historyRows");target.innerHTML='<p class="muted">Загружаем…</p>';
-  try{const data=await api("history");target.innerHTML=(data.sessions||[]).map(x=>'<article class="history-item"><strong>'+escapeHtml(x.program_name||"Тренировка")+'</strong><small>'+escapeHtml(x.workout_date)+' · '+(x.set_count||0)+' подходов</small></article>').join("")||'<p class="muted">Пока нет завершённых тренировок.</p>';}catch(e){target.textContent=e.message;}
+  const target=$("historyRows");target.innerHTML='<p class="muted">Загружаем дневник…</p>';
+  try{
+    const data=await api("history");historyCache=data.sessions||[];
+    document.querySelectorAll("[data-history-filter]").forEach(button=>button.addEventListener("click",()=>{
+      document.querySelectorAll("[data-history-filter]").forEach(item=>item.classList.toggle("active",item===button));
+      renderHistory(button.dataset.historyFilter);
+    }));
+    renderHistory("all");
+  }catch(e){target.textContent=e.message;}
 }
 async function loadPrograms(){
   const target=$("programRows");if(!target)return;target.innerHTML='<p class="muted">Загружаем…</p>';
