@@ -3144,7 +3144,16 @@ function renderDiaryAnalytics(){
  let comparison="Это первая запись с весом для выбранного упражнения.";
  if(previousSession&&latestWeight!==null&&previousWeight!==null){
   const delta=latestWeight-previousWeight;
-  comparison="К прошлой тренировке: "+(delta>0?"+":"")+delta.toLocaleString("ru-RU",{maximumFractionDigits:1})+" кг по самому тяжёлому подходу.";
+  const latestReps=latest.topSet?Number(latest.topSet.reps):null;
+  const previousReps=previousSession.topSet?Number(previousSession.topSet.reps):null;
+  const repsDelta=latestReps!==null&&previousReps!==null?latestReps-previousReps:null;
+  const volumeDelta=latest.volume-previousSession.volume;
+  const volumePercent=previousSession.volume>0?volumeDelta/previousSession.volume*100:null;
+  comparison="К прошлой тренировке: рабочий вес "+(delta>0?"+":"")+delta.toLocaleString("ru-RU",{maximumFractionDigits:1})+" кг";
+  if(repsDelta!==null)comparison+=", повторения "+(repsDelta>0?"+":"")+repsDelta;
+  comparison+=". Объём упражнения: "+(volumeDelta>0?"+":"")+Math.round(volumeDelta).toLocaleString("ru-RU")+" кг";
+  if(volumePercent!==null)comparison+=" ("+(volumePercent>0?"+":"")+volumePercent.toLocaleString("ru-RU",{maximumFractionDigits:1})+"%)";
+  comparison+=".";
  }else if(previousSession)comparison="Есть предыдущая тренировка, но сравнить рабочий вес пока нельзя.";
  const summary='<div class="diary-history-summary"><strong>'+history.length+' тренировок в загруженной истории</strong><span>'+comparison+'</span></div>';
  const rowsMarkup=visibleHistory.slice().reverse().map(item=>{
