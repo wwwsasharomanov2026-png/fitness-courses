@@ -164,6 +164,20 @@ require(".active-muscle-panel" in CSS and ".set-row.is-latest" in CSS
 require("latestIndex=savedSets.length-1" in APP and "is-latest" in APP,
         "Saved sets must identify the most recently confirmed set.")
 
+require('id="workoutComplete"' in HTML and 'id="completionMetrics"' in HTML
+        and 'id="completionExercises"' in HTML and 'id="completionHome"' in HTML,
+        "Workout completion summary markup is missing.")
+require("function buildWorkoutCompletionSummary()" in APP
+        and "function renderWorkoutCompletion(summary)" in APP
+        and 'api("finish_workout"' in APP,
+        "Workout completion must build and render a recap after confirmed finish.")
+require("weightedSets++" in APP and "weight*reps" in APP
+        and "summary.exercises" in APP,
+        "Workout recap must calculate volume only from real weighted sets and list saved exercises.")
+require(".workout-complete-card" in CSS and ".completion-metrics" in CSS
+        and "prefers-reduced-motion:reduce" in CSS,
+        "Workout completion summary styling or reduced-motion support is missing.")
+
 if errors:
     print("SASHA UP Mini App checks: FAIL")
     for error in errors:
