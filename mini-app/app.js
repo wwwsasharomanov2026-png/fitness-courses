@@ -276,7 +276,72 @@
     button.classList.add("active");
     filterPrograms(button.textContent.trim());
   }));
-  $$(".setting-row").forEach(button => button.addEventListener("click", () => toast("Настройка станет доступна после подключения аккаунта.")));
+
+  const notificationsModal = $("#notificationsModal");
+  const defaultNotificationSettings = {
+    training: true, habits: true, achievements: true, messages: true,
+    time: "19:00", days: [1,2,3,4,5], paused: false,
+  };
+  function applyNotificationSettings(settings = {}) {
+    const value = { ...defaultNotificationSettings, ...settings };
+    $("#notifyTraining").checked = value.training !== false;
+    $("#notifyHabits").checked = value.habits !== false;
+    $("#notifyAchievements").checked = value.achievements !== false;
+    $("#notifyMessages").checked = value.messages !== false;
+    $("#notifyTime").value = /^([01]\\d|2[0-3]):[0-5]\\d$/.test(value.time) ? value.time : "19:00";
+    $("#notifyPaused").checked = value.paused === true;
+    const days = Array.isArray(value.days) ? value.days.map(Number) : defaultNotificationSettings.days;
+    $("#notifyDays input").forEach(input => { input.checked = days.includes(Number(input.value)); });
+  }
+  function openNotifications() {
+    if (!currentSession) { toast("Сначала войди в аккаунт."); return; }
+    applyNotificationSettings(currentSession.user.user_metadata?.sasha_up_notifications || {});
+    notificationsModal.classList.add("open");
+    notificationsModal.setAttribute("aria-hidden", "false");
+  }
+  function closeNotifications() {
+    notificationsModal.classList.remove("open");
+    notificationsModal.setAttribute("aria-hidden", "true");
+  }
+  $(".setting-row").forEach(button => button.addEventListener("click", () => {
+    if (button.dataset.setting === "notifications") { openNotifications(); return; }
+    const label = button.querySelector("b")?.textContent || "";
+    if (label === "Связаться с тренером") { toast("Контакты тренера доступны в карточке программы."); return; }
+    if (!currentSession) { toast("Войди в аккаунт, чтобы открыть настройки."); return; }
+    if (label === "Моя цель") { $("#onboardingCard").hidden = false; toast("Измени анкету и сохрани новые данные."); return; }
+    toast("Этот раздел добавим в следующем обновлении.");
+  }));
+  $("#closeNotifications").addEventListener("click", closeNotifications);
+  notificationsModal.addEventListener("click", event => { if (event.target === notificationsModal) closeNotifications(); });
+  $("#saveNotificationSettings").addEventListener("click", async () => {
+    if (!currentSession) { $("#notificationMessage").textContent = "Сначала войди в аккаунт."; return; }
+    const days = $("#notifyDays input:checked").map(input => Number(input.value));
+    if (!days.length) { $("#notificationMessage").textContent = "Выбери хотя бы один день недели."; return; }
+    const settings = {
+      training: $("#notifyTraining").checked,
+      habits: $("#notifyHabits").checked,
+      achievements: $("#notifyAchievements").checked,
+      messages: $("#notifyMessages").checked,
+      time: $("#notifyTime").value || "19:00",
+      days,
+      paused: $("#notifyPaused").checked,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+      updated_at: new Date().toISOString(),
+    };
+    $("#saveNotificationSettings").disabled = true;
+    const { data, error } = await supabaseClient.auth.updateUser({
+      data: { sasha_up_notifications: settings },
+    });
+    $("#saveNotificationSettings").disabled = false;
+    if (error || !data?.user) {
+      $("#notificationMessage").textContent = "Не удалось сохранить настройки. Попробуй ещё раз.";
+      return;
+    }
+    currentSession = { ...currentSession, user: data.user };
+    $("#notificationMessage").textContent = "Настройки сохранены в аккаунте.";
+    toast("Настройки уведомлений сохранены.");
+  });
+
 
 
   // Supabase Auth is shared with the existing website. The publishable key is public by design.
