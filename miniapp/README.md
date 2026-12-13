@@ -36,6 +36,9 @@ Implemented in this branch:
 - Telegram Web App bootstrap with server-side validation of Telegram `initData`.
 - Account resolution through the existing `sasha_up_telegram_accounts` link table.
 - Active workout start/resume, per-set persistence, rest timer, and explicit workout completion.
+- Workout plan picker: free training or a program with confirmed paid access; unpaid programs are disabled in the picker and rejected by the server.
+- Exercise suggestions for common gym movements while still allowing custom exercise names.
+- A partial unique index in the draft migration to prevent concurrent active sessions for one account.
 - Retry-safe set submission using a stable client idempotency key.
 - Workout history and summary statistics using the existing website diary tables.
 - Published program catalog with purchase status derived from non-archived paid orders.
