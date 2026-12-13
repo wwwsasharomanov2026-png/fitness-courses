@@ -136,6 +136,16 @@ for function_signature in (
 require("to service_role" in MIGRATION and "from public, anon, authenticated" in MIGRATION,
         "Mini App RPCs must be restricted to the server role.")
 
+
+require('class="library-card-heading"' in APP and 'class="technique-details"' in APP
+        and 'item.steps.length' in APP,
+        "Exercise cards must expose a clear title hierarchy and technique step count.")
+require('ОСНОВНАЯ ЗОНА' in APP and 'class="muscle-map-wrap"' in APP,
+        "Exercise anatomy map must clearly identify the primary muscle group.")
+require('.library-card-heading' in CSS and '.technique-details' in CSS
+        and '.muscle-highlight' in CSS,
+        "Exercise anatomy and technique visual styling is missing.")
+
 if errors:
     print("SASHA UP Mini App checks: FAIL")
     for error in errors:
@@ -155,12 +165,3 @@ require('#activeWorkout .exercise-form' in CSS and '#activeWorkout .rest-card' i
 require('.workout-stage-visual' in CSS and '@media(max-width:380px)' in CSS
         and '@media(prefers-reduced-motion:reduce)' in CSS,
         "Active workout responsive or reduced-motion styling is missing.")
-
-require('class="library-card-heading"' in JS and 'class="technique-details"' in JS
-        and 'item.steps.length' in JS,
-        "Exercise cards must expose a clear title hierarchy and technique step count.")
-require('ОСНОВНАЯ ЗОНА' in JS and 'class="muscle-map-wrap"' in JS,
-        "Exercise anatomy map must clearly identify the primary muscle group.")
-require('.library-card-heading' in CSS and '.technique-details' in CSS
-        and '.muscle-highlight' in CSS,
-        "Exercise anatomy and technique visual styling is missing.")
