@@ -359,7 +359,7 @@ if (keys.filter(id => typeof catalog[id].breathing === "string" && catalog[id].b
 if (keys.filter(id => catalog[id].media && catalog[id].media.alt && catalog[id].media.source &&
     (catalog[id].media.id || (Array.isArray(catalog[id].media.images) && catalog[id].media.images.length))).length !== 48)
   throw new Error("Every exercise must have a photo source in the catalog");
-if (keys.filter(id => catalog[id].hasVerifiedVideo).length !== 24)
+if (keys.filter(id => catalog[id].hasVerifiedVideo).length !== 27)
   throw new Error("Verified video flags changed unexpectedly");
 const allowedImageHosts = new Set([
   "raw.githubusercontent.com", "domf5oio6qrcr.cloudfront.net", "images.pexels.com"
@@ -408,6 +408,9 @@ for video_mapping in (
     'cableRow:"7BkgqzC6WsM"',
     'legExtension:"YyvSfVjQeL0"',
     'tricepsPushdown:"2-LAMcpzODU"',
+    'legPress:"uRFWe2nOUjg',
+    'latPulldown:"SALxEARiMkw',
+    'lateralRaise:"4p_m96HXMLk',
     'bench:"JY2PW3LhHtQ',
     'barbellGluteBridge:"5bFJkMWCRS4',
     'splitSquat:"rah3eJCPXHA',
