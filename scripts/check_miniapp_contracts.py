@@ -49,6 +49,23 @@ require("workout_sessions_one_active_per_user_idx" in MIGRATION,
         "The single-active-workout invariant is missing from the draft migration.")
 require("client_set_id" in MIGRATION and "sasha_up_miniapp_save_set" in MIGRATION,
         "Idempotent set-save database contract is missing from the draft migration.")
+require("sasha_up_miniapp_stats" in MIGRATION and "sasha_up_miniapp_history" in MIGRATION,
+        "Dashboard/history RPC functions are missing from the draft migration.")
+for table in ("sasha_up_miniapp_set_events", "sasha_up_notification_preferences"):
+    require("create table if not exists public." + table in MIGRATION,
+            "Draft migration is missing table " + table + ".")
+    table_block = MIGRATION.split("create table if not exists public." + table, 1)[-1].split(";", 1)[0]
+    require("enable row level security" in MIGRATION.lower().split(table, 1)[-1],
+            "RLS must be enabled for " + table + ".")
+for function_signature in (
+    "sasha_up_miniapp_save_set(uuid,uuid,uuid,text,integer,integer,numeric)",
+    "sasha_up_miniapp_stats(uuid)",
+    "sasha_up_miniapp_history(uuid)",
+):
+    require(function_signature in MIGRATION,
+            "Missing explicit privilege restrictions for " + function_signature + ".")
+require("to service_role" in MIGRATION and "from public, anon, authenticated" in MIGRATION,
+        "Mini App RPCs must be restricted to the server role.")
 
 if errors:
     print("SASHA UP Mini App checks: FAIL")
