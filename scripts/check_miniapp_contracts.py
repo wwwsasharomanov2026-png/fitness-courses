@@ -135,6 +135,10 @@ require('#activeWorkout .rest-card:after' in CSS and '#activeWorkout .set-row>b'
         "Active-workout rest timer and saved-set styling are missing.")
 require('@media(max-width:350px)' in CSS and '#activeWorkout #finishWorkout' in CSS,
         "Active-workout compact mobile and finish-action styling are missing.")
+require("function renderMuscleMap(group)" in APP and "Вид сзади · основные мышцы" in APP and "Кардионагрузка" in APP,
+        "Exercise anatomy map front/back and cardio variants are missing.")
+require(".muscle-map-wrap.is-back" in CSS and ".muscle-map-wrap.is-cardio" in CSS and ".cardio-pulse" in CSS,
+        "Exercise anatomy diagram visual variants are missing.")
 if errors:
     print("SASHA UP Mini App checks: FAIL")
     for error in errors:
