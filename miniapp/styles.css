@@ -237,3 +237,26 @@ button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
 .exercise-record-grid b{color:#bce1ff;font-size:12px;overflow-wrap:anywhere}
 .exercise-history-latest{line-height:1.6}
 @media(max-width:360px){.exercise-record-grid{grid-template-columns:1fr}.exercise-record-grid>div{display:flex;justify-content:space-between;align-items:center}}
+
+
+/* SASHA UP signature identity: original vector artwork and layered product details */
+.welcome{overflow:hidden;isolation:isolate;min-height:188px}
+.welcome-copy{position:relative;z-index:3;max-width:72%}
+.hero-emblem{position:absolute;z-index:1;right:4px;top:50%;width:164px;height:164px;transform:translateY(-48%);display:grid;place-items:center;pointer-events:none;opacity:.94;filter:drop-shadow(0 10px 24px rgba(58,180,255,.2))}
+.hero-emblem svg{width:100%;height:100%;overflow:visible;animation:suEmblemFloat 9s ease-in-out infinite}
+.hero-emblem span{position:absolute;right:5px;bottom:19px;color:rgba(207,244,255,.72);font-size:7px;line-height:1.35;letter-spacing:2.2px;font-weight:800;text-align:right;text-shadow:0 0 12px rgba(88,202,255,.35)}
+.avatar{position:relative;z-index:4}
+.workout-card{overflow:hidden;isolation:isolate}
+.workout-art{position:absolute;z-index:0;right:-7px;top:30px;width:126px;height:126px;color:#a8eaff;opacity:.17;filter:drop-shadow(0 0 15px rgba(93,200,255,.4));pointer-events:none}
+.workout-art svg{width:100%;height:100%;animation:suEmblemFloat 7s ease-in-out infinite reverse}
+.workout-card>*:not(.workout-art){position:relative;z-index:1}
+.workout-card h3,.workout-card p{max-width:82%}
+.brand-mark{font-weight:900;letter-spacing:-1.5px;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.brand-mark:before{content:"";position:absolute;inset:5px;border:1px solid rgba(255,255,255,.42);border-radius:10px;pointer-events:none}
+.section-heading{align-items:flex-end}
+.eyebrow{letter-spacing:1.45px}
+.stat,.quick-card,.program-item,.week-card,.history-session,.exercise-library-card{backface-visibility:hidden;transform-style:preserve-3d}
+.quick-card span{transition:transform .28s cubic-bezier(.2,.8,.2,1),filter .28s ease}
+@keyframes suEmblemFloat{0%,100%{transform:translate3d(0,0,0) rotate(-2deg)}50%{transform:translate3d(0,-7px,0) rotate(3deg)}}
+@media(max-width:390px){.hero-emblem{right:-22px;width:145px;height:145px;opacity:.78}.welcome-copy{max-width:79%}.welcome{min-height:174px}.workout-art{right:-22px;opacity:.13}}
+@media(prefers-reduced-motion:reduce){.hero-emblem svg,.workout-art svg{animation:none}}
