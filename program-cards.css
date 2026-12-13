@@ -3,3 +3,22 @@
 .program-payment-note{margin:9px 2px 0;color:#91a9bf;font-size:10px;line-height:1.5;text-align:center}
 .program-card-bottom .program-page-link{margin-top:9px}
 @media(max-width:600px){.program-purchase-meta{font-size:10px}.program-payment-note{font-size:10px}}
+
+/* Mobile catalogue: keep each program readable and actions easy to tap. */
+#cards{align-items:stretch}
+#cards .program-card{min-width:0;overflow:hidden}
+#cards .program-card .program-description{overflow-wrap:anywhere}
+#cards .program-card-bottom .btn{min-height:48px}
+#cards .program-includes summary{min-height:44px;display:flex;align-items:center}
+@media(max-width:680px){
+ #cards{grid-template-columns:minmax(0,1fr);gap:12px}
+ #cards .program-card{padding:16px;border-radius:17px}
+ #cards .program-card h3{font-size:21px}
+ #cards .program-card .program-description{font-size:13px;line-height:1.55}
+ #cards .program-card-bottom .price{font-size:26px}
+ #cards .program-purchase-meta{font-size:11px}
+ #cards .program-payment-note{font-size:11px}
+}
+@media(min-width:681px) and (max-width:900px){
+ #cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
