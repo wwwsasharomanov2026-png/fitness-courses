@@ -361,14 +361,6 @@ if (keys.filter(id => catalog[id].media && catalog[id].media.alt && catalog[id].
   throw new Error("Every exercise must have a photo source in the catalog");
 if (keys.filter(id => catalog[id].hasVerifiedVideo).length !== 15)
   throw new Error("Verified video flags changed unexpectedly");
-index_html = (ROOT / "index.html").read_text(encoding="utf-8")
-for video_mapping in (
-    'dumbbellBench:"5Y3VZsLb1Ys"',
-    'machineChestPress:"xUm0BiZCWlQ"',
-    'seatedLegCurl:"ELOCsoDSmrg"',
-):
-    if video_mapping not in index_html:
-        fail(f"Missing embedded exercise video mapping: {video_mapping}.")
 const allowedImageHosts = new Set([
   "raw.githubusercontent.com", "domf5oio6qrcr.cloudfront.net", "images.pexels.com"
 ]);
@@ -404,6 +396,17 @@ if (!window.FORM_EXERCISE_VISUAL("squat").includes("Приседание"))
             fail("exercise catalog runtime smoke check failed: " + (result.stderr or result.stdout).strip())
         else:
             print("Exercise catalog integrity passed: 48 canonical records, metadata, aliases, media, visuals, video flags, and frozen exports.")
+
+
+# Keep exercise catalog video flags synchronized with the embedded YouTube map.
+index_html = (ROOT / "index.html").read_text(encoding="utf-8")
+for video_mapping in (
+    'dumbbellBench:"5Y3VZsLb1Ys"',
+    'machineChestPress:"xUm0BiZCWlQ"',
+    'seatedLegCurl:"ELOCsoDSmrg"',
+):
+    if video_mapping not in index_html:
+        fail(f"Missing embedded exercise video mapping: {video_mapping}.")
 
 
 def check_program_seo() -> None:
