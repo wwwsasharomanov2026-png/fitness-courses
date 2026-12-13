@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 APP = (ROOT / "miniapp/app.js").read_text(encoding="utf-8")
 HTML = (ROOT / "miniapp/index.html").read_text(encoding="utf-8")
 API = (ROOT / "supabase/functions/sasha-up-miniapp-api/index.ts").read_text(encoding="utf-8")
+CSS = (ROOT / "miniapp/styles.css").read_text(encoding="utf-8")
 MIGRATION = (ROOT / "supabase/migrations/202612130001_sasha_up_miniapp.sql").read_text(encoding="utf-8")
 
 errors = []
@@ -76,4 +77,4 @@ if errors:
 print("SASHA UP Mini App checks: PASS")
 print(f" - {len(client_actions)} client API actions match server handlers")
 print(f" - {len(element_refs)} referenced DOM IDs are declared")
-print(" - Telegram auth, account mapping, server secrets, and migration contracts checked")
+print(" - Telegram auth, account mapping, server secrets, migration, mobile layout, and accessibility contracts checked")
