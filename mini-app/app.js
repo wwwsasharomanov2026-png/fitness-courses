@@ -257,10 +257,23 @@
     renderTimer();
   });
 
-  $$(".filter").forEach(button => button.addEventListener("click", () => {
-    $$(".filter").forEach(item => item.classList.remove("active"));
+  const filterPrograms = (filter) => {
+    const categories = {
+      "Все": null,
+      "Похудение": ["fat"],
+      "Масса": ["mass"],
+      "Сила": ["strength"],
+    };
+    const allowed = categories[filter] ?? null;
+    $(".workout-card").forEach(card => {
+      const slug = card.querySelector(".start-workout")?.dataset.program;
+      card.hidden = Boolean(allowed && !allowed.includes(slug));
+    });
+  };
+  $(".filter").forEach(button => button.addEventListener("click", () => {
+    $(".filter").forEach(item => item.classList.remove("active"));
     button.classList.add("active");
-    toast("Фильтры подключим к каталогу программ.");
+    filterPrograms(button.textContent.trim());
   }));
   $$(".setting-row").forEach(button => button.addEventListener("click", () => toast("Настройка станет доступна после подключения аккаунта.")));
 
