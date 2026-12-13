@@ -6,6 +6,7 @@ This is an isolated first implementation on branch `feature/sasha-up-miniapp-fou
 - Telegram Web App bootstrap and initData forwarding.
 - Home dashboard, active workout screen, elapsed timer and rest timer.
 - Mobile bottom navigation for Home, Workout, Diary and Profile with safe-area spacing, active states and reduced-motion-aware scrolling.
+- Exercise favorites: star exercises to save them on the current device and filter the library to a personal favorites list.
 - Explicit workout finish confirmation.
 - Per-set save request with a client-generated idempotency UUID.
 - History, programs, profile and notification-settings views.
