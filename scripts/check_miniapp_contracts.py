@@ -41,6 +41,21 @@ require("user_id:userId" not in APP and "user_id: userId" not in APP,
 require("SUPABASE_SERVICE_ROLE_KEY" not in APP and "SUPABASE_SECRET_KEYS" not in APP,
         "A server-only Supabase secret appears in the browser app.")
 
+# Mobile layout and accessibility contracts.
+require(bool(re.search(r'<meta[^>]+name=["\\']viewport["\\'][^>]+width=device-width', HTML, re.I)),
+        "Responsive viewport metadata is missing.")
+require("env(safe-area-inset-left)" in CSS and "env(safe-area-inset-right)" in CSS,
+        "Mobile safe-area horizontal insets are missing.")
+require("env(safe-area-inset-bottom)" in CSS,
+        "Mobile safe-area bottom inset is missing.")
+require("@media(max-width:480px)" in CSS or "@media (max-width:480px)" in CSS,
+        "Small-screen layout breakpoint is missing.")
+require(":focus-visible" in CSS, "Visible keyboard focus styles are missing.")
+require("prefers-reduced-motion:reduce" in CSS or "prefers-reduced-motion: reduce" in CSS,
+        "Reduced-motion accessibility support is missing.")
+require("touch-action:manipulation" in CSS,
+        "Touch interaction optimization is missing.")
+
 for column in ("program_slug", "program_week", "program_day"):
     require(bool(re.search(r"add\s+column\s+if\s+not\s+exists\s+" + column, MIGRATION, re.I)),
             "Draft migration is missing column " + column + ".")
