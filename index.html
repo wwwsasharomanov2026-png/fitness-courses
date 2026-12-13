@@ -2633,7 +2633,9 @@ if ("serviceWorker" in navigator) {
   const {goal,level,days}=choices;
   let id=goal;
   let reason="";
-  if(goal==="mass"&&days!=="4"){id="start";reason="Для набора мышц при твоём расписании разумнее начать с трёхдневной программы всего тела, а не с четырёхдневного сплита. Когда появится возможность тренироваться чаще, можно перейти на сплит.";}
+  const needsMassAdaptation=goal==="mass"&&days!=="4"&&level!=="beginner";
+  if(goal==="mass"&&level==="beginner"){id="start";reason="Если ты только начинаешь, сначала лучше освоить базовые движения и регулярность по трёхдневному плану. Это подготовительный этап, а не специализированная программа набора массы.";}
+  else if(goal==="mass"&&days!=="4"){id="mass";reason="Твоя цель — набор мышц, но опубликованная программа рассчитана на четыре занятия в неделю. Не хочу выдавать её за подходящую под график в два или три дня без адаптации. Посмотри структуру и обсуди изменение расписания перед покупкой.";}
   else if(goal==="strength"&&level==="beginner"){id="start";reason="Сначала лучше освоить базовые движения и постепенно нарастить нагрузку. Это даст фундамент для дальнейшей силовой работы.";}
   else if(goal==="start"){id="start";reason="Постепенный старт поможет освоить базовые движения и выстроить регулярность без лишней сложности.";}
   else if(goal==="fat"){id="fat";reason="Три тренировки всего тела в неделю сочетают силовую работу и умеренное кардио — понятная основа для работы над снижением веса.";}
@@ -2642,11 +2644,11 @@ if ("serviceWorker" in navigator) {
   const program=(typeof data!=="undefined"?data:[]).find(item=>item.id===id);
   const names={fat:"Жиросжигание",mass:"Набор мышечной массы",start:"Уверенный старт",strength:"Сила и физическая форма"};
   const result=document.getElementById("finderResult");
-  const scheduleNote=days==="2"?"Ты указал(а) две тренировки в неделю. В выбранной программе три занятия: проходи их по порядку, не пытаясь уместить всё за одну неделю.":days==="4"&&id!=="mass"?"Ты готов(а) к четырём и более занятиям. В этой программе заложено три основных занятия — дополнительный день лучше оставить под восстановление или лёгкую активность.":"Выбранная частота соответствует структуре программы.";
-  result.innerHTML='<div class="eyebrow">Твой рекомендуемый маршрут</div><h4>'+((program&&program.name)||names[id])+'</h4><p>'+reason+'</p><p>'+scheduleNote+'</p><p class="note">Учтено: '+labels.goal[goal]+' · '+labels.level[level]+' · '+labels.days[days]+'. Это ориентир по структуре программ, а не медицинская рекомендация.</p><div class="actions"><button class="btn" type="button" id="openRecommendedProgram">Посмотреть программу</button><button class="btn alt" type="button" id="resetFinder">Изменить ответы</button></div>';
+  const scheduleNote=needsMassAdaptation?"В выбранной программе четыре тренировки. При графике в два или три дня не объединяй занятия и не сокращай их наугад — сначала согласуй подходящий вариант.":days==="2"?"Ты указал(а) две тренировки в неделю. В выбранной программе три занятия: проходи их по порядку, не пытаясь уместить всё за одну неделю.":days==="4"&&id!=="mass"?"Ты готов(а) к четырём и более занятиям. В этой программе заложено три основных занятия — дополнительный день лучше оставить под восстановление или лёгкую активность.":"Выбранная частота соответствует структуре программы.";
+  result.innerHTML='<div class="eyebrow">Твой рекомендуемый маршрут</div><h4>'+((program&&program.name)||names[id])+'</h4><p>'+reason+'</p><p>'+scheduleNote+'</p><p class="note">Учтено: '+labels.goal[goal]+' · '+labels.level[level]+' · '+labels.days[days]+'. Это ориентир по структуре программ, а не медицинская рекомендация.</p><div class="actions"><button class="btn" type="button" id="openRecommendedProgram">Посмотреть программу</button><button class="btn alt" type="button" id="secondaryFinderAction">'+(needsMassAdaptation?"Обсудить адаптацию":"Изменить ответы")+'</button></div>';
   result.classList.add("open");
   document.getElementById("openRecommendedProgram").addEventListener("click",()=>{if(typeof showProgram==="function")showProgram(id);});
-  document.getElementById("resetFinder").addEventListener("click",()=>{result.classList.remove("open");document.getElementById("programFinder").scrollIntoView({behavior:"smooth",block:"start"});});
+  document.getElementById("secondaryFinderAction").addEventListener("click",()=>{if(needsMassAdaptation){document.getElementById("consult").scrollIntoView({behavior:"smooth",block:"start"});return;}result.classList.remove("open");document.getElementById("programFinder").scrollIntoView({behavior:"smooth",block:"start"});});
   result.scrollIntoView({behavior:"smooth",block:"nearest"});
  });
 })();
