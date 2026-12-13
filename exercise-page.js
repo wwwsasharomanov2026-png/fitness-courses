@@ -13,7 +13,7 @@ const videos={
   hyperextension:"xIr3O7aT-cM",
   farmersWalk:"lLAw6fUccKA",
   oneArmRow:"ze6J_KJtJJ8",
-  bike:"bK9ZwzDDrM",
+  bike:"bK9ZwzDDrM",neutralLatPulldown:"B12K8e9d0Qs",hipAbduction:"WOv7Aca6r-0",cableCrunch:"l_2_6JI78_Q",
 };
 const groups={
  legs:"Ноги и ягодицы",chest:"Грудь",back:"Спина",
