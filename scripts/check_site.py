@@ -223,6 +223,8 @@ def check_exercise_catalog() -> None:
 
     for fragment, label in [
         ("const guideKey=resolveAdminExerciseKey(name);", "workout exercise names resolved through the shared catalog matcher"),
+        ("// Normalize aliases too: otherwise ё/е and letter case can silently break valid matches.", "normalized, longest-first exercise aliases"),
+        ("return Object.keys(exerciseCatalog).find(key=>normalize(exerciseCatalog[key]?.name)===normalized)||null;", "exact catalog-title fallback to prevent wrong exercise matches"),
         ("encodeURIComponent(guideKey)", "direct full technique link from the workout session"),
         ("data-exercise-video", "verified exercise video control inside the workout session"),
         ("sessionContent.addEventListener", "delegated video playback for workout session controls"),
@@ -360,15 +362,17 @@ for (const id of keys) {
 }
 for (const [alias, id] of Object.entries(aliases))
   if (!alias.trim() || !catalog[id]) throw new Error("Alias points to unknown ID: " + alias);
-const normalize = value => String(value || "").toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/\s+/g, " ").trim();
+const normalize = value => String(value || "").toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/[^a-zа-я0-9]+/g, " ").replace(/\s+/g, " ").trim();
 const resolve = value => {
   const name = normalize(value);
-  const alias = Object.entries(aliases).find(([label]) => name === normalize(label) || name.includes(normalize(label)));
-  if (alias) return alias[1];
-  return keys.find(id => {
-    const title = normalize(catalog[id].name);
-    return title && (name === title || name.includes(title) || title.includes(name));
-  }) || null;
+  if (!name) return null;
+  const alias = Object.entries(aliases)
+    .map(([label, id]) => ({ label: normalize(label), id }))
+    .filter(item => item.label)
+    .sort((a, b) => b.label.length - a.label.length)
+    .find(item => name === item.label || name.includes(item.label));
+  if (alias && catalog[alias.id]) return alias.id;
+  return keys.find(id => normalize(catalog[id].name) === name) || null;
 };
 const expectedMatches = {
   "Гоблет-присед": "gobletSquat",
@@ -381,11 +385,20 @@ const expectedMatches = {
   "Ягодичный мост со штангой": "barbellGluteBridge",
   "Тяга верхнего блока нейтральным хватом": "neutralLatPulldown",
   "Подъём на носки сидя": "seatedCalfRaise",
-  "Дорожка или эллипс": "cardioChoice"
+  "Дорожка или эллипс": "cardioChoice",
+  "FACE PULL": "facePull",
+  "ГОРИЗОНТАЛЬНАЯ ТЯГА ТРЕНАЖЁРА": "cableRow",
+  "Жим в тренажёре на грудь": "machineChestPress",
+  "Жим гантелей лёжа": "dumbbellBench",
+  "Жим гантелей сидя": "press"
 };
 for (const [name, expected] of Object.entries(expectedMatches)) {
   const actual = resolve(name);
   if (actual !== expected) throw new Error("Wrong exercise mapping for " + name + ": expected " + expected + ", got " + actual);
+}
+for (const ambiguous of ["жим гантелей", "тяга верхнего блока нейтраль"]) {
+  if (resolve(ambiguous) !== null)
+    throw new Error("Ambiguous partial exercise name must not resolve: " + ambiguous);
 }
 if (keys.filter(id => typeof catalog[id].breathing === "string" && catalog[id].breathing.trim()).length !== 48)
   throw new Error("Every exercise must have a non-empty breathing cue");
