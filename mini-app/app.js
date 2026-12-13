@@ -52,11 +52,45 @@
     modal.setAttribute("aria-hidden", "true");
     stopTimer();
   };
-  $$(".start-workout").forEach(button => button.addEventListener("click", () => {
-    const names = { start: "Тело с нуля", fat: "Похудение за 4 недели", mass: "Набор мышечной массы", strength: "Сила и выносливость" };
-    $("#trainingTitle").textContent = names[button.dataset.program] || "Тренировка";
+  const programsBySlug = new Map([
+    ["start", {slug:"start",title:"Тело с нуля",description:"Понятная база для постепенного развития силы и привычки тренироваться.",price:150,currency:"BYN"}],
+    ["fat", {slug:"fat",title:"Похудение за 4 недели",description:"Силовая база и разумная нагрузка.",price:150,currency:"BYN"}],
+    ["mass", {slug:"mass",title:"Набор мышечной массы",description:"Постепенное увеличение рабочих нагрузок.",price:150,currency:"BYN"}],
+    ["strength", {slug:"strength",title:"Сила и выносливость",description:"Развитие силы и общей работоспособности.",price:150,currency:"BYN"}],
+  ]);
+  let activeProgram = null;
+  const programModal = $("#programModal");
+  const closeProgramModal = () => {
+    programModal.classList.remove("open");
+    programModal.setAttribute("aria-hidden", "true");
+  };
+  const showProgramDetails = (slug) => {
+    const program = programsBySlug.get(slug);
+    if (!program) { toast("Не удалось загрузить программу."); return; }
+    activeProgram = program;
+    $("#programDetailTitle").textContent = program.title;
+    $("#programDetailDescription").textContent = program.description || "Программа SASHA UP.";
+    const meta = $("#programDetailMeta");
+    meta.replaceChildren();
+    [ "4 недели", program.price + " " + program.currency, "Онлайн-доступ" ].forEach(value => {
+      const item = document.createElement("span");
+      item.textContent = value;
+      meta.appendChild(item);
+    });
+    programModal.classList.add("open");
+    programModal.setAttribute("aria-hidden", "false");
+  };
+  $("#screen-workouts").addEventListener("click", event => {
+    const button = event.target.closest(".start-workout");
+    if (button) showProgramDetails(button.dataset.program);
+  });
+  $("#closeProgram").addEventListener("click", closeProgramModal);
+  programModal.addEventListener("click", event => { if (event.target === programModal) closeProgramModal(); });
+  $("#tryProgram").addEventListener("click", () => {
+    if (activeProgram) $("#trainingTitle").textContent = activeProgram.title + " · демо";
+    closeProgramModal();
     openTraining();
-  }));
+  });
   $("#closeTraining").addEventListener("click", closeTraining);
   modal.addEventListener("click", event => { if (event.target === modal) closeTraining(); });
 
@@ -187,6 +221,48 @@
     }
   }
 
+  async function loadPrograms() {
+    if (!supabaseClient) return;
+    const { data, error } = await supabaseClient
+      .from("programs")
+      .select("slug,title,description,price,currency")
+      .eq("is_published", true)
+      .order("created_at", { ascending: true });
+    if (error || !Array.isArray(data) || data.length === 0) {
+      console.warn("Mini App program catalog uses safe preview fallback.", error?.message || "");
+      return;
+    }
+    programsBySlug.clear();
+    data.forEach(program => programsBySlug.set(program.slug, program));
+    const list = $("#screen-workouts .workout-list");
+    list.replaceChildren();
+    const coverBySlug = { start:"cover-one", fat:"cover-two", mass:"cover-three", strength:"cover-four" };
+    const tagBySlug = { start:"УНИВЕРСАЛЬНАЯ БАЗА", fat:"ЦЕЛЬ — ПОХУДЕНИЕ", mass:"ЦЕЛЬ — МАССА", strength:"ЦЕЛЬ — СИЛА" };
+    data.forEach((program, index) => {
+      const card = document.createElement("article");
+      card.className = "workout-card";
+      const cover = document.createElement("div");
+      cover.className = "workout-cover " + (coverBySlug[program.slug] || "cover-one");
+      const number = document.createElement("span"); number.textContent = String(index + 1).padStart(2, "0");
+      const artTitle = document.createElement("b"); artTitle.textContent = program.slug === "fat" ? "LEAN\nMODE" : program.slug === "mass" ? "BUILD\nUP" : program.slug === "strength" ? "POWER\nDRIVE" : "BASE\nBODY";
+      cover.append(number, artTitle);
+      const body = document.createElement("div"); body.className = "workout-body";
+      const tag = document.createElement("span"); tag.className = "pill " + (index % 2 ? "cyan" : "blue"); tag.textContent = tagBySlug[program.slug] || "SASHA UP";
+      const title = document.createElement("h3"); title.textContent = program.title;
+      const desc = document.createElement("p"); desc.textContent = program.description || "Программа тренировок SASHA UP.";
+      const meta = document.createElement("div"); meta.className = "program-meta";
+      ["4 недели", String(program.price) + " " + program.currency].forEach(value => { const span = document.createElement("span"); span.textContent = value; meta.appendChild(span); });
+      const button = document.createElement("button"); button.className = "btn secondary start-workout"; button.dataset.program = program.slug; button.textContent = "Открыть программу →";
+      body.append(tag,title,desc,meta,button); card.append(cover,body); list.appendChild(card);
+    });
+    const recommended = data.find(program => program.slug === "start") || data[0];
+    if (recommended) {
+      $("#screen-home .featured .program-info h3").textContent = recommended.title;
+      $("#screen-home .featured .program-info p").textContent = recommended.description || "Программа SASHA UP.";
+      programsBySlug.set(recommended.slug, recommended);
+    }
+  }
+
   async function refreshAuth() {
     if (!supabaseClient) {
       setAuthMessage("Не удалось загрузить модуль авторизации. Обнови приложение.");
@@ -266,6 +342,7 @@
   });
 
   if (supabaseClient) {
+    loadPrograms();
     refreshAuth();
     supabaseClient.auth.onAuthStateChange((_event, session) => {
       setAuthUI(session);
