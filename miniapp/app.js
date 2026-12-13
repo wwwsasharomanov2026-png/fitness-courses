@@ -172,7 +172,8 @@ function renderMeasurements(){
   target.innerHTML='<div class="measurement-latest"><div><small>Последний вес</small><strong>'+Number(latest.weight_kg).toLocaleString("ru-RU")+' кг</strong></div><div><small>Записей</small><strong>'+measurements.length+'</strong></div></div><div class="measurement-chart">'+bars+'</div><div class="measurement-list">'+measurements.slice().reverse().slice(0,6).map(x=>'<div><span>'+formatHistoryDate(x.date)+'</span><b>'+Number(x.weight_kg).toLocaleString("ru-RU")+' кг</b><small>'+(x.height_cm?Number(x.height_cm)+' см':'')+'</small></div>').join("")+'</div>';
 }
 async function loadProfile(){
-  $("profileGoal").value=profile.goal||"";$("profileExperience").value=profile.experience||"";$("profilePlace").value=profile.training_place||"";
+  const setSelectValue=(id,value)=>{const select=$(id),v=String(value||"");if(v&&!Array.from(select.options).some(option=>option.value===v)){const option=document.createElement("option");option.value=v;option.textContent=v;select.appendChild(option);}select.value=v;};
+  setSelectValue("profileGoal",profile.goal);setSelectValue("profileExperience",profile.experience);setSelectValue("profilePlace",profile.training_place);
   $("profileDays").value=profile.preferred_days||"";$("profileNotes").value=profile.notes||"";
   const latest=measurements[measurements.length-1];if(latest){$("measureWeight").value=latest.weight_kg;$("measureHeight").value=latest.height_cm||"";}
   renderMeasurements();
