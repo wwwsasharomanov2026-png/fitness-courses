@@ -42,6 +42,14 @@ require("SUPABASE_SERVICE_ROLE_KEY" not in APP and "SUPABASE_SECRET_KEYS" not in
         "A server-only Supabase secret appears in the browser app.")
 
 # Mobile layout and accessibility contracts.
+require('id="bottomNav"' in HTML, "Mobile primary navigation is missing.")
+require("data-bottom-tab" in APP and "data-bottom-workout" in APP,
+        "Mobile primary navigation actions are not wired.")
+require("aria-current" in HTML and "aria-current" in APP,
+        "Mobile navigation current-page state is missing.")
+require("safe-area-inset-bottom" in CSS and "backdrop-filter" in CSS,
+        "Mobile navigation safe-area or visual treatment is missing.")
+
 require('name="viewport"' in HTML and "width=device-width" in HTML,
         "Responsive viewport metadata is missing.")
 require("env(safe-area-inset-left)" in CSS and "env(safe-area-inset-right)" in CSS,
