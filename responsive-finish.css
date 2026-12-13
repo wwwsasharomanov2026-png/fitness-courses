@@ -228,3 +228,41 @@ main>.hero .stat small{font-size:11px;line-height:1.4;overflow-wrap:normal}
  #exercise-library .exercise-card{transition:none!important}
  #exercise-library .exercise-card:hover{transform:none}
 }
+
+/* Graceful image fallback: no broken-image icons or empty-looking cards. */
+#exercise-library .exercise-photo-grid.is-empty{
+ min-height:170px;
+ display:grid;
+ place-items:center;
+ border:1px dashed rgba(139,201,255,.25);
+ border-radius:12px;
+ background:radial-gradient(ellipse at center,rgba(49,106,151,.17),transparent 72%),rgba(4,17,29,.5);
+}
+#exercise-library .exercise-photo-grid.is-empty::after{
+ content:"Фотографии временно недоступны";
+ display:block;
+ padding:20px;
+ color:#a9c8e3;
+ font-size:13px;
+ line-height:1.55;
+ text-align:center;
+}
+#exercise-library .exercise-photo[hidden]{display:none!important}
+.exercise-page .exercise-photo-grid.is-empty{
+ min-height:190px;
+ display:grid;
+ place-items:center;
+ border:1px dashed rgba(139,201,255,.25);
+ border-radius:14px;
+ background:rgba(4,17,29,.5);
+}
+.exercise-page .exercise-photo-grid.is-empty::after{
+ content:"Фотографии временно недоступны";
+ padding:20px;
+ color:#a9c8e3;
+ font-size:13px;
+ text-align:center;
+}
+@media(max-width:620px){
+ #exercise-library .exercise-photo-grid.is-empty{min-height:145px}
+}
