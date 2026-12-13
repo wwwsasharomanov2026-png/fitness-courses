@@ -415,6 +415,10 @@ if set(session_video_map) != verified_video_keys:
     fail("Workout-session video map must match the verified exercise catalog flags.")
 if detail_video_map != session_video_map:
     fail("Exercise detail and workout-session video IDs must match exactly.")
+for label, video_map in (("exercise detail", detail_video_map), ("workout session", session_video_map)):
+    for key, video_id in video_map.items():
+        if not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
+            fail(f"{label} video ID must be an 11-character YouTube ID: {key}")
 
 def check_program_seo() -> None:
     """Keep the four public program landing pages discoverable and self-consistent."""
