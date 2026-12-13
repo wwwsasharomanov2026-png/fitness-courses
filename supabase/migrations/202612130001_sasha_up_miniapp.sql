@@ -46,12 +46,13 @@ as $$
 declare
   v_log_id uuid;
   v_event_id uuid;
+  v_event_session_id uuid;
   v_session public.workout_sessions%rowtype;
   v_log public.workout_logs%rowtype;
 begin
   if p_exercise is null or length(trim(p_exercise)) not between 1 and 120
-     or p_set_number not between 1 and 30
-     or p_reps not between 1 and 100
+     or p_set_number is null or p_set_number not between 1 and 30
+     or p_reps is null or p_reps not between 1 and 100
      or (p_weight_kg is not null and (p_weight_kg < 0 or p_weight_kg > 2000)) then
     raise exception 'Invalid set data';
   end if;
@@ -66,10 +67,14 @@ begin
   values (p_user_id, p_client_set_id, p_workout_session_id)
   on conflict (user_id, client_set_id) do nothing;
 
-  select id, workout_log_id into v_event_id, v_log_id
+  select id, workout_log_id, workout_session_id into v_event_id, v_log_id, v_event_session_id
   from public.sasha_up_miniapp_set_events
   where user_id = p_user_id and client_set_id = p_client_set_id
   for update;
+
+  if v_event_session_id <> p_workout_session_id then
+    raise exception 'Client set id was already used for another workout session';
+  end if;
 
   if v_log_id is not null then
     select * into v_log from public.workout_logs where id = v_log_id;
