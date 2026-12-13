@@ -408,6 +408,16 @@ for video_mapping in (
     if video_mapping not in index_html:
         fail(f"Missing embedded exercise video mapping: {video_mapping}.")
 
+# The standalone exercise detail player must expose every exercise marked as having a verified video.
+exercise_detail_source = (ROOT / "exercise-page.js").read_text(encoding="utf-8")
+for video_mapping in (
+    'machineChestPress:"xUm0BiZCWlQ"',
+    'dumbbellBench:"5Y3VZsLb1Ys"',
+    'seatedLegCurl:"ELOCsoDSmrg"',
+):
+    if video_mapping not in exercise_detail_source:
+        fail(f"Exercise detail page is missing verified video mapping: {video_mapping}.")
+
 
 def check_program_seo() -> None:
     """Keep the four public program landing pages discoverable and self-consistent."""
@@ -1044,7 +1054,7 @@ else:
         fail("Service worker must use cache-first only for exact app-shell assets.")
     if 'const isDocument = request.mode === "navigate" || request.destination === "document";' not in service_worker:
         fail("Service worker must keep HTML navigations network-first.")
-    if 'const CACHE_NAME = "sasha-form-shell-v150";' not in service_worker:
+    if 'const CACHE_NAME = "sasha-form-shell-v151";' not in service_worker:
         fail("Service worker cache version must increase when cache strategy changes.")
     if 'caches.match(event.request)' in service_worker or 'caches.match("./")' in service_worker:
         fail("Service worker must not search unrelated origin caches.")
