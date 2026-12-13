@@ -22,3 +22,11 @@
 .measurement-entry-metrics span{padding:4px 7px;border-radius:7px;background:#152d43;color:#b6cce0;font-size:9px}
 .measurement-entry-note{margin:8px 0 0;color:var(--muted);font-size:10px;white-space:pre-wrap}
 @media(max-width:360px){.measurement-form{grid-template-columns:1fr}}
+
+.personal-records{display:grid;gap:8px}
+.record-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#0b1c2c}
+.record-title{min-width:0}
+.record-title b,.record-title small{display:block}
+.record-title b{font-size:11px;overflow-wrap:anywhere}
+.record-title small{font-size:9px;color:var(--muted);margin-top:3px}
+.record-row>strong{flex:none;color:var(--cyan);font-size:13px}
