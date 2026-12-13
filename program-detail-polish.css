@@ -1,0 +1,72 @@
+/* SASHA ROMANOV × FORM — program detail experience. Presentation only. */
+#modal{padding:clamp(10px,3vw,28px);background:rgba(2,9,17,.82);backdrop-filter:blur(12px)}
+#modal .modalbox{
+ width:min(820px,100%);max-height:min(90dvh,980px);overflow:auto;
+ padding:clamp(20px,4vw,36px);border:1px solid rgba(123,185,239,.3);
+ border-radius:24px;background:
+ radial-gradient(ellipse at 92% 0%,rgba(48,126,190,.16),transparent 38%),
+ linear-gradient(155deg,#10243a 0%,#091727 72%,#081321 100%);
+ box-shadow:0 28px 90px rgba(0,0,0,.58),inset 0 1px rgba(255,255,255,.045);
+ scrollbar-color:#315b80 #0a1929;scrollbar-width:thin
+}
+#modal .modalbox:focus{outline:none}
+#modal .modalbox #modalContent{max-width:740px;margin:0 auto}
+#modal #modalContent>.eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:7px 11px;border:1px solid rgba(115,185,242,.3);border-radius:999px;background:rgba(36,102,157,.15);color:#9ed4ff;font-size:10px;font-weight:850;letter-spacing:.11em;text-transform:uppercase}
+#modal #modalContent>h2{max-width:650px;margin:0 54px 12px 0;color:#f4f8ff;font-size:clamp(27px,4.4vw,42px);line-height:1.04;letter-spacing:-.055em}
+#modal #modalContent>p{max-width:680px;color:#bfd0e1;font-size:15px;line-height:1.7}
+#modal #modalContent>.week{
+ margin:20px 0;padding:clamp(16px,3vw,24px);border:1px solid rgba(123,185,239,.24);
+ border-radius:18px;background:linear-gradient(145deg,rgba(20,48,75,.9),rgba(8,23,39,.94));
+ box-shadow:0 14px 34px rgba(0,0,0,.16)
+}
+#modal #modalContent>.week h4{margin:0 0 12px;color:#dcedff;font-size:16px;letter-spacing:-.02em}
+#modal #modalContent>.week ul{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+#modal #modalContent>.week li{position:relative;padding-left:23px;color:#d1dfed;font-size:13px;line-height:1.55}
+#modal #modalContent>.week li:before{content:"✓";position:absolute;left:0;top:0;color:#8dccff;font-weight:900}
+#modal #modalContent>.week .price{margin:19px 0 8px;color:#b8e0ff;font-size:clamp(26px,4vw,34px);font-weight:850;letter-spacing:-.05em}
+#modal #modalContent>.week .note,#modal #modalContent>.week p.note{color:#9fb5ca;font-size:12px;line-height:1.6}
+#modal .program-sample{
+ margin:20px 0;padding:clamp(16px,3vw,22px);border:1px solid rgba(119,187,244,.28);
+ border-radius:19px;background:linear-gradient(145deg,rgba(13,37,61,.96),rgba(7,20,34,.98));
+ box-shadow:0 16px 38px rgba(0,0,0,.2)
+}
+#modal .program-sample-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#modal .program-sample-kicker{display:block;margin-bottom:8px;color:#8ecaff;font-size:9px;font-weight:900;letter-spacing:.13em}
+#modal .program-sample-head h3{margin:0;color:#eff7ff;font-size:clamp(18px,3vw,23px);line-height:1.2;letter-spacing:-.035em}
+#modal .program-sample-badge{flex:0 0 auto;padding:6px 9px;border:1px solid rgba(119,187,244,.25);border-radius:999px;background:rgba(51,123,180,.14);color:#b4dcff;font-size:10px;font-weight:800;white-space:nowrap}
+#modal .program-sample-note{margin:13px 0 16px;color:#b8cce0;font-size:13px;line-height:1.65}
+#modal .program-sample-list{display:grid;gap:7px}
+#modal .program-sample-row{
+ display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px 11px;align-items:center;
+ padding:11px 12px;border:1px solid rgba(121,175,220,.13);border-radius:12px;
+ background:rgba(18,43,66,.66)
+}
+#modal .program-sample-number{color:#78bfff;font-size:10px;font-weight:900;font-variant-numeric:tabular-nums}
+#modal .program-sample-row strong{min-width:0;color:#e5f0fb;font-size:12px;line-height:1.4}
+#modal .program-sample-row>span:nth-of-type(2){color:#b5dfff;font-size:11px;font-weight:800;white-space:nowrap}
+#modal .program-sample-row small{grid-column:2/4;color:#91a9c1;font-size:10px}
+#modal .program-sample-foot{margin:14px 0 0;color:#93abc2;font-size:11px;line-height:1.6}
+#modal #modalContent>.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0 12px}
+#modal #modalContent>.actions .btn,#modal #modalContent>.btn{min-height:49px;border-radius:12px;font-weight:800}
+#modal #modalContent>.note{color:#94abc1;font-size:11px;line-height:1.65}
+#modal .modalbox .close{position:sticky;float:right;top:0;right:0;margin:-7px -7px 4px 12px}
+#modal .modalbox .week{overflow:hidden}
+#modal .modalbox .week h4{color:#b9ddfb}
+#modal .modalbox .week p,#modal .modalbox .week li{color:#c6d8e9}
+#modal .modalbox .week .note{color:#9eb4ca}
+@media(max-width:600px){
+ #modal{padding:8px}
+ #modal .modalbox{width:100%;max-height:calc(100dvh - 16px);padding:19px 15px 22px;border-radius:19px}
+ #modal .modalbox .close{width:40px;height:40px;margin:-5px -4px 4px 8px}
+ #modal #modalContent>h2{font-size:29px}
+ #modal #modalContent>p{font-size:13px}
+ #modal #modalContent>.week{margin:15px 0;padding:15px;border-radius:15px}
+ #modal .program-sample{margin:15px 0;padding:15px;border-radius:16px}
+ #modal .program-sample-head{display:block}
+ #modal .program-sample-badge{display:inline-flex;margin-top:10px}
+ #modal .program-sample-row{grid-template-columns:24px minmax(0,1fr) auto;gap:7px;padding:10px 9px}
+ #modal .program-sample-row strong{font-size:11px}
+ #modal .program-sample-row>span:nth-of-type(2){font-size:10px}
+ #modal #modalContent>.actions{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){#modal .program-sample-row{transition:none}}
