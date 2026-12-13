@@ -1,10 +1,12 @@
 /* FORM offline shell: bounded network requests and resilient cache installation. */
-const CACHE_NAME = "sasha-form-shell-v146";
+const CACHE_NAME = "sasha-form-shell-v147";
 const APP_SHELL = [
   "./", "./index.html", "./exercise-catalog.js", "./exercise.html",
   "./exercise-page.js", "./manifest.webmanifest", "./icon.svg",
-  "./visual-refresh.css", "./motion.css", "./motion.js",
-  "./visual-finish.css", "./readability.css", "./program-effects.css",
+  "./visual-refresh.css?v=57", "./motion.css?v=3", "./motion.js?v=3",
+  "./visual-finish.css?v=4", "./readability.css?v=3",
+  "./navigation-polish.css?v=1", "./navigation-polish.js?v=1",
+  "./visual-experience.css?v=1", "./program-effects.css",
   "./program-effects.js", "./mentorship/"
 ];
 const APP_SCOPE = new URL("./", self.location.href);
