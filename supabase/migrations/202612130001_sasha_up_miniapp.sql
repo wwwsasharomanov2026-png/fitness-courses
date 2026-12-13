@@ -1,5 +1,10 @@
 -- Draft migration for SASHA UP Telegram Mini App.
 -- Not applied to the live database.
+
+-- Prevent two concurrent active sessions for the same account.
+create unique index if not exists workout_sessions_one_active_per_user
+  on public.workout_sessions(user_id)
+  where finished_at is null;
 create table if not exists public.sasha_up_miniapp_set_events (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
