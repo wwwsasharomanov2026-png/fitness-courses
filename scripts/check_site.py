@@ -834,12 +834,12 @@ elif diary_user_setup.find("const draftRestored=restoreWorkoutDiaryDraft(user.id
 
 # Account switches invalidate in-flight active-session reads and restore diary controls.
 for diary_guard, label in (
-    ("activeWorkoutSessionLoadVersion=0", "active-session request version"),
+    ("let activeWorkoutSessionLoadVersion=0;", "active-session request version"),
     ("const loadVersion=++activeWorkoutSessionLoadVersion;", "active-session request token"),
     ("loadVersion!==activeWorkoutSessionLoadVersion", "stale active-session response guard"),
     ("function resetDiaryActionButtons()", "diary action-button reset helper"),
     ('["diaryLoadMore","Загрузить ещё записи"]', "pagination button reset"),
-    ("activeWorkoutSessionLoadVersion++;diaryMutationVersion++;resetDiaryActionButtons();diaryUserId=user.id;", "account-switch invalidation and control reset"),
+    ("diaryMutationVersion++;diaryUserId=user.id;workoutDiaryLoadVersion++;activeWorkoutSessionLoadVersion++;resetDiaryActionButtons();", "account-switch invalidation and control reset"),
     ("activeWorkoutSessionLoadVersion++;diaryMutationVersion++;resetDiaryActionButtons();", "logout invalidation and control reset"),
 ):
     if diary_guard not in homepage:
