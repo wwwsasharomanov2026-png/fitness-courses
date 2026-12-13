@@ -202,8 +202,9 @@ function renderProgramWeeks(content, slug) {
   return weeks.map((week, weekIndex) => {
     const title = Array.isArray(week) ? week[0] : week.title;
     const body = Array.isArray(week) ? week[1] : week.content;
-    const days = parseWeekDays(body);
-    const intro = String(body || "").split(/\n\s*\n/)[0];
+    const normalizedBody = String(body || "").replace(/\\n/g, "\n");
+    const days = parseWeekDays(normalizedBody);
+    const intro = normalizedBody.split(/\n\s*\n/)[0];
     const dayHtml = days.length ? days.map(day => {
       const safeData = encodeURIComponent(JSON.stringify(day.exercises));
       return '<article class="plan-day"><div class="plan-day-head"><strong>' + escapeHtml(day.name) + '</strong><span>' + day.exercises.length + ' упражнений</span></div><ul>' + day.exercises.map(x => '<li><b>' + escapeHtml(x.name) + '</b><small>' + (x.sets ? x.sets + ' × ' : '') + escapeHtml((x.reps || x.raw) + (x.unit ? ' ' + x.unit : '')) + (x.rest ? ' · отдых ' + x.rest + ' с' : '') + '</small></li>').join("") + '</ul><button class="primary full" data-start-day="' + escapeHtml(slug) + '" data-week="' + weekIndex + '" data-day="' + escapeHtml(day.name) + '" data-exercises="' + safeData + '">Начать эту тренировку →</button></article>';
