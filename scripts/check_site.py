@@ -870,6 +870,25 @@ else:
         if legacy_green in homepage_style:
             fail(f"Homepage still contains legacy green palette color {legacy_green}.")
 
+# Homepage hero must use one stable, responsive image for both preload and rendering.
+hero_image_url = "https://images.unsplash.com/photo-1534438327276-14e5300c3a48"
+hero_srcset = ", ".join(
+    f"{hero_image_url}?auto=format&fit=crop&w={width}&q=68 {width}w"
+    for width in (480, 768, 1100, 1400)
+)
+if "elevenlabsusercontent.com" in homepage_source:
+    fail("Homepage hero must not depend on a temporary signed image URL.")
+if f'href="{hero_image_url}?auto=format&fit=crop&w=1100&q=68"' not in homepage_source:
+    fail("Homepage hero preload must use the stable image URL.")
+if f'srcset="{hero_srcset}"' not in homepage_source:
+    fail("Homepage hero must expose matching responsive image candidates.")
+if f'imagesrcset="{hero_srcset}"' not in homepage_source:
+    fail("Homepage hero preload candidates must match the rendered image srcset.")
+if 'onerror=' in homepage_source[homepage_source.find('<img class="hero-photo"'):homepage_source.find('>', homepage_source.find('<img class="hero-photo"'))]:
+    fail("Homepage hero must not retry a second image after the stable image URL fails.")
+if 'src="./IMG_0042.png"' not in homepage_source:
+    fail("Trainer profile photo must remain unchanged.")
+ 
 # All four standalone program pages must use the same blue visual identity as the homepage.
 for program_path in ("programs/fat/index.html", "programs/mass/index.html", "programs/start/index.html", "programs/strength/index.html"):
     program_source = (ROOT / program_path).read_text(encoding="utf-8")
