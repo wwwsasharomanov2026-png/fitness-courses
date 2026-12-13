@@ -129,6 +129,12 @@ require(".history-summary>div:after" in CSS and ".history-session[open]" in CSS,
         "Premium diary summary styling is missing.")
 require(".profile-form select" in CSS and ".builder-create" in CSS,
         "Premium profile and workout builder styling is missing.")
+require('#activeWorkout .exercise-form:before' in CSS and '#activeWorkout #saveSet' in CSS,
+        "Focused active-workout form and save action styling are missing.")
+require('#activeWorkout .rest-card:after' in CSS and '#activeWorkout .set-row>b' in CSS,
+        "Active-workout rest timer and saved-set styling are missing.")
+require('@media(max-width:350px)' in CSS and '#activeWorkout #finishWorkout' in CSS,
+        "Active-workout compact mobile and finish-action styling are missing.")
 if errors:
     print("SASHA UP Mini App checks: FAIL")
     for error in errors:
