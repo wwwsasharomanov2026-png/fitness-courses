@@ -18,6 +18,29 @@ let historyCache = [];
 let measurements = [];
 let exerciseHistoryRequest = 0;
 
+const EXERCISE_LIBRARY = [
+ {name:"Жим штанги лёжа",group:"Грудь",equipment:"Штанга, скамья",level:"Средний",target:"Большая грудная мышца, трицепс, передняя дельта",steps:["Ляг на скамью, сведи и опусти лопатки, стопы поставь на пол.","Возьми гриф чуть шире плеч и сними его над грудью.","Опускай подконтрольно к нижней части груди, сохраняя запястья над локтями.","Выжми вверх без отбива и чрезмерного прогиба в пояснице."],mistakes:"Отбивать гриф от груди, разводить локти строго в стороны, терять опору стоп."},
+ {name:"Жим гантелей лёжа",group:"Грудь",equipment:"Гантели, скамья",level:"Начальный",target:"Грудные мышцы, трицепс",steps:["Удерживай гантели над грудью, лопатки собраны.","Опускай гантели по дуге до комфортной глубины.","Выжми вверх, не сталкивая гантели резко друг с другом."],mistakes:"Слишком глубокое опускание при дискомфорте в плечах, резкие движения."},
+ {name:"Отжимания от пола",group:"Грудь",equipment:"Собственный вес",level:"Начальный",target:"Грудь, трицепс, мышцы корпуса",steps:["Поставь ладони немного шире плеч, тело держи прямой линией.","Опускай грудь к полу, сгибая локти под комфортным углом.","Оттолкнись от пола и сохрани напряжение корпуса."],mistakes:"Провисание таза, поднятая голова, неполная контролируемая амплитуда."},
+ {name:"Тяга верхнего блока",group:"Спина",equipment:"Блочный тренажёр",level:"Начальный",target:"Широчайшие мышцы спины, бицепс",steps:["Сядь устойчиво, зафиксируй бёдра под упорами.","Начни движение лопатками и тяни рукоять к верхней части груди.","Медленно верни рукоять вверх, не бросая вес."],mistakes:"Раскачка корпусом, тяга за голову, чрезмерное отклонение назад."},
+ {name:"Тяга гантели одной рукой",group:"Спина",equipment:"Гантель, опора",level:"Начальный",target:"Широчайшие мышцы, ромбовидные мышцы",steps:["Упрись свободной рукой и коленом в скамью, спину держи нейтрально.","Тяни гантель к тазу, направляя локоть вдоль корпуса.","Опускай вес плавно, не разворачивая корпус."],mistakes:"Скручивание корпуса, рывок плечом, округление спины."},
+ {name:"Горизонтальная тяга блока",group:"Спина",equipment:"Блочный тренажёр",level:"Начальный",target:"Средняя часть спины, широчайшие, бицепс",steps:["Сядь устойчиво, колени слегка согнуты.","Потяни рукоять к поясу, сводя лопатки без рывка.","Вернись вперёд, сохраняя контроль над весом."],mistakes:"Сильная раскачка, округление поясницы, подъём плеч к ушам."},
+ {name:"Приседания с собственным весом",group:"Ноги",equipment:"Собственный вес",level:"Начальный",target:"Квадрицепсы, ягодичные мышцы",steps:["Поставь стопы примерно на ширине плеч.","Отведи таз назад и согни колени, сохраняя опору на всю стопу.","Поднимись, направляя колени по линии носков."],mistakes:"Отрыв пяток, сведение коленей внутрь, потеря равновесия."},
+ {name:"Приседания со штангой",group:"Ноги",equipment:"Штанга, стойки",level:"Продвинутый",target:"Квадрицепсы, ягодичные мышцы, мышцы корпуса",steps:["Установи гриф на устойчивую позицию и сними его со стоек.","Сделай контролируемый вдох, напряги корпус и начни присед.","Опускайся до глубины, которую контролируешь без потери нейтрального положения спины.","Встань, сохраняя колени по линии носков."],mistakes:"Потеря напряжения корпуса, завал коленей, глубина через боль или потерю контроля."},
+ {name:"Жим ногами",group:"Ноги",equipment:"Тренажёр жим ногами",level:"Начальный",target:"Квадрицепсы, ягодичные мышцы",steps:["Поставь стопы на платформу примерно на ширине плеч.","Опускай платформу до комфортной глубины, не отрывая таз от спинки.","Выжми платформу, не блокируя колени резко."],mistakes:"Отрыв таза, слишком глубокое опускание, резкое выпрямление коленей."},
+ {name:"Румынская тяга",group:"Ноги",equipment:"Штанга или гантели",level:"Средний",target:"Задняя поверхность бедра, ягодичные мышцы",steps:["Встань устойчиво, слегка согни колени.","Отводи таз назад, ведя вес близко к ногам.","Опускайся до натяжения задней поверхности бедра при нейтральной спине.","Вернись в стойку за счёт движения тазом вперёд."],mistakes:"Превращать движение в присед, округлять спину, уводить вес далеко от ног."},
+ {name:"Ягодичный мост",group:"Ноги",equipment:"Собственный вес или штанга",level:"Начальный",target:"Большие ягодичные мышцы",steps:["Ляг на спину, согни колени, стопы поставь на пол.","Подними таз, напрягая ягодицы и сохраняя рёбра собранными.","Опустись плавно, не теряя контроля."],mistakes:"Чрезмерный прогиб в пояснице, толчок шеей, слишком широкая постановка стоп."},
+ {name:"Жим гантелей сидя",group:"Плечи",equipment:"Гантели, скамья",level:"Средний",target:"Дельтовидные мышцы, трицепс",steps:["Сядь устойчиво, гантели расположи у уровня плеч.","Выжми гантели вверх по естественной траектории.","Опусти до комфортного уровня, не проваливаясь в плечах."],mistakes:"Сильный прогиб поясницы, удар гантелей сверху, боль в плечевом суставе."},
+ {name:"Махи гантелями в стороны",group:"Плечи",equipment:"Гантели",level:"Начальный",target:"Средняя часть дельтовидных мышц",steps:["Слегка согни локти и наклони корпус совсем немного.","Подними руки в стороны примерно до уровня плеч.","Опускай гантели медленно, сохраняя контроль."],mistakes:"Раскачка, рывок корпусом, подъём плеч к ушам."},
+ {name:"Подъём гантелей на бицепс",group:"Руки",equipment:"Гантели",level:"Начальный",target:"Бицепс плеча, мышцы предплечья",steps:["Встань устойчиво, локти держи рядом с корпусом.","Согни руки, не раскачивая туловище.","Опусти гантели медленно до комфортного разгибания."],mistakes:"Раскачка, уход локтей вперёд, бросание веса вниз."},
+ {name:"Разгибание рук на блоке",group:"Руки",equipment:"Верхний блок, рукоять",level:"Начальный",target:"Трицепс",steps:["Встань устойчиво, локти прижми к корпусу.","Разогни руки вниз, не двигая плечами.","Верни рукоять вверх под контролем."],mistakes:"Разведение локтей, наклон всем корпусом, слишком большой вес."},
+ {name:"Планка",group:"Кор",equipment:"Собственный вес",level:"Начальный",target:"Мышцы корпуса",steps:["Поставь локти под плечами и вытяни тело в одну линию.","Напряги пресс и ягодицы, спокойно дыши.","Заверши подход до потери положения корпуса."],mistakes:"Провисание поясницы, задержка дыхания, слишком долгое удержание с плохой техникой."},
+ {name:"Скручивания",group:"Кор",equipment:"Коврик",level:"Начальный",target:"Прямая мышца живота",steps:["Ляг на спину, согни колени, поясницу держи комфортно.","Подними верх спины за счёт сокращения мышц живота.","Медленно вернись вниз, не тяни голову руками."],mistakes:"Рывок шеей, попытка сесть полностью, инерция."},
+ {name:"Ходьба на беговой дорожке",group:"Кардио",equipment:"Беговая дорожка",level:"Начальный",target:"Сердечно-сосудистая выносливость",steps:["Начни с комфортной скорости и небольшой разминки.","Поддерживай темп, при котором можешь говорить короткими фразами.","Снизь скорость в конце для заминки."],mistakes:"Сразу начинать с высокой скорости, постоянно держаться за поручни, игнорировать головокружение."},
+ {name:"Велотренажёр",group:"Кардио",equipment:"Велотренажёр",level:"Начальный",target:"Сердечно-сосудистая выносливость, мышцы ног",steps:["Настрой высоту сиденья так, чтобы колено оставалось слегка согнутым в нижней точке.","Начни с лёгкого сопротивления и постепенно выйди на рабочий темп.","Заверши занятие спокойным вращением педалей."],mistakes:"Слишком низкое сиденье, чрезмерное сопротивление с первых минут, резкая остановка после интенсивной работы."}
+];
+
+
 function showError(message) {
   $("loading").hidden = true; $("app").hidden = true; $("error").hidden = false;
   $("errorText").textContent = message;
@@ -174,16 +197,42 @@ function stopRest(){if(restInterval)clearInterval(restInterval);restInterval=nul
 function openTab(tab){
   const panel=$("tabPanel"),title=$("tabTitle"),content=$("tabContent");panel.hidden=false;
   const views={
+    library:["Библиотека упражнений",'<p class="muted">Подсказки по технике, мышцам и оборудованию. Выбирай упражнение под свой уровень.</p><div class="library-tools"><input id="exerciseSearch" type="search" placeholder="Найти упражнение или мышцу…"><div id="libraryCategories" class="library-categories"></div></div><div id="exerciseLibraryRows" class="exercise-library-list"></div>'],
     history:["Дневник",'<p class="muted">Все завершённые занятия и нагрузка — из общего дневника SASHA UP.</p><div class="history-filters"><button class="filter-chip active" data-history-filter="all">Всё время</button><button class="filter-chip" data-history-filter="30">30 дней</button></div><div id="historySummary" class="history-summary"></div><div id="historyRows" class="tab-content-list"></div>'],
     programs:["Программы",'<p class="muted">Доступные и купленные программы SASHA UP.</p><div id="programRows" class="tab-content-list"></div>'],
     profile:["Профиль",'<p class="muted">Заполни основные данные — они помогут точнее подбирать нагрузку и отслеживать изменения.</p><div class="profile-form"><label>Моя цель<select id="profileGoal"><option value="">Выбери цель</option><option>Похудение</option><option>Набор мышечной массы</option><option>Сила и выносливость</option><option>Поддержание формы</option><option>Общее здоровье</option></select></label><label>Опыт тренировок<select id="profileExperience"><option value="">Выбери опыт</option><option>Новичок</option><option>До 1 года</option><option>1–3 года</option><option>3+ лет</option></select></label><label>Где тренируюсь<select id="profilePlace"><option value="">Выбери место</option><option>Тренажёрный зал</option><option>Дома</option><option>Уличная площадка</option><option>Зал и дом</option></select></label><label>Удобные дни<input id="profileDays" maxlength="120" placeholder="Например: Пн, Ср, Пт"></label><label>Заметка о себе<textarea id="profileNotes" rows="3" maxlength="1000" placeholder="Ограничения, предпочтения, что важно учесть…"></textarea></label><button class="primary full" id="saveProfile">Сохранить профиль</button><p class="muted" id="profileStatus"></p></div><div class="profile-measurements"><div class="section-heading"><div><p class="eyebrow">ДИНАМИКА</p><h3>Параметры тела</h3></div></div><p class="muted">Записывай вес и при желании рост. Измерения видны только в твоём профиле.</p><div class="measurement-inputs"><label>Вес, кг<input id="measureWeight" type="number" min="25" max="350" step="0.1" placeholder="Например, 78.5"></label><label>Рост, см<input id="measureHeight" type="number" min="100" max="250" step="0.5" placeholder="Необязательно"></label></div><button class="secondary full" id="saveMeasurement">Добавить измерение</button><p id="measurementStatus" class="muted"></p><div id="measurementHistory" class="measurement-history"></div></div>'],
     notifications:["Уведомления",'<p class="muted">Выбери, какие напоминания хочешь получать в Telegram.</p>'+["Тренировки","Достижения","Привычки","Сообщения"].map((x,i)=>'<label class="setting-row"><span>'+x+'<small>Настройка категории уведомлений</small></span><input type="checkbox" data-notification="'+["training","achievements","habits","messages"][i]+'" checked></label>').join("")+'<button class="primary full" id="saveNotifications">Сохранить настройки</button><p id="notificationStatus" class="muted"></p>']
   };
   title.textContent=views[tab][0];content.innerHTML=views[tab][1];
+  if(tab==="library")loadExerciseLibrary();
   if(tab==="history")loadHistory();
   if(tab==="profile")loadProfile();
   if(tab==="programs")loadPrograms();
   if(tab==="notifications")loadNotificationSettings();
+}
+
+
+function loadExerciseLibrary(){
+  const categories=["Все","Грудь","Спина","Ноги","Плечи","Руки","Кор","Кардио"];
+  let activeCategory="Все";
+  const categoriesEl=$("libraryCategories"),rowsEl=$("exerciseLibraryRows"),search=$("exerciseSearch");
+  const render=()=>{
+    categoriesEl.innerHTML=categories.map(category=>'<button class="filter-chip '+(activeCategory===category?'active':'')+'" data-library-category="'+escapeHtml(category)+'">'+escapeHtml(category)+'</button>').join("");
+    const query=search.value.trim().toLocaleLowerCase("ru");
+    const filtered=EXERCISE_LIBRARY.filter(item=>(activeCategory==="Все"||item.group===activeCategory)&&[item.name,item.group,item.equipment,item.target].join(" ").toLocaleLowerCase("ru").includes(query));
+    rowsEl.innerHTML=filtered.length?filtered.map((item,index)=>{
+      const original=EXERCISE_LIBRARY.indexOf(item);
+      return '<article class="exercise-library-card"><div class="exercise-library-top"><span class="library-group">'+escapeHtml(item.group)+'</span><span class="library-level">'+escapeHtml(item.level)+'</span></div><h3>'+escapeHtml(item.name)+'</h3><p class="library-target">'+escapeHtml(item.target)+'</p><div class="library-meta"><span>Оборудование: '+escapeHtml(item.equipment)+'</span></div><details><summary>Техника выполнения</summary><ol>'+item.steps.map(step=>'<li>'+escapeHtml(step)+'</li>').join("")+'</ol><p class="library-mistakes"><b>Обрати внимание:</b> '+escapeHtml(item.mistakes)+'</p></details><button class="secondary full" data-library-use="'+original+'">Выбрать упражнение</button></article>';
+    }).join(""):'<div class="empty-state"><strong>Ничего не найдено</strong><p>Попробуй другое название или категорию.</p></div>';
+    rowsEl.querySelectorAll("[data-library-use]").forEach(button=>button.addEventListener("click",()=>{
+      const item=EXERCISE_LIBRARY[Number(button.dataset.libraryUse)];
+      if(!item)return;
+      if(!activeSession){$("exerciseSearch").focus();$("tabContent").insertAdjacentHTML("afterbegin",'<p class="library-prompt" id="libraryPrompt">Чтобы добавить упражнение в занятие, сначала начни тренировку на главном экране.</p>');return;}
+      $("exercise").value=item.name;$("setNumber").value=1;loadExerciseHistory();$("tabPanel").hidden=true;$("activeWorkout").scrollIntoView({behavior:"smooth"});
+    }));
+    categoriesEl.querySelectorAll("[data-library-category]").forEach(button=>button.addEventListener("click",()=>{activeCategory=button.dataset.libraryCategory;render();}));
+  };
+  search.addEventListener("input",render);render();
 }
 
 function renderMeasurements(){
