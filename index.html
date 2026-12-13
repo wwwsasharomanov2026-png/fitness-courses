@@ -2052,6 +2052,7 @@ async function showProgram(id,ownedOrderId=null){
    }
    btn.textContent="Заказ оформлен";
    status.textContent="Заказ создан и ожидает оплаты. Доступ откроется после подтверждения оплаты.";
+   loadCustomerOrders(authData.user).catch(error=>console.warn("Customer orders refresh after checkout:",error));
    const msg=encodeURIComponent("Здравствуйте! Мой номер заказа: "+order.id+". Я оформил(а) заказ на программу «"+p.name+"». Подскажите, пожалуйста, реквизиты для перевода.");
    const contacts=document.createElement("div");contacts.className="actions";const wa=document.createElement("a");wa.className="btn";wa.href="https://wa.me/375256302262?text="+msg;wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp · получить реквизиты";const tg=document.createElement("a");tg.className="btn alt";tg.href="https://t.me/sanya_up";tg.target="_blank";tg.rel="noopener";tg.textContent="Telegram · написать";contacts.append(wa,tg);btn.insertAdjacentElement("afterend",contacts);
   });
