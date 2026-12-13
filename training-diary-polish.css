@@ -122,3 +122,60 @@
 @media(max-width:360px){
  #workoutDiary #diaryForm .diary-set-row input{padding:9px 3px;font-size:16px}
 }
+
+
+/* Compact, scannable workout history: exercises and working sets at a glance. */
+#workoutDiary .diary-entry{
+  display:grid;
+  gap:10px;
+  padding:13px;
+  border-color:rgba(127,185,235,.24);
+  background:linear-gradient(145deg,rgba(13,35,57,.96),rgba(7,21,36,.98));
+}
+#workoutDiary .diary-entry-top{padding-bottom:9px;border-bottom:1px solid rgba(127,185,235,.16)}
+#workoutDiary .diary-entry-top>div{display:grid;gap:3px;min-width:0}
+#workoutDiary .diary-entry-top strong{font-size:15px;line-height:1.35;letter-spacing:-.01em}
+#workoutDiary .diary-entry-top small{font-size:11px;line-height:1.4;color:#9fbad4}
+#workoutDiary .diary-exercise-group{
+  min-width:0;
+  padding:10px 11px;
+  border:1px solid rgba(127,185,235,.15);
+  border-radius:11px;
+  background:rgba(5,18,31,.55);
+}
+#workoutDiary .diary-exercise-group>strong{display:block;margin-bottom:6px;color:#d9edff;font-size:13px;line-height:1.35}
+#workoutDiary .diary-set-entry{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  padding:6px 0;
+  border-top:1px solid rgba(127,185,235,.11);
+}
+#workoutDiary .diary-set-entry small{color:#8eabc8;font-size:11px;white-space:nowrap}
+#workoutDiary .diary-set-entry strong{color:#f0f7ff;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#workoutDiary .diary-set-entry .btn{min-height:30px;padding:4px 9px;border-radius:8px;font-size:11px}
+#workoutDiary .diary-exercise-group .note{margin:6px 0 0;font-size:11px;line-height:1.45;color:#9fbad4}
+@media(min-width:700px){
+  #workoutDiary .diary-entry:not(:has(.diary-empty)){grid-template-columns:1fr}
+  #workoutDiary .diary-entry .diary-exercise-group{display:inline-block;vertical-align:top}
+}
+@media(max-width:520px){
+  #workoutDiary .diary-entry{gap:8px;padding:11px}
+  #workoutDiary .diary-entry-top strong{font-size:14px}
+  #workoutDiary .diary-exercise-group{padding:9px}
+  #workoutDiary .diary-set-entry{grid-template-columns:minmax(0,1fr) auto auto;gap:5px;padding:7px 0}
+  #workoutDiary .diary-set-entry small{font-size:10px}
+  #workoutDiary .diary-set-entry strong{font-size:12px}
+  #workoutDiary .diary-set-entry .btn{min-height:32px;padding:4px 7px}
+}
+@media(max-width:360px){
+  #workoutDiary .diary-set-entry{grid-template-columns:minmax(0,1fr) auto;gap:4px}
+  #workoutDiary .diary-set-entry .btn{grid-column:2;grid-row:1}
+  #workoutDiary .diary-set-entry strong{grid-column:1;grid-row:1}
+  #workoutDiary .diary-set-entry small{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){
+  #workoutDiary .diary-entry,#workoutDiary .diary-exercise-group{transition:none!important}
+}
