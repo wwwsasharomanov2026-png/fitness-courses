@@ -1192,7 +1192,7 @@ else:
         '"./brand-blue.css?v=1"',
         '"./visual-polish.css?v=1"',
         '"./dashboard-polish.css?v=2"',
-        '"./training-diary-polish.css?v=1"',
+        '"./training-diary-polish.css?v=2"',
         '"./home-experience-polish.css?v=1"',
         '"./trainer-story-polish.css?v=1"',
         '"./faq-contact-polish.css?v=1"',
