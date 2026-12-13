@@ -93,3 +93,10 @@ Still required before production:
 - Refined the exercise form, input focus states, save action, rest panel, saved-set rows, and finish action.
 - Preserved existing workout DOM hooks and API behavior, including the elapsed timer, planned progress, save-set idempotency, rest controls, and finish action.
 - Added compact mobile layouts and reduced-motion handling; no external assets, new dependencies, or fabricated workout metrics.
+
+
+### Exercise library anatomy and technique pass
+- Improved exercise-card hierarchy with a small index label, clearer exercise name, target description, and equipment row.
+- Reworked the muscle map into a focused anatomy panel with an explicit primary-zone label and brighter highlighted region.
+- Made technique instructions easier to scan: visible step count, separated numbered steps, and a distinct caution note.
+- Preserved existing exercise data, search/filter/favorites, exercise selection, and all API behavior.
