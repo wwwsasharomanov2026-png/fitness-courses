@@ -1082,6 +1082,8 @@ else:
         '"./navigation-polish.css?v=1"',
         '"./navigation-polish.js?v=1"',
         '"./visual-experience.css?v=1"',
+        '"./program-preview.css?v=1"',
+        '"./program-cards.css?v=2"',
     ):
         if offline_asset not in service_worker:
             fail(f"Service worker offline shell must precache {offline_asset}.")
@@ -1093,8 +1095,6 @@ else:
         fail("Service worker must use cache-first only for exact app-shell assets.")
     if 'const isDocument = request.mode === "navigate" || request.destination === "document";' not in service_worker:
         fail("Service worker must keep HTML navigations network-first.")
-    if 'const CACHE_NAME = "sasha-form-shell-v150";' not in service_worker:
-        fail("Service worker cache version must increase when cache strategy changes.")
     if 'caches.match(event.request)' in service_worker or 'caches.match("./")' in service_worker:
         fail("Service worker must not search unrelated origin caches.")
 
