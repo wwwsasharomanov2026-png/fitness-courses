@@ -217,3 +217,10 @@ button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
   .tab-panel{scroll-margin-top:12px}
   #activeWorkout,.section{scroll-margin-top:12px}
 }
+
+/* Exercise library favorites */
+.library-card-actions{display:flex;align-items:center;gap:8px}
+.favorite-toggle{display:grid;place-items:center;width:34px;height:34px;min-height:34px;padding:0;border:1px solid #35516c;border-radius:10px;background:#0a1a2a;color:#9eb6cc;font-size:19px;line-height:1;cursor:pointer}
+.favorite-toggle.is-favorite{border-color:#b58d45;background:#352b19;color:#ffd27a}
+.favorite-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.favorite-count{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:10px;background:#284968;color:#d9edff;font-size:10px;font-weight:800}
