@@ -1135,6 +1135,7 @@ else:
         '"./visual-polish.css?v=1"',
         '"./dashboard-polish.css?v=1"',
         '"./training-diary-polish.css?v=1"',
+        '"./home-experience-polish.css?v=1"',
         '"./visual-signature.css?v=1"',
         '"./exercise-nutrition-polish.css?v=1"',
         '"./nutrition-calculator-polish.css?v=1"',
