@@ -463,9 +463,9 @@ if detail_video_map != session_video_map:
     fail("Exercise detail and workout-session video IDs must match exactly.")
 
 # Keep missing-video states honest and distinguish open-source demonstrations from trainer-owned footage.
-if "Проверенная видеодемонстрация для этого упражнения пока не добавлена." not in detail_page_source:
-    fail("Exercise detail page must show an explicit fallback when no verified video exists.")
-if "это не авторская съёмка тренера" not in detail_page_source:
+if "Видео для этого упражнения пока не добавлено. Используй фото, схему движения и пошаговое описание." not in detail_page_source:
+    fail("Exercise detail page must show an explicit fallback when no video is available.")
+if "Это сторонняя демонстрация с YouTube, а не авторская съёмка тренера." not in detail_page_source:
     fail("Exercise detail page must disclose that YouTube demonstrations are not trainer-owned footage.")
 if "Пока без видео" not in detail_page_source:
     fail("Exercise detail page must label exercises without a video clearly.")
