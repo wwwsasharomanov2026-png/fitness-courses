@@ -1,0 +1,41 @@
+name: SASHA UP Mini App checks
+
+on:
+  pull_request:
+    paths:
+      - "mini-app/**"
+      - "supabase/functions/sasha-up-miniapp-*/**"
+      - "supabase/config.toml"
+      - ".github/workflows/mini-app-check.yml"
+  push:
+    branches:
+      - "feature/sasha-up-mini-app"
+    paths:
+      - "mini-app/**"
+      - "supabase/functions/sasha-up-miniapp-*/**"
+      - "supabase/config.toml"
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: node --check mini-app/app.js
+      - name: Check whitespace errors
+        run: git diff --check
+
+  edge-functions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Mini App Edge Functions
+        run: |
+          deno check supabase/functions/sasha-up-miniapp-auth/index.ts
+          deno check supabase/functions/sasha-up-miniapp-workout/index.ts
