@@ -1001,7 +1001,7 @@ else:
         fail("Service worker must use cache-first only for exact app-shell assets.")
     if 'const isDocument = request.mode === "navigate" || request.destination === "document";' not in service_worker:
         fail("Service worker must keep HTML navigations network-first.")
-    if 'const CACHE_NAME = "sasha-form-shell-v148";' not in service_worker:
+    if 'const CACHE_NAME = "sasha-form-shell-v149";' not in service_worker:
         fail("Service worker cache version must increase when cache strategy changes.")
     if 'caches.match(event.request)' in service_worker or 'caches.match("./")' in service_worker:
         fail("Service worker must not search unrelated origin caches.")
