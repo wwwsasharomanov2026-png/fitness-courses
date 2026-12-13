@@ -10,6 +10,9 @@ let availablePrograms = [];
 let restInterval = null;
 let restDeadline = 0;
 let sessionStartedAt = 0;
+let plannedExercises = [];
+let plannedExerciseIndex = 0;
+let plannedDayTitle = "";
 
 function showError(message) {
   $("loading").hidden = true; $("app").hidden = true; $("error").hidden = false;
@@ -153,11 +156,53 @@ async function loadPrograms(){
     target.querySelectorAll("[data-open-program]").forEach(button=>button.addEventListener("click",()=>openProgram(button.dataset.openProgram)));
   }catch(e){target.textContent=e.message;}
 }
-function renderProgramValue(value){
-  if(value===null||value===undefined)return "";
-  if(Array.isArray(value))return '<ul>'+value.map(item=>'<li>'+renderProgramValue(item)+'</li>').join("")+'</ul>';
-  if(typeof value==="object")return Object.entries(value).map(([key,item])=>'<section class="history-item"><strong>'+escapeHtml(key.replace(/[_-]/g," "))+'</strong>'+renderProgramValue(item)+'</section>').join("");
-  return escapeHtml(value);
+function parseWeekDays(text) {
+  const days = [];
+  const pattern = /(?:^|\\n)\\s*(Пн|Вт|Ср|Чт|Пт|Сб|Вс)\\s*:\\s*([^\\n]+)/g;
+  let match;
+  while ((match = pattern.exec(String(text || ""))) !== null) {
+    const exercises = match[2].split(";").map(part => part.trim()).filter(Boolean).map(raw => {
+      const parsed = raw.match(/^(.+?)\\s+(\\d+)\\s*[×xх]\\s*([\\d–—-]+(?:\\s*на сторону)?)\\s*·\\s*отдых\\s*(\\d+)\\s*с/i);
+      if (!parsed) return { name: raw, sets: 1, reps: "", rest: 90, raw };
+      return { name: parsed[1].trim(), sets: Number(parsed[2]), reps: parsed[3].trim(), rest: Number(parsed[4]), raw };
+    });
+    days.push({ name: match[1], exercises });
+  }
+  return days;
+}
+function loadPlannedExercise(index) {
+  if (!plannedExercises.length || index < 0 || index >= plannedExercises.length) return;
+  plannedExerciseIndex = index;
+  const item = plannedExercises[index];
+  $("exercise").value = item.name;
+  $("setNumber").value = 1;
+  $("reps").value = Number((item.reps.match(/\\d+/) || [10])[0]);
+  $("saveHint").textContent = `План: ${plannedDayTitle} · упражнение ${index + 1} из ${plannedExercises.length} · ${item.sets} подход(а/ов) × ${item.reps || "по плану"} · отдых ${item.rest} с.`;
+  $("restDisplay").textContent = formatTime(item.rest);
+  $("plannedExerciseNav").hidden = false;
+  $("plannedExerciseNav").textContent = index + 1 < plannedExercises.length ? "Следующее упражнение →" : "Последнее упражнение";
+  $("plannedExerciseNav").disabled = index + 1 >= plannedExercises.length;
+}
+async function startPlannedDay(slug, dayTitle, exercises) {
+  if (!exercises.length) { alert("В этом дне пока не удалось распознать список упражнений."); return; }
+  plannedExercises = exercises;
+  plannedDayTitle = dayTitle;
+  await startWorkout(slug);
+}
+function renderProgramWeeks(content, slug) {
+  const weeks = Array.isArray(content.weeks) ? content.weeks : [];
+  if (!weeks.length) return '<p class="muted">В программе пока нет недельного плана.</p>';
+  return weeks.map((week, weekIndex) => {
+    const title = Array.isArray(week) ? week[0] : week.title;
+    const body = Array.isArray(week) ? week[1] : week.content;
+    const days = parseWeekDays(body);
+    const intro = String(body || "").split(/\\n\\s*\\n/)[0];
+    const dayHtml = days.length ? days.map(day => {
+      const safeData = encodeURIComponent(JSON.stringify(day.exercises));
+      return '<article class="plan-day"><div class="plan-day-head"><strong>' + escapeHtml(day.name) + '</strong><span>' + day.exercises.length + ' упражнений</span></div><ul>' + day.exercises.map(x => '<li><b>' + escapeHtml(x.name) + '</b><small>' + (x.sets ? x.sets + ' × ' : '') + escapeHtml(x.reps || x.raw) + (x.rest ? ' · отдых ' + x.rest + ' с' : '') + '</small></li>').join("") + '</ul><button class="primary full" data-start-day="' + escapeHtml(slug) + '" data-week="' + weekIndex + '" data-day="' + escapeHtml(day.name) + '" data-exercises="' + safeData + '">Начать эту тренировку →</button></article>';
+    }).join("") : '<p class="muted">Дни тренировок в этом разделе не распознаны автоматически. Ниже доступно описание недели.</p>';
+    return '<section class="week-card"><div class="week-title"><span>НЕДЕЛЯ ' + (weekIndex + 1) + '</span><h3>' + escapeHtml(title || ('Неделя ' + (weekIndex + 1))) + '</h3></div><p class="week-intro">' + escapeHtml(intro) + '</p>' + dayHtml + '</section>';
+  }).join("");
 }
 async function openProgram(slug){
   const target=$("programRows");if(!target)return;target.innerHTML='<p class="muted">Загружаем программу…</p>';
@@ -166,12 +211,20 @@ async function openProgram(slug){
     const p=data.program||{};
     let html='<button class="secondary" id="backToPrograms">← Все программы</button><article class="program-item"><strong>'+escapeHtml(p.title||"Программа")+'</strong><small>'+escapeHtml(p.description||"")+'</small>';
     if(!data.owned)html+='<p class="muted">Материалы откроются здесь после покупки и подтверждения оплаты администратором.</p>';
-    else{
+    else {
       const content=data.content||{};
-      for(const [key,value] of Object.entries(content))html+='<section class="history-item"><strong>'+escapeHtml(key.replace(/[_-]/g," "))+'</strong>'+renderProgramValue(value)+'</section>';
+      html += '<div class="program-meta">' + escapeHtml(content.tag || "План тренировок") + '</div>';
+      html += renderProgramWeeks(content, slug);
+      if(content.nutrition)html += '<section class="history-item"><strong>Питание</strong><p>' + escapeHtml(content.nutrition) + '</p></section>';
+      if(content.recovery)html += '<section class="history-item"><strong>Восстановление</strong><p>' + escapeHtml(content.recovery) + '</p></section>';
+      if(Array.isArray(content.bullets) && content.bullets.length)html += '<section class="history-item"><strong>Важно помнить</strong><ul>' + content.bullets.map(x=>'<li>'+escapeHtml(x)+'</li>').join("") + '</ul></section>';
     }
     target.innerHTML=html+'</article>';
     $("backToPrograms").addEventListener("click",loadPrograms);
+    target.querySelectorAll("[data-start-day]").forEach(button => button.addEventListener("click", () => {
+      let exercises=[];try{exercises=JSON.parse(decodeURIComponent(button.dataset.exercises));}catch{}
+      startPlannedDay(button.dataset.startDay, 'Неделя ' + (Number(button.dataset.week)+1) + ' · ' + button.dataset.day, exercises);
+    }));
   }catch(e){target.textContent=e.message;}
 }
 async function loadNotificationSettings(){
@@ -183,6 +236,7 @@ async function loadNotificationSettings(){
 }
 $("retry").addEventListener("click",()=>{ $("error").hidden=true;$("loading").hidden=false;bootstrap().catch(e=>showError(e.message));});
 $("saveSet").addEventListener("click",saveSet);
+$("plannedExerciseNav").addEventListener("click",()=>loadPlannedExercise(plannedExerciseIndex+1));
 $("finishWorkout").addEventListener("click",finishWorkout);
 $("restStart").addEventListener("click",startRest);
 $("restReset").addEventListener("click",()=>{stopRest();$("restDisplay").textContent="01:30";});
