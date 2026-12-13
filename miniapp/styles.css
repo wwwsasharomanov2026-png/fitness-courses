@@ -642,3 +642,211 @@ footer{border-top-color:rgba(151,194,232,.12);padding-top:20px}
   .plan-day li small{max-width:42%;font-size:9px}
   .exercise-library-card{padding:13px}
 }
+
+
+/* SASHA UP — signature mobile app visual direction */
+:root{
+  --bg:#050d19;
+  --panel:#101f33;
+  --panel2:#142b45;
+  --line:rgba(127,183,231,.2);
+  --blue:#6fd4ff;
+  --blue2:#397dff;
+  --violet:#9b83ff;
+  --green:#63efc0;
+}
+body{
+  background:
+    radial-gradient(ellipse at 12% 4%,rgba(32,115,220,.25),transparent 30%),
+    radial-gradient(ellipse at 94% 24%,rgba(103,69,219,.15),transparent 27%),
+    radial-gradient(ellipse at 48% 75%,rgba(12,104,151,.1),transparent 38%),
+    linear-gradient(160deg,#050d19 0%,#091629 48%,#060e1a 100%);
+  background-attachment:fixed;
+}
+.app-shell{max-width:620px;padding-left:16px;padding-right:16px}
+.topbar{
+  height:68px;border-bottom:1px solid rgba(126,185,235,.13);
+  background:linear-gradient(180deg,rgba(8,20,36,.72),rgba(8,20,36,.12));
+  backdrop-filter:blur(16px);
+}
+.brand{letter-spacing:1.7px;font-size:14px}
+.brand-mark{
+  width:39px;height:39px;border-radius:13px;
+  background:linear-gradient(145deg,#b4f1ff 0%,#4bbcff 42%,#536bff 100%);
+  box-shadow:0 5px 16px rgba(47,151,255,.32),inset 0 1px 0 rgba(255,255,255,.8),inset 0 -4px 8px rgba(24,62,151,.28);
+}
+.connection{padding:6px 9px;border:1px solid rgba(110,220,255,.16);border-radius:999px;background:rgba(30,93,135,.13)}
+main{padding-top:19px}
+.welcome{
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:164px;margin:9px 0 16px;padding:22px 18px;
+  border:1px solid rgba(124,196,255,.28);border-radius:25px;
+  background:
+    radial-gradient(circle at 88% 18%,rgba(109,215,255,.34),transparent 23%),
+    radial-gradient(circle at 100% 100%,rgba(115,89,255,.28),transparent 43%),
+    linear-gradient(125deg,#142f52 0%,#102b4b 44%,#18234a 100%);
+  box-shadow:0 18px 38px rgba(0,0,0,.32),0 0 30px rgba(48,143,255,.13),inset 0 1px 0 rgba(255,255,255,.13);
+}
+.welcome:before{
+  content:"";position:absolute;z-index:-1;right:-42px;top:-62px;width:210px;height:210px;border-radius:50%;
+  border:1px solid rgba(167,231,255,.23);
+  box-shadow:0 0 0 16px rgba(167,231,255,.045),0 0 0 34px rgba(167,231,255,.035),0 0 50px rgba(92,185,255,.18);
+}
+.welcome:after{
+  content:"";position:absolute;z-index:-1;right:32px;bottom:-74px;width:145px;height:145px;border-radius:50%;
+  background:linear-gradient(145deg,rgba(111,216,255,.22),rgba(103,88,255,.04));
+  filter:blur(2px);
+}
+.welcome>div:first-child{max-width:calc(100% - 60px)}
+.welcome .eyebrow{color:#8ce4ff;letter-spacing:2px}
+.welcome h1{font-size:clamp(27px,7vw,35px);line-height:1.08;letter-spacing:-1.1px;text-shadow:0 3px 20px rgba(0,0,0,.24)}
+.welcome p.muted{max-width:270px;color:#c0d7f0;line-height:1.45}
+.avatar{
+  position:relative;z-index:1;flex-basis:54px;width:54px;height:54px;border-radius:18px;
+  border:1px solid rgba(181,235,255,.5);
+  background:linear-gradient(145deg,#b2edff 0%,#4aabf2 48%,#4d5eff 100%);
+  color:#07172c;font-size:15px;
+  box-shadow:0 9px 22px rgba(33,130,236,.36),inset 0 2px 3px rgba(255,255,255,.55),inset 0 -5px 9px rgba(38,57,156,.22);
+}
+.stats-grid{gap:9px}
+.stat{
+  position:relative;overflow:hidden;min-height:100px;padding:14px 12px;
+  border:1px solid rgba(128,184,229,.2);border-radius:19px;
+  background:linear-gradient(145deg,rgba(23,46,72,.96),rgba(10,25,43,.98));
+  box-shadow:0 10px 24px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.055);
+  transform:translateZ(0);
+}
+.stat:after{content:"";position:absolute;right:-23px;top:-29px;width:75px;height:75px;border-radius:50%;background:rgba(90,180,255,.11);filter:blur(1px)}
+.stat:nth-child(2){background:linear-gradient(145deg,rgba(35,42,79,.98),rgba(14,24,49,.98))}
+.stat:nth-child(2):after{background:rgba(153,123,255,.17)}
+.stat:nth-child(3){background:linear-gradient(145deg,rgba(18,62,67,.98),rgba(9,31,43,.98))}
+.stat:nth-child(3):after{background:rgba(83,235,192,.14)}
+.stat span{position:relative;z-index:1;color:#b5cbe1;font-size:10px}
+.stat strong{position:relative;z-index:1;font-size:25px;letter-spacing:-.7px;text-shadow:0 0 18px rgba(111,212,255,.2)}
+.stat small{position:relative;z-index:1;color:#8da8c2;font-size:9px}
+.weekly-progress{
+  position:relative;overflow:hidden;margin-top:11px;padding:16px 17px;
+  border:1px solid rgba(117,191,245,.25);border-radius:20px;
+  background:
+    radial-gradient(circle at 100% 0,rgba(105,115,255,.18),transparent 38%),
+    linear-gradient(115deg,#113453,#172b50 62%,#24254e);
+  box-shadow:0 13px 28px rgba(0,0,0,.23),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.weekly-progress .eyebrow{color:#8bdfff}
+.weekly-progress strong{font-size:27px;color:#f0f9ff;text-shadow:0 0 20px rgba(93,201,255,.2)}
+.weekly-progress small{color:#a7c3df}
+.section{margin-top:27px}
+.section-heading{margin-bottom:13px}
+.section-heading h2{font-size:24px;letter-spacing:-.8px}
+.section-heading .eyebrow{color:#77d8ff}
+.live-dot{padding:6px 9px;border:1px solid rgba(85,240,191,.2);border-radius:999px;background:rgba(49,184,141,.1);font-size:10px}
+.workout-card{
+  min-height:220px;padding:21px;border-radius:25px;
+  border:1px solid rgba(116,207,255,.42);
+  background:
+    radial-gradient(ellipse at 92% 8%,rgba(113,225,255,.28),transparent 31%),
+    radial-gradient(ellipse at 100% 100%,rgba(115,89,255,.3),transparent 42%),
+    linear-gradient(145deg,#17476b 0%,#123252 48%,#1b2451 100%);
+  box-shadow:0 18px 38px rgba(0,0,0,.32),0 0 30px rgba(51,151,255,.14),inset 0 1px 0 rgba(255,255,255,.15);
+}
+.workout-card:before{
+  content:"";position:absolute;right:-48px;bottom:-80px;width:205px;height:205px;border-radius:50%;
+  border:1px solid rgba(171,226,255,.25);
+  box-shadow:0 0 0 15px rgba(171,226,255,.045),0 0 0 33px rgba(171,226,255,.03);
+  pointer-events:none;
+}
+.workout-card:after{right:18px;top:52px;width:116px;height:116px;border-color:rgba(181,232,255,.18);box-shadow:0 0 0 12px rgba(181,232,255,.045),0 0 0 25px rgba(181,232,255,.025)}
+.workout-card-top,.workout-card h3,.workout-card p,.workout-card #sessionActions{position:relative;z-index:1}
+.workout-card h3{font-size:26px;margin-top:20px}
+.workout-card p{color:#c1d9ee}
+.tag{color:#9be7ff}
+.badge{background:rgba(4,17,32,.32);border:1px solid rgba(174,222,255,.18);color:#c6e7fb}
+.primary{
+  color:#041629;
+  background:linear-gradient(115deg,#b4f5ff 0%,#65d6ff 36%,#7f9dff 100%);
+  border:1px solid rgba(226,250,255,.72);
+  box-shadow:0 9px 24px rgba(58,171,255,.32),inset 0 1px 0 rgba(255,255,255,.8),inset 0 -3px 7px rgba(49,97,195,.18);
+  text-shadow:0 1px 0 rgba(255,255,255,.22);
+  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
+}
+.primary span{color:#09213a}
+.secondary{
+  background:linear-gradient(145deg,#1d4568,#122b49);
+  border:1px solid rgba(116,196,255,.32);
+  box-shadow:0 7px 17px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.07);
+}
+.quick-grid{gap:10px}
+.quick-card{
+  position:relative;isolation:isolate;overflow:hidden;min-height:112px;padding:15px 13px;
+  border:1px solid rgba(123,181,231,.22);border-radius:19px;
+  background:linear-gradient(145deg,rgba(24,47,73,.98),rgba(10,24,42,.98));
+  box-shadow:0 10px 22px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.055);
+  transform:perspective(700px) translateZ(0);
+}
+.quick-card:before{
+  content:"";position:absolute;z-index:-1;right:-24px;top:-29px;width:88px;height:88px;border-radius:50%;
+  background:radial-gradient(circle,rgba(79,192,255,.2),transparent 70%);
+}
+.quick-card:nth-child(2n):before{background:radial-gradient(circle,rgba(155,125,255,.23),transparent 70%)}
+.quick-card:nth-child(3n):before{background:radial-gradient(circle,rgba(82,237,192,.17),transparent 70%)}
+.quick-card span{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;margin-bottom:5px;
+  background:linear-gradient(145deg,rgba(110,216,255,.24),rgba(65,105,232,.16));
+  border:1px solid rgba(128,213,255,.24);color:#9ce7ff;font-size:18px;
+  box-shadow:0 5px 13px rgba(44,139,220,.13),inset 0 1px 0 rgba(255,255,255,.12)}
+.quick-card b{font-size:13px;letter-spacing:-.1px}
+.quick-card small{color:#9ab4cc;font-size:10px;line-height:1.35}
+.bottom-nav{
+  border:1px solid rgba(126,192,239,.18)!important;border-bottom:0!important;
+  border-radius:21px 21px 0 0;
+  background:rgba(6,15,29,.94)!important;
+  box-shadow:0 -10px 35px rgba(0,0,0,.3),0 0 24px rgba(44,127,201,.09);
+  backdrop-filter:blur(18px);
+}
+.bottom-nav-item{border-radius:14px!important}
+.bottom-nav-item span{font-size:21px}
+.bottom-nav-item.is-active{
+  background:linear-gradient(145deg,rgba(84,181,255,.22),rgba(95,94,226,.18))!important;
+  border:1px solid rgba(122,203,255,.23);
+  box-shadow:0 0 18px rgba(67,154,229,.12),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.bottom-nav-item.is-active span{color:#8ce4ff;text-shadow:0 0 14px rgba(104,218,255,.45)}
+.program-item,.week-card,.history-session,.exercise-library-card,.workout-template-card,.builder-exercise,.saved-plan-card{
+  border-color:rgba(123,186,233,.23);
+  box-shadow:0 12px 25px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.045);
+}
+.program-item{background:radial-gradient(circle at 100% 0,rgba(105,196,255,.2),transparent 38%),linear-gradient(145deg,#173b5b,#101f39)}
+.week-card{background:linear-gradient(145deg,#142d49,#0a1a2e)}
+.plan-day{background:linear-gradient(145deg,#102943,#0a1b30)}
+#activeWorkout{box-shadow:0 18px 38px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.05)}
+.exercise-form{box-shadow:0 12px 26px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.06)}
+.rest-card{box-shadow:0 12px 25px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.06)}
+.set-row{box-shadow:0 7px 16px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.04)}
+footer{color:#718ca8}
+@keyframes suGlowPulse{0%,100%{filter:drop-shadow(0 0 0 rgba(88,203,255,0))}50%{filter:drop-shadow(0 0 9px rgba(88,203,255,.2))}}
+.brand-mark{animation:suGlowPulse 4.5s ease-in-out infinite}
+@media(hover:hover) and (pointer:fine){
+  .stat,.quick-card,.program-item,.week-card,.exercise-library-card{transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease}
+  .stat:hover,.quick-card:hover,.program-item:hover,.week-card:hover,.exercise-library-card:hover{
+    transform:perspective(700px) translateY(-4px) rotateX(1deg);
+    border-color:rgba(120,210,255,.42);
+    box-shadow:0 18px 32px rgba(0,0,0,.27),0 0 22px rgba(65,158,232,.1),inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .primary:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 13px 29px rgba(58,171,255,.4),inset 0 1px 0 rgba(255,255,255,.85)}
+}
+.primary:not(:disabled):active{transform:translateY(1px) scale(.98);box-shadow:0 4px 12px rgba(58,171,255,.25),inset 0 2px 5px rgba(24,65,123,.2)}
+@media(max-width:390px){
+  .app-shell{padding-left:13px;padding-right:13px}
+  .welcome{min-height:154px;padding:18px 15px}
+  .welcome>div:first-child{max-width:calc(100% - 55px)}
+  .stats-grid{gap:7px}
+  .stat{min-height:94px;padding:12px 9px;border-radius:16px}
+  .stat strong{font-size:22px}
+  .weekly-progress{grid-template-columns:1fr 1px 1.15fr;padding:14px;border-radius:17px}
+  .weekly-progress strong{font-size:23px}
+  .quick-grid{gap:8px}
+  .quick-card{min-height:105px;padding:12px;border-radius:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .brand-mark{animation:none}
+  .stat,.quick-card,.program-item,.week-card,.exercise-library-card,.primary{transition:none!important}
+}
