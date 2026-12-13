@@ -1,6 +1,6 @@
 # SASHA UP Telegram Mini App — foundation
 
-This is an isolated first implementation on branch `feature/sasha-up-miniapp-foundation`. It is not deployed and does not change the live site or Telegram bot.
+This launch branch adds the Mini App frontend to the existing public site repository. The production database migration is applied and the `sasha-up-miniapp-api` Edge Function is active. The current Telegram bot was not modified.
 
 ## Current frontend
 - Telegram Web App bootstrap and initData forwarding.
@@ -25,7 +25,7 @@ Deploy an Edge Function named `sasha-up-miniapp-api` only after review. It must:
 9. Persist notification preferences; scheduling/sending is a separate worker and must avoid duplicate bot/site notifications.
 
 ## Database migration
-See `../supabase/migrations/202612130001_sasha_up_miniapp.sql`. It is a draft and has not been applied.
+See `../supabase/migrations/20261213165411_sasha_up_miniapp_foundation.sql`. It has been applied to the existing production Supabase project.
 
 ## Configuration
 Set the Telegram Mini App URL in BotFather to the deployed `/miniapp/` URL after the frontend and API are reviewed and deployed. Do not expose service-role keys in browser code.
@@ -57,7 +57,7 @@ Implemented in this branch:
 - The selected program slug, week and weekday are stored on the shared `workout_sessions` row; reopening an active session restores the planned exercise queue and the next unfinished exercise.
 - Notification preference storage (training, achievements, habits, messages).
 
-Pre-build checks completed in this branch: the frontend JavaScript parses successfully; the Mini App API action names used by the frontend match the API implementation; the live program catalog contains the four published programs; the live database already has a unique one-active-session-per-user index, and the draft migration reuses its existing index name to avoid creating a duplicate. The live `workout_sessions` table does not yet contain `program_slug`, `program_week`, or `program_day`; the matching draft migration is required before deploying this API version.
+Pre-build checks completed in this branch: the frontend JavaScript parses successfully; the Mini App API action names used by the frontend match the API implementation; the live program catalog contains the four published programs; the live database already has a unique one-active-session-per-user index, and the draft migration reuses its existing index name to avoid creating a duplicate. The live `workout_sessions` table now contains `program_slug`, `program_week`, and `program_day`; the matching migration is applied.
 
 Still required before production:
 - Verify and configure the Telegram Mini App URL in BotFather.
