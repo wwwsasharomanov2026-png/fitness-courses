@@ -707,6 +707,40 @@
     toast("Анкета сохранена.");
   });
 
+
+  $("#calculateNutrition").addEventListener("click", () => {
+    const weight = Number($("#nutritionWeight").value);
+    const height = Number($("#nutritionHeight").value);
+    const age = Number($("#nutritionAge").value);
+    const sex = $("#nutritionSex").value;
+    const activity = Number($("#nutritionActivity").value);
+    const goal = $("#nutritionGoal").value;
+    if (!Number.isFinite(weight) || weight < 35 || weight > 250 ||
+        !Number.isFinite(height) || height < 130 || height > 230 ||
+        !Number.isInteger(age) || age < 18 || age > 90 ||
+        !Number.isFinite(activity)) {
+      toast("Проверь вес, рост и возраст. Калькулятор рассчитан для взрослых.");
+      return;
+    }
+    const bmr = 10 * weight + 6.25 * height - 5 * age + (sex === "male" ? 5 : -161);
+    const maintenance = bmr * activity;
+    const target = Math.round(maintenance * (goal === "lose" ? 0.88 : goal === "gain" ? 1.08 : 1) / 50) * 50;
+    const protein = Math.round(weight * 1.6);
+    const fat = Math.round(weight * 0.8);
+    const carbs = Math.max(0, Math.round((target - protein * 4 - fat * 9) / 4));
+    const format = value => new Intl.NumberFormat("ru-RU").format(value);
+    $("#nutritionCalories").textContent = format(target) + " ккал";
+    $("#nutritionProtein").textContent = format(protein) + " г";
+    $("#nutritionFat").textContent = format(fat) + " г";
+    $("#nutritionCarbs").textContent = format(carbs) + " г";
+    let water = "Ориентир по воде: примерно " + format(Math.round(weight * 30 / 100) * 100) + "–" + format(Math.round(weight * 35 / 100) * 100) + " мл в день. Учитывай жару, потоотделение и рекомендации врача.";
+    if (target < (sex === "male" ? 1500 : 1200)) {
+      water += " Расчёт калорий получился низким — не используй его как план питания без консультации специалиста.";
+    }
+    $("#nutritionWater").textContent = water;
+    $("#nutritionResults").hidden = false;
+  });
+
   if (supabaseClient) {
     loadPrograms();
     refreshAuth();
