@@ -229,7 +229,8 @@ function loadWorkoutTemplates(){
   const t=WORKOUT_TEMPLATES.find(x=>x.id===button.dataset.startTemplate);if(t)startWorkout("",null,null,t.exercises,t.name);
  }));
 }
-\nfunction loadExerciseLibrary(){
+
+function loadExerciseLibrary(){
   const categories=["Все","Грудь","Спина","Ноги","Плечи","Руки","Кор","Кардио"];
   let activeCategory="Все";
   const categoriesEl=$("libraryCategories"),rowsEl=$("exerciseLibraryRows"),search=$("exerciseSearch");
