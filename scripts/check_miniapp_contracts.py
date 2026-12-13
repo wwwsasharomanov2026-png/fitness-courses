@@ -190,3 +190,21 @@ print(f" - {len(element_refs)} referenced DOM IDs are declared")
 print(" - Telegram auth, account mapping, server secrets, migration, mobile layout, and accessibility contracts checked")
 
 
+
+
+require('id="historyTrend"' in APP and 'id="historyRecords"' in APP and 'id="historyCount"' in APP,
+        "Diary progress hub markup is missing.")
+require('function renderHistoryTrend()' in APP and 'function renderHistoryRecords()' in APP,
+        "Diary weekly trend or personal best renderer is missing.")
+require('data-history-filter="90"' in APP and 'data-history-filter="7"' in APP
+        and 'aria-pressed="true"' in APP,
+        "Diary period filters must include accessible 7, 30, 90 day and all-time states.")
+require("session.volume_kg" in APP and "item.best_weight_kg" in APP
+        and "session.workout_date" in APP,
+        "Diary trends and records must derive only from saved session aggregates.")
+require(".history-trend-card" in CSS and ".history-records-card" in CSS
+        and ".history-week-track" in CSS and ".history-record" in CSS,
+        "Premium diary trend and personal-record styling is missing.")
+require("@media(max-width:390px)" in CSS and "historyBarRise" in CSS
+        and "prefers-reduced-motion:reduce" in CSS,
+        "Diary mobile or reduced-motion styling is missing.")
