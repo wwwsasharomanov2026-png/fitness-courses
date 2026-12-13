@@ -832,6 +832,19 @@ if "const draftRestored=restoreWorkoutDiaryDraft(user.id);" not in diary_user_se
 elif diary_user_setup.find("const draftRestored=restoreWorkoutDiaryDraft(user.id);") < diary_user_setup.find('document.getElementById("diaryDate").value=localDateString(new Date());'):
     fail("Workout diary must not overwrite the restored draft date with today's date.")
 
+# Account switches invalidate in-flight active-session reads and restore diary controls.
+for diary_guard, label in (
+    ("activeWorkoutSessionLoadVersion=0", "active-session request version"),
+    ("const loadVersion=++activeWorkoutSessionLoadVersion;", "active-session request token"),
+    ("loadVersion!==activeWorkoutSessionLoadVersion", "stale active-session response guard"),
+    ("function resetDiaryActionButtons()", "diary action-button reset helper"),
+    ('["diaryLoadMore","Загрузить ещё записи"]', "pagination button reset"),
+    ("activeWorkoutSessionLoadVersion++;diaryMutationVersion++;resetDiaryActionButtons();diaryUserId=user.id;", "account-switch invalidation and control reset"),
+    ("activeWorkoutSessionLoadVersion++;diaryMutationVersion++;resetDiaryActionButtons();", "logout invalidation and control reset"),
+):
+    if diary_guard not in homepage:
+        fail(f"Workout diary account-switch protection is missing {label}: {diary_guard!r}.")
+
 # Admin program QA should surface large week-to-week workload changes for trainer review.
 for audit_fragment, label in (
     ("weekSummaries.forEach((item,index)=>", "week-to-week comparison"),
