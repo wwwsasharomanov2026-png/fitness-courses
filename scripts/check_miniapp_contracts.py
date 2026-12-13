@@ -139,6 +139,12 @@ require("function renderMuscleMap(group)" in APP and "Вид сзади · ос�
         "Exercise anatomy map front/back and cardio variants are missing.")
 require(".muscle-map-wrap.is-back" in CSS and ".muscle-map-wrap.is-cardio" in CSS and ".cardio-pulse" in CSS,
         "Exercise anatomy diagram visual variants are missing.")
+require("function renderMotionGuide(item)" in APP and "Исходное" in APP and "Движение" in APP and "Завершение" in APP,
+        "Three-stage exercise movement guide is missing.")
+require("renderMotionGuide(item)" in APP and "Схема условная" in APP,
+        "Exercise movement guide is not rendered or lacks a schematic disclaimer.")
+require(".exercise-motion-guide" in CSS and ".motion-guide-steps" in CSS and ".guide-arrow" in CSS,
+        "Three-stage exercise movement guide styling is missing.")
 if errors:
     print("SASHA UP Mini App checks: FAIL")
     for error in errors:
