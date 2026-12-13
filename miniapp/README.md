@@ -26,3 +26,26 @@ See `../supabase/migrations/202612130001_sasha_up_miniapp.sql`. It is a draft an
 
 ## Configuration
 Set the Telegram Mini App URL in BotFather to the deployed `/miniapp/` URL after the frontend and API are reviewed and deployed. Do not expose service-role keys in browser code.
+
+
+## Current implementation status
+
+This branch is a development scaffold. It is not deployed and its database migration has not been applied.
+
+Implemented in this branch:
+- Telegram Web App bootstrap with server-side validation of Telegram `initData`.
+- Account resolution through the existing `sasha_up_telegram_accounts` link table.
+- Active workout start/resume, per-set persistence, rest timer, and explicit workout completion.
+- Retry-safe set submission using a stable client idempotency key.
+- Workout history and summary statistics using the existing website diary tables.
+- Published program catalog with purchase status derived from non-archived paid orders.
+- Program details are returned only after a paid order is confirmed.
+- Notification preference storage (training, achievements, habits, messages).
+
+Still required before production:
+- Verify and configure the Telegram Mini App URL in BotFather.
+- Deploy the Edge Function with the Telegram bot token and server-side Supabase key configured; keep JWT verification disabled only for this Telegram-signed endpoint after review.
+- Review and apply the SQL migration only after a staging test.
+- Implement the notification scheduler/sender and coordinate it with existing bot notifications to prevent duplicates.
+- Complete profile editing, exercise selection/templates, and end-to-end testing inside Telegram on iOS and Android.
+- Test access control with linked users who have paid, pending, and no orders.
