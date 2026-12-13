@@ -1,0 +1,90 @@
+/* SASHA ROMANOV × FORM — nutrition calculator and daily planner refinement. Visual only. */
+#nutrition .nutrition-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(280px,.92fr);gap:16px}
+#nutrition .nutrition-layout>.aboutbox{padding:clamp(18px,2.4vw,27px);min-width:0}
+#nutrition .nutrition-layout>.aboutbox:first-child{position:relative;overflow:hidden}
+#nutrition .nutrition-layout>.aboutbox:first-child:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#8dccff,rgba(49,128,196,.12));pointer-events:none}
+#nutrition .nutrition-layout>.aboutbox:first-child>*{position:relative}
+#nutrition .nutrition-layout>.aboutbox h3{margin:5px 0 18px;font-size:clamp(22px,2.5vw,29px)}
+#nutrition .nutrition-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#nutrition .nutrition-form label{display:flex;flex-direction:column;min-width:0}
+#nutrition .nutrition-form label:nth-last-child(-n+2){grid-column:span 1}
+#nutrition .nutrition-form select{max-width:100%;text-overflow:ellipsis}
+#nutrition #nutritionCalculate{width:100%;margin-top:16px;font-weight:800;letter-spacing:.01em}
+#nutrition .nutrition-result{display:flex;flex-direction:column;justify-content:center;min-height:100%}
+#nutrition .nutrition-result h3{margin-bottom:8px}
+#nutrition .nutrition-number{display:flex;align-items:baseline;gap:10px;margin-top:8px}
+#nutrition .nutrition-number strong{font-size:clamp(42px,6vw,64px);line-height:1}
+#nutrition .nutrition-number span{font-size:12px;color:#a9bfd3}
+#nutrition .macro-list{margin-top:8px}
+#nutrition .macro-list div{display:flex;align-items:center;gap:12px}
+#nutrition .macro-list div:before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#79bfff;box-shadow:0 0 12px rgba(121,191,255,.35)}
+#nutrition .macro-list div span{flex:1}
+#nutrition .nutrition-goals{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+#nutrition .nutrition-goal{min-height:42px;padding:10px 15px;border:1px solid rgba(127,185,235,.24);border-radius:999px;background:rgba(10,28,46,.86);color:#c6d9eb;font:inherit;font-size:12px;font-weight:750;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+#nutrition .nutrition-goal:hover{border-color:#8dccff;transform:translateY(-1px)}
+#nutrition .nutrition-goal.active{border-color:#8dccff;background:linear-gradient(135deg,#1d5688,#143657);color:#fff;box-shadow:0 5px 18px rgba(44,125,194,.16)}
+#nutrition .nutrition-goal-panel{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;padding:clamp(17px,2.4vw,23px)}
+#nutrition .nutrition-goal-panel strong{display:block;margin-bottom:8px;color:#eaf5ff;font-size:17px}
+#nutrition .nutrition-goal-panel p,#nutrition .nutrition-goal-panel li{color:#c1d3e4;line-height:1.65}
+#nutrition .nutrition-goal-panel ul{margin:0;padding-left:19px}
+#nutrition .food-tools{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+#nutrition .food-tools input{flex:1;min-width:0}
+#nutrition .food-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#nutrition .food-card{min-width:0}
+#nutrition .meal-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#nutrition #mealBuilder .nutrition-weekly{padding:18px;border:1px solid rgba(127,185,235,.22);border-radius:17px;background:linear-gradient(145deg,rgba(13,34,55,.94),rgba(7,20,34,.98))}
+#nutrition #mealBuilder .nutrition-weekly-head{align-items:center}
+#nutrition #mealBuilder .nutrition-weekly-head h4{color:#eff7ff;font-size:19px}
+#nutrition #mealBuilder .weekly-average-grid>div{border-color:rgba(127,185,235,.2);background:rgba(7,22,38,.78)}
+#nutrition #mealBuilder .weekly-average-grid span,#nutrition #mealBuilder .weekly-average-grid small{color:#9dbbd6}
+#nutrition #mealBuilder .weekly-average-grid strong{color:#b4dfff}
+#nutrition #mealBuilder .weekly-chart{border-bottom-color:rgba(127,185,235,.24)}
+#nutrition #mealBuilder .weekly-day strong,#nutrition #mealBuilder .weekly-day small{color:#9dbbd6}
+#nutrition #mealBuilder .weekly-goal-comparison{padding:13px;border:1px solid rgba(127,185,235,.16);border-radius:12px;background:rgba(7,22,38,.55)}
+#nutrition #mealBuilder .meal-goal-progress{margin:12px 0;padding:15px;border:1px solid rgba(127,185,235,.2);border-radius:14px;background:rgba(7,22,38,.58)}
+#nutrition #mealBuilder .meal-goal-empty{color:#a9bfd3;line-height:1.6}
+#nutrition #mealBuilder .builder-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
+#nutrition #mealBuilder .builder-actions .note{flex:1 1 220px}
+#nutrition #mealBuilder .builder-food-row button{min-width:36px;min-height:36px;border-radius:9px}
+#nutrition #mealBuilder .builder-meal h4{color:#eff7ff}
+#nutrition #mealBuilder .builder-meal .note{color:#9dbbd6}
+@media(max-width:980px){
+  #nutrition .nutrition-layout{grid-template-columns:1fr}
+  #nutrition .nutrition-result{min-height:unset}
+  #nutrition .food-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #nutrition .meal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+  #nutrition .nutrition-layout>.aboutbox{padding:17px}
+  #nutrition .nutrition-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #nutrition .nutrition-form label:nth-last-child(-n+2){grid-column:span 2}
+  #nutrition .nutrition-goals{flex-wrap:nowrap;overflow-x:auto;padding:2px 1px 9px;scrollbar-width:thin}
+  #nutrition .nutrition-goal{flex:0 0 auto}
+  #nutrition .nutrition-goal-panel{grid-template-columns:1fr;gap:9px}
+  #nutrition .food-tools{align-items:stretch;flex-direction:column}
+  #nutrition .food-tools #foodCount{align-self:flex-start}
+  #nutrition .food-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #nutrition .meal-grid{grid-template-columns:1fr}
+  #nutrition #mealBuilder .nutrition-weekly{padding:13px}
+  #nutrition #mealBuilder .nutrition-weekly-head{align-items:flex-start;flex-direction:column}
+  #nutrition #mealBuilder .weekly-report-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+  #nutrition #mealBuilder .weekly-average-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #nutrition #mealBuilder .weekly-chart{gap:4px;height:125px}
+  #nutrition #mealBuilder .weekly-day-bar-wrap{height:74px}
+  #nutrition #mealBuilder .meal-builder-controls{grid-template-columns:1fr 1fr}
+  #nutrition #mealBuilder .meal-builder-controls label:nth-child(2){grid-column:span 2}
+  #nutrition #mealBuilder .meal-builder-controls button{grid-column:span 2;width:100%}
+  #nutrition #mealBuilder .meal-builder-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #nutrition #mealBuilder .builder-food-row{grid-template-columns:minmax(0,1fr) auto;gap:7px}
+  #nutrition #mealBuilder .builder-food-row small{grid-column:1}
+  #nutrition #mealBuilder .builder-food-row button{grid-column:2;grid-row:1 / span 2}
+}
+@media(max-width:390px){
+  #nutrition .nutrition-form{grid-template-columns:1fr}
+  #nutrition .nutrition-form label:nth-last-child(-n+2){grid-column:auto}
+  #nutrition .food-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  #nutrition .nutrition-goal{transition:none}
+  #nutrition .nutrition-goal:hover{transform:none}
+}
