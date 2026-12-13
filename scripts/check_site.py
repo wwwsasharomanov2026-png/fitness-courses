@@ -750,6 +750,10 @@ for analytics_fragment, label in (
         fail(f"Workout analytics is missing {label}: {analytics_fragment!r}.")
 for required_diary_feature in (
     'id="diaryEstimatedMax"',
+    'id="diaryFourWeekReport"',
+    'id="diaryFourWeekSessions"',
+    'const activeSessionId=activeWorkoutSession?.id||null;',
+    'row.workout_session_id!==activeSessionId&&row.session_id!==activeSessionId',
     'id="diaryEstimatedExercise"',
     'const estimateOneRepMax=row=>',
     'reps<=12?weight*(1+reps/30):null',
