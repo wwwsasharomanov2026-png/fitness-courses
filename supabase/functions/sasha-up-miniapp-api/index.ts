@@ -117,8 +117,9 @@ Deno.serve(async(req)=>{
     if(action==="exercise_history"){
       const exercise=String(input.exercise||"").trim();
       if(!exercise||exercise.length>120)throw new Error("Укажи название упражнения.");
-      const encoded=encodeURIComponent(exercise);
-      const rows=await db("workout_logs?user_id=eq."+userId+"&exercise=ilike."+encoded+"&select=exercise,set_number,reps,weight_kg,workout_date,created_at&order=created_at.desc&limit=12");
+      const escaped=exercise.replace(/\\/g,"\\\\").replace(/"/g,'\\"');
+      const filter='eq."'+escaped+'"';
+      const rows=await db("workout_logs?user_id=eq."+userId+"&exercise="+encodeURIComponent(filter)+"&select=exercise,set_number,reps,weight_kg,workout_date,created_at&order=created_at.desc&limit=12");
       return json({history:rows||[]});
     }
     if(action==="history"){
