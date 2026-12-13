@@ -116,9 +116,9 @@ set search_path = public, pg_temp
 as $body$
   select jsonb_build_object(
     'sessions', (select count(*) from public.workout_sessions where user_id = p_user_id and finished_at is not null),
-    'sets', (select count(*) from public.workout_logs where user_id = p_user_id),
+    'sets', (select coalesce(sum(coalesce(sets,1)),0) from public.workout_logs where user_id = p_user_id),
     'week_sessions', (select count(*) from public.workout_sessions where user_id = p_user_id and finished_at is not null and finished_at >= now() - interval '7 days'),
-    'week_volume_kg', (select coalesce(round(sum(coalesce(l.weight_kg,0) * l.reps),1),0) from public.workout_logs l join public.workout_sessions s on s.id=l.workout_session_id where l.user_id=p_user_id and s.finished_at >= now() - interval '7 days')
+    'week_volume_kg', (select coalesce(round(sum(coalesce(l.weight_kg,0) * l.reps * coalesce(l.sets,1)),1),0) from public.workout_logs l join public.workout_sessions s on s.id=l.workout_session_id where l.user_id=p_user_id and s.finished_at >= now() - interval '7 days')
   );
 $body$;
 
@@ -148,10 +148,10 @@ as $body$
         'best_weight_kg', e.best_weight_kg, 'volume_kg', e.volume_kg
       ) order by e.exercise),'[]'::jsonb) as exercises
     from (
-      select exercise, count(*)::integer as set_count,
-        sum(reps)::integer as reps_total,
+      select exercise, sum(coalesce(sets,1))::integer as set_count,
+        sum(reps*coalesce(sets,1))::integer as reps_total,
         max(weight_kg) as best_weight_kg,
-        round(sum(coalesce(weight_kg,0)*reps),1) as volume_kg
+        round(sum(coalesce(weight_kg,0)*reps*coalesce(sets,1)),1) as volume_kg
       from public.workout_logs
       where workout_session_id=s.id and user_id=p_user_id
       group by exercise
