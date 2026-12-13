@@ -161,7 +161,7 @@ require("EXERCISE_LIBRARY.find(entry=>entry.name.toLocaleLowerCase" in APP
 require(".active-muscle-panel" in CSS and ".set-row.is-latest" in CSS
         and ".set-row-main" in CSS,
         "Active workout guidance or latest saved-set styling is missing.")
-require('class="set-row '+(index===latestIndex?'is-latest':'')+'"' in APP,
+require("latestIndex=savedSets.length-1" in APP and "is-latest" in APP,
         "Saved sets must identify the most recently confirmed set.")
 
 if errors:
