@@ -320,6 +320,71 @@ function renderMuscleMap(group){
   const cardioIcon='<path class="cardio-heart" d="M50 78 C42 70 24 57 29 43 C33 31 46 32 50 42 C55 31 68 31 72 43 C77 57 58 71 50 78Z"/><path class="cardio-pulse" d="M24 55h14l6-11 9 23 7-14h16"/>';
   return '<div class="muscle-map-wrap '+(back?'is-back':'')+(cardio?' is-cardio':'')+'"><svg class="muscle-map" viewBox="0 0 100 112" role="img" aria-label="Условная схема нагрузки: '+escapeHtml(group)+'">'+(cardio?cardioIcon:body+'<g class="muscle-highlight">'+(highlights[group]||"")+'</g>')+'</svg><span><b>'+escapeHtml(group)+'</b><small>'+(cardio?'Кардионагрузка':back?'Вид сзади · основные мышцы':'Вид спереди · основные мышцы')+'</small></span></div>';
 }
+function renderMotionGuide(item){
+  const name=item.name.toLocaleLowerCase("ru");
+  let type="press",direction="вверх";
+  if(/тяга/.test(name)){type="pull";direction="к корпусу";}
+  else if(/присед|жим ногами/.test(name)){type="squat";direction="вверх";}
+  else if(/румынская|ягодичный мост/.test(name)){type="hinge";direction="тазом вперёд";}
+  else if(/махи/.test(name)){type="raise";direction="в стороны";}
+  else if(/бицепс|разгибание рук/.test(name)){type="curl";direction="сгибай / разгибай";}
+  else if(/планка|скручивания/.test(name)){type="core";direction="держи корпус";}
+  else if(item.group==="Кардио"){type="cardio";direction="ровный ритм";}
+  else if(/отжимания/.test(name)){type="press";direction="от пола";}
+  const poses={
+    press:[
+      '<path d="M12 38h48M18 33v10M54 33v10M24 28l24 0" class="guide-equipment"/><circle cx="23" cy="21" r="4" class="guide-person"/><path d="M27 24l15 4 9-7M38 27l-7-8" class="guide-person"/>',
+      '<path d="M12 38h48M18 33v10M54 33v10M24 17h24" class="guide-equipment"/><circle cx="23" cy="21" r="4" class="guide-person"/><path d="M27 24l15-3 9-3M38 21l-7-8" class="guide-person"/><path d="M47 29V13m-4 4 4-4 4 4" class="guide-arrow"/>',
+      '<path d="M12 38h48M18 33v10M54 33v10M24 28h24" class="guide-equipment"/><circle cx="23" cy="21" r="4" class="guide-person"/><path d="M27 24l15 4 9-7M38 27l-7-8" class="guide-person"/>'
+    ],
+    pull:[
+      '<path d="M15 43h42M23 43V25M50 43V25M23 25h27" class="guide-equipment"/><circle cx="35" cy="12" r="4" class="guide-person"/><path d="M35 16v13m0-7-9 9m9-9 9 9" class="guide-person"/>',
+      '<path d="M15 43h42M23 43V25M50 43V25M23 25h27" class="guide-equipment"/><circle cx="35" cy="12" r="4" class="guide-person"/><path d="M35 16v13m0-7-5-3m5 3 5-3M25 14h20" class="guide-person"/><path d="M35 4v9m-4-4 4 4 4-4" class="guide-arrow"/>',
+      '<path d="M15 43h42M23 43V25M50 43V25M23 25h27" class="guide-equipment"/><circle cx="35" cy="12" r="4" class="guide-person"/><path d="M35 16v13m0-7-9 9m9-9 9 9" class="guide-person"/>'
+    ],
+    squat:[
+      '<circle cx="31" cy="9" r="4" class="guide-person"/><path d="M31 13v13l-9 9m9-9 9 9m-9-9-8 9m8-9 9 9" class="guide-person"/><path d="M17 37h30" class="guide-equipment"/>',
+      '<circle cx="31" cy="19" r="4" class="guide-person"/><path d="M31 23l-2 8-11 5m11-5 12 4m-12-4-8 9m8-9 11 8" class="guide-person"/><path d="M15 44h34" class="guide-equipment"/><path d="M51 31v-13m-4 4 4-4 4 4" class="guide-arrow"/>',
+      '<circle cx="31" cy="9" r="4" class="guide-person"/><path d="M31 13v13l-9 9m9-9 9 9m-9-9-8 9m8-9 9 9" class="guide-person"/><path d="M17 37h30" class="guide-equipment"/>'
+    ],
+    hinge:[
+      '<circle cx="29" cy="11" r="4" class="guide-person"/><path d="M32 15l12 10-7 12m-5-22-9 13-7 11" class="guide-person"/><path d="M14 41h35" class="guide-equipment"/>',
+      '<circle cx="25" cy="19" r="4" class="guide-person"/><path d="M29 22l16 2 7 11m-23-13-13 12-1 7" class="guide-person"/><path d="M13 44h38" class="guide-equipment"/><path d="M47 7v13m-4-4 4 4 4-4" class="guide-arrow"/>',
+      '<circle cx="29" cy="11" r="4" class="guide-person"/><path d="M32 15l12 10-7 12m-5-22-9 13-7 11" class="guide-person"/><path d="M14 41h35" class="guide-equipment"/>'
+    ],
+    raise:[
+      '<circle cx="35" cy="9" r="4" class="guide-person"/><path d="M35 13v17m0-11-9 10m9-10 9 10m-9 1-7 15m7-15 7 15" class="guide-person"/>',
+      '<circle cx="35" cy="9" r="4" class="guide-person"/><path d="M35 13v17m0-11-17-5m17 5 17-5m-17 16-7 15m7-15 7 15" class="guide-person"/><path d="M14 16l5-3m-5 3 5 3M56 16l-5-3m5 3-5 3" class="guide-arrow"/>',
+      '<circle cx="35" cy="9" r="4" class="guide-person"/><path d="M35 13v17m0-11-9 10m9-10 9 10m-9 1-7 15m7-15 7 15" class="guide-person"/>'
+    ],
+    curl:[
+      '<circle cx="35" cy="9" r="4" class="guide-person"/><path d="M35 13v18m0-11-10 10m10-10 10 10m-10 1-7 15m7-15 7 15" class="guide-person"/>',
+      '<circle cx="35" cy="9" r="4" class="guide-person"/><path d="M35 13v18m0-11-9 2-1-10m10 8 9 2 1-10m-10 19-7 15m7-15 7 15" class="guide-person"/><path d="M19 28v-9m-3 4 3-4 3 4M51 28v-9m-3 4 3-4 3 4" class="guide-arrow"/>',
+      '<circle cx="35" cy="9" r="4" class="guide-person"/><path d="M35 13v18m0-11-10 10m10-10 10 10m-10 1-7 15m7-15 7 15" class="guide-person"/>'
+    ],
+    core:[
+      '<circle cx="17" cy="24" r="4" class="guide-person"/><path d="M21 27l18 3 12 7m-30-10-6 13m24-10 5 8" class="guide-person"/><path d="M10 44h49" class="guide-equipment"/>',
+      '<circle cx="17" cy="24" r="4" class="guide-person"/><path d="M21 27l14-8 15 3m-29 5-6 13m30-18 6 13" class="guide-person"/><path d="M10 44h49" class="guide-equipment"/><path d="M41 6l8 7-8 2" class="guide-arrow"/>',
+      '<circle cx="17" cy="24" r="4" class="guide-person"/><path d="M21 27l18 3 12 7m-30-10-6 13m24-10 5 8" class="guide-person"/><path d="M10 44h49" class="guide-equipment"/>'
+    ],
+    cardio:[
+      '<circle cx="35" cy="9" r="4" class="guide-person"/><path d="M35 13l-5 13 10 7m-10-7-9 8m9-8-4 14m4-14 11 13" class="guide-person"/>',
+      '<circle cx="35" cy="9" r="4" class="guide-person"/><path d="M35 13l-5 13 10 7m-10-7-12 3m12-3-7 15m7-15 14 9" class="guide-person"/><path d="M13 12l5-4m-5 4 6 2M55 12l-5-4m5 4-6 2" class="guide-arrow"/>',
+      '<circle cx="35" cy="9" r="4" class="guide-person"/><path d="M35 13l-5 13 10 7m-10-7-9 8m9-8-4 14m4-14 11 13" class="guide-person"/>'
+    ]
+  };
+  const phases=["Исходное","Движение","Завершение"],notes={
+    press:["Зафиксируй корпус и положение плеч.","Двигай вес плавно, без рывка.","Вернись под контроль, не бросай вес."],
+    pull:["Сохрани устойчивую посадку или наклон.","Веди локти по траектории к корпусу.","Медленно верни снаряд в исходное положение."],
+    squat:["Стопы устойчиво, корпус собран.","Сгибай таз и колени в контролируемой амплитуде.","Поднимись без резкого выпрямления коленей."],
+    hinge:["Сохрани нейтральное положение спины.","Отведи таз назад или выполни движение тазом.","Вернись в стойку без переразгибания поясницы."],
+    raise:["Плечи опущены, локти слегка согнуты.","Поднимай руки по контролируемой дуге.","Опускай медленно, не бросай гантели."],
+    curl:["Локти рядом с корпусом, кисти нейтральны.","Сгибай или разгибай руки без раскачки.","Вернись плавно, сохраняя контроль."],
+    core:["Займи устойчивое положение и напряги корпус.","Дыши ровно, удерживая контролируемое движение.","Остановись до потери техники."],
+    cardio:["Начни с комфортного темпа.","Поддерживай ровный ритм и дыхание.","Постепенно снизь темп для заминки."]
+  };
+  return '<div class="exercise-motion-guide" aria-label="Схема движения: '+escapeHtml(item.name)+'"><div class="motion-guide-head"><b>Как выглядит движение</b><span>'+escapeHtml(direction)+'</span></div><div class="motion-guide-steps">'+phases.map((phase,index)=>'<div class="motion-step"><svg viewBox="0 0 70 52" role="img" aria-label="'+phase+'">'+poses[type][index]+'</svg><b>'+phase+'</b><small>'+notes[type][index]+'</small></div>').join("")+'</div><p class="motion-guide-note">Схема условная: выполняй упражнение в комфортной амплитуде и ориентируйся на описание техники ниже.</p></div>';
+}
 function loadExerciseLibrary(){
   const categories=["Все","Избранное","Грудь","Спина","Ноги","Плечи","Руки","Кор","Кардио"];
   let activeCategory="Все";
@@ -331,7 +396,7 @@ function loadExerciseLibrary(){
     const filtered=EXERCISE_LIBRARY.filter(item=>(activeCategory==="Все"||(activeCategory==="Избранное"?favorites.includes(item.name):item.group===activeCategory))&&[item.name,item.group,item.equipment,item.target].join(" ").toLocaleLowerCase("ru").includes(query));
     rowsEl.innerHTML=filtered.length?filtered.map(item=>{
       const original=EXERCISE_LIBRARY.indexOf(item),isFavorite=favorites.includes(item.name);
-      return '<article class="exercise-library-card"><div class="exercise-library-top"><span class="library-group">'+escapeHtml(item.group)+'</span><div class="library-card-actions"><span class="library-level">'+escapeHtml(item.level)+'</span><button type="button" class="favorite-toggle '+(isFavorite?'is-favorite':'')+'" data-favorite="'+original+'" aria-label="'+(isFavorite?'Убрать из избранного':'Добавить в избранное')+'" aria-pressed="'+isFavorite+'">'+(isFavorite?'★':'☆')+'</button></div></div><h3>'+escapeHtml(item.name)+'</h3><p class="library-target">'+escapeHtml(item.target)+'</p>'+renderMuscleMap(item.group)+'<div class="library-meta"><span>Оборудование: '+escapeHtml(item.equipment)+'</span></div><details><summary>Техника выполнения</summary><ol>'+item.steps.map(step=>'<li>'+escapeHtml(step)+'</li>').join("")+'</ol><p class="library-mistakes"><b>Обрати внимание:</b> '+escapeHtml(item.mistakes)+'</p></details><button class="secondary full" data-library-use="'+original+'">Выбрать упражнение</button></article>';
+      return '<article class="exercise-library-card"><div class="exercise-library-top"><span class="library-group">'+escapeHtml(item.group)+'</span><div class="library-card-actions"><span class="library-level">'+escapeHtml(item.level)+'</span><button type="button" class="favorite-toggle '+(isFavorite?'is-favorite':'')+'" data-favorite="'+original+'" aria-label="'+(isFavorite?'Убрать из избранного':'Добавить в избранное')+'" aria-pressed="'+isFavorite+'">'+(isFavorite?'★':'☆')+'</button></div></div><h3>'+escapeHtml(item.name)+'</h3><p class="library-target">'+escapeHtml(item.target)+'</p>'+renderMuscleMap(item.group)+renderMotionGuide(item)+'<div class="library-meta"><span>Оборудование: '+escapeHtml(item.equipment)+'</span></div><details><summary>Техника выполнения</summary><ol>'+item.steps.map(step=>'<li>'+escapeHtml(step)+'</li>').join("")+'</ol><p class="library-mistakes"><b>Обрати внимание:</b> '+escapeHtml(item.mistakes)+'</p></details><button class="secondary full" data-library-use="'+original+'">Выбрать упражнение</button></article>';
     }).join(""):'<div class="empty-state"><strong>'+(activeCategory==="Избранное"?"Избранных упражнений пока нет":"Ничего не найдено")+'</strong><p>'+(activeCategory==="Избранное"?"Отмечай упражнения звёздочкой — они появятся здесь.":"Попробуй другое название или категорию.")+'</p></div>';
     rowsEl.querySelectorAll("[data-favorite]").forEach(button=>button.addEventListener("click",()=>{
       const item=EXERCISE_LIBRARY[Number(button.dataset.favorite)];if(!item)return;
