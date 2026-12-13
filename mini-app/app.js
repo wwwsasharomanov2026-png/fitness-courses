@@ -321,7 +321,9 @@
     $("#signUpButton").hidden = loggedIn;
     $("#signOutButton").hidden = !loggedIn;
     if (loggedIn) {
-      $("#profileName").textContent = session.user.email || "Аккаунт SASHA UP";
+      const displayName = session.user.user_metadata?.display_name || session.user.email || "Аккаунт SASHA UP";
+      $("#profileName").textContent = displayName;
+      $("#onboardingName").value = session.user.user_metadata?.display_name || "";
       $("#profileStatus").textContent = "Вход выполнен";
       $("#connectionState").innerHTML = "<i></i> Аккаунт подключён";
       setAuthMessage(initData ? "Проверяем привязку Telegram…" : "Вход выполнен. Открой Mini App из личного чата бота, чтобы привязать Telegram.");
@@ -477,6 +479,11 @@
   $("#saveOnboarding").addEventListener("click", async () => {
     if (!currentSession) { $("#onboardingMessage").textContent = "Сначала войди в аккаунт."; return; }
     if (!initData) { $("#onboardingMessage").textContent = "Анкету можно сохранить после открытия Mini App из Telegram."; return; }
+    const displayName = $("#onboardingName").value.trim().slice(0, 60);
+    if (!displayName) { $("#onboardingMessage").textContent = "Напиши, как к тебе обращаться."; return; }
+    const { error: nameError } = await supabaseClient.auth.updateUser({ data: { display_name: displayName } });
+    if (nameError) { $("#onboardingMessage").textContent = "Не удалось сохранить имя. Попробуй ещё раз."; return; }
+    $("#profileName").textContent = displayName;
     const profile = {
       goal: $("#onboardingGoal").value,
       experience: $("#onboardingExperience").value,
