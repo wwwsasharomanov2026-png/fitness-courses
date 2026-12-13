@@ -113,34 +113,52 @@ returns jsonb
 language sql
 security definer
 set search_path = public, pg_temp
-as $$
+as $
   select jsonb_build_object(
     'sessions', (select count(*) from public.workout_sessions where user_id = p_user_id and finished_at is not null),
-    'sets', (select count(*) from public.workout_logs where user_id = p_user_id)
+    'sets', (select count(*) from public.workout_logs where user_id = p_user_id),
+    'week_sessions', (select count(*) from public.workout_sessions where user_id = p_user_id and finished_at >= now() - interval '7 days'),
+    'week_volume_kg', (select coalesce(round(sum(coalesce(l.weight_kg,0) * l.reps),1),0) from public.workout_logs l join public.workout_sessions s on s.id=l.workout_session_id where l.user_id=p_user_id and s.finished_at >= now() - interval '7 days')
   );
-$$;
+$;
 
 create or replace function public.sasha_up_miniapp_history(p_user_id uuid)
 returns jsonb
 language sql
 security definer
 set search_path = public, pg_temp
-as $$
+as $
   select coalesce(jsonb_agg(jsonb_build_object(
     'id', s.id,
     'program_name', s.program_name,
     'workout_date', s.workout_date,
+    'started_at', s.started_at,
     'finished_at', s.finished_at,
-    'set_count', coalesce(x.set_count, 0)
+    'duration_minutes', greatest(0, floor(extract(epoch from (s.finished_at-s.started_at))/60))::integer,
+    'set_count', coalesce(x.set_count, 0),
+    'volume_kg', coalesce(x.volume_kg,0),
+    'exercises', coalesce(x.exercises,'[]'::jsonb)
   ) order by s.started_at desc), '[]'::jsonb)
   from public.workout_sessions s
   left join lateral (
-    select count(*)::integer as set_count
-    from public.workout_logs l
-    where l.workout_session_id = s.id and l.user_id = p_user_id
+    select count(*)::integer as set_count,
+      coalesce(round(sum(coalesce(l.weight_kg,0) * l.reps),1),0) as volume_kg,
+      coalesce(jsonb_agg(jsonb_build_object(
+        'exercise', l.exercise, 'sets', l.set_count, 'reps', l.reps_total,
+        'best_weight_kg', l.best_weight_kg, 'volume_kg', l.volume_kg
+      ) order by l.exercise),'[]'::jsonb) as exercises
+    from (
+      select exercise, count(*)::integer as set_count,
+        sum(reps)::integer as reps_total,
+        max(weight_kg) as best_weight_kg,
+        round(sum(coalesce(weight_kg,0)*reps),1) as volume_kg
+      from public.workout_logs
+      where workout_session_id=s.id and user_id=p_user_id
+      group by exercise
+    ) l
   ) x on true
   where s.user_id = p_user_id and s.finished_at is not null;
-$$;
+$;
 
 revoke all on function public.sasha_up_miniapp_save_set(uuid,uuid,uuid,text,integer,integer,numeric) from public, anon, authenticated;
 revoke all on function public.sasha_up_miniapp_stats(uuid) from public, anon, authenticated;
