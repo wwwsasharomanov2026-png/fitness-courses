@@ -248,6 +248,7 @@
       $("#trainingSaveStatus").className = "save-status saved";
       closeTraining();
       toast("Тренировка сохранена. Хорошая работа! 💪");
+      await loadProgressData(currentSession);
     } else {
       closeTraining();
       toast("Демо завершено. Для сохранения войди и привяжи Telegram.");
@@ -470,6 +471,7 @@
     $("#profileStatus").textContent = "Аккаунт сайта и Telegram связаны";
     setAuthMessage("Готово! Telegram связан с твоим аккаунтом SASHA UP.");
     await loadMemberProfile(session);
+    await loadProgressData(session);
     return true;
   }
 
@@ -490,6 +492,73 @@
       if (data.goal) $("#onboardingGoal").value = data.goal;
       if (data.experience) $("#onboardingExperience").value = data.experience;
       if (data.training_place) $("#onboardingPlace").value = data.training_place;
+    }
+  }
+
+  async function loadProgressData(session) {
+    if (!supabaseClient || !session?.user?.id) return;
+    const userId = session.user.id;
+    const [sessionsResult, logsResult] = await Promise.all([
+      supabaseClient.from("workout_sessions")
+        .select("id,program_name,workout_date,started_at,finished_at")
+        .eq("user_id", userId).order("started_at", { ascending: false }).limit(120),
+      supabaseClient.from("workout_logs")
+        .select("id,exercise,reps,weight_kg,workout_date,created_at,program_name")
+        .eq("user_id", userId).order("created_at", { ascending: false }).limit(500),
+    ]);
+    if (sessionsResult.error || logsResult.error) {
+      console.warn("Mini App progress could not be loaded.");
+      return;
+    }
+    const sessions = Array.isArray(sessionsResult.data) ? sessionsResult.data : [];
+    const logs = Array.isArray(logsResult.data) ? logsResult.data : [];
+    const completed = sessions.filter(item => Boolean(item.finished_at));
+    const best = logs.reduce((max, item) => {
+      const weight = item.weight_kg === null ? 0 : Number(item.weight_kg);
+      return Number.isFinite(weight) ? Math.max(max, weight) : max;
+    }, 0);
+    const today = new Date();
+    const dateKey = date => date.getFullYear() + "-" + String(date.getMonth()+1).padStart(2,"0") + "-" + String(date.getDate()).padStart(2,"0");
+    const dayKeys = Array.from({length:7},(_,index) => {
+      const day = new Date(today);
+      day.setDate(today.getDate() - (6-index));
+      return dateKey(day);
+    });
+    const dailyCounts = dayKeys.map(key => completed.filter(item => item.workout_date === key).length);
+    const weeklyCount = dailyCounts.reduce((sum,value)=>sum+value,0);
+    $("#homeWorkoutCount").textContent = String(completed.length);
+    $("#homePersonalBest").textContent = best > 0 ? best + " кг" : "—";
+    $("#homeWeekProgress").textContent = weeklyCount + "/3";
+    $("#progressWorkoutCount").textContent = String(completed.length);
+    $("#progressTotalSets").textContent = String(logs.length);
+    $("#progressBest").textContent = best > 0 ? best + " кг" : "—";
+    const bars = $(".chart-bars i");
+    const maxCount = Math.max(1,...dailyCounts);
+    bars.forEach((bar,index) => {
+      const count = dailyCounts[index] ?? 0;
+      bar.style.setProperty("--h", (count ? Math.max(8, count / maxCount * 100) : 0) + "%");
+      bar.title = dayKeys[index] + ": " + count + " тренировок";
+    });
+    $("#progressChartHint").textContent = completed.length
+      ? "Завершённые тренировки за последние 7 дней: " + weeklyCount + "."
+      : "Завершённые тренировки появятся здесь после первой сохранённой сессии.";
+    const recent = $("#recentWorkouts");
+    recent.replaceChildren();
+    completed.slice(0,5).forEach(item => {
+      const row = document.createElement("div"); row.className = "recent-workout";
+      const info = document.createElement("div");
+      const title = document.createElement("b"); title.textContent = item.program_name || "Тренировка";
+      const date = document.createElement("small");
+      date.textContent = item.workout_date ? new Intl.DateTimeFormat("ru-RU",{day:"numeric",month:"short"}).format(new Date(item.workout_date+"T00:00:00")) : "Дата не указана";
+      info.append(title,date);
+      const state = document.createElement("strong"); state.textContent = "ЗАВЕРШЕНА";
+      row.append(info,state); recent.appendChild(row);
+    });
+    if (!completed.length) {
+      const hint = document.createElement("p");
+      hint.className = "muted";
+      hint.textContent = "Пока нет завершённых тренировок.";
+      recent.appendChild(hint);
     }
   }
 
@@ -551,6 +620,7 @@
       if (linked) await loadMemberProfile(data.session);
     } else if (data.session) {
       await loadMemberProfile(data.session);
+      await loadProgressData(data.session);
     }
   }
 
@@ -624,6 +694,7 @@
     supabaseClient.auth.onAuthStateChange((_event, session) => {
       setAuthUI(session);
       if (session && initData) Promise.resolve().then(() => linkTelegramAccount(session));
+      else if (session) Promise.resolve().then(() => loadProgressData(session));
     });
   } else {
     setAuthMessage("Модуль Supabase Auth не загрузился.");
