@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#081321">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>SASHA UP — тренировки</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar"><a class="brand" href="#" aria-label="SASHA UP"><span class="brand-mark">SU</span><span>SASHA <b>UP</b></span></a><span id="connection" class="connection" role="status" aria-live="polite">Подключаемся…</span></header>
+    <main>
+      <section id="loading" class="state-card"><div class="loader"></div><h1>Готовим твоё пространство</h1><p>Загружаем профиль и тренировки.</p></section>
+      <section id="error" class="state-card" hidden><div class="error-mark">!</div><h1>Не удалось открыть приложение</h1><p id="errorText" role="alert">Открой Mini App из Telegram и попробуй ещё раз.</p><button id="retry" class="primary">Повторить</button></section>
+      <div id="app" hidden>
+        <section class="welcome"><div><p class="eyebrow">ТВОЁ ПРОСТРАНСТВО</p><h1>Привет, <span id="firstName">спортсмен</span></h1><p class="muted">Двигайся в своём темпе. Главное — регулярность.</p></div><div class="avatar" id="avatar">SU</div></section>
+        <section class="stats-grid"><article class="stat"><span>Тренировок</span><strong id="statSessions">—</strong><small>всего занятий</small></article><article class="stat"><span>Подходов</span><strong id="statSets">—</strong><small>сохранено</small></article><article class="stat"><span>Цель</span><strong id="statGoal">—</strong><small>твой ориентир</small></article></section>
+        <section class="weekly-progress"><div><p class="eyebrow">ПОСЛЕДНИЕ 7 ДНЕЙ</p><strong id="weekSessions">—</strong><small>тренировок</small></div><div class="weekly-divider"></div><div><p class="eyebrow">ОБЪЁМ РАБОТЫ</p><strong id="weekVolume">—</strong><small>вес × повторения</small></div></section>
+        <section class="section"><div class="section-heading"><div><p class="eyebrow">СЕГОДНЯ</p><h2>Твоя тренировка</h2></div><span class="live-dot">● Онлайн</span></div>
+          <article class="workout-card"><div class="workout-card-top"><span class="tag">SASHA UP TRAINING</span><span id="sessionBadge" class="badge" role="status" aria-live="polite">Не начата</span></div><h3 id="sessionTitle">Готов начать?</h3><p id="sessionDescription">Запусти занятие, добавляй упражнения и сохраняй каждый подход по мере выполнения.</p><div id="sessionActions"><label class="program-picker">План тренировки<select id="workoutProgram"><option value="">Свободная тренировка</option></select></label><button id="startWorkout" class="primary full">Начать тренировку <span>→</span></button></div></article>
+        </section>
+        <section id="activeWorkout" class="section" hidden><div class="section-heading"><div><p class="eyebrow">ТЕКУЩЕЕ ЗАНЯТИЕ</p><h2>Работаем</h2></div><span id="elapsed" class="timer">00:00</span></div>
+          <div class="exercise-form"><label>Упражнение<input id="exercise" list="exerciseOptions" maxlength="120" placeholder="Выбери или введи упражнение"><datalist id="exerciseOptions"><option value="Жим лёжа"><option value="Жим гантелей лёжа"><option value="Разводка гантелей"><option value="Тяга верхнего блока"><option value="Тяга штанги в наклоне"><option value="Гиперэкстензия"><option value="Приседания со штангой"><option value="Жим ногами"><option value="Румынская тяга"><option value="Жим штанги стоя"><option value="Махи гантелями в стороны"><option value="Подъём штанги на бицепс"><option value="Разгибание рук на блоке"><option value="Планка"><option value="Скручивания"><option value="Беговая дорожка"><option value="Велотренажёр"></datalist><small id="exerciseHistoryHint" class="exercise-history-hint">Выбери упражнение, чтобы увидеть предыдущий результат.</small></label><div class="input-grid"><label>Подход<input id="setNumber" type="number" min="1" max="30" value="1"></label><label>Повторения<input id="reps" type="number" min="1" max="100" value="10"></label><label>Вес, кг<input id="weight" type="number" min="0" max="2000" step="0.5" placeholder="0"></label></div><button id="saveSet" class="primary full">Сохранить подход</button><button id="plannedExerciseNav" class="secondary full" hidden disabled>Следующее упражнение →</button><p class="save-hint" id="saveHint" role="status" aria-live="polite">Подход сохранится сразу после нажатия. Повторно отправлять его не придётся.</p></div>
+          <div class="rest-card"><div><span class="eyebrow">ОТДЫХ МЕЖДУ ПОДХОДАМИ</span><strong id="restDisplay">01:30</strong></div><div class="rest-actions"><button id="restStart" class="secondary">Старт</button><button id="restReset" class="ghost">Сброс</button></div></div>
+          <div class="section-heading compact"><h3>Сохранённые подходы</h3><span id="setCount" class="muted" aria-live="polite">0</span></div><div id="setList" class="set-list"><p class="muted">Пока нет подходов.</p></div>
+          <button id="finishWorkout" class="finish-button">Завершить тренировку</button>
+        </section>
+        <section class="section"><div class="section-heading"><div><p class="eyebrow">ТВОЙ ПУТЬ</p><h2>Разделы</h2></div></div><div class="quick-grid"><button class="quick-card" data-tab="builder"><span>＋</span><b>Мои планы</b><small>Собери свою тренировку</small></button><button class="quick-card" data-tab="templates"><span>▦</span><b>Шаблоны</b><small>Готовые тренировки</small></button><button class="quick-card" data-tab="library"><span>✦</span><b>Упражнения</b><small>Техника и мышцы</small></button><button class="quick-card" data-tab="history"><span>↗</span><b>Дневник</b><small>История и прогресс</small></button><button class="quick-card" data-tab="programs"><span>▤</span><b>Программы</b><small>Твои планы</small></button><button class="quick-card" data-tab="profile"><span>◎</span><b>Профиль</b><small>Цели и настройки</small></button><button class="quick-card" data-tab="notifications"><span>♧</span><b>Уведомления</b><small>Настрой напоминания</small></button></div></section>
+        <section id="tabPanel" class="section tab-panel" hidden><div class="section-heading"><h2 id="tabTitle">Дневник</h2><button id="closeTab" class="ghost">Закрыть</button></div><div id="tabContent"></div></section>
+        <nav class="bottom-nav" id="bottomNav" aria-label="Основная навигация">
+          <button type="button" class="bottom-nav-item is-active" data-bottom-home aria-current="page"><span aria-hidden="true">⌂</span><small>Главная</small></button>
+          <button type="button" class="bottom-nav-item" data-bottom-workout><span aria-hidden="true">＋</span><small>Тренировка</small></button>
+          <button type="button" class="bottom-nav-item" data-bottom-tab="history"><span aria-hidden="true">▤</span><small>Дневник</small></button>
+          <button type="button" class="bottom-nav-item" data-bottom-tab="profile"><span aria-hidden="true">◎</span><small>Профиль</small></button>
+        </nav>
+      </div>
+    </main>
+    <footer><span>SASHA UP</span><span>Техника · регулярность · прогресс</span></footer>
+  </div>
+  <script src="./app.js"></script>
+</body></html>

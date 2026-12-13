@@ -1,0 +1,44 @@
+name: SASHA UP Mini App quality
+
+on:
+  push:
+    branches:
+      - "feature/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  miniapp-contracts:
+    name: Mini App static contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Mini App Edge Function
+        run: deno check supabase/functions/sasha-up-miniapp-api/index.ts
+      - name: Check browser JavaScript syntax
+        run: node --check miniapp/app.js
+      - name: Test real program schedule parsing
+        run: node scripts/test_miniapp_program_parser.mjs
+      - name: Test Mini App API security contract
+        run: node scripts/test_miniapp_api_security_contract.mjs
+      - name: Check Mini App and API contracts
+        run: python scripts/check_miniapp_contracts.py
