@@ -87,6 +87,7 @@ function populateProgramPicker(){
   if([...select.options].some(option=>option.value===selected))select.value=selected;
 }
 async function startWorkout(programSlugOverride = null, programWeek = null, programDay = null) {
+  if (!programWeek || !programDay) { plannedExercises = []; plannedExerciseIndex = 0; plannedDayTitle = ""; }
   const button = $("startWorkout");
   if (button) button.disabled = true;
   try {
