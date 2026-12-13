@@ -107,7 +107,7 @@ Deno.serve(async (req: Request) => {
         exercise, sets: 1, reps, weight_kg: weight, workout_date: workoutDate,
         notes, session_id: sessionId, set_number: setNumber, workout_session_id: sessionId,
       };
-      const { error: saveError } = await admin.from("workout_logs").upsert(payload, { onConflict: "id" });
+      const { error: saveError } = await admin.from("workout_logs").upsert(payload, { onConflict: "user_id,session_id,set_number" });
       if (saveError) {
         console.error("Workout set save failed:", saveError.code ?? "database_error");
         return json({ error: "SET_SAVE_FAILED" }, 500, origin);
