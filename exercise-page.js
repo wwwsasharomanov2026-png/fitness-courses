@@ -14,6 +14,9 @@ const videos={
   farmersWalk:"lLAw6fUccKA",
   oneArmRow:"ze6J_KJtJJ8",
   bike:"bK9ZwzDDrM",
+  neutralLatPulldown:"ywhh5jbw1PI",
+  cableCrunch:"aBd6T01PBqw",
+  hipAbduction:"h9BqUMqK-SY",
 };
 const groups={
  legs:"Ноги и ягодицы",chest:"Грудь",back:"Спина",
