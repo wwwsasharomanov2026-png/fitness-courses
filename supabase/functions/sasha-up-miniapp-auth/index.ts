@@ -41,7 +41,9 @@ function getPublishableKey(): string {
   }
 }
 async function hmac(keyBytes: Uint8Array, message: string): Promise<Uint8Array> {
-  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const keyMaterial = new ArrayBuffer(keyBytes.byteLength);
+  new Uint8Array(keyMaterial).set(keyBytes);
+  const key = await crypto.subtle.importKey("raw", keyMaterial, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(message)));
 }
 function toHex(bytes: Uint8Array): string {
