@@ -370,7 +370,7 @@ const resolve = value => {
     .map(([label, id]) => ({ label: normalize(label), id }))
     .filter(item => item.label)
     .sort((a, b) => b.label.length - a.label.length)
-    .find(item => name === item.label || name.includes(item.label));
+    .find(item => name === item.label);
   if (alias && catalog[alias.id]) return alias.id;
   return keys.find(id => normalize(catalog[id].name) === name) || null;
 };
