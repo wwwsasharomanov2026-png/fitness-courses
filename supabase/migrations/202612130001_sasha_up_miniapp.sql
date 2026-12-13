@@ -113,21 +113,21 @@ returns jsonb
 language sql
 security definer
 set search_path = public, pg_temp
-as $
+as $body$
   select jsonb_build_object(
     'sessions', (select count(*) from public.workout_sessions where user_id = p_user_id and finished_at is not null),
     'sets', (select count(*) from public.workout_logs where user_id = p_user_id),
-    'week_sessions', (select count(*) from public.workout_sessions where user_id = p_user_id and finished_at >= now() - interval '7 days'),
+    'week_sessions', (select count(*) from public.workout_sessions where user_id = p_user_id and finished_at is not null and finished_at >= now() - interval '7 days'),
     'week_volume_kg', (select coalesce(round(sum(coalesce(l.weight_kg,0) * l.reps),1),0) from public.workout_logs l join public.workout_sessions s on s.id=l.workout_session_id where l.user_id=p_user_id and s.finished_at >= now() - interval '7 days')
   );
-$;
+$body$;
 
 create or replace function public.sasha_up_miniapp_history(p_user_id uuid)
 returns jsonb
 language sql
 security definer
 set search_path = public, pg_temp
-as $
+as $body$
   select coalesce(jsonb_agg(jsonb_build_object(
     'id', s.id,
     'program_name', s.program_name,
@@ -158,7 +158,7 @@ as $
     ) e
   ) x on true
   where s.user_id = p_user_id and s.finished_at is not null;
-$;
+$body$;
 
 revoke all on function public.sasha_up_miniapp_save_set(uuid,uuid,uuid,text,integer,integer,numeric) from public, anon, authenticated;
 revoke all on function public.sasha_up_miniapp_stats(uuid) from public, anon, authenticated;
