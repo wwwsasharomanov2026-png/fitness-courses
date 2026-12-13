@@ -1,7 +1,15 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SECRET_KEYS") || "";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "https://kkxfgdjzwtfcnkzdbawt.supabase.co";
+function getServiceKey() {
+  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  if (legacy) return legacy;
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
+    return keys.default || Object.values(keys)[0] || "";
+  } catch { return ""; }
+}
+const SERVICE_KEY = getServiceKey();
 const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
 const encoder = new TextEncoder();
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization,content-type", "Access-Control-Allow-Methods": "POST,OPTIONS", "Content-Type": "application/json" };
@@ -17,7 +25,10 @@ async function validateInitData(raw: string) {
   const key = await crypto.subtle.importKey("raw", secret, {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
   const signature = new Uint8Array(await crypto.subtle.sign("HMAC",key,encoder.encode(check)));
   const expected = [...signature].map(x=>x.toString(16).padStart(2,"0")).join("");
-  if (expected.length !== hash.length || ![...expected].every((c,i)=>c===hash[i])) throw new Error("Invalid Telegram signature");
+  if (expected.length !== hash.length) throw new Error("Invalid Telegram signature");
+  let mismatch = 0;
+  for (let i=0;i<expected.length;i++) mismatch |= expected.charCodeAt(i) ^ hash.charCodeAt(i);
+  if (mismatch !== 0) throw new Error("Invalid Telegram signature");
   const authDate = Number(params.get("auth_date"));
   if (!Number.isFinite(authDate) || Date.now()/1000-authDate>86400 || authDate>Date.now()/1000+60) throw new Error("Telegram session expired. Reopen the Mini App.");
   const userRaw = params.get("user"); if(!userRaw)throw new Error("Telegram user is missing");
