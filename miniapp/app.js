@@ -305,6 +305,18 @@ function writeFavoriteExercises(names){
   try{localStorage.setItem(FAVORITE_EXERCISES_KEY,JSON.stringify(names));return true;}
   catch(error){console.warn("Could not save favorite exercises:",error);return false;}
 }
+function renderMuscleMap(group){
+  const zones={
+    "Грудь":'<ellipse cx="50" cy="48" rx="14" ry="7"/>',
+    "Спина":'<ellipse cx="50" cy="45" rx="13" ry="10"/>',
+    "Ноги":'<ellipse cx="42" cy="83" rx="6" ry="13"/><ellipse cx="58" cy="83" rx="6" ry="13"/>',
+    "Плечи":'<circle cx="32" cy="37" r="6"/><circle cx="68" cy="37" r="6"/>',
+    "Руки":'<ellipse cx="25" cy="56" rx="5" ry="12"/><ellipse cx="75" cy="56" rx="5" ry="12"/>',
+    "Кор":'<ellipse cx="50" cy="62" rx="10" ry="12"/>',
+    "Кардио":'<path d="M50 54 C39 44 31 57 50 72 C69 57 61 44 50 54Z"/>'
+  };
+  return '<div class="muscle-map-wrap"><svg class="muscle-map" viewBox="0 0 100 112" role="img" aria-label="Схематичная зона нагрузки: '+escapeHtml(group)+'"><circle class="muscle-body" cx="50" cy="12" r="8"/><path class="muscle-body" d="M39 25 Q50 21 61 25 L66 56 L60 70 L58 103 L51 103 L50 75 L49 103 L42 103 L40 70 L34 56Z"/><path class="muscle-body" d="M39 27 L24 55 L28 59 L43 39 M61 27 L76 55 L72 59 L57 39" /><g class="muscle-highlight">'+(zones[group]||"")+'</g></svg><span>Зона нагрузки · схема</span></div>';
+}
 function loadExerciseLibrary(){
   const categories=["Все","Избранное","Грудь","Спина","Ноги","Плечи","Руки","Кор","Кардио"];
   let activeCategory="Все";
@@ -316,7 +328,7 @@ function loadExerciseLibrary(){
     const filtered=EXERCISE_LIBRARY.filter(item=>(activeCategory==="Все"||(activeCategory==="Избранное"?favorites.includes(item.name):item.group===activeCategory))&&[item.name,item.group,item.equipment,item.target].join(" ").toLocaleLowerCase("ru").includes(query));
     rowsEl.innerHTML=filtered.length?filtered.map(item=>{
       const original=EXERCISE_LIBRARY.indexOf(item),isFavorite=favorites.includes(item.name);
-      return '<article class="exercise-library-card"><div class="exercise-library-top"><span class="library-group">'+escapeHtml(item.group)+'</span><div class="library-card-actions"><span class="library-level">'+escapeHtml(item.level)+'</span><button type="button" class="favorite-toggle '+(isFavorite?'is-favorite':'')+'" data-favorite="'+original+'" aria-label="'+(isFavorite?'Убрать из избранного':'Добавить в избранное')+'" aria-pressed="'+isFavorite+'">'+(isFavorite?'★':'☆')+'</button></div></div><h3>'+escapeHtml(item.name)+'</h3><p class="library-target">'+escapeHtml(item.target)+'</p><div class="library-meta"><span>Оборудование: '+escapeHtml(item.equipment)+'</span></div><details><summary>Техника выполнения</summary><ol>'+item.steps.map(step=>'<li>'+escapeHtml(step)+'</li>').join("")+'</ol><p class="library-mistakes"><b>Обрати внимание:</b> '+escapeHtml(item.mistakes)+'</p></details><button class="secondary full" data-library-use="'+original+'">Выбрать упражнение</button></article>';
+      return '<article class="exercise-library-card"><div class="exercise-library-top"><span class="library-group">'+escapeHtml(item.group)+'</span><div class="library-card-actions"><span class="library-level">'+escapeHtml(item.level)+'</span><button type="button" class="favorite-toggle '+(isFavorite?'is-favorite':'')+'" data-favorite="'+original+'" aria-label="'+(isFavorite?'Убрать из избранного':'Добавить в избранное')+'" aria-pressed="'+isFavorite+'">'+(isFavorite?'★':'☆')+'</button></div></div><h3>'+escapeHtml(item.name)+'</h3><p class="library-target">'+escapeHtml(item.target)+'</p>'+renderMuscleMap(item.group)+'<div class="library-meta"><span>Оборудование: '+escapeHtml(item.equipment)+'</span></div><details><summary>Техника выполнения</summary><ol>'+item.steps.map(step=>'<li>'+escapeHtml(step)+'</li>').join("")+'</ol><p class="library-mistakes"><b>Обрати внимание:</b> '+escapeHtml(item.mistakes)+'</p></details><button class="secondary full" data-library-use="'+original+'">Выбрать упражнение</button></article>';
     }).join(""):'<div class="empty-state"><strong>'+(activeCategory==="Избранное"?"Избранных упражнений пока нет":"Ничего не найдено")+'</strong><p>'+(activeCategory==="Избранное"?"Отмечай упражнения звёздочкой — они появятся здесь.":"Попробуй другое название или категорию.")+'</p></div>';
     rowsEl.querySelectorAll("[data-favorite]").forEach(button=>button.addEventListener("click",()=>{
       const item=EXERCISE_LIBRARY[Number(button.dataset.favorite)];if(!item)return;
