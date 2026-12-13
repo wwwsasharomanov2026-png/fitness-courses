@@ -26,3 +26,109 @@ alter table public.sasha_up_notification_preferences enable row level security;
 
 -- Access is intended only through the Telegram-validated server-side Edge Function.
 -- No anon/authenticated table policies are created in this migration.
+
+
+-- Idempotent per-set write. The browser may retry after a network timeout without
+-- creating a duplicate row in the existing website diary.
+create or replace function public.sasha_up_miniapp_save_set(
+  p_user_id uuid,
+  p_client_set_id uuid,
+  p_workout_session_id uuid,
+  p_exercise text,
+  p_set_number integer,
+  p_reps integer,
+  p_weight_kg numeric
+) returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_log_id uuid;
+  v_event_id uuid;
+  v_session public.workout_sessions%rowtype;
+  v_log public.workout_logs%rowtype;
+begin
+  if p_exercise is null or length(trim(p_exercise)) not between 1 and 120
+     or p_set_number not between 1 and 30
+     or p_reps not between 1 and 100
+     or (p_weight_kg is not null and (p_weight_kg < 0 or p_weight_kg > 2000)) then
+    raise exception 'Invalid set data';
+  end if;
+
+  select * into v_session
+  from public.workout_sessions
+  where id = p_workout_session_id and user_id = p_user_id and finished_at is null
+  for update;
+  if not found then raise exception 'Active workout session not found'; end if;
+
+  insert into public.sasha_up_miniapp_set_events(user_id, client_set_id, workout_session_id)
+  values (p_user_id, p_client_set_id, p_workout_session_id)
+  on conflict (user_id, client_set_id) do nothing;
+
+  select id, workout_log_id into v_event_id, v_log_id
+  from public.sasha_up_miniapp_set_events
+  where user_id = p_user_id and client_set_id = p_client_set_id
+  for update;
+
+  if v_log_id is not null then
+    select * into v_log from public.workout_logs where id = v_log_id;
+    return jsonb_build_object('id', v_log.id, 'exercise', v_log.exercise, 'set_number', v_log.set_number, 'reps', v_log.reps, 'weight_kg', v_log.weight_kg);
+  end if;
+
+  insert into public.workout_logs(
+    user_id, program_name, exercise, sets, reps, weight_kg,
+    workout_date, session_id, set_number, workout_session_id
+  ) values (
+    p_user_id, v_session.program_name, trim(p_exercise), 1, p_reps, p_weight_kg,
+    v_session.workout_date, p_client_set_id, p_set_number, p_workout_session_id
+  ) returning * into v_log;
+
+  update public.sasha_up_miniapp_set_events
+  set workout_log_id = v_log.id
+  where id = v_event_id;
+
+  return jsonb_build_object('id', v_log.id, 'exercise', v_log.exercise, 'set_number', v_log.set_number, 'reps', v_log.reps, 'weight_kg', v_log.weight_kg);
+end;
+$$;
+
+create or replace function public.sasha_up_miniapp_stats(p_user_id uuid)
+returns jsonb
+language sql
+security definer
+set search_path = public, pg_temp
+as $$
+  select jsonb_build_object(
+    'sessions', (select count(*) from public.workout_sessions where user_id = p_user_id and finished_at is not null),
+    'sets', (select count(*) from public.workout_logs where user_id = p_user_id)
+  );
+$$;
+
+create or replace function public.sasha_up_miniapp_history(p_user_id uuid)
+returns jsonb
+language sql
+security definer
+set search_path = public, pg_temp
+as $$
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'id', s.id,
+    'program_name', s.program_name,
+    'workout_date', s.workout_date,
+    'finished_at', s.finished_at,
+    'set_count', coalesce(x.set_count, 0)
+  ) order by s.started_at desc), '[]'::jsonb)
+  from public.workout_sessions s
+  left join lateral (
+    select count(*)::integer as set_count
+    from public.workout_logs l
+    where l.workout_session_id = s.id and l.user_id = p_user_id
+  ) x on true
+  where s.user_id = p_user_id and s.finished_at is not null;
+$$;
+
+revoke all on function public.sasha_up_miniapp_save_set(uuid,uuid,uuid,text,integer,integer,numeric) from public, anon, authenticated;
+revoke all on function public.sasha_up_miniapp_stats(uuid) from public, anon, authenticated;
+revoke all on function public.sasha_up_miniapp_history(uuid) from public, anon, authenticated;
+grant execute on function public.sasha_up_miniapp_save_set(uuid,uuid,uuid,text,integer,integer,numeric) to service_role;
+grant execute on function public.sasha_up_miniapp_stats(uuid) to service_role;
+grant execute on function public.sasha_up_miniapp_history(uuid) to service_role;
