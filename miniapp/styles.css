@@ -121,3 +121,30 @@
 .template-exercise-list span{color:#d5e2ef}
 .template-exercise-list b{flex:none;color:#9fc8eb;font-size:10px}
 @media(min-width:640px){.workout-template-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Personal workout builder */
+.builder-create{display:grid;gap:12px}
+.builder-create>input,.builder-add-row select{width:100%;min-height:45px;padding:10px 12px;background:#091727;border:1px solid #304a65;border-radius:11px;color:var(--text);font:inherit;font-size:14px}
+.builder-add-row{display:grid;grid-template-columns:1fr auto;gap:8px}
+.builder-add-row button{min-height:44px}
+.builder-exercise-list,.saved-workout-plans{display:grid;gap:10px;margin:12px 0}
+.builder-exercise,.saved-plan-card{padding:13px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#102238,#0b1928)}
+.builder-exercise-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.builder-exercise-title b{font-size:13px}
+.builder-remove{min-height:30px;width:32px;padding:0;font-size:20px}
+.builder-fields{display:grid;grid-template-columns:.75fr 1fr 1fr;gap:8px;margin-top:10px}
+.builder-fields label{display:grid;gap:5px;color:var(--muted);font-size:10px}
+.builder-fields input{width:100%;min-width:0;height:39px;padding:0 8px;background:#091727;border:1px solid #304a65;border-radius:9px;color:var(--text);font:inherit;font-size:13px}
+.builder-order{display:flex;gap:7px;margin-top:9px}
+.builder-order button{min-height:31px;padding:0 10px;font-size:10px}
+.builder-order button:disabled{opacity:.35}
+.builder-heading{margin-top:24px}
+.saved-plan-card{display:grid;gap:12px}
+.saved-plan-card>div:first-child{display:grid;gap:3px}
+.saved-plan-card b{font-size:14px}
+.saved-plan-card small{color:var(--muted);font-size:10px}
+.saved-plan-actions{display:flex;gap:7px;flex-wrap:wrap}
+.saved-plan-actions button{min-height:36px;padding:0 12px;font-size:11px}
+.saved-plan-actions .primary{flex:1}
+@media(max-width:360px){.builder-fields{gap:5px}.builder-fields input{font-size:12px;padding:0 5px}}
