@@ -38,6 +38,16 @@
     };
     let activeScreen=null;
     const reduceMotion=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const restartScreenEnter=el=>{
+      el.classList.remove("screen-enter");
+      window.requestAnimationFrame(()=>{
+        window.requestAnimationFrame(()=>{
+          if(!el.isConnected||el.classList.contains("screen-hidden"))return;
+          el.classList.add("screen-enter");
+          window.setTimeout(()=>el.classList.remove("screen-enter"),560);
+        });
+      });
+    };
     const showScreen=(name,updateHash=false,hashTarget=null)=>{
       const screen=groups[name]?name:"home";
       const ids=groups[screen];
@@ -48,10 +58,7 @@
         const visible=ids.includes(id);
         el.classList.toggle("screen-hidden",!visible);
         if(visible&&changed&&!reduceMotion()){
-          el.classList.remove("screen-enter");
-          void el.offsetWidth;
-          el.classList.add("screen-enter");
-          window.setTimeout(()=>el.classList.remove("screen-enter"),560);
+          restartScreenEnter(el);
         }else if(!visible){el.classList.remove("screen-enter")}
       });
       document.querySelectorAll("[data-view]").forEach(link=>{
