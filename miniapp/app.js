@@ -158,9 +158,10 @@ async function loadPrograms(){
 }
 function parseWeekDays(text) {
   const days = [];
+  const normalized = String(text || "").replace(/\\n/g, "\n");
   const pattern = /(?:^|\n)\s*(Пн|Вт|Ср|Чт|Пт|Сб|Вс)\s*:\s*([^\n]+)/g;
   let match;
-  while ((match = pattern.exec(String(text || ""))) !== null) {
+  while ((match = pattern.exec(normalized)) !== null) {
     const exercises = match[2].split(";").map(part => part.trim()).filter(Boolean).map(raw => {
       const parsed = raw.match(/^(.+?)\s+(\d+)\s*[×xх]\s*([\d–—-]+(?:\s*на сторону)?)\s*·\s*отдых\s*(\d+)\s*с/i);
       if (!parsed) return { name: raw, sets: 1, reps: "", rest: 90, raw };
@@ -189,6 +190,12 @@ async function startPlannedDay(slug, dayTitle, exercises) {
   plannedDayTitle = dayTitle;
   await startWorkout(slug);
 }
+function renderStructuredValue(value) {
+  if (value === null || value === undefined) return "";
+  if (Array.isArray(value)) return "<ul>" + value.map(item => "<li>" + renderStructuredValue(item) + "</li>").join("") + "</ul>";
+  if (typeof value === "object") return Object.entries(value).map(([key,item]) => '<div class="history-item"><strong>' + escapeHtml(key.replace(/[_-]/g," ")) + "</strong>" + renderStructuredValue(item) + "</div>").join("");
+  return "<p>" + escapeHtml(value) + "</p>";
+}
 function renderProgramWeeks(content, slug) {
   const weeks = Array.isArray(content.weeks) ? content.weeks : [];
   if (!weeks.length) return '<p class="muted">В программе пока нет недельного плана.</p>';
@@ -215,8 +222,9 @@ async function openProgram(slug){
       const content=data.content||{};
       html += '<div class="program-meta">' + escapeHtml(content.tag || "План тренировок") + '</div>';
       html += renderProgramWeeks(content, slug);
-      if(content.nutrition)html += '<section class="history-item"><strong>Питание</strong><p>' + escapeHtml(content.nutrition) + '</p></section>';
-      if(content.recovery)html += '<section class="history-item"><strong>Восстановление</strong><p>' + escapeHtml(content.recovery) + '</p></section>';
+      if(content.nutrition)html += '<section class="history-item"><strong>' + escapeHtml(content.nutrition.title || "Питание") + '</strong>' + renderStructuredValue(content.nutrition.intro || "") + renderStructuredValue(content.nutrition.items || []) + '</section>';
+      if(content.meal_examples)html += '<section class="history-item"><strong>Примеры приёмов пищи</strong>' + renderStructuredValue(content.meal_examples) + '</section>';
+      if(content.recovery)html += '<section class="history-item"><strong>' + escapeHtml(content.recovery.title || "Восстановление") + '</strong>' + renderStructuredValue(content.recovery.intro || "") + renderStructuredValue(content.recovery.items || []) + '</section>';
       if(Array.isArray(content.bullets) && content.bullets.length)html += '<section class="history-item"><strong>Важно помнить</strong><ul>' + content.bullets.map(x=>'<li>'+escapeHtml(x)+'</li>').join("") + '</ul></section>';
     }
     target.innerHTML=html+'</article>';
