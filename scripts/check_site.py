@@ -855,6 +855,19 @@ if 'if(!confirm("Завершить тренировку? Все сохранё�
     fail("Finishing a workout must require explicit confirmation after autosaving sets.")
 if 'const {error}=await formSupabase.from("workout_logs").insert(payload);' not in diary_completion:
     fail("Workout sets must remain autosaved independently of workout completion.")
+
+# Mobile workout set fields must request suitable numeric keyboards and remain easy to tap.
+for input_mode, field in (
+    ('inputmode="numeric" enterkeyhint="next" autocomplete="off" min="1" max="100"', "repetitions"),
+    ('inputmode="decimal" enterkeyhint="next" autocomplete="off" min="0" max="2000"', "weight"),
+):
+    if input_mode not in diary_completion:
+        fail(f"Workout diary {field} input must expose a mobile-friendly numeric keyboard.")
+if 'inputmode="numeric" enterkeyhint="next" autocomplete="off"' not in diary_completion:
+    fail("Dynamically added workout sets must retain mobile numeric input hints.")
+if 'min-height:48px' not in (ROOT / "dashboard-polish.css").read_text(encoding="utf-8"):
+    fail("Mobile workout set fields must provide comfortable touch targets.")
+
 print("Workout completion confirmation checks passed.")
 
 
