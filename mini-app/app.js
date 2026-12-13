@@ -656,6 +656,38 @@
     $("#progressChartHint").textContent = completed.length
       ? "Завершённые тренировки за последние 7 дней: " + weeklyCount + "."
       : "Завершённые тренировки появятся здесь после первой сохранённой сессии.";
+    const recordsNode = $("#personalRecords");
+    if (recordsNode) {
+      recordsNode.replaceChildren();
+      const records = new Map();
+      logs.forEach(log => {
+        const exercise = typeof log.exercise === "string" ? log.exercise.trim() : "";
+        const weight = Number(log.weight_kg);
+        if (!exercise || !Number.isFinite(weight) || weight <= 0) return;
+        const previous = records.get(exercise);
+        if (!previous || weight > previous.weight) records.set(exercise, {
+          weight, reps: Number(log.reps) || null, date: log.workout_date || null,
+        });
+      });
+      const ranked = [...records.entries()].sort((a,b) => b[1].weight - a[1].weight).slice(0,8);
+      if (!ranked.length) {
+        const empty = document.createElement("p"); empty.className = "muted";
+        empty.textContent = "Пока нет записанных рекордов. Сохраняй подходы с весом — лучшие результаты появятся здесь.";
+        recordsNode.appendChild(empty);
+      } else {
+        ranked.forEach(([exercise, result], index) => {
+          const row = document.createElement("div"); row.className = "record-row";
+          const title = document.createElement("div"); title.className = "record-title";
+          const name = document.createElement("b"); name.textContent = exercise;
+          const detail = document.createElement("small");
+          detail.textContent = (result.reps ? result.reps + " повт. · " : "") +
+            (result.date ? new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short" }).format(new Date(result.date + "T00:00:00")) : "дата не указана");
+          title.append(name, detail);
+          const value = document.createElement("strong"); value.textContent = result.weight.toLocaleString("ru-RU") + " кг";
+          row.append(title, value); recordsNode.appendChild(row);
+        });
+      }
+    }
     const recent = $("#recentWorkouts");
     recent.replaceChildren();
     completed.slice(0,5).forEach(item => {
