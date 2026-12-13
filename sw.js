@@ -1,5 +1,5 @@
 /* FORM offline shell: bounded network requests and resilient cache installation. */
-const CACHE_NAME = "sasha-form-shell-v165";
+const CACHE_NAME = "sasha-form-shell-v166";
 const APP_SHELL = [
   "./", "./index.html", "./exercise-catalog.js", "./exercise.html",
   "./exercise-page.js", "./manifest.webmanifest", "./icon.svg",
@@ -10,7 +10,7 @@ const APP_SHELL = [
   "./program-cards.css?v=2", "./program-catalogue-polish.css?v=1", "./exercise-library-polish.css?v=1", "./brand-blue.css?v=1", "./visual-polish.css?v=1",
   "./dashboard-polish.css?v=1", "./training-diary-polish.css?v=1", "./home-experience-polish.css?v=1", "./trainer-story-polish.css?v=1", "./faq-contact-polish.css?v=1", "./visual-signature.css?v=1", "./exercise-nutrition-polish.css?v=1", "./nutrition-calculator-polish.css?v=1",
   "./program-detail-polish.css?v=1", "./program-landing-polish.css?v=1", "./program-effects.css",
-  "./program-effects.js", "./mentorship/", "./mentorship-polish.css?v=1"
+  "./program-effects.js", "./mentorship/", "./mentorship-polish.css?v=1", "./program-visual-identity.css?v=1"
 ];
 const APP_SCOPE = new URL("./", self.location.href);
 const APP_SHELL_URLS = new Set(APP_SHELL.map(path => new URL(path, self.location.href).href));
