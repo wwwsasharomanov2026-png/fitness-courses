@@ -137,7 +137,32 @@ async function loadHistory(){
 }
 async function loadPrograms(){
   const target=$("programRows");if(!target)return;target.innerHTML='<p class="muted">Загружаем…</p>';
-  try{const data=await api("programs");target.innerHTML=(data.programs||[]).map(x=>'<article class="program-item"><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.description||"")+' · '+escapeHtml(x.price)+' '+escapeHtml(x.currency)+'</small></article>').join("")||'<p class="muted">Программы пока не найдены.</p>';}catch(e){target.textContent=e.message;}
+  try{
+    const data=await api("programs");
+    target.innerHTML=(data.programs||[]).map(x=>'<article class="program-item"><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.description||"")+' · '+escapeHtml(x.price)+' '+escapeHtml(x.currency)+'</small><p class="muted">'+(x.owned?'Доступ открытый':'Доступ после покупки и подтверждения оплаты')+'</p><button class="secondary full" data-open-program="'+escapeHtml(x.slug)+'">'+(x.owned?'Открыть программу':'Подробнее')+' →</button></article>').join("")||'<p class="muted">Программы пока не найдены.</p>';
+    target.querySelectorAll("[data-open-program]").forEach(button=>button.addEventListener("click",()=>openProgram(button.dataset.openProgram)));
+  }catch(e){target.textContent=e.message;}
+}
+function renderProgramValue(value){
+  if(value===null||value===undefined)return "";
+  if(Array.isArray(value))return '<ul>'+value.map(item=>'<li>'+renderProgramValue(item)+'</li>').join("")+'</ul>';
+  if(typeof value==="object")return Object.entries(value).map(([key,item])=>'<section class="history-item"><strong>'+escapeHtml(key.replace(/[_-]/g," "))+'</strong>'+renderProgramValue(item)+'</section>').join("");
+  return escapeHtml(value);
+}
+async function openProgram(slug){
+  const target=$("programRows");if(!target)return;target.innerHTML='<p class="muted">Загружаем программу…</p>';
+  try{
+    const data=await api("program_detail",{slug});
+    const p=data.program||{};
+    let html='<button class="secondary" id="backToPrograms">← Все программы</button><article class="program-item"><strong>'+escapeHtml(p.title||"Программа")+'</strong><small>'+escapeHtml(p.description||"")+'</small>';
+    if(!data.owned)html+='<p class="muted">Материалы откроются здесь после покупки и подтверждения оплаты администратором.</p>';
+    else{
+      const content=data.content||{};
+      for(const [key,value] of Object.entries(content))html+='<section class="history-item"><strong>'+escapeHtml(key.replace(/[_-]/g," "))+'</strong>'+renderProgramValue(value)+'</section>';
+    }
+    target.innerHTML=html+'</article>';
+    $("backToPrograms").addEventListener("click",loadPrograms);
+  }catch(e){target.textContent=e.message;}
 }
 async function loadNotificationSettings(){
   try{const data=await api("get_notifications");document.querySelectorAll("[data-notification]").forEach(input=>input.checked=data.settings?.[input.dataset.notification]!==false);}catch(e){$("notificationStatus").textContent=e.message;}
