@@ -84,3 +84,26 @@
 .exercise-history-hint b{color:var(--text);font-weight:700}
 .history-use-button{margin-left:7px;padding:4px 9px;border:1px solid #397db7;border-radius:8px;background:#102d48;color:#9bd1ff;font:inherit;font-size:10px;font-weight:700}
 .history-use-button:active{transform:scale(.97)}
+
+
+/* Searchable exercise library */
+.library-tools{display:grid;gap:10px;margin:12px 0 16px}
+.library-tools input{width:100%;min-height:44px;padding:10px 13px;border:1px solid #304a65;border-radius:12px;background:#091727;color:var(--text);font:inherit;font-size:14px}
+.library-categories{display:flex;gap:7px;overflow-x:auto;padding:2px 0 7px;scrollbar-width:none}
+.library-categories::-webkit-scrollbar{display:none}
+.exercise-library-list{display:grid;gap:11px}
+.exercise-library-card{padding:14px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#102238,#0b1928)}
+.exercise-library-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.library-group,.library-level{font-size:10px;color:#a8c9e8}
+.library-group{padding:4px 8px;border-radius:20px;background:#1a3b59}
+.library-level{color:var(--muted)}
+.exercise-library-card h3{margin:10px 0 5px;font-size:16px}
+.library-target{margin:0;color:#b8cce0;font-size:12px;line-height:1.45}
+.library-meta{margin-top:8px;color:var(--muted);font-size:10px}
+.exercise-library-card details{margin:12px 0}
+.exercise-library-card summary{cursor:pointer;color:#9bd1ff;font-size:12px;font-weight:700}
+.exercise-library-card ol{padding-left:19px;color:#d4e0eb;font-size:12px;line-height:1.55}
+.exercise-library-card li{padding:3px 0}
+.library-mistakes{padding:9px 10px;border-left:2px solid #4d86b5;background:#0a1a2a;color:#a9bfd3;font-size:11px;line-height:1.5}
+.library-prompt{padding:10px;border:1px solid #3b668a;border-radius:10px;color:#b8d9f4;font-size:12px}
+@media(min-width:640px){.exercise-library-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
