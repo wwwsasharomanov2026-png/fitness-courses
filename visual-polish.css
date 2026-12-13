@@ -1,0 +1,178 @@
+/* SASHA ROMANOV × FORM — visual polish pass 02. Presentation only. */
+:root{
+  --form-surface:rgba(13,31,51,.88);
+  --form-border:rgba(133,190,240,.22);
+  --form-shadow:0 24px 70px rgba(0,0,0,.32);
+}
+main>.hero{
+  padding-top:clamp(54px,7vw,92px);
+  padding-bottom:clamp(48px,6vw,76px);
+  grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr);
+  gap:clamp(28px,4.2vw,64px);
+}
+main>.hero .eyebrow{color:#9bd5ff;letter-spacing:2.2px}
+main>.hero h1{
+  max-width:12ch;
+  font-size:clamp(46px,6.1vw,76px);
+  line-height:.96;
+  letter-spacing:-.055em;
+  text-wrap:balance;
+}
+main>.hero h1 em{
+  color:#8dccff;
+  text-shadow:0 0 34px rgba(93,177,244,.18);
+}
+main>.hero>div:first-child>p{
+  max-width:600px;
+  color:#c0d0e2;
+  font-size:clamp(15px,1.35vw,18px);
+  line-height:1.72;
+}
+main>.hero .actions{gap:10px;margin-top:24px}
+main>.hero .actions .btn{min-height:48px;padding:13px 18px}
+main>.hero .stats{gap:10px;margin-top:30px}
+main>.hero .stat{
+  min-width:0;
+  padding:15px 14px;
+  border:1px solid var(--form-border);
+  border-radius:15px;
+  background:linear-gradient(145deg,rgba(20,48,75,.9),rgba(8,23,39,.92));
+  box-shadow:inset 0 1px rgba(255,255,255,.035);
+}
+main>.hero .stat b{font-size:clamp(17px,2vw,22px);letter-spacing:-.035em}
+main>.hero .stat small{display:block;margin-top:4px;font-size:11px;line-height:1.4;color:#a9bfd5}
+main>.hero .art{
+  min-height:clamp(430px,44vw,570px);
+  padding:clamp(22px,3vw,34px);
+  border:1px solid rgba(147,204,255,.46);
+  border-radius:26px;
+  background:#0b1c2e;
+  box-shadow:0 30px 90px rgba(0,0,0,.48),0 0 48px rgba(56,143,218,.13);
+}
+main>.hero .art .hero-photo{
+  position:absolute;
+  z-index:-2;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  opacity:.78;
+  filter:saturate(.82) contrast(1.04);
+}
+main>.hero .art:before{
+  z-index:-1;
+  width: min(72%,360px);
+  height:auto;
+  aspect-ratio:1;
+  top:9%;
+  right:-8%;
+  border-color:rgba(164,216,255,.38);
+  box-shadow:0 0 0 24px rgba(101,179,255,.055),0 0 0 52px rgba(101,179,255,.035);
+}
+main>.hero .art:after{
+  z-index:0;
+  background:linear-gradient(90deg,rgba(3,12,22,.12),rgba(3,12,22,.02) 50%,rgba(3,12,22,.22)),linear-gradient(0deg,rgba(3,11,20,.94) 0%,rgba(3,11,20,.38) 42%,rgba(3,11,20,.04) 100%);
+}
+main>.hero .art>div{z-index:2;max-width:100%}
+main>.hero .art>div>span{
+  display:inline-flex;
+  padding:8px 11px;
+  border-radius:999px;
+  background:rgba(4,17,30,.66);
+  color:#b5e1ff;
+  font-size:10px;
+  letter-spacing:1.5px;
+  backdrop-filter:blur(10px);
+}
+main>.hero .art strong{
+  margin-top:16px;
+  color:#f3f8ff;
+  font-size:clamp(54px,7vw,82px);
+  line-height:.82;
+  letter-spacing:-.065em;
+  text-shadow:0 8px 30px rgba(0,0,0,.3);
+}
+main>.hero .art>div>p{color:#d5e6f5!important;line-height:1.55}
+#programs>.wrap>.head{margin-bottom:22px}
+#programs>.wrap>.head h2{letter-spacing:-.045em}
+#programs .program-assurance{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin:0 0 18px;
+}
+#programs .program-assurance span{
+  padding:9px 12px;
+  border:1px solid var(--form-border);
+  border-radius:999px;
+  background:rgba(11,29,48,.72);
+  color:#c7d9eb;
+  font-size:11px;
+  font-weight:700;
+}
+#programs .program-assurance b{margin-right:6px;color:#8dccff}
+#cards{gap:14px;align-items:stretch}
+#cards .program-card{
+  position:relative;
+  min-width:0;
+  padding:21px;
+  overflow:hidden;
+  border:1px solid rgba(121,179,229,.3);
+  border-radius:19px;
+  background:linear-gradient(155deg,rgba(24,54,82,.98),rgba(8,23,39,.98) 78%);
+  box-shadow:0 18px 42px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035);
+}
+#cards .program-card:before{
+  content:"";
+  position:absolute;
+  top:0;left:20px;right:20px;height:2px;
+  background:linear-gradient(90deg,transparent,#79c6ff,transparent);
+  opacity:.72;
+}
+#cards .program-card h3{font-size:clamp(19px,1.65vw,23px);line-height:1.12;letter-spacing:-.035em}
+#cards .program-card .program-description{color:#b9cce0;font-size:13px;line-height:1.62}
+#cards .program-card .program-duration{background:rgba(78,151,213,.12);border-color:rgba(130,192,244,.34)}
+#cards .program-card .program-includes{border-color:rgba(127,176,220,.2)}
+#cards .program-card .program-includes summary{color:#a9d8ff}
+#cards .program-card .program-includes ul{color:#c6d6e7}
+#cards .program-card .price{color:#b3e0ff;font-size:29px}
+#cards .program-card-bottom .btn{border-radius:12px}
+#cards .program-card:hover{
+  transform:translateY(-5px);
+  border-color:rgba(139,203,255,.72);
+  box-shadow:0 26px 56px rgba(0,0,0,.34),0 0 30px rgba(65,151,223,.12);
+}
+@media(min-width:1050px){
+  #cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:900px){
+  main>.hero{grid-template-columns:minmax(0,1fr) minmax(280px,.82fr);gap:24px}
+  main>.hero .stats{grid-template-columns:1fr}
+  main>.hero .stat{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  main>.hero .stat small{text-align:right}
+}
+@media(max-width:700px){
+  main>.hero{grid-template-columns:1fr;padding-top:38px;gap:25px}
+  main>.hero h1{max-width:11ch;font-size:clamp(43px,12vw,62px)}
+  main>.hero>div:first-child>p{font-size:15px;line-height:1.65}
+  main>.hero .actions{display:grid;grid-template-columns:1fr}
+  main>.hero .actions .btn{width:100%;justify-content:center}
+  main>.hero .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:22px}
+  main>.hero .stat{display:block;padding:11px 9px;border-radius:12px}
+  main>.hero .stat b{font-size:16px}
+  main>.hero .stat small{text-align:left;font-size:9px}
+  main>.hero .art{min-height:360px;padding:22px;border-radius:21px}
+  main>.hero .art strong{font-size:clamp(55px,15vw,76px)}
+  #programs .program-assurance{gap:7px}
+  #programs .program-assurance span{font-size:10px;padding:8px 10px}
+}
+@media(max-width:380px){
+  main>.hero .stats{grid-template-columns:1fr}
+  main>.hero .stat{display:flex;align-items:center;justify-content:space-between}
+  main>.hero .stat small{text-align:right}
+  main>.hero .art{min-height:315px}
+}
+@media(prefers-reduced-motion:reduce){
+  #cards .program-card:hover{transform:none}
+}
