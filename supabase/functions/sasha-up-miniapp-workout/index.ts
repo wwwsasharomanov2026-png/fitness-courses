@@ -102,15 +102,41 @@ Deno.serve(async (req: Request) => {
       if (sessionError) return json({ error: "SESSION_LOOKUP_FAILED" }, 500, origin);
       if (!session) return json({ error: "SESSION_NOT_FOUND_OR_CLOSED" }, 404, origin);
 
-      const payload = {
-        id: operationId, user_id: userId, program_name: programName || "Личный дневник",
+      const values = {
+        user_id: userId, program_name: programName || "Личный дневник",
         exercise, sets: 1, reps, weight_kg: weight, workout_date: workoutDate,
         notes, session_id: sessionId, set_number: setNumber, workout_session_id: sessionId,
       };
-      const { error: saveError } = await admin.from("workout_logs").upsert(payload, { onConflict: "user_id,session_id,set_number" });
-      if (saveError) {
-        console.error("Workout set save failed:", saveError.code ?? "database_error");
-        return json({ error: "SET_SAVE_FAILED" }, 500, origin);
+      // The database enforces this tuple with a partial unique index. Avoid ON CONFLICT
+      // inference against a partial index: look up the caller-owned set, then update it.
+      const existing = await admin.from("workout_logs").select("id")
+        .eq("user_id", userId).eq("session_id", sessionId).eq("set_number", setNumber).maybeSingle();
+      if (existing.error) return json({ error: "SET_LOOKUP_FAILED" }, 500, origin);
+      if (existing.data) {
+        const { error: updateError } = await admin.from("workout_logs").update(values)
+          .eq("id", existing.data.id).eq("user_id", userId)
+          .eq("session_id", sessionId).eq("set_number", setNumber);
+        if (updateError) {
+          console.error("Workout set update failed:", updateError.code ?? "database_error");
+          return json({ error: "SET_SAVE_FAILED" }, 500, origin);
+        }
+        return json({ ok: true, saved: true, operation_id: existing.data.id }, 200, origin);
+      }
+      const { error: insertError } = await admin.from("workout_logs")
+        .insert({ ...values, id: operationId });
+      if (insertError) {
+        // A concurrent retry may have inserted the same set after our lookup.
+        const retry = await admin.from("workout_logs").select("id")
+          .eq("user_id", userId).eq("session_id", sessionId).eq("set_number", setNumber).maybeSingle();
+        if (retry.error || !retry.data) {
+          console.error("Workout set insert failed:", insertError.code ?? "database_error");
+          return json({ error: "SET_SAVE_FAILED" }, 500, origin);
+        }
+        const { error: retryUpdateError } = await admin.from("workout_logs").update(values)
+          .eq("id", retry.data.id).eq("user_id", userId)
+          .eq("session_id", sessionId).eq("set_number", setNumber);
+        if (retryUpdateError) return json({ error: "SET_SAVE_FAILED" }, 500, origin);
+        return json({ ok: true, saved: true, operation_id: retry.data.id }, 200, origin);
       }
       return json({ ok: true, saved: true, operation_id: operationId }, 200, origin);
     }
