@@ -683,6 +683,16 @@ else:
 check_exercise_catalog()
 check_program_seo()
 
+# PostHog must not load before the visitor explicitly grants analytics consent.
+posthog_block = next((match.group(1) for match in re.finditer(r"<script\\b(?![^>]*src=)[^>]*>([\\s\\S]*?)</script\\s*>", homepage, re.I) if "initPosthog" in match.group(1)), "")
+for consent_fragment, label in (
+    ('if(window.FORM_ANALYTICS_CONSENT==="granted")initPosthog();', "initialize analytics only after existing consent is granted"),
+    ('if(choice==="granted")initPosthog();', "initialize analytics only after consent is newly granted"),
+    ('else if(window.posthog)window.posthog.opt_out_capturing();', "stop analytics after consent is withdrawn"),
+):
+    if consent_fragment not in posthog_block:
+        fail(f"PostHog consent gate is missing {label}.")
+
 # Workout diary analytics must distinguish estimated strength from a tested one-rep max.
 diary_homepage = (ROOT / "index.html").read_text(encoding="utf-8")
 
