@@ -15,7 +15,7 @@ Server-side workout API for SASHA UP Mini App.
 All calls require a valid Supabase Auth user session and a Telegram account link for that same user.
 
 - `start`: resumes the user's existing unfinished session or creates one.
-- `save_set`: validates ownership and session state, then upserts one set using a stable client-generated operation UUID. Repeating the same operation is idempotent.
+- `save_set`: validates ownership and session state, then inserts or updates the caller-owned set using the database's partial unique key `(user_id, session_id, set_number)`. Repeated requests do not create duplicate sets; client UUIDs are used only for the initial insert.
 - `finish`: marks the authenticated user's active session as complete.
 
 The function derives `user_id` from the verified Supabase session. It never trusts a client-supplied owner ID. The service key is used only server-side; the function verifies session ownership before each write.
