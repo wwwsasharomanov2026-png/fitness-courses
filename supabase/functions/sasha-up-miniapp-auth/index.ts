@@ -113,7 +113,10 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json();
     const initData = typeof body?.initData === "string" ? body.initData : "";
-    const action = typeof body?.action === "string" ? body.action : "link";
+    const action = typeof body?.action === "string" ? body.action : "status";
+    if (!["status", "link", "save_profile"].includes(action)) {
+      return json({ error: "UNKNOWN_ACTION" }, 400, origin);
+    }
     const telegram = await verifyTelegramInitData(initData, botToken);
 
     const admin = createClient(projectUrl, secretKey, {
@@ -133,8 +136,21 @@ Deno.serve(async (req: Request) => {
     if (conflicts.some(row => row!.user_id !== authUserId || row!.telegram_user_id !== telegram.userId)) {
       return json({ error: "ACCOUNT_ALREADY_LINKED" }, 409, origin);
     }
+    const alreadyLinked = Boolean(byTelegram.data && byAccount.data &&
+      byTelegram.data.user_id === authUserId &&
+      byTelegram.data.telegram_user_id === telegram.userId &&
+      byAccount.data.telegram_user_id === telegram.userId);
+    if (action === "status") {
+      return json({ ok: true, linked: alreadyLinked }, 200, origin);
+    }
+    if (action === "save_profile" && !alreadyLinked) {
+      return json({ error: "TELEGRAM_LINK_REQUIRED" }, 403, origin);
+    }
+    if (action === "link" && !alreadyLinked && body?.confirmLink !== true) {
+      return json({ error: "LINK_CONFIRMATION_REQUIRED" }, 428, origin);
+    }
 
-    if (!byTelegram.data && !byAccount.data && !byChat.data) {
+    if (!alreadyLinked) {
       const { error: insertError } = await admin.from("sasha_up_telegram_accounts").insert({
         telegram_user_id: telegram.userId,
         chat_id: telegram.userId,
@@ -172,8 +188,6 @@ Deno.serve(async (req: Request) => {
         console.error("Member profile save failed.");
         return json({ error: "PROFILE_SAVE_FAILED" }, 500, origin);
       }
-    } else if (action !== "link") {
-      return json({ error: "UNKNOWN_ACTION" }, 400, origin);
     }
 
     return json({
