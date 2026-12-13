@@ -107,6 +107,16 @@ for function_signature in (
 require("to service_role" in MIGRATION and "from public, anon, authenticated" in MIGRATION,
         "Mini App RPCs must be restricted to the server role.")
 
+# Signature visual identity contracts.
+require('class="hero-emblem"' in HTML and 'class="workout-art"' in HTML,
+        "SASHA UP signature artwork is missing from the Mini App.")
+require(".hero-emblem svg" in CSS and ".workout-art svg" in CSS,
+        "Signature artwork styling is missing.")
+require("@keyframes suEmblemFloat" in CSS,
+        "Signature artwork animation is missing.")
+require("@media(max-width:390px)" in CSS and "prefers-reduced-motion:reduce" in CSS,
+        "Signature artwork must adapt to small screens and reduced-motion preferences.")
+
 if errors:
     print("SASHA UP Mini App checks: FAIL")
     for error in errors:
