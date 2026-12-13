@@ -966,6 +966,14 @@ else:
             fail(f"Service worker offline shell must precache {offline_asset}.")
     if 'caches.open(CACHE_NAME).then(cache =>' not in service_worker:
         fail("Service worker offline lookups must use this app's cache only.")
+    if "const APP_SHELL_URLS = new Set(APP_SHELL.map(path => new URL(path, self.location.href).href));" not in service_worker:
+        fail("Service worker must identify exact precached app-shell asset URLs.")
+    if "if (!isDocument && APP_SHELL_URLS.has(request.url))" not in service_worker:
+        fail("Service worker must use cache-first only for exact app-shell assets.")
+    if 'const isDocument = request.mode === "navigate" || request.destination === "document";' not in service_worker:
+        fail("Service worker must keep HTML navigations network-first.")
+    if 'const CACHE_NAME = "sasha-form-shell-v148";' not in service_worker:
+        fail("Service worker cache version must increase when cache strategy changes.")
     if 'caches.match(event.request)' in service_worker or 'caches.match("./")' in service_worker:
         fail("Service worker must not search unrelated origin caches.")
 
