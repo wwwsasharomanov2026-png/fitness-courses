@@ -724,6 +724,7 @@ for analytics_fragment, label in (
     ("item.first.program_name===current.first.program_name", "compare same training program"),
     ("const draftSnapshot=JSON.stringify({exercise,program:", "capture the workout form before saving"),
     ("const draftUnchanged=currentDraft===draftSnapshot", "preserve edits made while a save is in flight"),
+    ("weight:row.querySelector(\"[data-set-weight]\").value===\"\"?null:Number(row.querySelector(\"[data-set-weight]\").value)", "compare blank weights as null when preserving the diary draft"),
     ("Новые изменения в форме оставлены — их ещё нужно сохранить.", "tell the user when newer unsaved edits were preserved"),
     ("reps<=12?weight*(1+reps/30):null", "labelled estimated one-rep max range"),
 ):
