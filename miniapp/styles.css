@@ -1263,3 +1263,30 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
   .program-item,.workout-template-card,.exercise-library-card{animation:none!important}
   .topbar{backdrop-filter:none;-webkit-backdrop-filter:none}
 }
+
+
+/* Animated rest timer: progress reflects the actual selected rest duration. */
+.rest-card{
+  position:relative;overflow:hidden;
+  background:radial-gradient(circle at 16% 50%,rgba(54,151,219,.13),transparent 42%),linear-gradient(145deg,rgba(17,42,65,.96),rgba(8,22,37,.96));
+}
+.rest-clock{
+  --rest-progress:0deg;
+  position:relative;display:grid;place-items:center;
+  width:76px;height:76px;margin-top:8px;border-radius:50%;
+  background:conic-gradient(from -90deg,#82d9ff 0deg,var(--blue) var(--rest-progress),rgba(116,170,210,.13) var(--rest-progress),rgba(116,170,210,.13) 360deg);
+  box-shadow:0 0 24px rgba(67,166,232,.16),inset 0 0 0 1px rgba(175,226,255,.2);
+  transition:background .18s linear;
+}
+.rest-clock:before{
+  content:"";position:absolute;inset:5px;border-radius:50%;
+  background:radial-gradient(circle at 35% 20%,#183b59,#091727 72%);
+  border:1px solid rgba(155,215,255,.18);
+  box-shadow:inset 0 3px 12px rgba(0,0,0,.4);
+}
+.rest-clock strong{position:relative;z-index:1;font-size:17px;font-variant-numeric:tabular-nums;letter-spacing:.4px;text-shadow:0 0 14px rgba(105,201,255,.25)}
+.rest-card .eyebrow{max-width:180px}
+.rest-actions{align-self:center}
+.rest-actions button{min-width:66px}
+@media(max-width:360px){.rest-clock{width:68px;height:68px}.rest-actions{width:100%}.rest-actions button{flex:1}}
+@media(prefers-reduced-motion:reduce){.rest-clock{transition:none}}
