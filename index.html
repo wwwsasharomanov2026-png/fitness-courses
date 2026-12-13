@@ -3068,6 +3068,7 @@ async function startWorkoutSession(){
 }
 async function finishWorkoutSession(){
  if(!diaryUserId||!activeWorkoutSession)return;
+ if(!confirm("Завершить тренировку? Все сохранённые упражнения и подходы останутся в дневнике."))return;
  const owner=diaryUserId,session=activeWorkoutSession,button=document.getElementById("diaryFinishWorkout");
  button.disabled=true;button.textContent="Завершаем…";
  try{
