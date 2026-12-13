@@ -182,9 +182,11 @@ Deno.serve(async(req)=>{
     }
     if(action==="save_profile"){
       const allowed=["goal","experience","training_place","preferred_days","notes"];
+      const profileInput = input.profile && typeof input.profile === "object" && !Array.isArray(input.profile)
+        ? input.profile as Record<string, unknown> : {};
       const record:Record<string,unknown>={user_id:userId,updated_at:new Date().toISOString()};
       for(const field of allowed){
-        const value=String(input.profile?.[field]||"").trim();
+        const value=String(profileInput[field]||"").trim();
         if(value.length>(field==="notes"?1000:120))throw new Error("Слишком длинное значение в поле "+field);
         record[field]=value||null;
       }
@@ -209,7 +211,9 @@ Deno.serve(async(req)=>{
       return json({settings:rows?.[0]||{training:true,achievements:true,habits:true,messages:true}});
     }
     if(action==="save_notifications"){
-      const s=input.settings||{},record={user_id:userId,training:s.training!==false,achievements:s.achievements!==false,habits:s.habits!==false,messages:s.messages!==false,updated_at:new Date().toISOString()};
+      const s = input.settings && typeof input.settings === "object" && !Array.isArray(input.settings)
+        ? input.settings as Record<string, unknown> : {};
+      const record={user_id:userId,training:s.training!==false,achievements:s.achievements!==false,habits:s.habits!==false,messages:s.messages!==false,updated_at:new Date().toISOString()};
       await db("sasha_up_notification_preferences?on_conflict=user_id","POST",record,"resolution=merge-duplicates,return=minimal");
       return json({ok:true});
     }
