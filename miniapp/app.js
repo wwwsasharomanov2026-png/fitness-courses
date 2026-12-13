@@ -5,6 +5,7 @@ let initData = "";
 let profile = null;
 let activeSession = null;
 let savedSets = [];
+let pendingSet = null;
 let restInterval = null;
 let restDeadline = 0;
 let sessionStartedAt = 0;
@@ -77,17 +78,28 @@ async function saveSet() {
   if(!activeSession)return;
   const exercise=$("exercise").value.trim(), setNumber=Number($("setNumber").value), reps=Number($("reps").value), weight=$("weight").value===""?null:Number($("weight").value);
   if(!exercise||!Number.isInteger(setNumber)||setNumber<1||setNumber>30||!Number.isInteger(reps)||reps<1||reps>100||(weight!==null&&(!Number.isFinite(weight)||weight<0||weight>2000))){$("saveHint").textContent="Проверь упражнение, номер подхода, повторения и вес.";return;}
-  const button=$("saveSet");button.disabled=true;button.textContent="Сохраняем…";
-  const clientSetId=crypto.randomUUID();
+  const button=$("saveSet");
+  const current={session_id:activeSession.id,exercise,set_number:setNumber,reps,weight_kg:weight};
+  if(pendingSet && JSON.stringify(pendingSet.payload)!==JSON.stringify(current)){
+    $("saveHint").textContent="Предыдущий подход ещё не подтверждён. Повтори его с теми же данными — тогда дубликат не создастся.";
+    return;
+  }
+  if(!pendingSet)pendingSet={client_set_id:crypto.randomUUID(),payload:current};
+  button.disabled=true;button.textContent="Сохраняем…";
   try{
-    const data=await api("save_set",{session_id:activeSession.id,client_set_id:clientSetId,exercise,set_number:setNumber,reps,weight_kg:weight});
+    const data=await api("save_set",{...pendingSet.payload,client_set_id:pendingSet.client_set_id});
+    pendingSet=null;
     savedSets=data.sets||[...savedSets,data.set];
     renderSets(); $("saveHint").textContent="Подход сохранён. Можно переходить к следующему.";
     $("setNumber").value=Math.min(30,setNumber+1);
     $("reps").focus();
     startRest();
-  }catch(error){$("saveHint").textContent="Не удалось подтвердить сохранение. Не отправляй этот подход повторно, пока не проверим дневник. "+error.message;}
-  finally{button.disabled=false;button.textContent="Сохранить подход";}
+  }catch(error){
+    $("saveHint").textContent="Не получилось получить подтверждение. Нажми «Повторить сохранение» с теми же данными — система проверит прежний запрос и не добавит дубль. "+error.message;
+  }finally{
+    button.disabled=false;
+    button.textContent=pendingSet?"Повторить сохранение":"Сохранить подход";
+  }
 }
 async function finishWorkout() {
   if(!activeSession)return;
