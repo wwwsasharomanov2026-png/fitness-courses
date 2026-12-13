@@ -684,7 +684,8 @@ check_exercise_catalog()
 check_program_seo()
 
 # PostHog must not load before the visitor explicitly grants analytics consent.
-posthog_block = next((match.group(1) for match in re.finditer(r"<script\b(?![^>]*src=)[^>]*>([\s\S]*?)</script\s*>", homepage, re.I) if "initPosthog" in match.group(1)), "")
+posthog_homepage = (ROOT / "index.html").read_text(encoding="utf-8")
+posthog_block = next((match.group(1) for match in re.finditer(r"<script\b(?![^>]*src=)[^>]*>([\s\S]*?)</script\s*>", posthog_homepage, re.I) if "initPosthog" in match.group(1)), "")
 for consent_fragment, label in (
     ('if(window.FORM_ANALYTICS_CONSENT==="granted")initPosthog();', "initialize analytics only after existing consent is granted"),
     ('if(choice==="granted")initPosthog();', "initialize analytics only after consent is newly granted"),
