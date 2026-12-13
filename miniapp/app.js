@@ -9,6 +9,7 @@ let pendingSet = null;
 let availablePrograms = [];
 let restInterval = null;
 let restDeadline = 0;
+let restDurationSeconds = 90;
 let sessionStartedAt = 0;
 let elapsedInterval = null;
 let plannedExercises = [];
@@ -217,8 +218,8 @@ async function finishWorkout() {
   }catch(error){alert("Не удалось завершить тренировку: "+error.message);}
   finally{button.disabled=false;button.textContent="Завершить тренировку";}
 }
-function startRest(seconds=90){stopRest();restDeadline=Date.now()+Math.max(1,Number(seconds)||90)*1000;tickRest();restInterval=setInterval(tickRest,250);}
-function tickRest(){const remaining=Math.max(0,Math.ceil((restDeadline-Date.now())/1000));$("restDisplay").textContent=formatTime(remaining);if(remaining===0)stopRest();}
+function startRest(seconds=restDurationSeconds){stopRest();restDurationSeconds=Math.max(1,Number(seconds)||90);restDeadline=Date.now()+restDurationSeconds*1000;tickRest();restInterval=setInterval(tickRest,250);}
+function tickRest(){const remaining=Math.max(0,Math.ceil((restDeadline-Date.now())/1000));$("restDisplay").textContent=formatTime(remaining);const progress=restDurationSeconds?Math.min(1,Math.max(0,1-remaining/restDurationSeconds)):0;$("restClock")?.style.setProperty("--rest-progress",(progress*360)+"deg");if(remaining===0)stopRest();}
 function stopRest(){if(restInterval)clearInterval(restInterval);restInterval=null;restDeadline=0;}
 function openTab(tab){
   const panel=$("tabPanel"),title=$("tabTitle"),content=$("tabContent");panel.hidden=false;
@@ -441,7 +442,7 @@ function loadPlannedExercise(index) {
   $("setNumber").value = 1;
   $("reps").value = Number((item.reps.match(/\d+/) || [10])[0]);
   $("saveHint").textContent = `План: ${plannedDayTitle} · упражнение ${index + 1} из ${plannedExercises.length} · ${item.sets} подход(а/ов) × ${item.reps || "по плану"} · отдых ${item.rest} с.`;
-  $("restDisplay").textContent = formatTime(item.rest);
+  $("restDurationSeconds");restDurationSeconds=Math.max(1,Number(item.rest)||90);$("restDisplay").textContent = formatTime(restDurationSeconds);$("restClock")?.style.setProperty("--rest-progress","0deg");
   $("plannedExerciseNav").hidden = false;
   $("plannedExerciseNav").textContent = index + 1 < plannedExercises.length ? "Следующее упражнение →" : "Последнее упражнение";
   $("plannedExerciseNav").disabled = index + 1 >= plannedExercises.length;
@@ -532,7 +533,7 @@ $("exercise").addEventListener("change",loadExerciseHistory);
 $("plannedExerciseNav").addEventListener("click",()=>loadPlannedExercise(plannedExerciseIndex+1));
 $("finishWorkout").addEventListener("click",finishWorkout);
 $("restStart").addEventListener("click",startRest);
-$("restReset").addEventListener("click",()=>{stopRest();$("restDisplay").textContent="01:30";});
+$("restReset").addEventListener("click",()=>{stopRest();$("restDisplay").textContent=formatTime(restDurationSeconds);$("restClock")?.style.setProperty("--rest-progress","0deg");});
 document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>openTab(button.dataset.tab)));
 $("closeTab").addEventListener("click",()=>{$("tabPanel").hidden=true;document.querySelectorAll(".bottom-nav-item").forEach(item=>{item.classList.remove("is-active");item.removeAttribute("aria-current");});document.querySelector("[data-bottom-home]")?.classList.add("is-active");document.querySelector("[data-bottom-home]")?.setAttribute("aria-current","page");});
 document.querySelectorAll("[data-bottom-tab]").forEach(button=>button.addEventListener("click",()=>{
