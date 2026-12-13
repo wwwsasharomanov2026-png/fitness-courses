@@ -1129,6 +1129,7 @@ else:
         '"./visual-experience.css?v=1"',
         '"./program-preview.css?v=1"',
         '"./program-cards.css?v=2"',
+        '"./program-catalogue-polish.css?v=1"',
         '"./brand-blue.css?v=1"',
         '"./visual-polish.css?v=1"',
         '"./dashboard-polish.css?v=1"',
