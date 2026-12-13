@@ -37,7 +37,7 @@ Implemented in this branch:
 - Account resolution through the existing `sasha_up_telegram_accounts` link table.
 - Active workout start/resume, per-set persistence, rest timer, and explicit workout completion.
 - Workout plan picker: free training or a program with confirmed paid access; unpaid programs are disabled in the picker and rejected by the server.
-- Searchable exercise library with muscle-group filters, equipment and difficulty labels, technique steps, and common mistakes; selecting an exercise fills the active workout form.
+- Searchable exercise library with muscle-group filters, equipment and difficulty labels, technique steps, and common mistakes; selecting an exercise fills the active workout form.\n- Four ready-to-start workout templates (full body, upper body, lower body, push) with exercise order, suggested sets/reps and rest timers; starting a template creates a regular shared workout session and saves sets into the same diary.
 - Previous exercise performance lookup during a workout, with an explicit action to copy the last recorded weight and reps; the app never changes training loads automatically.
 - A partial unique index in the draft migration to prevent concurrent active sessions for one account.
 - Retry-safe set submission using a stable client idempotency key.
