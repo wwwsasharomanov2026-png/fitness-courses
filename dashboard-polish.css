@@ -186,3 +186,22 @@
 @media(prefers-reduced-motion:reduce){
   #client-area .client-tile,#workoutDiary .diary-entry{transition:none!important}
 }
+
+
+/* Mobile-first workout set entry: native numeric keyboards and comfortable touch targets. */
+#workoutDiary .diary-set-row input{min-width:0;min-height:48px;padding:10px 9px;border:1px solid rgba(127,185,235,.25);border-radius:11px;background:#091a2b;color:#eff7ff;font:inherit;font-size:16px;font-variant-numeric:tabular-nums;text-align:center;touch-action:manipulation}
+#workoutDiary .diary-set-row input:focus{outline:none;border-color:#8dccff;box-shadow:0 0 0 3px rgba(103,180,244,.14)}
+#workoutDiary .diary-remove-set{width:40px;min-width:40px;min-height:44px;touch-action:manipulation}
+@media(max-width:430px){
+ #workoutDiary .diary-set-labels,#workoutDiary .diary-set-row{grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) 40px;gap:6px}
+ #workoutDiary .diary-set-labels{font-size:10px;line-height:1.3}
+ #workoutDiary .diary-set-row input{padding:10px 5px}
+ #workoutDiary .diary-remove-set{width:40px;min-width:40px}
+ #workoutDiary .diary-session-panel .actions{gap:9px}
+ #workoutDiary .diary-session-panel .btn{min-height:48px}
+}
+@media(max-width:360px){
+ #workoutDiary .diary-set-labels,#workoutDiary .diary-set-row{grid-template-columns:23px minmax(0,1fr) minmax(0,1fr) 38px;gap:5px}
+ #workoutDiary .diary-set-row input{padding:9px 3px;font-size:16px}
+ #workoutDiary .diary-remove-set{width:38px;min-width:38px}
+}
