@@ -107,3 +107,17 @@
 .library-mistakes{padding:9px 10px;border-left:2px solid #4d86b5;background:#0a1a2a;color:#a9bfd3;font-size:11px;line-height:1.5}
 .library-prompt{padding:10px;border:1px solid #3b668a;border-radius:10px;color:#b8d9f4;font-size:12px}
 @media(min-width:640px){.exercise-library-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Ready-to-start workout templates */
+.workout-template-list{display:grid;gap:12px}
+.workout-template-card{padding:15px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#10253b,#0a1929);overflow:hidden}
+.template-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.template-card-top span{font-size:10px;font-weight:800;letter-spacing:.1em;color:#9bd1ff}
+.template-card-top small{font-size:10px;color:var(--muted)}
+.workout-template-card h3{margin:11px 0 5px;font-size:18px}
+.workout-template-card>p{margin:0 0 13px;color:var(--muted);font-size:12px;line-height:1.5}
+.template-exercise-list{display:grid;gap:0;margin:0 0 14px;border-top:1px solid #263d54}
+.template-exercise-list>div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #263d54;font-size:11px}
+.template-exercise-list span{color:#d5e2ef}
+.template-exercise-list b{flex:none;color:#9fc8eb;font-size:10px}
+@media(min-width:640px){.workout-template-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
