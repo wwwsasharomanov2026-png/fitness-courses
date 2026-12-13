@@ -41,6 +41,9 @@ Implemented in this branch:
 - A partial unique index in the draft migration to prevent concurrent active sessions for one account.
 - Retry-safe set submission using a stable client idempotency key.
 - Workout history and summary statistics using the existing website diary tables.
+- Weekly dashboard metrics: completed sessions and estimated training volume (weight × reps × sets) over the last seven days.
+- Expandable diary entries with session duration, total sets, estimated volume and exercise-level breakdown; filters for all time and the last 30 days.
+- The workout program picker remains available before starting a free or purchased program workout.
 - Published program catalog with purchase status derived from non-archived paid orders.
 - Program details are returned only after a paid order is confirmed.
 - Program content is rendered from the real JSON structure: weeks, weekday workout blocks, nutrition, meal examples, recovery and key notes.
@@ -54,5 +57,6 @@ Still required before production:
 - Review and apply the SQL migration only after a staging test.
 - Implement the notification scheduler/sender and coordinate it with existing bot notifications to prevent duplicates.
 - Complete profile editing, richer exercise selection/templates, and end-to-end testing inside Telegram on iOS and Android.
+- Review the updated diary aggregation against legacy records where one row may represent multiple sets; the query has been checked read-only against the live column schema.
 - Apply the draft migration before deploying the matching API version because the API reads/writes the new `program_slug`, `program_week` and `program_day` columns.
 - Test access control with linked users who have paid, pending, and no orders.
