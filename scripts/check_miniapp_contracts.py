@@ -32,7 +32,7 @@ require(not (element_refs - declared_ids),
 require("async function validateInitData" in API, "Telegram initData validation is missing.")
 require("auth_date" in API and "86400" in API, "Telegram initData expiry validation is missing.")
 require("async function readJsonBody" in API and "32768" in API, "Request body size limit is missing.")
-require("Number.isSafeInteger(Number(telegramUser.id))" in API, "Telegram user ID validation is missing.")
+require("Number.isSafeInteger(Number(user.id))" in API, "Telegram user ID validation is missing.")
 require("sasha_up_telegram_accounts" in API and "telegram_user_id" in API,
         "Telegram account-to-user mapping is missing.")
 require("user_id:userId" not in APP and "user_id: userId" not in APP,
