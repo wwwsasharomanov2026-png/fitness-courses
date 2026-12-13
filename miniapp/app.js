@@ -330,7 +330,9 @@ function renderMotionGuide(item){
   else if(/бицепс|разгибание рук/.test(name)){type="curl";direction="сгибай / разгибай";}
   else if(/планка|скручивания/.test(name)){type="core";direction="держи корпус";}
   else if(item.group==="Кардио"){type="cardio";direction="ровный ритм";}
-  else if(/отжимания/.test(name)){type="press";direction="от пола";}
+  else if(/отжимания/.test(name)){type="pushup";direction="от пола";}
+  else if(item.group==="Плечи"&&/жим/.test(name)){type="overhead";direction="над головой";}
+  else if(/велотренажёр/.test(name)){type="bike";direction="ровное вращение";}
   const poses={
     press:[
       '<path d="M12 38h48M18 33v10M54 33v10M24 28l24 0" class="guide-equipment"/><circle cx="23" cy="21" r="4" class="guide-person"/><path d="M27 24l15 4 9-7M38 27l-7-8" class="guide-person"/>',
@@ -367,6 +369,21 @@ function renderMotionGuide(item){
       '<circle cx="17" cy="24" r="4" class="guide-person"/><path d="M21 27l14-8 15 3m-29 5-6 13m30-18 6 13" class="guide-person"/><path d="M10 44h49" class="guide-equipment"/><path d="M41 6l8 7-8 2" class="guide-arrow"/>',
       '<circle cx="17" cy="24" r="4" class="guide-person"/><path d="M21 27l18 3 12 7m-30-10-6 13m24-10 5 8" class="guide-person"/><path d="M10 44h49" class="guide-equipment"/>'
     ],
+    overhead:[
+      '<circle cx="35" cy="12" r="4" class="guide-person"/><path d="M35 16v16m0-10-10 8m10-8 10 8m-10 10-7 12m7-12 7 12" class="guide-person"/><path d="M21 21h-5m5 0-3-3m3 3-3 3M49 21h5m-5 0 3-3m-3 3 3 3" class="guide-arrow"/>',
+      '<circle cx="35" cy="12" r="4" class="guide-person"/><path d="M35 16v16m0-10-8-10m8 10 8-10m-8 20-7 12m7-12 7 12" class="guide-person"/><path d="M27 10V3m-3 4 3-4 3 4M43 10V3m-3 4 3-4 3 4" class="guide-arrow"/>',
+      '<circle cx="35" cy="12" r="4" class="guide-person"/><path d="M35 16v16m0-10-10 8m10-8 10 8m-10 10-7 12m7-12 7 12" class="guide-person"/>'
+    ],
+    pushup:[
+      '<circle cx="17" cy="22" r="4" class="guide-person"/><path d="M21 24l17 4 14 7m-17-6-10 10m10-10 8 11" class="guide-person"/><path d="M9 43h53" class="guide-equipment"/>',
+      '<circle cx="17" cy="22" r="4" class="guide-person"/><path d="M21 24l17 4 14 7m-17-6-6 4m6-4 8 11" class="guide-person"/><path d="M9 43h53" class="guide-equipment"/><path d="M44 12v10m-4-4 4 4 4-4" class="guide-arrow"/>',
+      '<circle cx="17" cy="22" r="4" class="guide-person"/><path d="M21 24l17 4 14 7m-17-6-10 10m10-10 8 11" class="guide-person"/><path d="M9 43h53" class="guide-equipment"/>'
+    ],
+    bike:[
+      '<circle cx="19" cy="35" r="11" class="guide-equipment"/><circle cx="51" cy="35" r="11" class="guide-equipment"/><path d="M19 35l12-16 9 16H19l8-10h13l11 10M31 19h-7m7 0 5-5" class="guide-equipment"/><circle cx="34" cy="8" r="4" class="guide-person"/><path d="M34 12l-4 8 10 5 5-8" class="guide-person"/>',
+      '<circle cx="19" cy="35" r="11" class="guide-equipment"/><circle cx="51" cy="35" r="11" class="guide-equipment"/><path d="M19 35l12-16 9 16H19l8-10h13l11 10M31 19h-7m7 0 5-5" class="guide-equipment"/><circle cx="34" cy="8" r="4" class="guide-person"/><path d="M34 12l-4 8 10 5 5-8" class="guide-person"/><path d="M58 14l4 4-4 4" class="guide-arrow"/>',
+      '<circle cx="19" cy="35" r="11" class="guide-equipment"/><circle cx="51" cy="35" r="11" class="guide-equipment"/><path d="M19 35l12-16 9 16H19l8-10h13l11 10M31 19h-7m7 0 5-5" class="guide-equipment"/><circle cx="34" cy="8" r="4" class="guide-person"/><path d="M34 12l-4 8 10 5 5-8" class="guide-person"/>'
+    ],
     cardio:[
       '<circle cx="35" cy="9" r="4" class="guide-person"/><path d="M35 13l-5 13 10 7m-10-7-9 8m9-8-4 14m4-14 11 13" class="guide-person"/>',
       '<circle cx="35" cy="9" r="4" class="guide-person"/><path d="M35 13l-5 13 10 7m-10-7-12 3m12-3-7 15m7-15 14 9" class="guide-person"/><path d="M13 12l5-4m-5 4 6 2M55 12l-5-4m5 4-6 2" class="guide-arrow"/>',
@@ -381,7 +398,10 @@ function renderMotionGuide(item){
     raise:["Плечи опущены, локти слегка согнуты.","Поднимай руки по контролируемой дуге.","Опускай медленно, не бросай гантели."],
     curl:["Локти рядом с корпусом, кисти нейтральны.","Сгибай или разгибай руки без раскачки.","Вернись плавно, сохраняя контроль."],
     core:["Займи устойчивое положение и напряги корпус.","Дыши ровно, удерживая контролируемое движение.","Остановись до потери техники."],
-    cardio:["Начни с комфортного темпа.","Поддерживай ровный ритм и дыхание.","Постепенно снизь темп для заминки."]
+    cardio:["Начни с комфортного темпа.","Поддерживай ровный ритм и дыхание.","Постепенно снизь темп для заминки."],
+    overhead:["Сядь устойчиво, гантели у плеч.","Выжимай вверх без сильного прогиба в пояснице.","Опускай к плечам плавно и подконтрольно."],
+    pushup:["Прими упор лёжа, тело держи прямой линией.","Сгибай локти и опускай грудь под контролем.","Оттолкнись от пола без провисания таза."],
+    bike:["Настрой сиденье и начни с лёгкого сопротивления.","Крути педали в ровном ритме.","Снизь сопротивление и спокойно заверши работу."]
   };
   return '<div class="exercise-motion-guide" aria-label="Схема движения: '+escapeHtml(item.name)+'"><div class="motion-guide-head"><b>Как выглядит движение</b><span>'+escapeHtml(direction)+'</span></div><div class="motion-guide-steps">'+phases.map((phase,index)=>'<div class="motion-step"><svg viewBox="0 0 70 52" role="img" aria-label="'+phase+'">'+poses[type][index]+'</svg><b>'+phase+'</b><small>'+notes[type][index]+'</small></div>').join("")+'</div><p class="motion-guide-note">Схема условная: выполняй упражнение в комфортной амплитуде и ориентируйся на описание техники ниже.</p></div>';
 }
