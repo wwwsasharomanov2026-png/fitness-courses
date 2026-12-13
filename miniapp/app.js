@@ -288,18 +288,38 @@ function loadWorkoutTemplates(){
  }));
 }
 
+const FAVORITE_EXERCISES_KEY="sasha_up_favorite_exercises_v1";
+function readFavoriteExercises(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(FAVORITE_EXERCISES_KEY)||"[]");
+    if(!Array.isArray(saved))return [];
+    const validNames=new Set(EXERCISE_LIBRARY.map(item=>item.name));
+    return [...new Set(saved.filter(name=>typeof name==="string"&&validNames.has(name)))];
+  }catch(error){console.warn("Could not read favorite exercises:",error);return [];}
+}
+function writeFavoriteExercises(names){
+  try{localStorage.setItem(FAVORITE_EXERCISES_KEY,JSON.stringify(names));return true;}
+  catch(error){console.warn("Could not save favorite exercises:",error);return false;}
+}
 function loadExerciseLibrary(){
-  const categories=["Все","Грудь","Спина","Ноги","Плечи","Руки","Кор","Кардио"];
+  const categories=["Все","Избранное","Грудь","Спина","Ноги","Плечи","Руки","Кор","Кардио"];
   let activeCategory="Все";
   const categoriesEl=$("libraryCategories"),rowsEl=$("exerciseLibraryRows"),search=$("exerciseSearch");
   const render=()=>{
-    categoriesEl.innerHTML=categories.map(category=>'<button class="filter-chip '+(activeCategory===category?'active':'')+'" data-library-category="'+escapeHtml(category)+'">'+escapeHtml(category)+'</button>').join("");
+    const favorites=readFavoriteExercises();
+    categoriesEl.innerHTML=categories.map(category=>'<button class="filter-chip '+(activeCategory===category?'active':'')+'" data-library-category="'+escapeHtml(category)+'">'+(category==="Избранное"?"★ ":"")+escapeHtml(category)+(category==="Избранное"?' <span class="favorite-count">'+favorites.length+'</span>':"")+'</button>').join("");
     const query=search.value.trim().toLocaleLowerCase("ru");
-    const filtered=EXERCISE_LIBRARY.filter(item=>(activeCategory==="Все"||item.group===activeCategory)&&[item.name,item.group,item.equipment,item.target].join(" ").toLocaleLowerCase("ru").includes(query));
-    rowsEl.innerHTML=filtered.length?filtered.map((item,index)=>{
-      const original=EXERCISE_LIBRARY.indexOf(item);
-      return '<article class="exercise-library-card"><div class="exercise-library-top"><span class="library-group">'+escapeHtml(item.group)+'</span><span class="library-level">'+escapeHtml(item.level)+'</span></div><h3>'+escapeHtml(item.name)+'</h3><p class="library-target">'+escapeHtml(item.target)+'</p><div class="library-meta"><span>Оборудование: '+escapeHtml(item.equipment)+'</span></div><details><summary>Техника выполнения</summary><ol>'+item.steps.map(step=>'<li>'+escapeHtml(step)+'</li>').join("")+'</ol><p class="library-mistakes"><b>Обрати внимание:</b> '+escapeHtml(item.mistakes)+'</p></details><button class="secondary full" data-library-use="'+original+'">Выбрать упражнение</button></article>';
-    }).join(""):'<div class="empty-state"><strong>Ничего не найдено</strong><p>Попробуй другое название или категорию.</p></div>';
+    const filtered=EXERCISE_LIBRARY.filter(item=>(activeCategory==="Все"||(activeCategory==="Избранное"?favorites.includes(item.name):item.group===activeCategory))&&[item.name,item.group,item.equipment,item.target].join(" ").toLocaleLowerCase("ru").includes(query));
+    rowsEl.innerHTML=filtered.length?filtered.map(item=>{
+      const original=EXERCISE_LIBRARY.indexOf(item),isFavorite=favorites.includes(item.name);
+      return '<article class="exercise-library-card"><div class="exercise-library-top"><span class="library-group">'+escapeHtml(item.group)+'</span><div class="library-card-actions"><span class="library-level">'+escapeHtml(item.level)+'</span><button type="button" class="favorite-toggle '+(isFavorite?'is-favorite':'')+'" data-favorite="'+original+'" aria-label="'+(isFavorite?'Убрать из избранного':'Добавить в избранное')+'" aria-pressed="'+isFavorite+'">'+(isFavorite?'★':'☆')+'</button></div></div><h3>'+escapeHtml(item.name)+'</h3><p class="library-target">'+escapeHtml(item.target)+'</p><div class="library-meta"><span>Оборудование: '+escapeHtml(item.equipment)+'</span></div><details><summary>Техника выполнения</summary><ol>'+item.steps.map(step=>'<li>'+escapeHtml(step)+'</li>').join("")+'</ol><p class="library-mistakes"><b>Обрати внимание:</b> '+escapeHtml(item.mistakes)+'</p></details><button class="secondary full" data-library-use="'+original+'">Выбрать упражнение</button></article>';
+    }).join(""):'<div class="empty-state"><strong>'+(activeCategory==="Избранное"?"Избранных упражнений пока нет":"Ничего не найдено")+'</strong><p>'+(activeCategory==="Избранное"?"Отмечай упражнения звёздочкой — они появятся здесь.":"Попробуй другое название или категорию.")+'</p></div>';
+    rowsEl.querySelectorAll("[data-favorite]").forEach(button=>button.addEventListener("click",()=>{
+      const item=EXERCISE_LIBRARY[Number(button.dataset.favorite)];if(!item)return;
+      const current=readFavoriteExercises(),next=current.includes(item.name)?current.filter(name=>name!==item.name):[...current,item.name];
+      if(!writeFavoriteExercises(next)){alert("Не удалось сохранить избранное на этом устройстве.");return;}
+      render();
+    }));
     rowsEl.querySelectorAll("[data-library-use]").forEach(button=>button.addEventListener("click",()=>{
       const item=EXERCISE_LIBRARY[Number(button.dataset.libraryUse)];
       if(!item)return;
