@@ -15,10 +15,12 @@ Authenticated POST JSON:
 
 ```json
 {
-  "action": "link",
+  "action": "status",
   "initData": "<raw Telegram.WebApp.initData>"
 }
 ```
+
+If the Telegram identity is not yet linked, the user must explicitly confirm the link in the Mini App. The frontend first calls `status`; a new link request must include `confirmLink: true`. The server rejects a link request without that explicit confirmation. Profile writes are accepted only after the same Telegram identity is already linked.
 
 For the first profile questionnaire:
 
