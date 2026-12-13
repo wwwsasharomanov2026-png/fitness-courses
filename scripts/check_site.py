@@ -1183,7 +1183,7 @@ else:
         '"./exercise-library-polish.css?v=1"',
         '"./brand-blue.css?v=1"',
         '"./visual-polish.css?v=1"',
-        '"./dashboard-polish.css?v=1"',
+        '"./dashboard-polish.css?v=2"',
         '"./training-diary-polish.css?v=1"',
         '"./home-experience-polish.css?v=1"',
         '"./trainer-story-polish.css?v=1"',
