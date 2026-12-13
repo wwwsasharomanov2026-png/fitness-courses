@@ -28,6 +28,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Mini App Edge Function
+        run: deno check supabase/functions/sasha-up-miniapp-api/index.ts
       - name: Check browser JavaScript syntax
         run: node --check miniapp/app.js
       - name: Check Mini App and API contracts
