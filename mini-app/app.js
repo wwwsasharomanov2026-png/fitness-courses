@@ -68,10 +68,6 @@
     row.innerHTML = `<b>${number}</b><input type="number" min="0" placeholder="Вес" aria-label="Вес подхода ${number}"><input type="number" min="0" placeholder="Повторы" aria-label="Повторения подхода ${number}"><span class="set-check">○</span>`;
     rows.appendChild(row);
   });
-  $$("#setRows .set-check").forEach(check => check.addEventListener("click", () => {
-    check.textContent = check.textContent === "✓" ? "○" : "✓";
-    check.style.color = check.textContent === "✓" ? "#51d9ed" : "";
-  }));
   $("#setRows").addEventListener("click", event => {
     if (!event.target.classList.contains("set-check")) return;
     event.target.textContent = event.target.textContent === "✓" ? "○" : "✓";
