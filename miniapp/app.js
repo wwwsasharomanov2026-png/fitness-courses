@@ -159,7 +159,11 @@ async function loadExerciseHistory(){
     if(!rows.length){hint.textContent="Для этого упражнения пока нет прошлых записей.";return;}
     const latest=rows[0],weight=latest.weight_kg===null||latest.weight_kg===undefined?null:Number(latest.weight_kg);
     const date=latest.workout_date?new Date(latest.workout_date+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"}):"ранее";
-    hint.innerHTML='Последний раз ('+escapeHtml(date)+'): <b>'+(weight===null?"без веса":weight+" кг")+' × '+Number(latest.reps||0)+'</b> · подход '+Number(latest.set_number||1)+' <button type="button" class="history-use-button" id="usePreviousSet">Подставить</button>';
+    const weighted=rows.filter(row=>row.weight_kg!==null&&row.weight_kg!==undefined&&Number.isFinite(Number(row.weight_kg)));
+    const bestWeight=weighted.reduce((best,row)=>!best||Number(row.weight_kg)>Number(best.weight_kg)?row:best,null);
+    const bestReps=rows.reduce((best,row)=>!best||Number(row.reps||0)>Number(best.reps||0)?row:best,null);
+    const bestVolume=rows.reduce((best,row)=>{const volume=Number(row.weight_kg||0)*Number(row.reps||0);return !best||volume>best.volume?{row,volume}:best;},null);
+    hint.innerHTML='<div class="exercise-history-latest">Последний раз ('+escapeHtml(date)+'): <b>'+(weight===null?"без веса":weight+" кг")+' × '+Number(latest.reps||0)+'</b> · подход '+Number(latest.set_number||1)+' <button type="button" class="history-use-button" id="usePreviousSet">Подставить</button></div><div class="exercise-record-grid"><div><small>Лучший вес</small><b>'+(bestWeight?Number(bestWeight.weight_kg).toLocaleString("ru-RU")+" кг":"—")+'</b></div><div><small>Больше повторений</small><b>'+(bestReps?Number(bestReps.reps||0):"—")+'</b></div><div><small>Лучший объём за подход</small><b>'+(bestVolume&&bestVolume.volume>0?Math.round(bestVolume.volume).toLocaleString("ru-RU")+" кг":"—")+'</b></div></div>';
     $("usePreviousSet")?.addEventListener("click",()=>{
       $("weight").value=weight===null?"":weight;
       $("reps").value=Number(latest.reps||10);
