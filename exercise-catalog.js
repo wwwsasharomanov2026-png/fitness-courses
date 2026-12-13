@@ -73,7 +73,7 @@ function exerciseVisual(key){
   .map(url=>safeExerciseHttpsUrl(url,allowedImageHosts)).filter(Boolean);
  if(!urls.length)return "";
  const alt=escapeExerciseHtml(item.alt||"Фотография упражнения");
- const images=urls.map(url=>'<img class="exercise-photo" src="'+escapeExerciseHtml(url)+'" alt="'+alt+'" loading="lazy" decoding="async">').join("");
+ const images=urls.map(url=>'<img class="exercise-photo" src="'+escapeExerciseHtml(url)+'" alt="'+alt+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;const grid=this.parentElement;if(grid&&!grid.querySelector('img:not([hidden])'))grid.classList.add('is-empty')">').join("");
  let credit='Фото-примеры: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer">Free Exercise DB</a>';
  if(item.source==="harvard"){
   credit='Фото: <a href="https://www.health.harvard.edu/exercise-and-fitness/bird-dog-exercise-for-your-core-how-to-do-it-safely" target="_blank" rel="noopener noreferrer">Harvard Health</a>';
