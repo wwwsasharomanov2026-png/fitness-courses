@@ -56,14 +56,17 @@ Deno.serve(async(req)=>{
     const account=await requireAccount(Number(telegramUser.id));
     const input=await req.json(),userId=account.user_id,action=String(input.action||"");
     if(action==="bootstrap"){
-      const [profiles,active,stats]=await Promise.all([
-        db("sasha_up_member_profiles?user_id=eq."+userId+"&select=goal,experience,training_place,preferred_days"),
+      const [profiles,progressRows,active,stats]=await Promise.all([
+        db("sasha_up_member_profiles?user_id=eq."+userId+"&select=goal,experience,training_place,preferred_days,notes"),
+        db("workout_progress?user_id=eq."+userId+"&select=progress_data,updated_at"),
         db("workout_sessions?user_id=eq."+userId+"&finished_at=is.null&select=id,user_id,program_name,program_slug,program_week,program_day,workout_date,started_at,finished_at&order=started_at.desc&limit=1"),
         rpc("sasha_up_miniapp_stats",{p_user_id:userId})
       ]);
+      const progressData=progressRows?.[0]?.progress_data||{};
+      const measurements=Array.isArray(progressData.sashaUpMeasurements)?progressData.sashaUpMeasurements:[];
       const session=active?.[0]||null;
       const sets=session?await db("workout_logs?user_id=eq."+userId+"&workout_session_id=eq."+session.id+"&select=id,exercise,set_number,reps,weight_kg&order=created_at.asc"): [];
-      return json({telegram_user:{id:telegramUser.id,first_name:telegramUser.first_name},profile:profiles?.[0]||{},active_session:session,active_sets:sets||[],stats:stats||{}});
+      return json({telegram_user:{id:telegramUser.id,first_name:telegramUser.first_name},profile:profiles?.[0]||{},measurements,active_session:session,active_sets:sets||[],stats:stats||{}});
     }
     if(action==="start_workout"){
       const active=await db("workout_sessions?user_id=eq."+userId+"&finished_at=is.null&select=id&limit=1");
@@ -133,6 +136,30 @@ Deno.serve(async(req)=>{
       if(!orders?.length)return json({program,owned:false,content:null});
       const rows=await db("program_content?program_id=eq."+program.id+"&select=content&limit=1");
       return json({program,owned:true,content:rows?.[0]?.content||{}});
+    }
+    if(action==="save_profile"){
+      const allowed=["goal","experience","training_place","preferred_days","notes"];
+      const record:Record<string,unknown>={user_id:userId,updated_at:new Date().toISOString()};
+      for(const field of allowed){
+        const value=String(input.profile?.[field]||"").trim();
+        if(value.length>(field==="notes"?1000:120))throw new Error("Слишком длинное значение в поле "+field);
+        record[field]=value||null;
+      }
+      await db("sasha_up_member_profiles?on_conflict=user_id","POST",record,"resolution=merge-duplicates,return=minimal");
+      return json({ok:true,profile:record});
+    }
+    if(action==="save_measurement"){
+      const weight=Number(input.weight_kg),height=input.height_cm===""||input.height_cm===null||input.height_cm===undefined?null:Number(input.height_cm);
+      if(!Number.isFinite(weight)||weight<25||weight>350)throw new Error("Укажи вес от 25 до 350 кг.");
+      if(height!==null&&(!Number.isFinite(height)||height<100||height>250))throw new Error("Рост должен быть от 100 до 250 см.");
+      const rows=await db("workout_progress?user_id=eq."+userId+"&select=progress_data");
+      const progress=rows?.[0]?.progress_data&&typeof rows[0].progress_data==="object"?rows[0].progress_data:{};
+      const history=Array.isArray(progress.sashaUpMeasurements)?progress.sashaUpMeasurements:[];
+      const entry={date:new Date().toISOString().slice(0,10),weight_kg:Math.round(weight*10)/10,height_cm:height===null?null:Math.round(height*10)/10};
+      history.push(entry);
+      const next={...progress,sashaUpMeasurements:history.slice(-100),updatedAt:new Date().toISOString()};
+      await db("workout_progress?on_conflict=user_id","POST",{user_id:userId,progress_data:next,updated_at:new Date().toISOString()},"resolution=merge-duplicates,return=minimal");
+      return json({ok:true,measurements:next.sashaUpMeasurements});
     }
     if(action==="get_notifications"){
       const rows=await db("sasha_up_notification_preferences?user_id=eq."+userId+"&select=training,achievements,habits,messages,quiet_hours_start,quiet_hours_end,timezone");
