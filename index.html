@@ -3100,7 +3100,7 @@ function setWorkoutDiaryUser(user){
  }
  if(diaryUserId===user.id)return;
  diaryMutationVersion++;diaryUserId=user.id;
- workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingMore=false;renderWorkoutDiary();renderWorkoutHistory();resetWorkoutDiaryForm();
+ workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingMore=false;renderWorkoutCalendar();renderWorkoutDiary();resetWorkoutDiaryForm();renderWorkoutHistory();
  const draftRestored=restoreWorkoutDiaryDraft(user.id);
  const saveButton=document.getElementById("diarySaveBtn");saveButton.disabled=false;saveButton.textContent="Сохранить упражнение";form.hidden=false;hint.textContent=draftRestored?"Черновик восстановлен на этом устройстве. После сохранения запись появится в истории и синхронизируется с аккаунтом.":"Каждая запись сохранится в твоём аккаунте и будет доступна после входа с другого устройства.";status.textContent="Загружаем…";
  activeWorkoutSession=null;renderWorkoutSessionPanel();loadActiveWorkoutSession(user.id);
