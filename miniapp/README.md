@@ -14,6 +14,8 @@ This launch branch adds the Mini App frontend to the existing public site reposi
 
 
 ## Premium visual system
+- Rest timer includes an animated progress ring driven by the actual selected exercise rest duration; it does not change workout or rest values stored in the database.
+
 - Dark cinematic graphite palette with layered glass surfaces, electric-blue highlights, restrained gradients, soft ambient lighting, and lightweight CSS/SVG depth effects.
 - Original vector hero emblem; no external 3D runtime or heavy rendering dependency.
 - Responsive cards, keyboard-visible focus, reduced-motion handling, and Telegram safe-area-aware mobile navigation.
