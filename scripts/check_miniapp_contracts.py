@@ -51,6 +51,12 @@ require("function hapticFeedback(" in APP and "notificationOccurred" in APP,
         "Telegram-native haptic feedback is missing.")
 require("FAVORITE_EXERCISES_KEY" in APP and "function readFavoriteExercises()" in APP,
         "Locally persisted exercise favorites are missing.")
+require("function renderMuscleMap(group)" in APP and "muscle-highlight" in APP,
+        "Exercise muscle-group diagrams are missing.")
+require("const bestWeight=weighted.reduce" in APP and "const bestReps=rows.reduce" in APP,
+        "Personal exercise records are missing.")
+require(".muscle-map-wrap" in CSS and ".exercise-record-grid" in CSS,
+        "Muscle map or personal record styling is missing.")
 require('"Избранное"' in APP and 'aria-pressed="' in APP and "data-favorite" in APP,
         "Exercise favorites filter or accessible toggle is missing.")
 require(".favorite-toggle.is-favorite" in CSS and ".favorite-count" in CSS,
