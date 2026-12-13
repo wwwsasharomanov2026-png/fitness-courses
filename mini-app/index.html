@@ -52,6 +52,27 @@
         <div class="coach-hero"><div class="coach-symbol">✳</div><span class="pill cyan">SASHA UP ASSISTANT</span><h2>Разберёмся вместе.</h2><p>Помогу понять упражнение, разобрать тренировочный дневник и сориентироваться в базовых вопросах питания.</p><div class="coach-note">AI-функции подключаются через защищённый сервер. Пока чат не отправляет сообщения и не расходует API.</div></div>
         <div class="section-title"><div><p class="eyebrow">ТЕМЫ ПОМОЩИ</p><h2>С чего начнём?</h2></div></div>
         <div class="topic-grid"><div>⌁ <b>Техника упражнений</b><small>Разбор движений</small></div><div>▤ <b>Моя программа</b><small>План и нагрузка</small></div><div>↗ <b>Мой прогресс</b><small>Анализ дневника</small></div><div>◌ <b>Питание</b><small>Базовые ориентиры</small></div></div>
+        <article class="nutrition-card">
+          <div class="section-title"><div><p class="eyebrow">ПИТАНИЕ БЕЗ КРАЙНОСТЕЙ</p><h2>Ориентиры на день</h2></div><span class="pill cyan">КАЛЬКУЛЯТОР</span></div>
+          <p class="muted">Укажи параметры — получишь примерную отправную точку по энергии и белку.</p>
+          <div class="nutrition-fields">
+            <label>Вес, кг<input id="nutritionWeight" type="number" min="35" max="250" inputmode="decimal" placeholder="Например, 80"></label>
+            <label>Рост, см<input id="nutritionHeight" type="number" min="130" max="230" inputmode="numeric" placeholder="Например, 180"></label>
+            <label>Возраст<input id="nutritionAge" type="number" min="18" max="90" inputmode="numeric" placeholder="Например, 28"></label>
+            <label>Пол для формулы<select id="nutritionSex"><option value="male">Мужской</option><option value="female">Женский</option></select></label>
+            <label>Активность<select id="nutritionActivity"><option value="1.2">Низкая — мало движения</option><option value="1.375">Лёгкая — 1–3 тренировки</option><option value="1.55" selected>Средняя — 3–5 тренировок</option><option value="1.725">Высокая — 6–7 тренировок</option></select></label>
+            <label>Цель<select id="nutritionGoal"><option value="lose">Снижение веса</option><option value="maintain" selected>Поддержание</option><option value="gain">Набор массы</option></select></label>
+          </div>
+          <button class="btn primary full" id="calculateNutrition">Рассчитать ориентиры</button>
+          <div class="nutrition-results" id="nutritionResults" hidden aria-live="polite">
+            <div><small>Калории в день</small><b id="nutritionCalories">—</b></div>
+            <div><small>Белок</small><b id="nutritionProtein">—</b></div>
+            <div><small>Жиры</small><b id="nutritionFat">—</b></div>
+            <div><small>Углеводы</small><b id="nutritionCarbs">—</b></div>
+            <p id="nutritionWater"></p>
+          </div>
+          <p class="nutrition-disclaimer">Это приблизительная оценка, а не медицинское назначение. Реальная потребность зависит от самочувствия, динамики веса и активности. При заболеваниях, беременности или расстройствах пищевого поведения ориентиры лучше согласовать со специалистом.</p>
+        </article>
       </section>
 
       <section class="screen" id="screen-profile" data-screen="profile">
