@@ -66,16 +66,18 @@ Deno.serve(async (req: Request) => {
         .order("started_at", { ascending: false }).limit(1).maybeSingle();
       if (active.error) return json({ error: "SESSION_LOOKUP_FAILED" }, 500, origin);
       if (active.data) return json({ ok: true, session: active.data, resumed: true }, 200, origin);
-      let created = await admin.from("workout_sessions").insert({ user_id: userId, program_name: programName })
+      const created = await admin.from("workout_sessions").insert({ user_id: userId, program_name: programName })
         .select("id,program_name").single();
+      let sessionData = created.data;
       if (created.error) {
         const retry = await admin.from("workout_sessions").select("id,program_name")
           .eq("user_id", userId).is("finished_at", null)
           .order("started_at", { ascending: false }).limit(1).maybeSingle();
         if (retry.error || !retry.data) return json({ error: "SESSION_CREATE_FAILED" }, 500, origin);
-        created = { data: retry.data, error: null } as typeof created;
+        sessionData = retry.data;
       }
-      return json({ ok: true, session: created.data, resumed: false }, 200, origin);
+      if (!sessionData) return json({ error: "SESSION_CREATE_FAILED" }, 500, origin);
+      return json({ ok: true, session: sessionData, resumed: false }, 200, origin);
     }
 
     if (action === "save_set") {
