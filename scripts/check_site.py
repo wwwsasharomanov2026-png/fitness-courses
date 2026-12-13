@@ -971,6 +971,34 @@ else:
         fail("Screen changes must use the non-blocking animation restart helper.")
 
 
+# Public program pages must explain their own four-week training progression.
+program_cycle_expectations = {
+    "fat": ("Как меняется нагрузка за 4 недели", "Кардио выполняй в разговорном темпе.", "средние значения веса, талию"),
+    "mass": ("Как выстроена прогрессия для набора массы", "не добавляй упражнения самостоятельно", "двойную прогрессию"),
+    "start": ("Первые четыре недели — спокойно и последовательно", "запаса 3–4 повтора", "Пропущенную тренировку не компенсируй двойной"),
+    "strength": ("Четыре недели силовой работы и восстановления", "отдыхай 2–3,5 минуты", "без тестирования максимума"),
+}
+for slug, expected_texts in program_cycle_expectations.items():
+    page_path = ROOT / "programs" / slug / "index.html"
+    if not page_path.is_file():
+        fail(f"Program cycle page is missing: {slug}.")
+        continue
+    page = page_path.read_text(encoding="utf-8")
+    cycle_start = page.find('<div class="cycle-track"')
+    cycle_end = page.find("</div>" + chr(10) + ' <div class="cycle-foot">', cycle_start)
+    if cycle_start < 0 or cycle_end < 0:
+        fail(f"Program cycle section is missing or malformed: {slug}.")
+        continue
+    cycle = page[cycle_start:cycle_end]
+    if cycle.count('<article class="cycle-step">') != 4:
+        fail(f"Program cycle must show exactly four weekly stages: {slug}.")
+    for expected in expected_texts:
+        if expected not in page:
+            fail(f"Program cycle for {slug} is missing its goal-specific guidance: {expected!r}.")
+    if "Освоиться с планом, вспомнить технику и подобрать комфортную рабочую нагрузку." in cycle:
+        fail(f"Program cycle for {slug} still uses generic repeated weekly copy.")
+
+
 # A service worker must only remove caches owned by this application.
 service_worker_path = ROOT / "sw.js"
 if not service_worker_path.is_file():
