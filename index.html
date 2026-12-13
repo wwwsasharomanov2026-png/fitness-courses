@@ -1144,7 +1144,8 @@ forgotPasswordBtn.addEventListener("click",async()=>{
  if(!email){authStatus.textContent="Сначала укажи электронную почту, на которую зарегистрирован аккаунт.";document.getElementById("authEmail").focus();return}
  forgotPasswordBtn.disabled=true;authStatus.textContent="Отправляем письмо…";
  try{
-  const {error}=await formSupabase.auth.resetPasswordForEmail(email);
+  const recoveryRedirect=new URL("./",window.location.href).toString();
+  const {error}=await formSupabase.auth.resetPasswordForEmail(email,{redirectTo:recoveryRedirect});
   authStatus.textContent=error?"Не удалось отправить письмо: "+error.message:"Если аккаунт с этой почтой существует, на неё придёт письмо со ссылкой для восстановления пароля. Проверь также папку «Спам».";
  }catch(error){
   authStatus.textContent="Не удалось отправить письмо из-за ошибки соединения. Попробуй ещё раз.";
