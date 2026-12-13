@@ -16,6 +16,7 @@ let plannedExerciseIndex = 0;
 let plannedDayTitle = "";
 let historyCache = [];
 let measurements = [];
+let exerciseHistoryRequest = 0;
 
 function showError(message) {
   $("loading").hidden = true; $("app").hidden = true; $("error").hidden = false;
@@ -104,11 +105,13 @@ async function startWorkout(programSlugOverride = null, programWeek = null, prog
 }
 
 async function loadExerciseHistory(){
-  const name=$("exercise").value.trim(),hint=$("exerciseHistoryHint");
+  const name=$("exercise").value.trim(),hint=$("exerciseHistoryHint"),requestId=++exerciseHistoryRequest;
   if(!name||!activeSession){hint.textContent="";return;}
   hint.textContent="Ищем предыдущий результат…";
   try{
-    const data=await api("exercise_history",{exercise:name}),rows=data.history||[];
+    const data=await api("exercise_history",{exercise:name});
+    if(requestId!==exerciseHistoryRequest||$("exercise").value.trim()!==name)return;
+    const rows=data.history||[];
     if(!rows.length){hint.textContent="Для этого упражнения пока нет прошлых записей.";return;}
     const latest=rows[0],weight=latest.weight_kg===null||latest.weight_kg===undefined?null:Number(latest.weight_kg);
     const date=latest.workout_date?new Date(latest.workout_date+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"}):"ранее";
@@ -119,7 +122,7 @@ async function loadExerciseHistory(){
       $("setNumber").value=1;
       hint.textContent="Предыдущие значения подставлены. При необходимости измени их перед сохранением.";
     });
-  }catch(error){hint.textContent="Не удалось загрузить прошлый результат.";}
+  }catch(error){if(requestId===exerciseHistoryRequest)hint.textContent="Не удалось загрузить прошлый результат."; }
 }
 
 async function saveSet() {
