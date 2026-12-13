@@ -1,0 +1,144 @@
+const API_URL = "https://kkxfgdjzwtfcnkzdbawt.supabase.co/functions/v1/sasha-up-miniapp-api";
+const tg = window.Telegram?.WebApp;
+const $ = (id) => document.getElementById(id);
+let initData = "";
+let profile = null;
+let activeSession = null;
+let savedSets = [];
+let restInterval = null;
+let restDeadline = 0;
+let sessionStartedAt = 0;
+
+function showError(message) {
+  $("loading").hidden = true; $("app").hidden = true; $("error").hidden = false;
+  $("errorText").textContent = message;
+}
+async function api(action, payload = {}) {
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json", "authorization": "tma " + initData },
+    body: JSON.stringify({ action, ...payload })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.error) throw new Error(result.error || "Ошибка сервера");
+  return result;
+}
+function setConnection(text, ok = true) { $("connection").textContent = text; $("connection").style.color = ok ? "var(--green)" : "var(--danger)"; }
+function formatTime(seconds) { return String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0"); }
+function renderSets() {
+  $("setCount").textContent = savedSets.length + " подходов";
+  $("statSets").textContent = savedSets.length;
+  $("setList").innerHTML = savedSets.length ? savedSets.map((set,index)=>'<div class="set-row"><span><strong>'+escapeHtml(set.exercise)+'</strong><br><small>Подход '+set.set_number+'</small></span><b>'+(set.weight_kg===null?"Без веса":set.weight_kg+" кг")+' × '+set.reps+'</b></div>').join("") : '<p class="muted">Пока нет подходов.</p>';
+}
+function escapeHtml(value) { return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function renderSession() {
+  const active = !!activeSession;
+  $("activeWorkout").hidden = !active;
+  $("sessionBadge").textContent = active ? "В процессе" : "Не начата";
+  $("sessionBadge").classList.toggle("active",active);
+  $("sessionTitle").textContent = active ? (activeSession.program_name || "Тренировка") : "Готов начать?";
+  $("sessionDescription").textContent = active ? "Тренировка уже идёт. Каждый сохранённый подход останется в дневнике." : "Запусти занятие, добавляй упражнения и сохраняй каждый подход по мере выполнения.";
+  $("sessionActions").innerHTML = active ? '<button class="secondary full" id="resumeWorkout">Продолжить тренировку ↓</button>' : '<button class="primary full" id="startWorkout">Начать тренировку <span>→</span></button>';
+  $("startWorkout")?.addEventListener("click",startWorkout);
+  $("resumeWorkout")?.addEventListener("click",()=>$("activeWorkout").scrollIntoView({behavior:"smooth"}));
+  if(active){sessionStartedAt=Date.parse(activeSession.started_at);tickElapsed();renderSets();}
+}
+function tickElapsed(){if(!activeSession)return;const seconds=Math.max(0,Math.floor((Date.now()-sessionStartedAt)/1000));$("elapsed").textContent=formatTime(seconds);setTimeout(tickElapsed,1000);}
+async function bootstrap() {
+  if(!tg) throw new Error("Это приложение нужно открыть внутри Telegram.");
+  tg.ready(); tg.expand();
+  tg.setHeaderColor?.("#081321"); tg.setBackgroundColor?.("#081321");
+  initData = tg.initData || "";
+  if(!initData) throw new Error("Telegram не передал данные авторизации. Закрой приложение и открой его заново через бота.");
+  const data = await api("bootstrap");
+  profile = data.profile || {};
+  activeSession = data.active_session || null;
+  savedSets = data.active_sets || [];
+  const user = data.telegram_user || {};
+  $("firstName").textContent = user.first_name || "спортсмен";
+  $("avatar").textContent = (user.first_name || "S").slice(0,1).toUpperCase();
+  $("statSessions").textContent = data.stats?.sessions ?? "0";
+  $("statSets").textContent = data.stats?.sets ?? savedSets.length;
+  $("statGoal").textContent = profile.goal || "Не задана";
+  setConnection("Подключено");
+  $("loading").hidden = true; $("error").hidden = true; $("app").hidden = false;
+  renderSession();
+}
+async function startWorkout() {
+  $("startWorkout").disabled = true;
+  try {
+    const data = await api("start_workout");
+    activeSession = data.session; savedSets = [];
+    renderSession(); $("activeWorkout").scrollIntoView({behavior:"smooth"});
+  } catch(error) { alert(error.message); }
+  finally { if($("startWorkout")) $("startWorkout").disabled = false; }
+}
+async function saveSet() {
+  if(!activeSession)return;
+  const exercise=$("exercise").value.trim(), setNumber=Number($("setNumber").value), reps=Number($("reps").value), weight=$("weight").value===""?null:Number($("weight").value);
+  if(!exercise||!Number.isInteger(setNumber)||setNumber<1||setNumber>30||!Number.isInteger(reps)||reps<1||reps>100||(weight!==null&&(!Number.isFinite(weight)||weight<0||weight>2000))){$("saveHint").textContent="Проверь упражнение, номер подхода, повторения и вес.";return;}
+  const button=$("saveSet");button.disabled=true;button.textContent="Сохраняем…";
+  const clientSetId=crypto.randomUUID();
+  try{
+    const data=await api("save_set",{session_id:activeSession.id,client_set_id:clientSetId,exercise,set_number:setNumber,reps,weight_kg:weight});
+    savedSets=data.sets||[...savedSets,data.set];
+    renderSets(); $("saveHint").textContent="Подход сохранён. Можно переходить к следующему.";
+    $("setNumber").value=Math.min(30,setNumber+1);
+    $("reps").focus();
+    startRest();
+  }catch(error){$("saveHint").textContent="Не удалось подтвердить сохранение. Не отправляй этот подход повторно, пока не проверим дневник. "+error.message;}
+  finally{button.disabled=false;button.textContent="Сохранить подход";}
+}
+async function finishWorkout() {
+  if(!activeSession)return;
+  const confirmed=await (tg.showConfirm?new Promise(resolve=>tg.showConfirm("Завершить тренировку? Все сохранённые подходы останутся в дневнике.",resolve)):Promise.resolve(confirm("Завершить тренировку? Все сохранённые подходы останутся в дневнике.")));
+  if(!confirmed)return;
+  const button=$("finishWorkout");button.disabled=true;button.textContent="Завершаем…";
+  try{
+    await api("finish_workout",{session_id:activeSession.id});
+    activeSession=null;savedSets=[];stopRest();renderSession();
+    $("sessionDescription").textContent="Занятие завершено. Отличная работа — прогресс сохранён.";
+    $("activeWorkout").hidden=true;
+    const data=await api("bootstrap");$("statSessions").textContent=data.stats?.sessions??"—";$("statSets").textContent=data.stats?.sets??"—";
+  }catch(error){alert("Не удалось завершить тренировку: "+error.message);}
+  finally{button.disabled=false;button.textContent="Завершить тренировку";}
+}
+function startRest(){stopRest();restDeadline=Date.now()+90_000;tickRest();restInterval=setInterval(tickRest,250);}
+function tickRest(){const remaining=Math.max(0,Math.ceil((restDeadline-Date.now())/1000));$("restDisplay").textContent=formatTime(remaining);if(remaining===0)stopRest();}
+function stopRest(){if(restInterval)clearInterval(restInterval);restInterval=null;restDeadline=0;}
+function openTab(tab){
+  const panel=$("tabPanel"),title=$("tabTitle"),content=$("tabContent");panel.hidden=false;
+  const views={
+    history:["Дневник",'<p class="muted">История тренировок будет загружаться из общего дневника SASHA UP.</p><button class="secondary" id="loadHistory">Обновить историю</button><div id="historyRows" class="tab-content-list"></div>'],
+    programs:["Программы",'<p class="muted">Доступные и купленные программы SASHA UP.</p><div id="programRows" class="tab-content-list"></div>'],
+    profile:["Профиль",'<div class="history-item"><strong>'+escapeHtml(profile.goal||"Цель пока не указана")+'</strong><small>Цель · '+escapeHtml(profile.experience||"Опыт не указан")+' · '+escapeHtml(profile.training_place||"Место не указано")+'</small></div><p class="muted">Редактирование профиля подключим к единому аккаунту сайта.</p>'],
+    notifications:["Уведомления",'<p class="muted">Выбери, какие напоминания хочешь получать в Telegram.</p>'+["Тренировки","Достижения","Привычки","Сообщения"].map((x,i)=>'<label class="setting-row"><span>'+x+'<small>Настройка категории уведомлений</small></span><input type="checkbox" data-notification="'+["training","achievements","habits","messages"][i]+'" checked></label>').join("")+'<button class="primary full" id="saveNotifications">Сохранить настройки</button><p id="notificationStatus" class="muted"></p>']
+  };
+  title.textContent=views[tab][0];content.innerHTML=views[tab][1];
+  if(tab==="history")$("loadHistory").addEventListener("click",loadHistory);
+  if(tab==="programs")loadPrograms();
+  if(tab==="notifications")loadNotificationSettings();
+}
+async function loadHistory(){
+  const target=$("historyRows");target.innerHTML='<p class="muted">Загружаем…</p>';
+  try{const data=await api("history");target.innerHTML=(data.sessions||[]).map(x=>'<article class="history-item"><strong>'+escapeHtml(x.program_name||"Тренировка")+'</strong><small>'+escapeHtml(x.workout_date)+' · '+(x.set_count||0)+' подходов</small></article>').join("")||'<p class="muted">Пока нет завершённых тренировок.</p>';}catch(e){target.textContent=e.message;}
+}
+async function loadPrograms(){
+  const target=$("programRows");if(!target)return;target.innerHTML='<p class="muted">Загружаем…</p>';
+  try{const data=await api("programs");target.innerHTML=(data.programs||[]).map(x=>'<article class="program-item"><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.description||"")+' · '+escapeHtml(x.price)+' '+escapeHtml(x.currency)+'</small></article>').join("")||'<p class="muted">Программы пока не найдены.</p>';}catch(e){target.textContent=e.message;}
+}
+async function loadNotificationSettings(){
+  try{const data=await api("get_notifications");document.querySelectorAll("[data-notification]").forEach(input=>input.checked=data.settings?.[input.dataset.notification]!==false);}catch(e){$("notificationStatus").textContent=e.message;}
+  $("saveNotifications")?.addEventListener("click",async()=>{
+    const settings={};document.querySelectorAll("[data-notification]").forEach(input=>settings[input.dataset.notification]=input.checked);
+    try{await api("save_notifications",{settings});$("notificationStatus").textContent="Настройки сохранены.";}catch(e){$("notificationStatus").textContent="Не удалось сохранить: "+e.message;}
+  });
+}
+$("retry").addEventListener("click",()=>{ $("error").hidden=true;$("loading").hidden=false;bootstrap().catch(e=>showError(e.message));});
+$("saveSet").addEventListener("click",saveSet);
+$("finishWorkout").addEventListener("click",finishWorkout);
+$("restStart").addEventListener("click",startRest);
+$("restReset").addEventListener("click",()=>{stopRest();$("restDisplay").textContent="01:30";});
+document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>openTab(button.dataset.tab)));
+$("closeTab").addEventListener("click",()=>{$("tabPanel").hidden=true;});
+bootstrap().catch(error=>{setConnection("Нет соединения",false);showError(error.message);});
