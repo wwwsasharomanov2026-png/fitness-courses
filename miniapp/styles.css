@@ -1493,3 +1493,13 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 .exercise-library-card>[data-library-use] span{font-size:16px;color:#a6e5ff}
 @media(max-width:380px){.muscle-map-wrap{min-height:80px;padding:8px 11px}.muscle-map{width:49px;height:59px}.exercise-library-card .library-card-heading h3{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.muscle-map-wrap:after{box-shadow:none}}
+
+/* Library-to-workout handoff */
+.library-prompt{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 16px;padding:14px;border:1px solid rgba(99,197,247,.28);border-radius:16px;background:radial-gradient(ellipse at 0 0,rgba(49,151,213,.2),transparent 68%),linear-gradient(125deg,rgba(13,38,59,.98),rgba(7,19,32,.98));box-shadow:0 12px 30px rgba(0,0,0,.2),inset 0 1px 0 rgba(223,246,255,.06)}
+.library-prompt>div{display:grid;gap:4px;min-width:0}
+.library-prompt b{color:#dff5ff;font-size:12px}
+.library-prompt span{color:#82d5ff;font-size:12px;font-weight:750;overflow-wrap:anywhere}
+.library-prompt small{color:#9db6ca;font-size:10px;line-height:1.45}
+.library-prompt button{flex:none;min-height:42px;padding:0 13px;font-size:10px}
+@media(max-width:480px){.library-prompt{align-items:stretch;flex-direction:column;gap:11px}.library-prompt button{width:100%;min-height:44px}}
+@media(prefers-reduced-motion:reduce){.library-prompt{scroll-behavior:auto}}
