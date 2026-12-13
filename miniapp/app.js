@@ -211,6 +211,9 @@ function tickRest(){const remaining=Math.max(0,Math.ceil((restDeadline-Date.now(
 function stopRest(){if(restInterval)clearInterval(restInterval);restInterval=null;restDeadline=0;}
 function openTab(tab){
   const panel=$("tabPanel"),title=$("tabTitle"),content=$("tabContent");panel.hidden=false;
+  document.querySelectorAll(".bottom-nav-item").forEach(item=>{item.classList.remove("is-active");item.removeAttribute("aria-current");});
+  const matchingNav=document.querySelector('[data-bottom-tab="'+tab+'"]');
+  if(matchingNav){matchingNav.classList.add("is-active");matchingNav.setAttribute("aria-current","page");}
   const views={
     builder:["Конструктор тренировок",'<p class="muted">Собери свой план из упражнений SASHA UP. Настройки сохраняются на этом устройстве.</p><div class="builder-create"><input id="builderName" maxlength="60" placeholder="Название тренировки, например: Спина + бицепс"><div class="builder-add-row"><select id="builderExercise"><option value="">Выбери упражнение</option></select><button class="secondary" id="builderAdd">Добавить</button></div><div id="builderExerciseRows" class="builder-exercise-list"></div><button class="primary full" id="builderSave">Сохранить мой план</button><p id="builderStatus" class="muted"></p></div><div class="section-heading builder-heading"><h3>Сохранённые планы</h3></div><div id="savedWorkoutPlans" class="saved-workout-plans"></div>'],
     templates:["Шаблоны тренировок",'<p class="muted">Готовые варианты занятий. Это основа, которую можно адаптировать под свой уровень и самочувствие.</p><div id="workoutTemplateRows" class="workout-template-list"></div>'],
@@ -489,15 +492,15 @@ document.querySelectorAll("[data-bottom-tab]").forEach(button=>button.addEventLi
   openTab(button.dataset.bottomTab);
   $("tabPanel").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
 }));
-$("[data-bottom-home]")?.addEventListener("click",()=>{
+document.querySelector("[data-bottom-home]")?.addEventListener("click",()=>{
   document.querySelectorAll(".bottom-nav-item").forEach(item=>{item.classList.remove("is-active");item.removeAttribute("aria-current");});
-  $("[data-bottom-home]").classList.add("is-active");$("[data-bottom-home]").setAttribute("aria-current","page");
+  document.querySelector("[data-bottom-home]").classList.add("is-active");document.querySelector("[data-bottom-home]").setAttribute("aria-current","page");
   $("tabPanel").hidden=true;
   window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 });
-$("[data-bottom-workout]")?.addEventListener("click",()=>{
+document.querySelector("[data-bottom-workout]")?.addEventListener("click",()=>{
   document.querySelectorAll(".bottom-nav-item").forEach(item=>{item.classList.remove("is-active");item.removeAttribute("aria-current");});
-  $("[data-bottom-workout]").classList.add("is-active");$("[data-bottom-workout]").setAttribute("aria-current","page");
+  document.querySelector("[data-bottom-workout]").classList.add("is-active");document.querySelector("[data-bottom-workout]").setAttribute("aria-current","page");
   $("tabPanel").hidden=true;
   (activeSession?$("activeWorkout"):$("startWorkout")?.closest(".section"))?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
 });
