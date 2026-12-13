@@ -598,6 +598,33 @@ def check_account_sync_copy() -> None:
     print("Account sync guidance checks passed.")
 
 
+
+def check_customer_journey_flow() -> None:
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    required = (
+        ('id="cards"', "program catalogue entry point"),
+        ('id="account"', "account destination"),
+        ('id="authForm"', "account form"),
+        ('id="customerOrdersPanel"', "customer order area"),
+        ('id="goToAccount"', "program preview account action"),
+        ('location.hash="account"', "program preview account navigation"),
+        ("function rememberPendingProgram(id)", "remember selected program before authentication"),
+        ('sessionStorage.setItem("sashaPendingProgramAfterAuth",id)', "persist selected program for the session"),
+        ("async function resumePendingProgramAfterAuth()", "resume selected program after authentication"),
+        ("await showProgram(id)", "reopen selected program after authentication"),
+        ("formSupabase.auth.signInWithPassword({email,password})", "email and password sign-in"),
+        ("formSupabase.auth.signUp({email,password})", "account registration"),
+        ('formSupabase.from("orders").insert({user_id:authData.user.id,program_id:p.dbId,amount:p.price,currency:p.currency,status:"pending"})', "pending order creation"),
+        ('if(orderError?.code==="23505")', "duplicate order recovery"),
+        ('in("status",["pending","paid"])', "existing pending or paid order lookup"),
+        ('wa.me/375256302262?text=', "manual payment contact after order creation"),
+        ('"Заказ создан и ожидает оплаты. Доступ откроется после подтверждения оплаты."', "clear pending-payment state"),
+    )
+    for fragment, label in required:
+        if fragment not in html:
+            fail(f"Customer journey is missing {label}: {fragment!r}.")
+    print("Customer journey flow checks passed.")
+
 def check_print_report_isolation() -> None:
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     required = (
@@ -615,6 +642,7 @@ def check_print_report_isolation() -> None:
 
 
 check_account_sync_copy()
+check_customer_journey_flow()
 check_print_report_isolation()
 check_privacy_export_description()
 pages = sorted(ROOT.rglob("*.html"))
