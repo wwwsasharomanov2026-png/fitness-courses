@@ -98,7 +98,8 @@ for fragment, label in [
     ('signInWithPassword({email,password})', "password sign-in"),
     ('auth.signUp({email,password})', "account registration"),
     ('auth.signOut()', "sign-out"),
-    ('resetPasswordForEmail(email)', "password recovery request"),
+    ('resetPasswordForEmail(email,{redirectTo:recoveryRedirect})', "password recovery request with an explicit redirect"),
+    ('const recoveryRedirect=new URL("./",window.location.href).toString();', "password recovery redirect stays inside the GitHub Pages app scope"),
     ('auth.updateUser({password})', "password recovery completion"),
 ]:
     require(app, fragment, label)
