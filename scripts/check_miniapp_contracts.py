@@ -57,6 +57,14 @@ require("const bestWeight=weighted.reduce" in APP and "const bestReps=rows.reduc
         "Personal exercise records are missing.")
 require(".muscle-map-wrap" in CSS and ".exercise-record-grid" in CSS,
         "Muscle map or personal record styling is missing.")
+require('const isActive=!!activeSession&&activeSession.program_slug===x.slug' in APP,
+        "Program active status must reflect the current workout session.")
+require('const statusText=isActive?"Активна":x.owned?"Приобретена":"Доступна"' in APP,
+        "Program cards must show truthful active, owned, or available states.")
+require(".program-status.is-active" in CSS and ".program-status.is-owned" in CSS and ".program-status.is-available" in CSS,
+        "Program access status styles are missing.")
+require("Premium polish pass" in CSS and ".topbar{position:sticky" in CSS,
+        "Premium WebView visual polish or sticky top bar is missing.")
 require('"Избранное"' in APP and 'aria-pressed="' in APP and "data-favorite" in APP,
         "Exercise favorites filter or accessible toggle is missing.")
 require(".favorite-toggle.is-favorite" in CSS and ".favorite-count" in CSS,
