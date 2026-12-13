@@ -10,6 +10,7 @@ let availablePrograms = [];
 let restInterval = null;
 let restDeadline = 0;
 let sessionStartedAt = 0;
+let elapsedInterval = null;
 let plannedExercises = [];
 let plannedExerciseIndex = 0;
 let plannedDayTitle = "";
@@ -47,9 +48,11 @@ function renderSession() {
   $("startWorkout")?.addEventListener("click",startWorkout);
   populateProgramPicker();
   $("resumeWorkout")?.addEventListener("click",()=>$("activeWorkout").scrollIntoView({behavior:"smooth"}));
-  if(active){sessionStartedAt=Date.parse(activeSession.started_at);tickElapsed();renderSets();}
+  if(active){startElapsedTicker();renderSets();}else stopElapsedTicker();
 }
-function tickElapsed(){if(!activeSession)return;const seconds=Math.max(0,Math.floor((Date.now()-sessionStartedAt)/1000));$("elapsed").textContent=formatTime(seconds);setTimeout(tickElapsed,1000);}
+function updateElapsed(){if(!activeSession)return;const seconds=Math.max(0,Math.floor((Date.now()-sessionStartedAt)/1000));$("elapsed").textContent=formatTime(seconds);}
+function startElapsedTicker(){stopElapsedTicker();sessionStartedAt=Date.parse(activeSession.started_at);updateElapsed();elapsedInterval=setInterval(updateElapsed,1000);}
+function stopElapsedTicker(){if(elapsedInterval)clearInterval(elapsedInterval);elapsedInterval=null;}
 async function bootstrap() {
   if(!tg) throw new Error("Это приложение нужно открыть внутри Telegram.");
   tg.ready(); tg.expand();
