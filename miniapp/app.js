@@ -106,7 +106,9 @@ async function saveSet() {
     renderSets(); $("saveHint").textContent="Подход сохранён. Можно переходить к следующему.";
     $("setNumber").value=Math.min(30,setNumber+1);
     $("reps").focus();
-    const plannedItem=plannedExercises[plannedExerciseIndex];\n    if(plannedItem && savedSets.filter(x=>x.exercise===plannedItem.name).length>=plannedItem.sets && plannedExerciseIndex<plannedExercises.length-1) loadPlannedExercise(plannedExerciseIndex+1);\n    startRest(plannedItem?.rest || 90);
+    const plannedItem=plannedExercises[plannedExerciseIndex];
+    if(plannedItem && savedSets.filter(x=>x.exercise===plannedItem.name).length>=plannedItem.sets && plannedExerciseIndex<plannedExercises.length-1) loadPlannedExercise(plannedExerciseIndex+1);
+    startRest(plannedItem?.rest || 90);
   }catch(error){
     $("saveHint").textContent="Не получилось получить подтверждение. Нажми «Повторить сохранение» с теми же данными — система проверит прежний запрос и не добавит дубль. "+error.message;
   }finally{
