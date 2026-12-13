@@ -811,7 +811,7 @@ section[id],main[id],article[id]{scroll-margin-top:96px}
    <div class="diary-four-week-item"><span>Тоннаж с указанным весом</span><strong id="diaryFourWeekVolume">0</strong><small id="diaryFourWeekVolumeChange">—</small></div>
    <div class="diary-four-week-item"><span>Разных упражнений</span><strong id="diaryFourWeekExercises">0</strong><small id="diaryFourWeekExercisesChange">—</small></div>
   </div>
-  <p class="note">Сравнение с предыдущими 4 неделями. Незавершённая активная тренировка не учитывается; тоннаж включает только подходы с записанным весом.</p>
+  <p class="note" id="diaryFourWeekNote">Сравнение с предыдущими 4 неделями. Незавершённая активная тренировка не учитывается; тоннаж включает только подходы с записанным весом.</p>
  </section>
  <div class="diary-chart-block"><h4>Тренировки за последние 8 недель</h4><div class="diary-chart" id="diaryWeeklyActivity"></div></div>
  <div class="diary-chart-block"><h4>Активность за последние 6 месяцев</h4><div class="diary-chart months" id="diaryMonthlyActivity"></div></div>
@@ -3001,6 +3001,8 @@ function renderDiaryAnalytics(){
   return (delta>0?"+":"")+delta.toLocaleString("ru-RU",{maximumFractionDigits:0})+"% к прошлым 4 неделям";
  };
  const reportDateLabel=date=>new Date(date+"T12:00:00").toLocaleDateString("ru-RU",{day:"2-digit",month:"short"});
+ const reportNote=document.getElementById("diaryFourWeekNote");
+ if(reportNote)reportNote.textContent=workoutDiaryHasMore?"Отчёт рассчитан по уже загруженным записям. Нажми «Загрузить ещё» в истории дневника, чтобы дополнить период.":"Сравнение с предыдущими 4 неделями. Незавершённая активная тренировка не учитывается; тоннаж включает только подходы с записанным весом.";
  document.getElementById("diaryFourWeekRange").textContent=reportDateLabel(currentStart)+" — "+reportDateLabel(reportEnd);
  document.getElementById("diaryFourWeekSessions").textContent=currentFourWeeks.sessions;
  document.getElementById("diaryFourWeekSets").textContent=currentFourWeeks.sets;
