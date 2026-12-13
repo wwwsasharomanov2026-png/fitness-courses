@@ -742,6 +742,11 @@ section[id],main[id],article[id]{scroll-margin-top:96px}
 <p class="note">После привязки бот сможет учитывать твою цель и записывать тренировки в тот же дневник, который открыт на сайте.</p>
 <div class="actions"><button class="btn alt" type="button" id="createTelegramLinkBtn">Привязать Telegram</button><a class="btn" id="openTelegramLink" href="https://t.me/SashaUpFitnessBot" target="_blank" rel="noopener noreferrer" hidden>Открыть Telegram и привязать</a></div>
 <p class="note" id="telegramLinkStatus" aria-live="polite"></p>
+<div id="telegramManualLink" hidden style="margin-top:12px">
+ <p class="note">Если Telegram просто открыл чат и отправил обычный /start, скопируй эту команду и отправь её боту вручную:</p>
+ <code id="telegramLinkCommand" style="display:block;overflow-wrap:anywhere;padding:12px;border-radius:10px;background:var(--surface);margin:8px 0"></code>
+ <button class="btn alt" type="button" id="copyTelegramLinkCommand">Скопировать команду для бота</button>
+</div>
 </div>
 </div></div></section>
 <section id="adminPanel" hidden><div class="wrap"><div class="head"><div><div class="eyebrow">Управление</div><h2>Заказы клиентов</h2></div><p>Панель доступна только администратору. Подтверждай оплату после фактического поступления денег.</p></div><div class="aboutbox"><div class="actions" style="margin-bottom:16px"><button class="btn alt" type="button" id="refreshOrders">Обновить заказы</button><span class="note" id="adminStatus" aria-live="polite"></span></div><div id="ordersList"><p class="note">Загружаем заказы…</p></div></div><div class="aboutbox" style="margin-top:16px"><details><summary style="cursor:pointer;font-weight:800">История тестовых заказов</summary><p class="note">Архивные записи сохранены для истории и не открывают доступ к программам.</p><div id="archivedOrdersList"><p class="note">Загружаем историю…</p></div></details></div><div class="aboutbox admin-program-editor" id="adminProgramEditor">
@@ -1048,20 +1053,30 @@ document.getElementById("createTelegramLinkBtn").addEventListener("click",async(
  const button=document.getElementById("createTelegramLinkBtn");
  const status=document.getElementById("telegramLinkStatus");
  const open=document.getElementById("openTelegramLink");
+ const manual=document.getElementById("telegramManualLink");
+ const command=document.getElementById("telegramLinkCommand");
  if(!authStateUserId){status.textContent="Сначала войди в аккаунт сайта.";return}
- button.disabled=true;button.textContent="Создаём код…";status.textContent="Готовим безопасную привязку…";open.hidden=true;
+ button.disabled=true;button.textContent="Создаём код…";status.textContent="Готовим безопасную привязку…";open.hidden=true;manual.hidden=true;
  try{
   const bytes=new Uint8Array(24);crypto.getRandomValues(bytes);
   const code=Array.from(bytes).map(value=>value.toString(16).padStart(2,"0")).join("");
   const {error}=await formSupabase.rpc("create_sasha_up_telegram_link_code",{p_code:code});
   if(error)throw error;
   open.href="https://t.me/SashaUpFitnessBot?start=link_"+code;
+  command.textContent="/link "+code;
+  manual.hidden=false;
   open.hidden=false;
-  status.textContent="Код создан и действует 10 минут. Нажми «Открыть Telegram и привязать» — бот подтвердит связь.";
+  status.textContent="Код создан и действует 10 минут. Сначала нажми «Открыть Telegram». Если бот ответит обычным приветствием, отправь ему команду из блока ниже.";
  }catch(error){
   status.textContent="Не удалось создать код привязки. Обнови страницу и попробуй ещё раз.";
   console.warn("Telegram account link:",error);
  }finally{button.disabled=false;button.textContent="Создать новый код";}
+});
+document.getElementById("copyTelegramLinkCommand").addEventListener("click",async()=>{
+ const command=document.getElementById("telegramLinkCommand").textContent;
+ const status=document.getElementById("telegramLinkStatus");
+ try{await navigator.clipboard.writeText(command);status.textContent="Команда скопирована. Вернись в Telegram и отправь её боту в течение 10 минут.";}
+ catch(error){status.textContent="Не удалось скопировать автоматически. Выдели команду выше и скопируй её вручную.";}
 });
 formSupabase.auth.getSession().then(async({data,error})=>{
  if(error)authStatus.textContent="Не удалось проверить вход: "+error.message;
