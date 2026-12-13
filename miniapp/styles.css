@@ -224,3 +224,16 @@ button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
 .favorite-toggle.is-favorite{border-color:#b58d45;background:#352b19;color:#ffd27a}
 .favorite-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .favorite-count{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:10px;background:#284968;color:#d9edff;font-size:10px;font-weight:800}
+
+/* Exercise muscle map and personal records */
+.muscle-map-wrap{display:flex;align-items:center;gap:10px;margin:10px 0;padding:8px 10px;border:1px solid #263f57;border-radius:12px;background:#0a1a2a}
+.muscle-map{width:48px;height:54px;flex:none;overflow:visible}
+.muscle-body{fill:#29435c;stroke:#5a7893;stroke-width:1.2;stroke-linejoin:round}
+.muscle-highlight{fill:#55a8e8;stroke:#b5e1ff;stroke-width:1.1;opacity:.95}
+.muscle-map-wrap span{color:#91abc2;font-size:10px;font-weight:700;letter-spacing:.02em}
+.exercise-record-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:9px}
+.exercise-record-grid>div{display:grid;gap:4px;padding:8px;border:1px solid #29435c;border-radius:10px;background:#0b1c2d;min-width:0}
+.exercise-record-grid small{color:var(--muted);font-size:9px;line-height:1.3}
+.exercise-record-grid b{color:#bce1ff;font-size:12px;overflow-wrap:anywhere}
+.exercise-history-latest{line-height:1.6}
+@media(max-width:360px){.exercise-record-grid{grid-template-columns:1fr}.exercise-record-grid>div{display:flex;justify-content:space-between;align-items:center}}
