@@ -1,0 +1,198 @@
+/* SASHA ROMANOV × FORM — final responsive readability layer.
+   CSS only: preserves page logic, Supabase flows, orders and training data. */
+:root{
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  font-synthesis:none;
+  text-rendering:optimizeLegibility;
+}
+html{scroll-behavior:smooth}
+body{
+  min-width:320px;
+  overflow-x:clip;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+:where(main,section,.wrap,.hero,.head,.card,.exercise-card,.exercise-page-wrap){min-width:0}
+:where(h1,h2,h3,h4){overflow-wrap:break-word;text-wrap:balance}
+:where(p,li,label,small){overflow-wrap:break-word}
+:where(button,.btn,a){-webkit-tap-highlight-color:transparent}
+:where(button,.btn){line-height:1.35;white-space:normal}
+:where(img,svg,video,iframe){max-width:100%}
+
+/* Homepage: prevent oversized headings and flex/grid children from colliding. */
+main>.hero{
+  grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);
+  align-items:center;
+  gap:clamp(24px,4vw,56px);
+}
+main>.hero>div{min-width:0}
+main>.hero h1{
+  max-width:12ch;
+  font-size:clamp(40px,6.1vw,76px);
+  line-height:1.04;
+  letter-spacing:-.045em;
+  overflow-wrap:normal;
+}
+main>.hero p{max-width:60ch;line-height:1.72}
+main>.hero .actions{align-items:stretch;gap:12px}
+main>.hero .actions .btn{min-width:0;min-height:48px;padding-inline:clamp(14px,1.8vw,22px)}
+main>.hero .art{min-width:0;min-height:clamp(330px,40vw,510px)}
+main>.hero .art>div{min-width:0;max-width:100%}
+main>.hero .art>div>strong{
+  font-size:clamp(44px,5.2vw,70px);
+  line-height:.98;
+  letter-spacing:-.055em;
+  overflow-wrap:normal;
+}
+main>.hero .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+main>.hero .stat{min-width:0;padding:13px 12px}
+main>.hero .stat b{font-size:clamp(15px,1.7vw,21px);line-height:1.2}
+main>.hero .stat small{font-size:11px;line-height:1.4;overflow-wrap:normal}
+.head{min-width:0;gap:clamp(12px,2.4vw,28px)}
+.head>*{min-width:0}
+.head h2{line-height:1.12;letter-spacing:-.035em}
+.cards{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+.card,.program-card{min-width:0}
+.card h3,.program-card h3{line-height:1.2;overflow-wrap:break-word}
+.card p,.program-card p{line-height:1.68}
+.btn{min-height:46px}
+:where(.card,.program-card,.aboutbox,.consult,.contact){overflow-wrap:break-word}
+
+/* Exercise library: stable cards, readable technique text and clear expand controls. */
+#exercise-library .exercise-search{grid-template-columns:minmax(0,1fr) auto;min-width:0}
+#exercise-library .exercise-search input{min-width:0;width:100%;font-size:16px}
+#exercise-library .exercise-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+#exercise-library .exercise-card{min-width:0;overflow:hidden}
+#exercise-library .exercise-card>summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:64px;
+  padding:15px 16px;
+  line-height:1.4;
+  cursor:pointer;
+}
+#exercise-library .exercise-card>summary>span:first-child{flex:1 1 auto;min-width:0;max-width:none}
+#exercise-library .exercise-card>summary:after{
+  content:"+";
+  flex:0 0 30px;
+  width:30px;
+  height:30px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(139,201,255,.42);
+  border-radius:50%;
+  color:#a9d8ff;
+  background:rgba(48,117,176,.16);
+  font-size:20px;
+  font-weight:700;
+  line-height:1;
+  box-shadow:0 0 16px rgba(70,154,220,.12),inset 0 1px rgba(255,255,255,.08);
+  transition:transform .22s ease,background .22s ease,border-color .22s ease;
+}
+#exercise-library .exercise-card[open]>summary:after{
+  content:"−";
+  transform:rotate(180deg);
+  background:rgba(70,143,207,.24);
+  border-color:rgba(153,211,255,.7);
+}
+#exercise-library .exercise-card .exercise-visual{min-width:0}
+#exercise-library .exercise-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#exercise-library .exercise-photo{width:100%;height:clamp(135px,15vw,190px);object-fit:contain}
+#exercise-library .exercise-instructions{min-width:0;padding-inline:16px}
+#exercise-library .exercise-instructions p{font-size:13px;line-height:1.72}
+#exercise-library .exercise-video-link{min-height:46px;padding:11px 14px;text-align:center;line-height:1.35}
+#exercise-library .exercise-full-link{min-height:46px;line-height:1.45}
+#exercise-library .exercise-filter{min-height:42px;line-height:1.35}
+
+/* Exercise detail page and video modal. */
+.exercise-page{overflow-x:clip}
+.exercise-page-header-inner,.exercise-page-footer-inner{min-width:0}
+.exercise-page-brand,.exercise-page-back{min-width:0;overflow-wrap:anywhere}
+.exercise-page-hero{min-width:0}
+.exercise-page-title{font-size:clamp(32px,5vw,54px);line-height:1.08;letter-spacing:-.04em;overflow-wrap:break-word}
+.exercise-page-content{grid-template-columns:minmax(0,1fr) minmax(250px,300px)}
+.exercise-page-section,.exercise-page-aside-card{min-width:0}
+.exercise-page-section p,.exercise-page-aside-card p{line-height:1.75}
+.exercise-page-video-close{
+  flex:0 0 42px;
+  width:42px;height:42px;
+  display:grid;place-items:center;
+  border:1px solid rgba(145,203,255,.32);
+  border-radius:50%;
+  background:rgba(44,100,148,.22);
+  color:#eaf6ff;
+  font-size:25px;
+  line-height:1;
+  cursor:pointer;
+  transition:transform .2s ease,background .2s ease,border-color .2s ease;
+}
+.exercise-page-video-close:hover{transform:rotate(90deg);background:rgba(60,133,194,.35);border-color:#9bd5ff}
+.exercise-page-video-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.exercise-page-video-head h2{min-width:0;line-height:1.25}
+.exercise-page-video-modal{padding:16px;overflow-y:auto;overscroll-behavior:contain}
+.exercise-page-video-box{width:min(900px,100%);margin:auto}
+.exercise-page-video-frame iframe{aspect-ratio:16/9}
+
+/* Breakpoints: keep the layout intentional instead of squeezing text. */
+@media(max-width:1050px){
+  main>.hero{grid-template-columns:minmax(0,1fr) minmax(280px,.85fr);gap:24px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #exercise-library .exercise-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  main>.hero{grid-template-columns:1fr;padding-block:34px 30px;gap:18px}
+  main>.hero h1{max-width:13ch;font-size:clamp(38px,9vw,58px);line-height:1.06}
+  main>.hero p{font-size:15px}
+  main>.hero .art{min-height:clamp(270px,72vw,390px)}
+  main>.hero .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  main>.hero .stat{padding:10px 8px}
+  main>.hero .stat b{font-size:clamp(13px,3vw,17px)}
+  main>.hero .stat small{font-size:10px}
+  .head{align-items:flex-start;flex-direction:column;gap:9px}
+  .head h2{max-width:100%;font-size:clamp(26px,6vw,36px)}
+  .head>p{max-width:100%;font-size:13px;line-height:1.7}
+  #exercise-library .exercise-search{grid-template-columns:1fr;gap:8px}
+  #exercise-library #exerciseCount{text-align:left}
+  .exercise-page-content{grid-template-columns:1fr}
+  .exercise-page-aside{position:static}
+}
+@media(max-width:620px){
+  #exercise-library .exercise-grid{grid-template-columns:1fr;gap:12px}
+  #exercise-library .exercise-card>summary{min-height:60px;padding:14px}
+  #exercise-library .exercise-photo{height:clamp(155px,52vw,220px)}
+  #exercise-library .exercise-instructions{padding:4px 14px 15px}
+  #exercise-library .exercise-instructions p{font-size:13px}
+  .exercise-page .exercise-page-wrap{width:calc(100% - 28px)}
+  .exercise-page-hero{padding:15px}
+  .exercise-page-title{font-size:clamp(30px,8.5vw,42px)}
+  .exercise-page-meta{flex-wrap:wrap}
+  .exercise-page-aside{grid-template-columns:1fr}
+  .exercise-page-video-modal{padding:8px}
+  .exercise-page-video-box{width:100%}
+  .exercise-page-video-head{padding:12px}
+  .exercise-page-video-head h2{font-size:16px}
+  .exercise-page-video-foot{padding:0 12px 13px;font-size:12px}
+}
+@media(max-width:390px){
+  .wrap{width:calc(100% - 24px)}
+  main>.hero h1{font-size:clamp(35px,9.5vw,44px)}
+  main>.hero .actions{display:grid;grid-template-columns:1fr}
+  main>.hero .actions .btn{width:100%}
+  main>.hero .stats{grid-template-columns:1fr}
+  main>.hero .stat{display:grid;grid-template-columns:minmax(88px,.7fr) 1fr;align-items:center}
+  .cards{grid-template-columns:1fr}
+  #exercise-library .exercise-photo-grid{grid-template-columns:1fr}
+  #exercise-library .exercise-photo{height:clamp(170px,60vw,240px)}
+}
+@media(hover:hover){
+  #exercise-library .exercise-card:hover>summary:after{box-shadow:0 0 20px rgba(70,154,220,.22)}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  #exercise-library .exercise-card>summary:after{transition:none}
+}
