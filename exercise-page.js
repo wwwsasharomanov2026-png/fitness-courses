@@ -13,7 +13,7 @@ const videos={
   hyperextension:"xIr3O7aT-cM",
   farmersWalk:"lLAw6fUccKA",
   oneArmRow:"ze6J_KJtJJ8",
-  bike:"bK9ZwzDDrM",,neutralLatPulldown:"kVB6SlEyjQM"
+  bike:"bK9ZwzDDrM",neutralLatPulldown:"kVB6SlEyjQM"
 };
 const videoOptions={
  squatOrHack:[{label:"Присед со штангой",id:"pSRbiqeM12Q"},{label:"Гакк-присед",id:"IMsh3zskks8"}],
