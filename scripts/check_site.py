@@ -985,7 +985,7 @@ for slug, expected_texts in program_cycle_expectations.items():
         continue
     page = page_path.read_text(encoding="utf-8")
     cycle_start = page.find('<div class="cycle-track"')
-    cycle_end = page.find('</div>\\n <div class="cycle-foot">', cycle_start)
+    cycle_end = page.find("</div>" + chr(10) + ' <div class="cycle-foot">', cycle_start)
     if cycle_start < 0 or cycle_end < 0:
         fail(f"Program cycle section is missing or malformed: {slug}.")
         continue
