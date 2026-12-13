@@ -871,7 +871,7 @@ if "российские рубли (RUB)" in homepage_payment_source:
     fail("Homepage must not advertise RUB payment before that option is enabled.")
 
 # The trainer portrait must keep its original PNG fallback and use a generated, smaller WebP copy.
-trainer_trainer_homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
+trainer_homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
 trainer_png = ROOT / "IMG_0042.png"
 trainer_webp = ROOT / "IMG_0042.webp"
 optimizer_script = ROOT / "scripts/optimize_images.py"
