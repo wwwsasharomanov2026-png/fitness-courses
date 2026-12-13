@@ -8,7 +8,7 @@ const videos={
  squat:"pSRbiqeM12Q",push:"zR31Ytxj9E4",bridge:"iU423T5b99w",
  row:"rsd9ul7QIpc",lunge:"f7EBbPsfPWI",hinge:"ZaeoXY6Ikq4",
  plank:"CJLfecsC9KQ",dead:"r7thg-rW5W8",bird:"uWLFT9MJQ18",
- calf:"CtpPV2FBkG4",press:"rO_iEImwHyo",walk:"AdqrTg_hpEQ"
+ calf:"CtpPV2FBkG4",press:"rO_iEImwHyo",walk:"AdqrTg_hpEQ",seatedLegCurl:"ELOCsoDSmrg"
 };
 const groups={
  legs:"Ноги и ягодицы",chest:"Грудь",back:"Спина",
