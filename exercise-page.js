@@ -19,8 +19,11 @@ const videos={
   hipAbduction:"h9BqUMqK-SY",
   squatOrHack:"pSRbiqeM12Q",
   benchOrMachine:"JY2PW3LhHtQ",
+  cardioChoice:"z3l-nIMIbPk",
 };
 const videoOptions={
+ cardioChoice:[{label:"Беговая дорожка",id:"z3l-nIMIbPk"},{label:"Эллиптический тренажёр",id:"YWfswVvOaiI"}],
+ 
  squatOrHack:[{label:"Присед со штангой",id:"pSRbiqeM12Q"},{label:"Гакк-присед",id:"IMsh3zskks8"}],
  benchOrMachine:[{label:"Жим штанги лёжа",id:"JY2PW3LhHtQ"},{label:"Жим от груди в тренажёре",id:"P8Hx90LdGH4"}]
 };
