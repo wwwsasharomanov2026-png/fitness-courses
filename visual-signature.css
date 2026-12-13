@@ -1,0 +1,211 @@
+/* SASHA ROMANOV × FORM — signature visual pass. Presentation only. */
+:root{
+  --form-ice:#c8e8ff;
+  --form-blue:#66baff;
+  --form-line:rgba(132,193,242,.2);
+  --form-panel:linear-gradient(145deg,rgba(17,43,69,.94),rgba(7,20,35,.97));
+}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(ellipse at 82% 7%,rgba(28,91,145,.13),transparent 34rem),
+    radial-gradient(ellipse at 0% 40%,rgba(20,66,108,.09),transparent 32rem),
+    #071321;
+}
+.top{
+  background:rgba(5,16,29,.84);
+  border-bottom:1px solid rgba(133,190,240,.16);
+  box-shadow:0 12px 35px rgba(0,0,0,.2);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+.top .logo{letter-spacing:-.045em}
+.top .logo span{color:#8dccff}
+.navlinks a{
+  border-radius:999px;
+  transition:background .2s ease,color .2s ease,border-color .2s ease;
+}
+.navlinks a:hover,.navlinks a.active{
+  color:#eaf6ff;
+  background:rgba(64,137,198,.16);
+}
+.top .nav>.btn{box-shadow:0 8px 26px rgba(48,135,205,.24)}
+main>.hero{
+  position:relative;
+  isolation:isolate;
+}
+main>.hero:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:540px;height:540px;
+  top:-110px;left:-190px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(40,119,184,.15),transparent 68%);
+  pointer-events:none;
+}
+main>.hero .eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:8px 12px;
+  border:1px solid rgba(133,196,246,.2);
+  border-radius:999px;
+  background:rgba(11,31,51,.7);
+}
+main>.hero .eyebrow:before{
+  content:"";
+  width:7px;height:7px;
+  border-radius:50%;
+  background:#76c5ff;
+  box-shadow:0 0 14px rgba(118,197,255,.8);
+}
+main>.hero h1{max-width:11.5ch;text-shadow:0 12px 38px rgba(0,0,0,.2)}
+main>.hero h1 em{
+  background:linear-gradient(100deg,#e7f5ff 4%,#83caff 55%,#c4e7ff 96%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+main>.hero .art{
+  overflow:hidden;
+  isolation:isolate;
+  border-color:rgba(145,207,255,.52);
+  box-shadow:0 32px 90px rgba(0,0,0,.5),0 0 0 7px rgba(92,165,222,.045),0 0 65px rgba(53,139,207,.2);
+}
+main>.hero .art:before{
+  border-style:solid;
+  border-width:1px;
+  transform:rotate(-13deg);
+  animation:form-orbit 24s linear infinite;
+}
+main>.hero .art:after{
+  background:
+    linear-gradient(90deg,rgba(3,12,22,.3),transparent 68%),
+    linear-gradient(0deg,rgba(3,11,20,.96),rgba(3,11,20,.2) 58%,rgba(3,11,20,.02));
+}
+main>.hero .art .hero-photo{
+  transform:scale(1.015);
+  transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .8s ease;
+}
+main>.hero .art:hover .hero-photo{transform:scale(1.065);filter:saturate(.98) contrast(1.08)}
+main>.hero .art strong{
+  display:block;
+  max-width:5ch;
+  font-weight:950;
+  letter-spacing:-.075em;
+}
+main>.hero .art>div>span{
+  border:1px solid rgba(177,220,255,.32);
+  box-shadow:0 8px 25px rgba(0,0,0,.18);
+}
+main>.hero .stats .stat{
+  transition:transform .22s ease,border-color .22s ease,background .22s ease;
+}
+main>.hero .stats .stat:hover{
+  transform:translateY(-3px);
+  border-color:rgba(142,207,255,.56);
+  background:linear-gradient(145deg,rgba(25,60,91,.96),rgba(8,24,41,.96));
+}
+main>section{position:relative}
+main>section>.wrap>.head{align-items:end;gap:24px}
+main>section>.wrap>.head h2{
+  text-wrap:balance;
+  letter-spacing:-.045em;
+}
+main>section>.wrap>.head .eyebrow{color:#8fcfff}
+#quick-start,#outcomes,#online-support,#consult,#nutrition,#exercise-library,#client-area,#progress{
+  scroll-margin-top:100px;
+}
+#quick-start .journey-step,
+#quick-start .journey-tool,
+#outcomes .card,
+#online-support .card,
+#consult .consult{
+  position:relative;
+  overflow:hidden;
+  border:1px solid var(--form-line);
+  background:var(--form-panel);
+  box-shadow:0 18px 48px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035);
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+#quick-start .journey-step:before,
+#outcomes .card:before,
+#online-support .card:before,
+#consult .consult:before{
+  content:"";
+  position:absolute;
+  top:0;left:18px;right:18px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(133,203,255,.72),transparent);
+}
+#quick-start .journey-step:hover,
+#quick-start .journey-tool:hover,
+#outcomes .card:hover,
+#online-support .card:hover,
+#consult .consult:hover{
+  transform:translateY(-4px);
+  border-color:rgba(139,204,255,.52);
+  box-shadow:0 25px 55px rgba(0,0,0,.3),0 0 26px rgba(49,135,203,.1);
+}
+#quick-start .journey-number{color:#8dccff}
+#quick-start .journey-step h3,
+#outcomes .card h3,
+#online-support .card h3,
+#consult .consult h3{letter-spacing:-.035em}
+#quick-start .journey-tools{
+  border:1px solid rgba(132,193,242,.17);
+  border-radius:22px;
+  background:linear-gradient(145deg,rgba(10,29,48,.84),rgba(6,18,31,.9));
+}
+#quick-start .journey-tool{border-radius:15px}
+#quick-start .journey-tool strong{color:#eaf6ff}
+#quick-start .journey-tool b{color:#8dccff}
+#programs .finder{
+  border:1px solid rgba(133,196,246,.3);
+  box-shadow:0 24px 70px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.04);
+}
+#cards .program-card{backdrop-filter:blur(12px)}
+#client-area .client-tile{
+  border:1px solid rgba(132,193,242,.24);
+  background:linear-gradient(145deg,rgba(18,46,73,.94),rgba(7,21,36,.98));
+  box-shadow:0 18px 46px rgba(0,0,0,.24);
+}
+#client-area .client-tile>span{color:#91ceff}
+#client-area .client-tile h3{letter-spacing:-.04em}
+#nutrition .aboutbox,#progress .diary-panel,#account .aboutbox{
+  border-color:rgba(132,193,242,.23);
+  background:linear-gradient(145deg,rgba(15,39,63,.95),rgba(7,20,34,.97));
+  box-shadow:0 18px 48px rgba(0,0,0,.22);
+}
+#contact .contact{
+  border:1px solid rgba(132,193,242,.26);
+  background:
+    radial-gradient(ellipse at 0 0,rgba(47,126,188,.18),transparent 55%),
+    linear-gradient(145deg,rgba(15,39,63,.97),rgba(6,18,31,.98));
+  box-shadow:0 28px 75px rgba(0,0,0,.34);
+}
+#contact form{border-color:rgba(132,193,242,.2)}
+footer{background:linear-gradient(180deg,transparent,rgba(4,13,23,.5))}
+@keyframes form-orbit{to{transform:rotate(347deg)}}
+@media(max-width:900px){
+  main>section>.wrap>.head{align-items:flex-start}
+  #quick-start .journey-grid{gap:12px}
+}
+@media(max-width:700px){
+  .top{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  main>.hero:before{width:320px;height:320px;left:-150px;top:-40px}
+  main>.hero .art:before{animation:none}
+  main>section>.wrap>.head{gap:10px}
+  #quick-start .journey-step,
+  #outcomes .card,
+  #online-support .card,
+  #consult .consult{border-radius:17px}
+  #contact .contact{border-radius:20px;padding:17px}
+}
+@media(prefers-reduced-motion:reduce){
+  main>.hero .art:before{animation:none!important}
+  main>.hero .art .hero-photo{transition:none!important}
+  main>.hero .stats .stat,
+  #quick-start .journey-step,#quick-start .journey-tool,
+  #outcomes .card,#online-support .card,#consult .consult{transition:none!important}
+}
