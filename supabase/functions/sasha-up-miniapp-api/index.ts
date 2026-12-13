@@ -32,7 +32,10 @@ async function validateInitData(raw: string) {
   const authDate = Number(params.get("auth_date"));
   if (!Number.isFinite(authDate) || Date.now()/1000-authDate>86400 || authDate>Date.now()/1000+60) throw new Error("Telegram session expired. Reopen the Mini App.");
   const userRaw = params.get("user"); if(!userRaw)throw new Error("Telegram user is missing");
-  return JSON.parse(userRaw);
+  let user: Record<string, unknown>;
+  try { user = JSON.parse(userRaw); } catch { throw new Error("Telegram user data is invalid"); }
+  if (!Number.isSafeInteger(Number(user.id)) || Number(user.id) <= 0) throw new Error("Telegram user ID is invalid");
+  return user;
 }
 async function db(path:string,method="GET",body?:unknown,prefer?:string){
   if(!SERVICE_KEY)throw new Error("Server database key is not configured");
@@ -45,16 +48,35 @@ async function rpc(name:string,args:Record<string,unknown>){return db("rpc/"+nam
 async function readJsonBody(req: Request) {
   const declaredLength = Number(req.headers.get("content-length") || 0);
   if (declaredLength > 32768) throw new Error("Request body is too large");
-  const raw = await req.text();
-  if (new TextEncoder().encode(raw).byteLength > 32768) throw new Error("Request body is too large");
+  const reader = req.body?.getReader();
+  if (!reader) throw new Error("Request body is missing");
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > 32768) {
+      await reader.cancel();
+      throw new Error("Request body is too large");
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
   try {
-    const value = JSON.parse(raw);
+    const value = JSON.parse(new TextDecoder().decode(bytes));
     if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid request body");
     return value as Record<string, unknown>;
   } catch {
     throw new Error("Invalid JSON request body");
   }
 }
+
 async function requireAccount(telegramId:number){
   const links=await db("sasha_up_telegram_accounts?telegram_user_id=eq."+telegramId+"&select=user_id,chat_id");
   if(!Array.isArray(links)||links.length!==1)throw new Error("Сначала свяжи Telegram с аккаунтом SASHA UP на сайте.");
