@@ -87,7 +87,7 @@ function renderSession() {
   $("sessionActions").innerHTML = active
     ? '<button class="secondary full" id="resumeWorkout">Продолжить тренировку ↓</button>'
     : '<label class="program-picker">План тренировки<select id="workoutProgram"><option value="">Свободная тренировка</option></select></label><button id="startWorkout" class="primary full">Начать тренировку <span>→</span></button>';
-  $("startWorkout")?.addEventListener("click",startWorkout);
+  $("startWorkout")?.addEventListener("click",()=>startWorkout());
   populateProgramPicker();
   $("resumeWorkout")?.addEventListener("click",()=>$("activeWorkout").scrollIntoView({behavior:"smooth"}));
   if(active){startElapsedTicker();renderSets();}else stopElapsedTicker();
