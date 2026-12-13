@@ -47,6 +47,8 @@ require("data-bottom-tab" in APP and "data-bottom-workout" in APP,
         "Mobile primary navigation actions are not wired.")
 require("aria-current" in HTML and "aria-current" in APP,
         "Mobile navigation current-page state is missing.")
+require("function hapticFeedback(" in APP and "notificationOccurred" in APP,
+        "Telegram-native haptic feedback is missing.")
 require("safe-area-inset-bottom" in CSS and "backdrop-filter" in CSS,
         "Mobile navigation safe-area or visual treatment is missing.")
 
