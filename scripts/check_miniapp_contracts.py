@@ -63,7 +63,7 @@ require('const statusText=isActive?"Активна":x.owned?"Приобрете�
         "Program cards must show truthful active, owned, or available states.")
 require(".program-status.is-active" in CSS and ".program-status.is-owned" in CSS and ".program-status.is-available" in CSS,
         "Program access status styles are missing.")
-require("Premium polish pass" in CSS and ".topbar{position:sticky" in CSS,
+require("Premium polish pass" in CSS and "position:sticky;top:0;z-index:30" in CSS,
         "Premium WebView visual polish or sticky top bar is missing.")
 require('"Избранное"' in APP and 'aria-pressed="' in APP and "data-favorite" in APP,
         "Exercise favorites filter or accessible toggle is missing.")
