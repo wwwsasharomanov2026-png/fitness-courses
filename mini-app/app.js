@@ -95,14 +95,16 @@
   $("#closeTraining").addEventListener("click", closeTraining);
   modal.addEventListener("click", event => { if (event.target === modal) closeTraining(); });
 
-  $("#addSet").addEventListener("click", () => {
+  const addSetRow = () => {
     const rows = $("#setRows");
     const number = rows.children.length + 1;
     const row = document.createElement("div");
     row.className = "set-row";
     row.innerHTML = `<b>${number}</b><input type="number" min="0" placeholder="Вес" aria-label="Вес подхода ${number}"><input type="number" min="0" placeholder="Повторы" aria-label="Повторения подхода ${number}"><button type="button" class="set-check" aria-label="Сохранить подход">○</button>`;
     rows.appendChild(row);
-  });
+    return row;
+  };
+  $("#addSet").addEventListener("click", addSetRow);
   $("#setRows").addEventListener("click", event => {
     if (!event.target.classList.contains("set-check")) return;
     const row = event.target.closest(".set-row");
@@ -224,6 +226,28 @@
       : "Тренировка начата. Подходы сохраняются автоматически после ввода.";
     $("#trainingSaveStatus").className = "save-status saved";
     await retryPendingWorkoutSets();
+    await restoreWorkoutSets();
+  }
+  async function restoreWorkoutSets() {
+    if (!currentSession || !activeWorkoutSessionId || !supabaseClient) return;
+    const { data, error } = await supabaseClient.from("workout_logs")
+      .select("id,set_number,weight_kg,reps")
+      .eq("user_id", currentSession.user.id)
+      .eq("session_id", activeWorkoutSessionId)
+      .order("set_number", { ascending: true });
+    if (error || !Array.isArray(data)) return;
+    for (const saved of data) {
+      const setNumber = Number(saved.set_number);
+      if (!Number.isInteger(setNumber) || setNumber < 1 || setNumber > 30) continue;
+      while ($("#setRows").children.length < setNumber) addSetRow();
+      const row = $("#setRows").children[setNumber - 1];
+      const inputs = row.querySelectorAll("input");
+      if (inputs[0]) inputs[0].value = saved.weight_kg ?? "";
+      if (inputs[1]) inputs[1].value = saved.reps ?? "";
+      const check = row.querySelector(".set-check");
+      if (check) check.textContent = "✓";
+      localStorage.setItem("sasha_up_set_" + currentSession.user.id + "_" + activeWorkoutSessionId + "_" + setNumber, saved.id);
+    }
   }
   async function saveWorkoutSet(row) {
     if (!currentSession || !telegramLinked || !activeWorkoutSessionId || !supabaseClient) {
@@ -251,7 +275,10 @@
     const idKey = "sasha_up_set_" + userId + "_" + sessionId + "_" + setNumber;
     let operationId = localStorage.getItem(idKey);
     if (!operationId) {
-      operationId = crypto.randomUUID();
+      const { data: existingSet } = await supabaseClient.from("workout_logs")
+        .select("id").eq("user_id", userId).eq("session_id", sessionId)
+        .eq("set_number", setNumber).maybeSingle();
+      operationId = existingSet?.id || crypto.randomUUID();
       localStorage.setItem(idKey, operationId);
     }
     const payload = {
