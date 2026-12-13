@@ -86,3 +86,10 @@ Still required before production:
 - Kept the existing first-name and avatar hooks intact; no new API calls, account data, or fabricated performance metrics were introduced.
 - Refined the dashboard stat tiles, weekly summary, and workout launch card to create a clearer visual hierarchy.
 - Added small-screen layout rules and reduced-motion support. The hero remains lightweight CSS/SVG and does not add a 3D runtime or external image dependency.
+
+
+### Active workout visual pass
+- Reworked the active-session heading into a compact training station with a lightweight vector barbell, orbit rings, live elapsed-time display, and clear session hierarchy.
+- Refined the exercise form, input focus states, save action, rest panel, saved-set rows, and finish action.
+- Preserved existing workout DOM hooks and API behavior, including the elapsed timer, planned progress, save-set idempotency, rest controls, and finish action.
+- Added compact mobile layouts and reduced-motion handling; no external assets, new dependencies, or fabricated workout metrics.
