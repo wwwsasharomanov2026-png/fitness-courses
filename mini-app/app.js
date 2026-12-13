@@ -535,23 +535,46 @@
   };
 
   async function linkTelegramAccount(session) {
-    if (!initData || !session?.access_token || !supabaseClient) return;
-    const { data, error } = await supabaseClient.functions.invoke("sasha-up-miniapp-auth", {
-      body: { action: "link", initData },
+    if (!initData || !session?.access_token || !supabaseClient) return false;
+    const invokeAuth = (body) => supabaseClient.functions.invoke("sasha-up-miniapp-auth", {
+      body,
       headers: { Authorization: "Bearer " + session.access_token },
     });
-    if (error || !data?.ok) {
-      console.error("Mini App Telegram link failed:", error?.message || data?.error || "unknown");
-      setAuthMessage(data?.error === "ACCOUNT_ALREADY_LINKED" || data?.error === "ACCOUNT_LINK_CONFLICT"
-        ? "Этот Telegram или аккаунт уже связан с другой учётной записью. Не создавай второй аккаунт — потребуется проверка привязки."
-        : "Не удалось подтвердить Telegram. Закрой Mini App, открой его снова через бота и повтори вход.");
+    const status = await invokeAuth({ action: "status", initData });
+    if (status.error || !status.data?.ok) {
+      console.error("Mini App Telegram status failed:", status.error?.message || status.data?.error || "unknown");
+      setAuthMessage("Не удалось проверить связь с Telegram. Закрой приложение, открой его снова через бота и повтори вход.");
       telegramLinked = false;
       return false;
+    }
+    let data = status.data;
+    if (!data.linked) {
+      const confirmed = window.confirm(
+        "Привязать этот Telegram-аккаунт к текущему аккаунту SASHA UP? Тренировки и прогресс будут доступны в обоих интерфейсах."
+      );
+      if (!confirmed) {
+        telegramLinked = false;
+        $("#connectionState").innerHTML = "<i></i> Telegram не привязан";
+        $("#profileStatus").textContent = "Ожидает подтверждения привязки";
+        setAuthMessage("Привязка не выполнена. Подтверди её, когда будешь готов.");
+        return false;
+      }
+      const linked = await invokeAuth({ action: "link", initData, confirmLink: true });
+      if (linked.error || !linked.data?.ok) {
+        const errorCode = linked.data?.error;
+        console.error("Mini App Telegram link failed:", linked.error?.message || errorCode || "unknown");
+        setAuthMessage(errorCode === "ACCOUNT_ALREADY_LINKED" || errorCode === "ACCOUNT_LINK_CONFLICT"
+          ? "Этот Telegram или аккаунт уже связан с другой учётной записью. Не создавай второй аккаунт — потребуется проверка привязки."
+          : "Не удалось привязать Telegram. Попробуй ещё раз.");
+        telegramLinked = false;
+        return false;
+      }
+      data = linked.data;
     }
     telegramLinked = true;
     $("#connectionState").innerHTML = "<i></i> Telegram привязан";
     $("#profileStatus").textContent = "Аккаунт сайта и Telegram связаны";
-    setAuthMessage("Готово! Telegram связан с твоим аккаунтом SASHA UP.");
+    setAuthMessage(data.linked ? "Telegram уже связан с твоим аккаунтом SASHA UP." : "Готово! Telegram связан с твоим аккаунтом SASHA UP.");
     await loadMemberProfile(session);
     await loadProgressData(session);
     return true;
