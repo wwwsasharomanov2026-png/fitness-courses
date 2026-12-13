@@ -83,7 +83,9 @@ function formatTime(seconds) { return String(Math.floor(seconds/60)).padStart(2,
 function renderSets() {
   $("setCount").textContent = savedSets.length + " подходов";
   $("statSets").textContent = savedSets.length;
-  $("setList").innerHTML = savedSets.length ? savedSets.map((set,index)=>'<div class="set-row"><span><strong>'+escapeHtml(set.exercise)+'</strong><br><small>Подход '+set.set_number+'</small></span><b>'+(set.weight_kg===null?"Без веса":set.weight_kg+" кг")+' × '+set.reps+'</b></div>').join("") : '<p class="muted">Пока нет подходов.</p>';
+  const latestIndex=savedSets.length-1;
+  $("setList").innerHTML = savedSets.length ? savedSets.map((set,index)=>'<div class="set-row '+(index===latestIndex?'is-latest':'')+'"><span class="set-row-main"><i>'+(index+1)+'</i><span><strong>'+escapeHtml(set.exercise)+'</strong><small>Подход '+set.set_number+(index===latestIndex?' · последний сохранённый':'')+'</small></span></span><b>'+(set.weight_kg===null?"Без веса":set.weight_kg+" кг")+' × '+set.reps+'</b></div>').join("") : '<p class="muted set-list-empty">Пока нет подходов. Сохрани первый — он появится здесь.</p>';
+  updateActiveExerciseGuide();
   updateWorkoutProgress();
 }
 function updateWorkoutProgress(){
@@ -345,6 +347,16 @@ function renderMuscleMap(group){
   };
   return '<div class="muscle-map-wrap"><svg class="muscle-map" viewBox="0 0 100 112" role="img" aria-label="Схематичная зона нагрузки: '+escapeHtml(group)+'"><circle class="muscle-body" cx="50" cy="12" r="8"/><path class="muscle-body" d="M39 25 Q50 21 61 25 L66 56 L60 70 L58 103 L51 103 L50 75 L49 103 L42 103 L40 70 L34 56Z"/><path class="muscle-body" d="M39 27 L24 55 L28 59 L43 39 M61 27 L76 55 L72 59 L57 39" /><g class="muscle-highlight">'+(zones[group]||"")+'</g></svg><span><b>ОСНОВНАЯ ЗОНА</b><small>Схема целевых мышц</small></span></div>';
 }
+function updateActiveExerciseGuide(){
+  const panel=$("activeMusclePanel");
+  if(!panel)return;
+  const name=$("exercise").value.trim().toLocaleLowerCase("ru");
+  const item=EXERCISE_LIBRARY.find(entry=>entry.name.toLocaleLowerCase("ru")===name);
+  if(!item){panel.hidden=true;panel.innerHTML="";return;}
+  const count=savedSets.filter(set=>set.exercise===item.name).length;
+  panel.hidden=false;
+  panel.innerHTML='<div class="active-muscle-heading"><span class="eyebrow">ФОКУС УПРАЖНЕНИЯ</span><b>'+escapeHtml(item.group)+'</b></div>'+renderMuscleMap(item.group)+'<p class="active-muscle-target">'+escapeHtml(item.target)+'</p><div class="active-muscle-footer"><span>Сохранено подходов</span><strong>'+count+'</strong></div>';
+}
 function loadExerciseLibrary(){
   const categories=["Все","Избранное","Грудь","Спина","Ноги","Плечи","Руки","Кор","Кардио"];
   let activeCategory="Все";
@@ -469,6 +481,7 @@ function loadPlannedExercise(index) {
   plannedExerciseIndex = index;
   const item = plannedExercises[index];
   $("exercise").value = item.name;
+  updateActiveExerciseGuide();
   loadExerciseHistory();
   $("setNumber").value = 1;
   $("reps").value = Number((item.reps.match(/\d+/) || [10])[0]);
@@ -561,7 +574,8 @@ async function loadNotificationSettings(){
 }
 $("retry").addEventListener("click",()=>{ $("error").hidden=true;$("loading").hidden=false;bootstrap().catch(e=>showError(e.message));});
 $("saveSet").addEventListener("click",saveSet);
-$("exercise").addEventListener("change",loadExerciseHistory);
+$("exercise").addEventListener("input",updateActiveExerciseGuide);
+$("exercise").addEventListener("change",()=>{updateActiveExerciseGuide();loadExerciseHistory();});
 $("plannedExerciseNav").addEventListener("click",()=>loadPlannedExercise(plannedExerciseIndex+1));
 $("finishWorkout").addEventListener("click",finishWorkout);
 $("restStart").addEventListener("click",startRest);
