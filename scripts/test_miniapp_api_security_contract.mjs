@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const api = readFileSync("supabase/functions/sasha-up-miniapp-api/index.ts", "utf8");
-const migration = readFileSync("supabase/migrations/202612130001_sasha_up_miniapp.sql", "utf8");
+const migration = readFileSync("supabase/migrations/20261213165411_sasha_up_miniapp_foundation.sql", "utf8");
 const app = readFileSync("miniapp/app.js", "utf8");
 
 const requiredActions = [
