@@ -1,0 +1,99 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SECRET_KEYS") || "";
+const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
+const encoder = new TextEncoder();
+const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization,content-type", "Access-Control-Allow-Methods": "POST,OPTIONS", "Content-Type": "application/json" };
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
+async function validateInitData(raw: string) {
+  if (!BOT_TOKEN || !raw || raw.length > 8192) throw new Error("Telegram authorization is unavailable");
+  const params = new URLSearchParams(raw), hash = params.get("hash");
+  if (!hash) throw new Error("Missing Telegram signature");
+  params.delete("hash");
+  const check = [...params.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>k+"="+v).join("\n");
+  const secretKey = await crypto.subtle.importKey("raw", encoder.encode("WebAppData"), {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
+  const secret = await crypto.subtle.sign("HMAC", secretKey, encoder.encode(BOT_TOKEN));
+  const key = await crypto.subtle.importKey("raw", secret, {name:"HMAC",hash:"SHA-256"}, false, ["sign"]);
+  const signature = new Uint8Array(await crypto.subtle.sign("HMAC",key,encoder.encode(check)));
+  const expected = [...signature].map(x=>x.toString(16).padStart(2,"0")).join("");
+  if (expected.length !== hash.length || ![...expected].every((c,i)=>c===hash[i])) throw new Error("Invalid Telegram signature");
+  const authDate = Number(params.get("auth_date"));
+  if (!Number.isFinite(authDate) || Date.now()/1000-authDate>86400 || authDate>Date.now()/1000+60) throw new Error("Telegram session expired. Reopen the Mini App.");
+  const userRaw = params.get("user"); if(!userRaw)throw new Error("Telegram user is missing");
+  return JSON.parse(userRaw);
+}
+async function db(path:string,method="GET",body?:unknown,prefer?:string){
+  if(!SERVICE_KEY)throw new Error("Server database key is not configured");
+  const headers:Record<string,string>={apikey:SERVICE_KEY,Authorization:"Bearer "+SERVICE_KEY};
+  if(body!==undefined)headers["Content-Type"]="application/json";if(prefer)headers.Prefer=prefer;
+  const res=await fetch(SUPABASE_URL+"/rest/v1/"+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
+  const text=await res.text();if(!res.ok)throw new Error("Database error "+res.status+": "+text.slice(0,250));return text?JSON.parse(text):null;
+}
+async function rpc(name:string,args:Record<string,unknown>){return db("rpc/"+name,"POST",args);}
+async function requireAccount(telegramId:number){
+  const links=await db("sasha_up_telegram_accounts?telegram_user_id=eq."+telegramId+"&select=user_id,chat_id");
+  if(!Array.isArray(links)||links.length!==1)throw new Error("Сначала свяжи Telegram с аккаунтом SASHA UP на сайте.");
+  return links[0];
+}
+Deno.serve(async(req)=>{
+  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
+  if(req.method!=="POST")return json({error:"Method not allowed"},405);
+  try{
+    const raw=(req.headers.get("authorization")||"").replace(/^tma\s+/i,"");
+    const telegramUser=await validateInitData(raw);
+    const account=await requireAccount(Number(telegramUser.id));
+    const input=await req.json(),userId=account.user_id,action=String(input.action||"");
+    if(action==="bootstrap"){
+      const [profiles,active,stats]=await Promise.all([
+        db("sasha_up_member_profiles?user_id=eq."+userId+"&select=goal,experience,training_place,preferred_days"),
+        db("workout_sessions?user_id=eq."+userId+"&finished_at=is.null&select=id,user_id,program_name,workout_date,started_at,finished_at&order=started_at.desc&limit=1"),
+        rpc("sasha_up_miniapp_stats",{p_user_id:userId})
+      ]);
+      const session=active?.[0]||null;
+      const sets=session?await db("workout_logs?user_id=eq."+userId+"&workout_session_id=eq."+session.id+"&select=id,exercise,set_number,reps,weight_kg&order=created_at.asc"): [];
+      return json({telegram_user:{id:telegramUser.id,first_name:telegramUser.first_name},profile:profiles?.[0]||{},active_session:session,active_sets:sets||[],stats:stats||{}});
+    }
+    if(action==="start_workout"){
+      const active=await db("workout_sessions?user_id=eq."+userId+"&finished_at=is.null&select=id&limit=1");
+      if(active?.length)throw new Error("У тебя уже есть активная тренировка.");
+      const rows=await db("workout_sessions","POST",{user_id:userId,program_name:"Свободная тренировка",workout_date:new Date().toISOString().slice(0,10)},"return=representation");
+      return json({session:rows[0]});
+    }
+    if(action==="save_set"){
+      const sessionId=String(input.session_id||""),exercise=String(input.exercise||"").trim(),setNo=Number(input.set_number),reps=Number(input.reps),weight=input.weight_kg===null?null:Number(input.weight_kg),clientId=String(input.client_set_id||"");
+      if(!/^[0-9a-f-]{36}$/i.test(sessionId)||!/^[0-9a-f-]{36}$/i.test(clientId)||!exercise||exercise.length>120||!Number.isInteger(setNo)||setNo<1||setNo>30||!Number.isInteger(reps)||reps<1||reps>100||(weight!==null&&(!Number.isFinite(weight)||weight<0||weight>2000)))throw new Error("Проверь данные подхода.");
+      const sessions=await db("workout_sessions?id=eq."+sessionId+"&user_id=eq."+userId+"&finished_at=is.null&select=id");
+      if(!sessions?.length)throw new Error("Активная тренировка не найдена.");
+      const saved=await rpc("sasha_up_miniapp_save_set",{p_user_id:userId,p_client_set_id:clientId,p_workout_session_id:sessionId,p_exercise:exercise,p_set_number:setNo,p_reps:reps,p_weight_kg:weight});
+      const sets=await db("workout_logs?user_id=eq."+userId+"&workout_session_id=eq."+sessionId+"&select=id,exercise,set_number,reps,weight_kg&order=created_at.asc");
+      return json({set:saved,sets});
+    }
+    if(action==="finish_workout"){
+      const sessionId=String(input.session_id||"");
+      const rows=await db("workout_sessions?id=eq."+sessionId+"&user_id=eq."+userId+"&finished_at=is.null&select=id,started_at");
+      if(!rows?.length)throw new Error("Тренировка уже завершена или не найдена.");
+      const updated=await db("workout_sessions?id=eq."+sessionId+"&user_id=eq."+userId+"&finished_at=is.null","PATCH",{finished_at:new Date().toISOString()},"return=representation");
+      if(!updated?.length)throw new Error("Не удалось подтвердить завершение тренировки.");
+      return json({ok:true});
+    }
+    if(action==="history"){
+      const sessions=await rpc("sasha_up_miniapp_history",{p_user_id:userId});
+      return json({sessions:sessions||[]});
+    }
+    if(action==="programs"){
+      const programs=await db("programs?is_published=eq.true&select=id,slug,title,description,price,currency&order=created_at.asc");
+      return json({programs:programs||[]});
+    }
+    if(action==="get_notifications"){
+      const rows=await db("sasha_up_notification_preferences?user_id=eq."+userId+"&select=training,achievements,habits,messages,quiet_hours_start,quiet_hours_end,timezone");
+      return json({settings:rows?.[0]||{training:true,achievements:true,habits:true,messages:true}});
+    }
+    if(action==="save_notifications"){
+      const s=input.settings||{},record={user_id:userId,training:s.training!==false,achievements:s.achievements!==false,habits:s.habits!==false,messages:s.messages!==false,updated_at:new Date().toISOString()};
+      await db("sasha_up_notification_preferences?on_conflict=user_id","POST",record,"resolution=merge-duplicates,return=minimal");
+      return json({ok:true});
+    }
+    return json({error:"Unknown action"},400);
+  }catch(error){console.error("Mini App API:",error);return json({error:error instanceof Error?error.message:"Unexpected server error"},401);}
+});
