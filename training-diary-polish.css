@@ -106,3 +106,19 @@
 @media(prefers-reduced-motion:reduce){
  #progressOverview .progress-overview-card,#workoutDiary .diary-stat{transition:none!important}
 }
+
+
+/* Keep the inactive session panel truly hidden despite its flex layout. */
+#workoutDiary .diary-session-panel[hidden]{display:none!important}
+@media(max-width:520px){
+ #workoutDiary .diary-session-panel{padding:14px;gap:12px}
+ #workoutDiary .diary-session-panel .actions{grid-template-columns:1fr}
+ #workoutDiary .diary-session-panel .btn{min-height:48px}
+ #workoutDiary #diaryForm .diary-set-row input{min-height:48px;font-size:16px}
+ #workoutDiary #diaryForm .actions .btn{width:100%;min-height:50px}
+ #workoutDiary .diary-set-heading .btn{width:100%;min-height:46px}
+ #workoutDiary .diary-rest .btn{min-height:46px}
+}
+@media(max-width:360px){
+ #workoutDiary #diaryForm .diary-set-row input{padding:9px 3px;font-size:16px}
+}
