@@ -1,0 +1,133 @@
+/* SASHA ROMANOV × FORM — final blue identity layer. Presentation only. */
+:root{
+  --bg:#06101d;
+  --panel:#0d1b2c;
+  --muted:#a9bdd4;
+  --line:#24415f;
+  --lime:#83caff;
+  --form-accent:#68b8ff;
+  --form-glow:rgba(78,163,235,.18);
+  --form-blue:#68b8ff;
+  --form-ice:#b8e3ff;
+  --form-blue-deep:#2878cf;
+  color-scheme:dark;
+}
+body{
+  background:
+    radial-gradient(ellipse at 10% -8%,rgba(49,132,205,.2),transparent 36%),
+    radial-gradient(ellipse at 92% 16%,rgba(32,91,151,.14),transparent 31%),
+    #06101d;
+  color:#f2f7ff;
+}
+::selection{background:#286fae;color:#fff}
+.top{
+  background:rgba(5,14,26,.9);
+  border-bottom-color:rgba(116,190,255,.25);
+  box-shadow:0 12px 34px rgba(0,0,0,.24);
+}
+.logo span,.eyebrow,.tag,.price,.step b,.client-tile b,
+.payment-method strong,.nutrition-number strong,.macro-list strong,
+.food-macros b,.diary-trend b{color:#8dccff}
+.navlinks a:hover,.navlinks a.active{
+  border-color:rgba(116,190,255,.48);
+  background:linear-gradient(135deg,rgba(41,104,166,.34),rgba(22,52,88,.38));
+}
+.btn{
+  background:linear-gradient(135deg,#a8dcff 0%,#62b5f7 54%,#287bd0 100%);
+  color:#041426;
+  box-shadow:0 9px 26px rgba(48,139,220,.22),inset 0 1px rgba(255,255,255,.28);
+}
+.btn:hover{box-shadow:0 14px 32px rgba(48,139,220,.32)}
+.btn.alt{background:rgba(10,27,46,.86);border-color:#355c82;color:#e8f4ff}
+.btn.alt:hover{background:#153452;border-color:#83caff;color:#fff}
+input:not([type=checkbox]):not([type=radio]),select,textarea{
+  border-color:#2b4a6b;background:#091727;color:#eff7ff;accent-color:#83caff;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:#83caff!important;box-shadow:0 0 0 4px rgba(105,184,255,.15)!important;
+}
+:focus-visible{outline-color:#b8e3ff}
+.stat,.card,.client-tile,.aboutbox,.consult,.history-panel,.contact,
+.exercise-card,.payment-info,.finder,.journey-step,.journey-tool{
+  border-color:rgba(105,169,224,.26);
+  box-shadow:0 16px 40px rgba(0,0,0,.25);
+}
+.stat{background:linear-gradient(145deg,#132b45,#091727)}
+.stat b{color:#9bd7ff}
+.card{background:linear-gradient(155deg,#132944,#091727 80%)}
+.card:hover,.client-tile:hover,.journey-tool:hover{
+  border-color:#68b8ff;
+  box-shadow:0 22px 48px rgba(0,0,0,.34),0 0 28px rgba(78,163,235,.12);
+}
+.program-card,#programs .program-card{
+  background:linear-gradient(155deg,#173451,#0a192a 80%);
+  border-color:#315c82;
+}
+.program-card .program-card-bottom .price{color:#9bd7ff}
+.client-tile{background:linear-gradient(145deg,#132b45,#091727)}
+.aboutbox,.contact,.payment-info{background:linear-gradient(145deg,#142e49,#0a192a)}
+.payment-method{background:#0b1a2c;border-color:#315779}
+.exercise-card{background:linear-gradient(145deg,#132b45,#091727)}
+.modalbox{border-color:#3a668e;background:linear-gradient(160deg,#142e49,#071523)}
+.modalbox .close{background:#173b5c;border-color:#477ba8}
+.finder{
+  background:radial-gradient(ellipse at 100% 0%,rgba(53,132,202,.22),transparent 48%),linear-gradient(145deg,#142f4b,#091727 78%);
+}
+.finder-option[aria-pressed=true],.nutrition-goal.active,.food-filter.active{
+  background:#1b4773;border-color:#83caff;
+}
+.nutrition-goal,.food-filter{background:#0d2034;border-color:#315779;color:#e7f2ff}
+.nutrition-goal-panel,.meal-goal-progress{
+  border-color:#315779;background:linear-gradient(130deg,#142f4b,#0d1d30);
+}
+.meal-goal-item{border-color:#315779;background:#10243a}
+.meal-goal-track{background:#294663}
+.meal-goal-track i{background:linear-gradient(90deg,#398bd3,#a8dcff)}
+.food-macros span{background:#10243a;color:#d4e5f5}
+.mobile-app-nav{
+  border-color:rgba(116,190,255,.4);
+  background:rgba(5,16,30,.94);
+  box-shadow:0 16px 42px rgba(0,0,0,.5),0 0 28px rgba(42,123,202,.16);
+}
+.mobile-app-nav a.active{
+  color:#f0f8ff;
+  background:linear-gradient(145deg,#1b4c78,#12304f);
+  border-color:#68b8ff;
+}
+.mobile-app-nav a.active:before{background:#a8dcff;box-shadow:0 0 12px rgba(110,190,255,.75)}
+.art{
+  border-color:rgba(145,203,255,.58);
+  box-shadow:0 30px 85px rgba(0,0,0,.46),0 0 55px rgba(44,131,213,.18);
+}
+.art>div>span{border-color:rgba(164,211,255,.3);background:rgba(4,15,28,.62)}
+.stats .stat{border-color:rgba(105,169,224,.3)}
+#quick-start .journey-step{
+  background:linear-gradient(145deg,#142f4b,#091727);
+  border-color:rgba(116,190,255,.28);
+}
+#quick-start .journey-tool{
+  background:linear-gradient(145deg,#112a44,#091727);
+  border-color:rgba(116,190,255,.24);
+}
+#quick-start .journey-tool b{color:#9bd7ff}
+#outcomes .card,#online-support .card{
+  border-color:rgba(116,190,255,.27);
+  background:linear-gradient(155deg,#142b45,#091727 80%);
+}
+#outcomes .card .tag,#online-support .card .tag{color:#9bd7ff}
+footer{border-top-color:rgba(116,190,255,.2);color:#9db4cd}
+@media(min-width:1100px){
+  .hero{gap:clamp(42px,5vw,76px)}
+  .hero h1{max-width:11ch}
+  .art{min-height:535px}
+}
+@media(max-width:700px){
+  .hero{min-height:0}
+  .hero .actions .btn{min-width:0}
+  .art{min-height:265px}
+  .mobile-app-nav{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  .card,.program-card,.client-tile,.journey-step,.exercise-card{box-shadow:0 10px 24px rgba(0,0,0,.24)}
+}
+@media(prefers-reduced-motion:reduce){
+  .art,.hero-photo,.btn,.card,.program-card,.client-tile,.journey-step,.journey-tool{transition:none!important}
+}
