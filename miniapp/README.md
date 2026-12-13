@@ -12,6 +12,13 @@ This launch branch adds the Mini App frontend to the existing public site reposi
 - Per-set save request with a client-generated idempotency UUID.
 - History, programs, profile and notification-settings views.
 
+
+## Premium visual system
+- Dark cinematic graphite palette with layered glass surfaces, electric-blue highlights, restrained gradients, soft ambient lighting, and lightweight CSS/SVG depth effects.
+- Original vector hero emblem; no external 3D runtime or heavy rendering dependency.
+- Responsive cards, keyboard-visible focus, reduced-motion handling, and Telegram safe-area-aware mobile navigation.
+- Program cards display state from real app context: **Активна** when the current workout uses that program, **Приобретена** when the account has confirmed access, and **Доступна** when it is published but not owned. The status never grants access; the server-side paid-order check remains authoritative.
+
 ## Required backend
 Deploy an Edge Function named `sasha-up-miniapp-api` only after review. It must:
 1. Validate Telegram `initData` HMAC on every request (reject stale auth_date).
