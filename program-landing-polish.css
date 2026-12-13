@@ -63,3 +63,26 @@ footer{margin-top:42px}
  main>section:last-of-type .list{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.brand,.panel .item,main>section:last-of-type .list .item{transition:none!important}}
+
+/* Keyboard, touch and narrow-screen usability. */
+:where(a,button,summary,[role="button"],input,select,textarea):focus-visible{
+ outline:3px solid #a9dcff;
+ outline-offset:3px;
+}
+:where(button,.btn,a.btn,summary){-webkit-tap-highlight-color:rgba(125,194,246,.18)}
+button,.btn{min-height:44px}
+a,button,summary{-webkit-touch-callout:none}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+.hero,.panel,.program-cycle,.cycle-step{min-width:0}
+.hero h1,.panel h2,.cycle-heading h2{overflow-wrap:anywhere}
+.panel p,.cycle-step p,.cycle-foot p{overflow-wrap:anywhere}
+@media(max-width:600px){
+ html{scroll-padding-top:72px}
+ .hero .actions{display:grid;grid-template-columns:1fr}
+ .hero .actions>*{width:100%;justify-content:center}
+ .cycle-step h3{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
