@@ -44,6 +44,21 @@ revoke all on public.sasha_up_telegram_accounts from public, anon, authenticated
 revoke all on public.sasha_up_member_profiles from public, anon, authenticated;
 revoke all on public.sasha_up_ai_conversations from public, anon, authenticated;
 
+-- The Telegram Edge Function uses the service role for its server-side sync.
+grant select, update on public.sasha_up_telegram_link_codes to service_role;
+grant select, insert, update on public.sasha_up_telegram_accounts to service_role;
+grant select, insert, update on public.sasha_up_member_profiles to service_role;
+grant select, insert, update on public.sasha_up_ai_conversations to service_role;
+
+-- The signed-in website may read only the current member's own profile.
+grant select on public.sasha_up_member_profiles to authenticated;
+drop policy if exists sasha_up_member_profiles_select_own on public.sasha_up_member_profiles;
+create policy sasha_up_member_profiles_select_own
+  on public.sasha_up_member_profiles
+  for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
 create or replace function public.create_sasha_up_telegram_link_code(p_code text)
 returns void language plpgsql security definer set search_path = ''
 as $$
