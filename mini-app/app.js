@@ -65,7 +65,7 @@
     programModal.classList.remove("open");
     programModal.setAttribute("aria-hidden", "true");
   };
-  const showProgramDetails = (slug) => {
+  const showProgramDetails = async (slug) => {
     const program = programsBySlug.get(slug);
     if (!program) { toast("Не удалось загрузить программу."); return; }
     activeProgram = program;
@@ -78,8 +78,55 @@
       item.textContent = value;
       meta.appendChild(item);
     });
+    const preview = $("#programContentPreview");
+    preview.replaceChildren();
+    const heading = document.createElement("b");
+    heading.textContent = "Содержание программы";
+    preview.appendChild(heading);
+    const copy = document.createElement("p");
+    copy.textContent = "Полное содержание доступно после входа и подтверждения покупки.";
+    preview.appendChild(copy);
+    $("#requestProgramButton").hidden = false;
     programModal.classList.add("open");
     programModal.setAttribute("aria-hidden", "false");
+
+    if (!currentSession || !program.id || !supabaseClient) return;
+    const { data, error } = await supabaseClient.from("program_content")
+      .select("content").eq("program_id", program.id).maybeSingle();
+    if (error || !data?.content) return;
+    const content = data.content;
+    const parseField = value => {
+      if (Array.isArray(value)) return value;
+      if (typeof value !== "string") return [];
+      try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; }
+      catch { return []; }
+    };
+    const bullets = parseField(content.bullets);
+    const weeks = parseField(content.weeks);
+    preview.replaceChildren();
+    const paidHeading = document.createElement("b");
+    paidHeading.textContent = "Полная программа доступна";
+    preview.appendChild(paidHeading);
+    if (bullets.length) {
+      const list = document.createElement("ul");
+      bullets.forEach(item => { const li = document.createElement("li"); li.textContent = String(item); list.appendChild(li); });
+      preview.appendChild(list);
+    }
+    if (weeks.length) {
+      const weekHeading = document.createElement("b");
+      weekHeading.textContent = "План по неделям";
+      weekHeading.style.display = "block";
+      weekHeading.style.marginTop = "12px";
+      preview.appendChild(weekHeading);
+      weeks.forEach(week => {
+        const title = Array.isArray(week) ? week[0] : String(week);
+        const description = Array.isArray(week) ? week[1] : "";
+        const item = document.createElement("p");
+        item.textContent = String(title) + (description ? " — " + String(description).slice(0, 360) : "");
+        preview.appendChild(item);
+      });
+    }
+    $("#requestProgramButton").hidden = true;
   };
   $("#screen-workouts").addEventListener("click", event => {
     const button = event.target.closest(".start-workout");
@@ -87,6 +134,47 @@
   });
   $("#closeProgram").addEventListener("click", closeProgramModal);
   programModal.addEventListener("click", event => { if (event.target === programModal) closeProgramModal(); });
+
+  $("#requestProgramButton").addEventListener("click", async () => {
+    if (!currentSession?.user || !activeProgram?.id || !supabaseClient) {
+      setAuthMessage("Сначала войди в аккаунт, чтобы создать заявку. Используй тот же email, что и на сайте.");
+      closeProgramModal();
+      showScreen("profile");
+      return;
+    }
+    $("#requestProgramButton").disabled = true;
+    const uid = currentSession.user.id;
+    const { data: existing, error: existingError } = await supabaseClient.from("orders")
+      .select("id").eq("user_id", uid).eq("program_id", activeProgram.id)
+      .eq("status", "pending").is("archived_at", null).limit(1).maybeSingle();
+    if (existingError) {
+      $("#requestProgramButton").disabled = false;
+      toast("Не удалось проверить существующую заявку.");
+      return;
+    }
+    let orderId = existing?.id;
+    if (!orderId) {
+      const { data, error } = await supabaseClient.from("orders").insert({
+        user_id: uid,
+        program_id: activeProgram.id,
+        amount: activeProgram.price,
+        currency: activeProgram.currency,
+        status: "pending",
+      }).select("id").single();
+      if (error || !data?.id) {
+        $("#requestProgramButton").disabled = false;
+        toast("Не удалось создать заявку. Попробуй позже.");
+        return;
+      }
+      orderId = data.id;
+    }
+    $("#requestProgramButton").disabled = false;
+    const message = "Здравствуйте! Хочу оформить программу «" + activeProgram.title + "». Номер заявки: " + orderId + ". Подскажите, пожалуйста, как подтвердить оплату.";
+    const url = "https://wa.me/375256302262?text=" + encodeURIComponent(message);
+    toast(existing ? "У тебя уже есть заявка на эту программу." : "Заявка создана. Открываю WhatsApp.");
+    if (tg?.openLink) tg.openLink(url);
+    else window.open(url, "_blank", "noopener");
+  });
   $("#tryProgram").addEventListener("click", () => {
     if (activeProgram) $("#trainingTitle").textContent = activeProgram.title + " · демо";
     closeProgramModal();
@@ -409,7 +497,7 @@
     if (!supabaseClient) return;
     const { data, error } = await supabaseClient
       .from("programs")
-      .select("slug,title,description,price,currency")
+      .select("id,slug,title,description,price,currency")
       .eq("is_published", true)
       .order("created_at", { ascending: true });
     if (error || !Array.isArray(data) || data.length === 0) {
