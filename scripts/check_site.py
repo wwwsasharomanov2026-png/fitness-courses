@@ -849,6 +849,15 @@ for required_diary_feature in (
     if required_diary_feature not in diary_homepage:
         fail(f"Workout diary strength analytics is missing: {required_diary_feature!r}.")
 
+# Workout diary completion requires an explicit confirmation separate from autosaved sets.
+diary_completion = (ROOT / "index.html").read_text(encoding="utf-8")
+if 'if(!confirm("Завершить тренировку? Все сохранённые упражнения и подходы останутся в дневнике."))return;' not in diary_completion:
+    fail("Finishing a workout must require explicit confirmation after autosaving sets.")
+if 'const {error}=await formSupabase.from("workout_logs").insert(payload);' not in diary_completion:
+    fail("Workout sets must remain autosaved independently of workout completion.")
+print("Workout completion confirmation checks passed.")
+
+
 # Workout diary drafts must restore a valid saved date instead of silently replacing it with today.
 if 'if(typeof date==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(date))' not in homepage:
     fail("Workout diary draft must validate and restore YYYY-MM-DD dates.")
