@@ -1,0 +1,44 @@
+/* SASHA ROMANOV × FORM — distinct visual identity for each 4-week program. */
+body[data-program] .hero{
+ position:relative;
+ isolation:isolate;
+ overflow:hidden;
+ background-color:#081725;
+ background-size:cover;
+ background-position:center 42%;
+ border-color:rgba(139,202,255,.36);
+ box-shadow:0 28px 80px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.06);
+}
+body[data-program] .hero:before{
+ content:"";
+ position:absolute;
+ inset:0;
+ z-index:-1;
+ background:linear-gradient(90deg,rgba(5,16,29,.97) 0%,rgba(5,16,29,.87) 42%,rgba(5,16,29,.42) 100%),linear-gradient(0deg,rgba(5,16,29,.38),transparent 58%);
+ pointer-events:none;
+}
+body[data-program="fat"] .hero{
+ background-image:url("https://images.unsplash.com/photo-1758875569118-ca98d110a1fa?auto=format&fit=crop&w=1600&q=82");
+ background-position:center 38%;
+}
+body[data-program="mass"] .hero{
+ background-image:url("https://images.unsplash.com/photo-1598268030450-7a476f602bf6?auto=format&fit=crop&w=1600&q=82");
+ background-position:center 42%;
+}
+body[data-program="start"] .hero{
+ background-image:url("https://images.unsplash.com/photo-1718633561231-864a4c466991?auto=format&fit=crop&w=1600&q=82");
+ background-position:center 42%;
+}
+body[data-program="strength"] .hero{
+ background-image:url("https://images.unsplash.com/photo-1654906546323-ceb7ee0d699b?auto=format&fit=crop&w=1600&q=82");
+ background-position:center 40%;
+}
+body[data-program] .hero h1,
+body[data-program] .hero>p,
+body[data-program] .hero .muted{position:relative;z-index:1;text-shadow:0 3px 22px rgba(0,0,0,.34)}
+body[data-program] .hero .actions{position:relative;z-index:1}
+@media(max-width:600px){
+ body[data-program] .hero{background-position:58% center}
+ body[data-program] .hero:before{background:linear-gradient(90deg,rgba(5,16,29,.94),rgba(5,16,29,.7)),linear-gradient(0deg,rgba(5,16,29,.42),transparent)}
+}
+@media(prefers-reduced-motion:reduce){body[data-program] .hero{scroll-behavior:auto}}
