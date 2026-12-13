@@ -43,7 +43,25 @@
       <section class="screen" id="screen-progress" data-screen="progress">
         <div class="page-heading"><p class="eyebrow">МАЛЕНЬКИЕ ШАГИ — БОЛЬШОЙ ПУТЬ</p><h1>Прогресс<span>.</span></h1><p>Отслеживай изменения и замечай собственный рост.</p></div>
         <div class="progress-summary"><div><small>Тренировок всего</small><strong id="progressWorkoutCount">—</strong></div><div><small>Подходов записано</small><strong id="progressTotalSets">—</strong></div><div><small>Лучший вес</small><strong id="progressBest">—</strong></div></div>
-        <article class="chart-card"><div class="section-title"><div><p class="eyebrow">ДИНАМИКА</p><h2>Активность</h2></div><span class="pill blue">7 дней</span></div><div class="chart-placeholder"><div class="chart-grid"></div><div class="chart-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><p class="muted" id="progressChartHint">График появится после первых сохранённых тренировок.</p></article><div id="recentWorkouts" class="recent-workouts"></div>
+        <article class="chart-card"><div class="section-title"><div><p class="eyebrow">ДИНАМИКА</p><h2>Активность</h2></div><span class="pill blue">7 дней</span></div><div class="chart-placeholder"><div class="chart-grid"></div><div class="chart-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><p class="muted" id="progressChartHint">График появится после первых сохранённых тренировок.</p></article>
+        <article class="measurement-card">
+          <div class="section-title"><div><p class="eyebrow">ЛИЧНЫЙ ДНЕВНИК</p><h2>Замеры тела</h2></div><span class="pill cyan">МОЯ ДИНАМИКА</span></div>
+          <p class="muted">Записывай показатели регулярно — сравнивай изменения, а не отдельные цифры.</p>
+          <form id="measurementForm" class="measurement-form">
+            <label>Дата<input id="measurementDate" type="date" required></label>
+            <label>Вес, кг<input id="measurementWeight" type="number" min="25" max="350" step="0.1" inputmode="decimal" placeholder="Например, 82.5"></label>
+            <label>Талия, см<input id="measurementWaist" type="number" min="30" max="250" step="0.1" inputmode="decimal" placeholder="—"></label>
+            <label>Грудь, см<input id="measurementChest" type="number" min="30" max="250" step="0.1" inputmode="decimal" placeholder="—"></label>
+            <label>Бёдра, см<input id="measurementHips" type="number" min="30" max="250" step="0.1" inputmode="decimal" placeholder="—"></label>
+            <label>Рука, см<input id="measurementArm" type="number" min="10" max="100" step="0.1" inputmode="decimal" placeholder="—"></label>
+            <label>Бедро, см<input id="measurementThigh" type="number" min="20" max="150" step="0.1" inputmode="decimal" placeholder="—"></label>
+            <label class="measurement-notes">Заметка<textarea id="measurementNotes" maxlength="500" rows="2" placeholder="Самочувствие, комментарий к замерам…"></textarea></label>
+            <button class="btn primary full" id="saveMeasurement" type="submit">Сохранить замеры</button>
+          </form>
+          <p class="auth-message" id="measurementMessage" role="status" aria-live="polite">Войди в аккаунт, чтобы вести личный дневник.</p>
+          <div id="measurementHistory" class="measurement-history"><p class="muted">История появится после первой записи.</p></div>
+        </article>
+        <div id="recentWorkouts" class="recent-workouts"></div>
         <article class="empty-card"><div class="empty-icon">↗</div><div><b>Твои достижения впереди</b><p>Личные рекорды, замеры и история будут собираться в одном месте.</p></div></article>
       </section>
 
