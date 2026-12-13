@@ -407,7 +407,13 @@ async function loadPrograms(){
   const target=$("programRows");if(!target)return;target.innerHTML='<p class="muted">Загружаем…</p>';
   try{
     const data=await api("programs");
-    target.innerHTML=(data.programs||[]).map(x=>'<article class="program-item"><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.description||"")+' · '+escapeHtml(x.price)+' '+escapeHtml(x.currency)+'</small><p class="muted">'+(x.owned?'Доступ открытый':'Доступ после покупки и подтверждения оплаты')+'</p><button class="secondary full" data-open-program="'+escapeHtml(x.slug)+'">'+(x.owned?'Открыть программу':'Подробнее')+' →</button></article>').join("")||'<p class="muted">Программы пока не найдены.</p>';
+    target.innerHTML=(data.programs||[]).map(x=>{
+      const isActive=!!activeSession&&activeSession.program_slug===x.slug;
+      const statusClass=isActive?"is-active":x.owned?"is-owned":"is-available";
+      const statusText=isActive?"Активна":x.owned?"Приобретена":"Доступна";
+      const accessText=x.owned?"Материалы программы доступны.": "Доступ к тренировкам откроется после покупки и подтверждения оплаты.";
+      return '<article class="program-item"><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.description||"")+' · '+escapeHtml(x.price)+' '+escapeHtml(x.currency)+'</small><span class="program-status '+statusClass+'">'+statusText+'</span><p class="muted">'+accessText+'</p><button class="secondary full" data-open-program="'+escapeHtml(x.slug)+'">'+(x.owned?'Открыть программу':'Подробнее')+' →</button></article>';
+    }).join("")||'<p class="muted">Программы пока не найдены.</p>';
     target.querySelectorAll("[data-open-program]").forEach(button=>button.addEventListener("click",()=>openProgram(button.dataset.openProgram)));
   }catch(e){target.textContent=e.message;}
 }
