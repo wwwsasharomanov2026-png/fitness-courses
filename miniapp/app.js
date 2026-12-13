@@ -18,6 +18,7 @@ let plannedDayTitle = "";
 let historyCache = [];
 let measurements = [];
 let exerciseHistoryRequest = 0;
+let pendingLibraryExercise = "";
 function createClientSetId(){
   if(window.crypto?.randomUUID)return window.crypto.randomUUID();
   const bytes=new Uint8Array(16);
@@ -163,6 +164,13 @@ async function startWorkout(programSlugOverride = null, programWeek = null, prog
     activeSession = data.session; savedSets = []; hapticFeedback("light");
     renderSession();
     if (plannedExercises.length) loadPlannedExercise(0);
+    if (pendingLibraryExercise) {
+      $("exercise").value = pendingLibraryExercise;
+      $("setNumber").value = 1;
+      $("saveHint").textContent = "Выбрано из библиотеки: " + pendingLibraryExercise + ". Укажи вес и повторения, затем сохрани подход.";
+      pendingLibraryExercise = "";
+      loadExerciseHistory();
+    }
     $("activeWorkout").scrollIntoView({ behavior: "smooth" });
   } catch (error) { alert(error.message); }
   finally { if ($("startWorkout")) $("startWorkout").disabled = false; }
@@ -363,8 +371,8 @@ function loadExerciseLibrary(){
     rowsEl.querySelectorAll("[data-library-use]").forEach(button=>button.addEventListener("click",()=>{
       const item=EXERCISE_LIBRARY[Number(button.dataset.libraryUse)];
       if(!item)return;
-      if(!activeSession){$("exerciseSearch").focus();$("tabContent").insertAdjacentHTML("afterbegin",'<p class="library-prompt" id="libraryPrompt">Чтобы добавить упражнение в занятие, сначала начни тренировку на главном экране.</p>');return;}
-      $("exercise").value=item.name;$("setNumber").value=1;loadExerciseHistory();$("tabPanel").hidden=true;$("activeWorkout").scrollIntoView({behavior:"smooth"});
+      if(!activeSession){pendingLibraryExercise=item.name;$("libraryPrompt")?.remove();$("tabContent").insertAdjacentHTML("afterbegin",'<div class="library-prompt" id="libraryPrompt" role="status"><div><b>Упражнение выбрано</b><span>'+escapeHtml(item.name)+'</span><small>Начни тренировку — упражнение уже будет подставлено в форму.</small></div><button type="button" class="primary" data-library-start-workout>Начать тренировку →</button></div>');$("libraryPrompt").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});$("libraryPrompt").querySelector("[data-library-start-workout]").addEventListener("click",()=>{$("tabPanel").hidden=true;$("startWorkout").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});$("startWorkout").focus();});return;}
+      $("exercise").value=item.name;$("setNumber").value=1;loadExerciseHistory();$("saveHint").textContent="Выбрано из библиотеки: "+item.name+". Укажи вес и повторения, затем сохрани подход.";hapticFeedback("light");$("tabPanel").hidden=true;$("activeWorkout").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
     }));
     categoriesEl.querySelectorAll("[data-library-category]").forEach(button=>button.addEventListener("click",()=>{activeCategory=button.dataset.libraryCategory;render();}));
   };
