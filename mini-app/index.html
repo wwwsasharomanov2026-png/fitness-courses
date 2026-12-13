@@ -56,6 +56,23 @@
 
       <section class="screen" id="screen-profile" data-screen="profile">
         <div class="page-heading"><p class="eyebrow">ЛИЧНОЕ ПРОСТРАНСТВО</p><h1>Профиль<span>.</span></h1><p>Твои цели, настройки и параметры.</p></div>
+        <section class="auth-card" id="authCard">
+          <div class="auth-heading"><div><p class="eyebrow">ЕДИНЫЙ АККАУНТ</p><b id="authTitle">Войди или создай аккаунт</b></div><span class="auth-lock">⌑</span></div>
+          <p class="auth-help" id="authHelp">Используй тот же email, что и на сайте SASHA UP. Так история и покупки останутся в одном профиле.</p>
+          <label>Email<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
+          <label>Пароль<input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Не менее 8 символов"></label>
+          <div class="auth-actions"><button class="btn primary" id="signInButton">Войти</button><button class="btn secondary" id="signUpButton">Создать аккаунт</button></div>
+          <button class="text-btn auth-signout" id="signOutButton" hidden>Выйти из аккаунта</button>
+          <p class="auth-message" id="authMessage" role="status" aria-live="polite">Аккаунт пока не подключён.</p>
+        </section>
+        <section class="onboarding-card" id="onboardingCard" hidden>
+          <p class="eyebrow">ПЕРВЫЙ ШАГ</p><h2>Давай познакомимся.</h2><p class="auth-help">Пара ответов поможет настроить стартовую точку.</p>
+          <label>Твоя цель<select id="onboardingGoal"><option value="start">Начать тренироваться</option><option value="fat">Снизить вес</option><option value="mass">Набрать мышечную массу</option><option value="strength">Стать сильнее и выносливее</option></select></label>
+          <label>Опыт тренировок<select id="onboardingExperience"><option value="new">Новичок / после перерыва</option><option value="some">Есть небольшой опыт</option><option value="regular">Тренируюсь регулярно</option></select></label>
+          <label>Где тренируешься?<select id="onboardingPlace"><option value="gym">В тренажёрном зале</option><option value="home">Дома</option><option value="mix">Дома и в зале</option></select></label>
+          <button class="btn primary full" id="saveOnboarding">Сохранить анкету</button>
+          <p class="auth-message" id="onboardingMessage" role="status"></p>
+        </section>
         <div class="profile-card"><div class="profile-avatar">SU</div><div><b id="profileName">Гость SASHA UP</b><small id="profileStatus">Предпросмотр — аккаунт не подключён</small></div><span class="pill blue">FITNESS</span></div>
         <div class="settings-list"><button class="setting-row"><span>◎</span><span><b>Моя цель</b><small>Настроим после первого входа</small></span><i>›</i></button><button class="setting-row"><span>◷</span><span><b>Уведомления</b><small>Тренировки, привычки, достижения</small></span><i>›</i></button><button class="setting-row"><span>⚖</span><span><b>Единицы измерения</b><small>Килограммы, сантиметры</small></span><i>›</i></button><button class="setting-row"><span>⌘</span><span><b>Связаться с тренером</b><small>Telegram и WhatsApp</small></span><i>›</i></button><button class="setting-row"><span>ⓘ</span><span><b>Конфиденциальность</b><small>Условия и обработка данных</small></span><i>›</i></button></div>
         <div class="profile-footer">SASHA UP · BUILD YOUR BASE<br><small>Версия интерфейса 0.1 · режим предпросмотра</small></div>
@@ -85,6 +102,7 @@
     </section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <script src="./app.js"></script>
 </body>
 </html>
