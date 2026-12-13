@@ -141,12 +141,13 @@
   $("#finishTraining").addEventListener("click", async () => {
     if (currentSession && telegramLinked && activeWorkoutSessionId) {
       $("#finishTraining").disabled = true;
-      const { error } = await supabaseClient.from("workout_sessions")
-        .update({ finished_at: new Date().toISOString() })
-        .eq("id", activeWorkoutSessionId)
-        .eq("user_id", currentSession.user.id);
+      const { error, data } = await supabaseClient.functions.invoke("sasha-up-miniapp-workout", {
+        body: { action: "finish", session_id: activeWorkoutSessionId },
+        headers: { Authorization: "Bearer " + currentSession.access_token },
+      });
+      if (!error && !data?.finished) { /* handled below as a failed finish */ }
       $("#finishTraining").disabled = false;
-      if (error) {
+      if (error || !data?.finished) {
         $("#trainingSaveStatus").textContent = "Не удалось завершить сессию. Проверь интернет и повтори.";
         $("#trainingSaveStatus").className = "save-status error";
         return;
@@ -205,39 +206,22 @@
       $("#trainingSaveStatus").className = "save-status";
       return;
     }
-    const userId = currentSession.user.id;
     $("#trainingSaveStatus").textContent = "Подключаем тренировочную сессию…";
     $("#trainingSaveStatus").className = "save-status";
-    let { data, error } = await supabaseClient.from("workout_sessions")
-      .select("id,program_name").eq("user_id", userId).is("finished_at", null)
-      .order("started_at", { ascending: false }).limit(1).maybeSingle();
-    if (error) {
-      $("#trainingSaveStatus").textContent = "Не удалось загрузить активную тренировку.";
+    const { data, error } = await supabaseClient.functions.invoke("sasha-up-miniapp-workout", {
+      body: { action: "start", program_name: activeProgram?.title || "Личный дневник" },
+      headers: { Authorization: "Bearer " + currentSession.access_token },
+    });
+    if (error || !data?.ok || !data?.session?.id) {
+      $("#trainingSaveStatus").textContent = "Не удалось создать или восстановить тренировку. Попробуй ещё раз.";
       $("#trainingSaveStatus").className = "save-status error";
       return;
     }
-    if (!data) {
-      const created = await supabaseClient.from("workout_sessions")
-        .insert({ user_id: userId, program_name: activeProgram?.title || "Личный дневник" })
-        .select("id,program_name").single();
-      data = created.data;
-      error = created.error;
-      if (error) {
-        const retry = await supabaseClient.from("workout_sessions")
-          .select("id,program_name").eq("user_id", userId).is("finished_at", null)
-          .order("started_at", { ascending: false }).limit(1).maybeSingle();
-        data = retry.data;
-        error = retry.error;
-      }
-    }
-    if (error || !data?.id) {
-      $("#trainingSaveStatus").textContent = "Не удалось создать тренировку. Попробуй ещё раз.";
-      $("#trainingSaveStatus").className = "save-status error";
-      return;
-    }
-    activeWorkoutSessionId = data.id;
-    localStorage.setItem("sasha_up_active_session_" + userId, activeWorkoutSessionId);
-    $("#trainingSaveStatus").textContent = "Сессия активна. Подходы сохраняются автоматически после ввода.";
+    activeWorkoutSessionId = data.session.id;
+    localStorage.setItem("sasha_up_active_session_" + currentSession.user.id, activeWorkoutSessionId);
+    $("#trainingSaveStatus").textContent = data.resumed
+      ? "Продолжаем незавершённую тренировку. Подходы сохраняются автоматически."
+      : "Тренировка начата. Подходы сохраняются автоматически после ввода.";
     $("#trainingSaveStatus").className = "save-status saved";
     await retryPendingWorkoutSets();
   }
@@ -271,27 +255,28 @@
       localStorage.setItem(idKey, operationId);
     }
     const payload = {
-      id: operationId,
-      user_id: userId,
-      program_name: activeProgram?.title || "Личный дневник",
+      action: "save_set",
+      session_id: sessionId,
+      operation_id: operationId,
+      set_number: setNumber,
       exercise: "Жим лёжа",
-      sets: 1,
       reps,
       weight_kg: weight,
+      program_name: activeProgram?.title || "Личный дневник",
       workout_date: localDateString(),
       notes: null,
-      session_id: sessionId,
-      set_number: setNumber,
-      workout_session_id: sessionId,
     };
     const pendingKey = "sasha_up_pending_set_" + userId + "_" + sessionId + "_" + setNumber;
     const check = row.querySelector(".set-check");
     if (check) { check.disabled = true; check.textContent = "…"; }
-    const { error } = await supabaseClient.from("workout_logs").upsert(payload, { onConflict: "id" });
-    if (check) { check.disabled = false; check.textContent = error ? "↻" : "✓"; }
-    if (error) {
+    const { data, error } = await supabaseClient.functions.invoke("sasha-up-miniapp-workout", {
+      body: payload,
+      headers: { Authorization: "Bearer " + currentSession.access_token },
+    });
+    if (check) { check.disabled = false; check.textContent = error || !data?.saved ? "↻" : "✓"; }
+    if (error || !data?.saved) {
       localStorage.setItem(pendingKey, JSON.stringify(payload));
-      $("#trainingSaveStatus").textContent = "Нет подтверждения сервера. Подход сохранён в очереди повторной отправки.";
+      $("#trainingSaveStatus").textContent = "Нет подтверждения сервера. Подход поставлен в очередь повторной отправки.";
       $("#trainingSaveStatus").className = "save-status error";
       return;
     }
@@ -310,10 +295,13 @@
     for (const key of pending) {
       try {
         const payload = JSON.parse(localStorage.getItem(key) || "null");
-        if (!payload || payload.user_id !== currentSession.user.id || payload.workout_session_id !== activeWorkoutSessionId) continue;
-        const { error } = await supabaseClient.from("workout_logs").upsert(payload, { onConflict: "id" });
-        if (!error) localStorage.removeItem(key);
-      } catch (_) { /* Keep malformed or failed queue entries for manual recovery. */ }
+        if (!payload || payload.session_id !== activeWorkoutSessionId) continue;
+        const { data, error } = await supabaseClient.functions.invoke("sasha-up-miniapp-workout", {
+          body: payload,
+          headers: { Authorization: "Bearer " + currentSession.access_token },
+        });
+        if (!error && data?.saved) localStorage.removeItem(key);
+      } catch (_) { /* Keep failed queue entries for a later retry. */ }
     }
   }
   window.addEventListener("online", retryPendingWorkoutSets);
