@@ -9,7 +9,7 @@ APP = (ROOT / "miniapp/app.js").read_text(encoding="utf-8")
 HTML = (ROOT / "miniapp/index.html").read_text(encoding="utf-8")
 API = (ROOT / "supabase/functions/sasha-up-miniapp-api/index.ts").read_text(encoding="utf-8")
 CSS = (ROOT / "miniapp/styles.css").read_text(encoding="utf-8")
-MIGRATION = (ROOT / "supabase/migrations/202612130001_sasha_up_miniapp.sql").read_text(encoding="utf-8")
+MIGRATION = (ROOT / "supabase/migrations/20261213165411_sasha_up_miniapp_foundation.sql").read_text(encoding="utf-8")
 
 errors = []
 
