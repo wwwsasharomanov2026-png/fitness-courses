@@ -1145,3 +1145,121 @@ footer{border-color:rgba(133,187,226,.13)}
 @keyframes suEmblemFloat{0%,100%{transform:translate3d(0,0,0) rotate(-2deg)}50%{transform:translate3d(0,-7px,0) rotate(3deg)}}
 @media(max-width:390px){.hero-emblem{right:-22px;width:145px;height:145px;opacity:.78}.welcome-copy{max-width:79%}.welcome{min-height:174px}.workout-art{right:-22px;opacity:.13}}
 @media(prefers-reduced-motion:reduce){.hero-emblem svg,.workout-art svg{animation:none}}
+
+
+/* Premium polish pass — refined surfaces, program states and WebView ergonomics */
+:root{
+  --su-edge:rgba(151,218,255,.24);
+  --su-glass:rgba(10,25,43,.82);
+  --su-text-soft:#b5c7da;
+}
+body{
+  background:
+    radial-gradient(ellipse at 12% 18%,rgba(28,91,143,.16),transparent 34%),
+    radial-gradient(ellipse at 92% 3%,rgba(73,95,190,.13),transparent 31%),
+    linear-gradient(180deg,#07111f 0%,#050d18 72%,#071321 100%);
+  letter-spacing:.005em;
+}
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:linear-gradient(180deg,rgba(5,14,26,.94),rgba(5,14,26,.78));
+  border-bottom-color:rgba(145,205,245,.13);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.brand{min-height:44px}
+.connection{padding:6px 9px;border:1px solid rgba(133,198,241,.15);border-radius:999px;background:rgba(13,31,51,.65)}
+.welcome{
+  border-radius:26px;
+  background:
+    radial-gradient(circle at 82% 45%,rgba(80,183,255,.17),transparent 34%),
+    linear-gradient(135deg,rgba(22,54,83,.98),rgba(8,21,39,.98) 62%,rgba(18,28,61,.98));
+}
+.stats-grid{gap:10px}
+.stat{
+  position:relative;overflow:hidden;
+  min-height:104px;padding:15px 13px 13px;
+  border-radius:18px;
+}
+.stat:after{
+  content:"";position:absolute;right:-27px;bottom:-38px;width:86px;height:86px;border-radius:50%;
+  border:1px solid rgba(143,219,255,.13);
+  box-shadow:0 0 0 9px rgba(143,219,255,.025),0 0 28px rgba(65,164,235,.1);
+  pointer-events:none;
+}
+.stat span{font-size:11px;letter-spacing:.015em}
+.stat strong{font-size:clamp(21px,5.6vw,25px);line-height:1.15;margin-top:8px}
+.stat small{font-size:10px;line-height:1.35}
+.weekly-progress{border-radius:19px}
+.workout-card{border-radius:24px;padding:21px}
+.workout-card h3{font-size:clamp(22px,6vw,27px);line-height:1.15;letter-spacing:-.55px}
+.workout-card p{max-width:76%;line-height:1.55}
+.primary,.secondary,.ghost,.finish-button{letter-spacing:.005em}
+.program-item{
+  position:relative;overflow:hidden;
+  border-radius:18px;padding:16px;
+  background:
+    radial-gradient(circle at 100% 0,rgba(111,202,255,.2),transparent 42%),
+    linear-gradient(145deg,#193c5c,#0a1a2d);
+}
+.program-item>strong{font-size:16px;line-height:1.3}
+.program-item>small{display:block;line-height:1.5;margin-top:6px}
+.program-status{
+  display:inline-flex;align-items:center;gap:7px;
+  min-height:26px;margin:12px 0 2px;padding:5px 10px;
+  border:1px solid rgba(142,207,249,.24);border-radius:999px;
+  background:rgba(7,22,39,.56);color:#c4d9ec;
+  font-size:10px;font-weight:800;letter-spacing:.045em;text-transform:uppercase;
+}
+.program-status:before{content:"";width:6px;height:6px;border-radius:50%;background:#83a8c8;box-shadow:0 0 10px currentColor}
+.program-status.is-active{color:#a7f2d5;border-color:rgba(115,214,177,.34);background:rgba(24,78,65,.28)}
+.program-status.is-active:before{background:#73d6b1}
+.program-status.is-owned{color:#a9dcff;border-color:rgba(105,184,255,.34);background:rgba(30,75,111,.3)}
+.program-status.is-owned:before{background:#69b8ff}
+.program-status.is-available{color:#d0c4ff;border-color:rgba(157,139,255,.34);background:rgba(62,48,105,.24)}
+.program-status.is-available:before{background:#a99aff}
+.program-item .secondary{margin-top:12px}
+.section-heading h2{line-height:1.18}
+.section-heading h3{line-height:1.25}
+.exercise-library-card,.workout-template-card,.saved-plan-card,.history-session,.week-card{
+  border-radius:17px;
+}
+.exercise-library-card h3,.workout-template-card h3{line-height:1.3}
+.exercise-library-card ol,.week-intro,.plan-day li{line-height:1.6}
+.empty-state{background:rgba(8,24,41,.42)}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{
+  outline:2px solid #8bdcff;outline-offset:3px;
+  box-shadow:0 0 0 5px rgba(93,190,255,.12);
+}
+@keyframes suCardArrive{from{opacity:0;transform:translateY(9px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.program-item,.workout-template-card,.exercise-library-card{animation:suCardArrive .32s ease both}
+@media(hover:hover) and (pointer:fine){
+  .program-item,.workout-template-card,.exercise-library-card{
+    transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease;
+  }
+  .program-item:hover,.workout-template-card:hover,.exercise-library-card:hover{
+    transform:perspective(850px) translateY(-3px) rotateX(1deg);
+    border-color:rgba(151,224,255,.48);
+    box-shadow:0 19px 36px rgba(0,0,0,.32),0 0 24px rgba(65,158,232,.12),inset 0 1px 0 rgba(255,255,255,.11);
+  }
+}
+@media(max-width:480px){
+  .topbar{margin-inline:-2px}
+  .welcome{min-height:178px}
+  .stat{min-height:98px;padding:13px 10px}
+  .workout-card{padding:18px}
+  .workout-card p{max-width:82%}
+  .program-item{padding:14px}
+  .program-status{font-size:9px}
+}
+@media(max-width:340px){
+  .welcome-copy{max-width:82%}
+  .welcome h1{overflow-wrap:anywhere}
+  .stat{padding-inline:8px}
+  .stat span{font-size:9px}
+  .stat strong{font-size:17px}
+  .weekly-progress{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .program-item,.workout-template-card,.exercise-library-card{animation:none!important}
+  .topbar{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
