@@ -73,7 +73,7 @@ function exerciseVisual(key){
   .map(url=>safeExerciseHttpsUrl(url,allowedImageHosts)).filter(Boolean);
  if(!urls.length)return "";
  const alt=escapeExerciseHtml(item.alt||"Фотография упражнения");
- const images=urls.map(url=>'<img class="exercise-photo" src="'+escapeExerciseHtml(url)+'" alt="'+alt+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;const grid=this.parentElement;if(grid&&!grid.querySelector('img:not([hidden])'))grid.classList.add('is-empty')">').join("");
+ const images=urls.map(url=>'<img class="exercise-photo" src="'+escapeExerciseHtml(url)+'" alt="'+alt+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">').join("");
  let credit='Фото-примеры: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer">Free Exercise DB</a>';
  if(item.source==="harvard"){
   credit='Фото: <a href="https://www.health.harvard.edu/exercise-and-fitness/bird-dog-exercise-for-your-core-how-to-do-it-safely" target="_blank" rel="noopener noreferrer">Harvard Health</a>';
@@ -83,6 +83,7 @@ function exerciseVisual(key){
  }
  return '<div class="exercise-visual" aria-label="Фотографии выполнения упражнения: '+alt+'"><div class="exercise-photo-grid'+(urls.length===1?' single':'')+'">'+images+'</div><div class="exercise-visual-caption"><span>ПРИМЕР ТЕХНИКИ</span><span>ФОТО</span></div><small class="exercise-photo-credit">'+credit+'</small></div>';
 }
+document.addEventListener("error",function(event){const image=event.target;if(!(image instanceof HTMLImageElement)||!image.classList.contains("exercise-photo"))return;image.hidden=true;const grid=image.parentElement;if(grid&&!grid.querySelector("img:not([hidden])"))grid.classList.add("is-empty");},true);
 window.FORM_EXERCISE_CATALOG=exerciseCatalog;
 window.FORM_EXERCISE_KEYS=Object.freeze(Object.keys(exerciseCatalog));
 window.FORM_EXERCISE_ALIASES=exerciseCatalogAliases;
