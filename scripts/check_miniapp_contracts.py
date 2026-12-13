@@ -49,6 +49,12 @@ require("aria-current" in HTML and "aria-current" in APP,
         "Mobile navigation current-page state is missing.")
 require("function hapticFeedback(" in APP and "notificationOccurred" in APP,
         "Telegram-native haptic feedback is missing.")
+require("FAVORITE_EXERCISES_KEY" in APP and "function readFavoriteExercises()" in APP,
+        "Locally persisted exercise favorites are missing.")
+require('"Избранное"' in APP and 'aria-pressed="' in APP and "data-favorite" in APP,
+        "Exercise favorites filter or accessible toggle is missing.")
+require(".favorite-toggle.is-favorite" in CSS and ".favorite-count" in CSS,
+        "Exercise favorites visual states are missing.")
 require('aria-live="polite"' in HTML and 'role="alert"' in HTML,
         "Accessible live status and error announcements are missing.")
 require("safe-area-inset-bottom" in CSS and "backdrop-filter" in CSS,
