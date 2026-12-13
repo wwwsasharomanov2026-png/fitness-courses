@@ -237,3 +237,21 @@ button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
 .exercise-record-grid b{color:#bce1ff;font-size:12px;overflow-wrap:anywhere}
 .exercise-history-latest{line-height:1.6}
 @media(max-width:360px){.exercise-record-grid{grid-template-columns:1fr}.exercise-record-grid>div{display:flex;justify-content:space-between;align-items:center}}
+
+/* Four-week diary trend */
+.history-trend{margin:12px 0 16px;padding:14px;border:1px solid #2b4964;border-radius:15px;background:linear-gradient(145deg,#102238,#0b1928)}
+.history-trend-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.history-trend-head>div{display:grid;gap:3px}
+.history-trend-head b{font-size:13px}
+.history-trend-head small,.history-trend-head>span{font-size:10px;color:var(--muted)}
+.history-trend-head>span{padding:5px 8px;border-radius:20px;background:#173651;color:#b9dfff;font-weight:800}
+.history-trend-bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end;margin-top:14px}
+.history-trend-week{display:grid;justify-items:center;gap:5px;min-width:0}
+.history-trend-week>b{font-size:11px;color:#cfe8ff}
+.history-trend-track{height:68px;width:100%;display:flex;align-items:end;justify-content:center;border-bottom:1px solid #38536d}
+.history-trend-track i{display:block;width:min(34px,70%);min-height:4px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#83caff,#2e82cf)}
+.history-trend-week small{font-size:9px;color:var(--muted);white-space:nowrap}
+.history-trend-foot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:10px;text-align:center}
+.history-trend-foot span{font-size:9px;color:#9ebbd5;white-space:nowrap}
+.history-trend-empty{padding:18px 4px 4px;color:var(--muted);font-size:11px;line-height:1.5}
+@media(max-width:360px){.history-trend{padding:11px}.history-trend-bars,.history-trend-foot{gap:7px}}
