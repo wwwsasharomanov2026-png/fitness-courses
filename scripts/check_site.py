@@ -821,6 +821,17 @@ for required_diary_feature in (
     if required_diary_feature not in diary_homepage:
         fail(f"Workout diary strength analytics is missing: {required_diary_feature!r}.")
 
+# Workout diary drafts must restore a valid saved date instead of silently replacing it with today.
+if 'if(typeof date==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(date))' not in homepage:
+    fail("Workout diary draft must validate and restore YYYY-MM-DD dates.")
+diary_user_setup_start = homepage.find("function setWorkoutDiaryUser(user)")
+diary_user_setup_end = homepage.find("async function loadWorkoutDiary()", diary_user_setup_start)
+diary_user_setup = homepage[diary_user_setup_start:diary_user_setup_end]
+if "const draftRestored=restoreWorkoutDiaryDraft(user.id);" not in diary_user_setup:
+    fail("Workout diary must restore the signed-in user's saved draft.")
+elif diary_user_setup.find("const draftRestored=restoreWorkoutDiaryDraft(user.id);") < diary_user_setup.find('document.getElementById("diaryDate").value=localDateString(new Date());'):
+    fail("Workout diary must not overwrite the restored draft date with today's date.")
+
 # Admin program QA should surface large week-to-week workload changes for trainer review.
 for audit_fragment, label in (
     ("weekSummaries.forEach((item,index)=>", "week-to-week comparison"),
