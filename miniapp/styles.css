@@ -401,3 +401,121 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,su
  @keyframes su-breathe{0%,100%{box-shadow:0 5px 22px #3d9ce933,inset 0 1px 0 #ffffffaa}50%{box-shadow:0 7px 29px #3d9ce977,inset 0 1px 0 #ffffffaa}}
  @keyframes su-enter{from{opacity:.82;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 }
+
+
+/* SASHA UP — depth system for workout, library and program screens */
+:root{
+ --su-cyan:#9bdcff;--su-blue:#4da6ed;--su-surface:#10263b;
+ --su-surface-deep:#091827;--su-stroke:#355775;
+}
+button,select,input,summary{-webkit-tap-highlight-color:transparent}
+button{transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
+button:active{transform:translateY(1px) scale(.985)}
+button:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.55)}
+.primary,.secondary,.ghost,.finish-button{letter-spacing:.005em}
+.primary:hover:not(:disabled){box-shadow:0 10px 30px #348ed877,inset 0 1px 0 #ffffffbb;filter:brightness(1.05)}
+.secondary:hover:not(:disabled),.ghost:hover:not(:disabled){border-color:#80caff88;background-color:#1b3d5a}
+.exercise-form{
+ position:relative;overflow:hidden;gap:15px;
+ background:radial-gradient(ellipse at 100% 0%,#1d5b8750,transparent 45%),linear-gradient(145deg,#142d45,#0a1929);
+}
+.exercise-form:before{content:"";position:absolute;right:-42px;top:-50px;width:150px;height:150px;border:1px solid #8bcfff20;border-radius:50%;box-shadow:0 0 0 13px #8bcfff07,0 0 0 27px #8bcfff05;pointer-events:none}
+.exercise-form>*{position:relative;z-index:1}
+.exercise-form input,.tab-panel input,.tab-panel select,.program-picker select{
+ border-color:#355775;background:linear-gradient(180deg,#0b1c2d,#081624);
+ box-shadow:inset 0 2px 7px #02091288,0 1px 0 #ffffff08;
+ transition:border-color .2s ease,box-shadow .2s ease;
+}
+.exercise-form input:focus,.tab-panel input:focus,.tab-panel select:focus,.program-picker select:focus{
+ border-color:#79c7ff;box-shadow:0 0 0 3px #55aaff20,inset 0 2px 7px #02091288;
+}
+.rest-card{
+ position:relative;overflow:hidden;
+ background:radial-gradient(circle at 8% 50%,#2d80b944,transparent 44%),linear-gradient(110deg,#142f49,#0b1c2d);
+}
+.rest-card:after{content:"";position:absolute;right:-24px;top:-35px;width:105px;height:105px;border:1px solid #8bcfff22;border-radius:50%;box-shadow:0 0 0 11px #8bcfff08;pointer-events:none}
+.rest-card>*,.rest-actions{position:relative;z-index:1}
+.rest-card strong{font-size:clamp(28px,8vw,36px);letter-spacing:1px;color:#c4eaff;text-shadow:0 0 22px #56b5ff55}
+.set-row{
+ border-color:#2e4d68;background:linear-gradient(100deg,#122a40,#0b1a2a);
+ box-shadow:inset 0 1px 0 #ffffff09;
+}
+.set-row b{color:#bce5ff;font-variant-numeric:tabular-nums}
+.exercise-library-card,.workout-template-card,.builder-exercise,.saved-plan-card{
+ position:relative;overflow:hidden;margin:10px 0;padding:16px;
+ border:1px solid #355775;border-radius:17px;
+ background:radial-gradient(ellipse at 100% 0%,#20527a38,transparent 48%),linear-gradient(145deg,#142d45,#0b1a2a);
+ box-shadow:0 10px 26px #020a1455,inset 0 1px 0 #ffffff0d;
+}
+.exercise-library-card:before,.workout-template-card:before{
+ content:"";position:absolute;right:-31px;top:-40px;width:112px;height:112px;
+ border:1px solid #9bdcff20;border-radius:34px;transform:rotate(28deg);pointer-events:none;
+}
+.exercise-library-card>* ,.workout-template-card>*{position:relative}
+.exercise-library-card h3,.workout-template-card h3{font-size:19px;letter-spacing:-.35px;margin:12px 0 5px}
+.exercise-library-top,.template-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.library-group,.template-card-top>span{
+ padding:5px 9px;border:1px solid #5ba8df44;border-radius:99px;
+ background:#153a57;color:#a9ddff;font-size:10px;font-weight:850;letter-spacing:.8px;
+}
+.library-level,.template-card-top small{color:#a7bbce;font-size:10px}
+.library-target{color:#b8cadd;font-size:12px;line-height:1.5}
+.muscle-map-wrap{border-color:#34536e;background:linear-gradient(100deg,#0b1c2d,#10283d)}
+.muscle-map{filter:drop-shadow(0 3px 8px #48a8ed22)}
+.library-meta{margin:10px 0;color:#93acc3;font-size:11px}
+.exercise-library-card details,.program-item details{margin:12px 0;padding:11px 12px;border:1px solid #2e4d68;border-radius:12px;background:#091a29}
+.exercise-library-card summary,.program-item summary{color:#c7e6ff;font-size:12px;font-weight:800;cursor:pointer}
+.exercise-library-card details ol{padding-left:19px;color:#b8cadd;font-size:12px;line-height:1.65}
+.library-mistakes{padding:10px;border-left:2px solid #e5b46a;background:#30271866;color:#d9c39d;font-size:11px;line-height:1.5}
+.filter-chip{border-color:#355775;background:linear-gradient(180deg,#132b42,#0b1b2b);transition:all .18s ease}
+.filter-chip.active{background:linear-gradient(120deg,#22577e,#15334d);border-color:#76c4fa;color:#e0f4ff;box-shadow:0 4px 14px #2c8bc833}
+.template-exercise-list{display:grid;gap:0;margin:13px 0;border-top:1px solid #ffffff12}
+.template-exercise-list>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff10;font-size:11px}
+.template-exercise-list>div span{color:#b5cadd}
+.template-exercise-list>div b{flex:none;color:#bce5ff;font-variant-numeric:tabular-nums}
+.builder-exercise{padding:13px;margin:9px 0;background:linear-gradient(145deg,#122b42,#0a1928)}
+.builder-exercise-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.builder-exercise-title b{font-size:13px}
+.builder-remove{width:34px;padding:0;font-size:19px}
+.builder-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.builder-fields label{min-width:0;font-size:10px}
+.builder-fields input{min-width:0;padding:0 8px;font-size:13px}
+.builder-order{display:flex;gap:8px;margin-top:10px}
+.builder-order button{flex:1;min-height:36px;font-size:11px}
+.saved-plan-card{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.saved-plan-card>div:first-child{display:grid;gap:4px;min-width:0}
+.saved-plan-card b{font-size:13px}
+.saved-plan-card small{color:var(--muted);font-size:10px}
+.saved-plan-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.saved-plan-actions button{min-height:35px;padding:0 10px;font-size:10px}
+.program-item{border-color:#3a5e7d;background:linear-gradient(145deg,#142e47,#0a1929);box-shadow:0 12px 30px #020a1455}
+.week-card{position:relative;overflow:hidden;border-color:#3a5f7e;background:radial-gradient(ellipse at 100% 0%,#27638d44,transparent 48%),linear-gradient(145deg,#112a42,#0a1928);box-shadow:0 9px 24px #020a1444}
+.plan-day{border-color:#31516d;background:linear-gradient(145deg,#0d2032,#091725)}
+.plan-day-head span{padding:4px 8px;border-radius:99px;background:#173b59;color:#a9d9fb}
+.program-meta{border-color:#5798c8;background:linear-gradient(110deg,#163d5c,#10283e);box-shadow:0 5px 18px #2a86c522}
+.history-session{border-color:#355775;background:linear-gradient(145deg,#11283e,#0a1928)}
+.history-session[open]{border-color:#6ab7eb88;box-shadow:0 8px 24px #020a1455}
+.history-session summary{transition:background .2s ease}
+.history-session summary:hover{background:#ffffff06}
+.history-trend{border-color:#3b6282;background:radial-gradient(ellipse at 100% 0%,#286b9c55,transparent 52%),linear-gradient(145deg,#142f49,#0a1929);box-shadow:0 10px 25px #020a1455}
+.empty-state{padding:19px;border:1px dashed #41627f;border-radius:15px;background:#0d203155;color:#b6cadd}
+.empty-state strong{color:#e0f1ff}
+.empty-state p{margin:6px 0 0;color:#93abc1;font-size:12px;line-height:1.55}
+.bottom-nav-item{transition:background .2s ease,color .2s ease,transform .2s ease}
+.bottom-nav-item:active{transform:scale(.96)}
+@media(max-width:420px){
+ .exercise-library-card,.workout-template-card{padding:13px}
+ .saved-plan-card{align-items:flex-start;flex-direction:column}
+ .saved-plan-actions{width:100%;justify-content:flex-start}
+ .saved-plan-actions button{flex:1}
+ .builder-fields{gap:6px}
+ .builder-fields label{font-size:9px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .exercise-library-card,.workout-template-card,.week-card,.saved-plan-card{animation:su-enter .38s ease both}
+ .exercise-library-card:hover,.workout-template-card:hover{border-color:#6db8e9;box-shadow:0 14px 32px #020a1477,0 0 0 1px #5bb5f522}
+ .quick-card:hover{transform:translateY(-2px);border-color:#5b91ba;box-shadow:0 12px 25px #020a1477}
+}
+@media(prefers-reduced-motion:reduce){
+ button,.exercise-library-card,.workout-template-card,.week-card,.saved-plan-card{animation:none!important;transition:none!important}
+}
