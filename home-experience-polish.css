@@ -1,0 +1,62 @@
+/* SASHA ROMANOV × FORM — homepage hierarchy and first-impression polish. CSS only. */
+main>.hero{position:relative;isolation:isolate}
+main>.hero:before{content:"";position:absolute;z-index:-1;top:3%;left:-12vw;width:min(64vw,760px);height:68%;border-radius:50%;background:radial-gradient(ellipse,rgba(45,126,198,.12),transparent 68%);pointer-events:none}
+main>.hero .eyebrow{display:flex;align-items:center;gap:10px}
+main>.hero .eyebrow:before{content:"";width:24px;height:1px;background:#8dccff;box-shadow:0 0 12px rgba(141,204,255,.55)}
+main>.hero h1{max-width:11ch;margin:17px 0 20px}
+main>.hero>div:first-child>p{max-width:570px;text-wrap:pretty}
+main>.hero .actions{display:flex;flex-wrap:wrap;align-items:center}
+main>.hero .actions .btn{min-width:0}
+main>.hero .actions .btn:first-child{box-shadow:0 12px 30px rgba(45,137,213,.3),inset 0 1px rgba(255,255,255,.32)}
+main>.hero .actions .btn.alt{border-color:rgba(139,199,246,.34)}
+main>.hero .stats{max-width:620px}
+main>.hero .stat{min-height:76px;display:flex;flex-direction:column;justify-content:center}
+main>.hero .art{isolation:isolate}
+main>.hero .art:before{content:"";position:absolute;pointer-events:none}
+main>.hero .art>div{max-width:100%}
+main>.hero .art>div>span{letter-spacing:1.35px}
+#quick-start{position:relative;overflow:hidden}
+#quick-start:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(121,190,245,.35),transparent)}
+#quick-start>.wrap>.head{align-items:end}
+#quick-start>.wrap>.head h2{max-width:14ch;letter-spacing:-.05em}
+#quick-start .journey-grid{gap:13px}
+#quick-start .journey-step{position:relative;display:flex;flex-direction:column;min-height:260px;padding:22px;border-radius:18px;overflow:hidden}
+#quick-start .journey-step:after{content:"";position:absolute;right:-42px;bottom:-55px;width:145px;height:145px;border:1px solid rgba(133,198,248,.12);border-radius:50%;box-shadow:0 0 0 18px rgba(133,198,248,.025),0 0 0 38px rgba(133,198,248,.02);pointer-events:none}
+#quick-start .journey-number{color:#8dccff;font-size:30px;font-weight:850;letter-spacing:-.06em}
+#quick-start .journey-step h3{margin:8px 0;font-size:clamp(18px,1.8vw,22px);letter-spacing:-.035em}
+#quick-start .journey-step p{flex:1;color:#b8cce0;line-height:1.65}
+#quick-start .journey-step .btn{align-self:flex-start;min-height:43px;margin-top:12px}
+#quick-start .journey-tools{margin-top:clamp(28px,4vw,48px);padding:clamp(17px,2.6vw,26px);border:1px solid rgba(127,185,235,.22);border-radius:20px;background:linear-gradient(145deg,rgba(15,38,61,.8),rgba(7,20,34,.76))}
+#quick-start .journey-tools-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:17px}
+#quick-start .journey-tools-head h3{margin:5px 0 0;letter-spacing:-.04em}
+#quick-start .journey-tools-head>p{max-width:360px;margin:0;color:#a9bfd5;font-size:13px;line-height:1.55}
+#quick-start .journey-tool-grid{gap:9px}
+#quick-start .journey-tool{display:flex;flex-direction:column;min-height:148px;padding:15px;border-radius:13px}
+#quick-start .journey-tool>span{color:#8dccff;font-size:10px;font-weight:800;letter-spacing:1px}
+#quick-start .journey-tool>strong{margin:8px 0 5px;font-size:16px;letter-spacing:-.025em}
+#quick-start .journey-tool>small{flex:1;color:#b4c8dc;line-height:1.5}
+#quick-start .journey-tool>b{margin-top:11px;font-size:12px}
+#quick-start .journey-note{margin-top:17px;padding:13px 15px;border-left:2px solid #6dbbfa;border-radius:0 10px 10px 0;background:rgba(11,31,51,.55);color:#adc3d9;line-height:1.6}
+#quick-start .journey-note strong{color:#dceeff}
+@media(min-width:1050px){
+ #quick-start .journey-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #quick-start .journey-tool-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ main>.hero:before{width:100%;left:-25%;height:44%}
+ main>.hero .stats{max-width:none}
+ #quick-start .journey-step{min-height:0;padding:18px}
+ #quick-start .journey-tools-head{align-items:flex-start;flex-direction:column;gap:8px}
+ #quick-start .journey-tools-head>p{max-width:100%}
+ #quick-start .journey-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #quick-start .journey-tool{min-height:142px}
+}
+@media(max-width:420px){
+ main>.hero .actions{display:grid;grid-template-columns:1fr}
+ main>.hero .actions .btn{width:100%}
+ #quick-start .journey-tool-grid{grid-template-columns:1fr}
+ #quick-start .journey-tool{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){
+ main>.hero .art,#quick-start .journey-step,#quick-start .journey-tool{transition:none!important}
+}
