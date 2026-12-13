@@ -956,8 +956,14 @@ else:
         fail("Service worker must not delete unrelated origin caches.")
     if 'requestUrl.pathname.startsWith(APP_SCOPE.pathname)' not in service_worker:
         fail("Service worker must only intercept requests inside its app scope.")
-    if '"./readability.css"' not in service_worker:
-        fail("Service worker offline shell must precache the shared readability stylesheet.")
+    for offline_asset in (
+        '"./readability.css?v=3"',
+        '"./navigation-polish.css?v=1"',
+        '"./navigation-polish.js?v=1"',
+        '"./visual-experience.css?v=1"',
+    ):
+        if offline_asset not in service_worker:
+            fail(f"Service worker offline shell must precache {offline_asset}.")
     if 'caches.open(CACHE_NAME).then(cache =>' not in service_worker:
         fail("Service worker offline lookups must use this app's cache only.")
     if 'caches.match(event.request)' in service_worker or 'caches.match("./")' in service_worker:
