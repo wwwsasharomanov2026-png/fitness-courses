@@ -229,7 +229,7 @@ function openTab(tab){
     builder:["Конструктор тренировок",'<p class="muted">Собери свой план из упражнений SASHA UP. Настройки сохраняются на этом устройстве.</p><div class="builder-create"><input id="builderName" maxlength="60" placeholder="Название тренировки, например: Спина + бицепс"><div class="builder-add-row"><select id="builderExercise"><option value="">Выбери упражнение</option></select><button class="secondary" id="builderAdd">Добавить</button></div><div id="builderExerciseRows" class="builder-exercise-list"></div><button class="primary full" id="builderSave">Сохранить мой план</button><p id="builderStatus" class="muted"></p></div><div class="section-heading builder-heading"><h3>Сохранённые планы</h3></div><div id="savedWorkoutPlans" class="saved-workout-plans"></div>'],
     templates:["Шаблоны тренировок",'<p class="muted">Готовые варианты занятий. Это основа, которую можно адаптировать под свой уровень и самочувствие.</p><div id="workoutTemplateRows" class="workout-template-list"></div>'],
     library:["Библиотека упражнений",'<p class="muted">Подсказки по технике, мышцам и оборудованию. Выбирай упражнение под свой уровень.</p><div class="library-tools"><input id="exerciseSearch" type="search" placeholder="Найти упражнение или мышцу…"><div id="libraryCategories" class="library-categories"></div></div><div id="exerciseLibraryRows" class="exercise-library-list"></div>'],
-    history:["Дневник",'<p class="muted">Все завершённые занятия и нагрузка — из общего дневника SASHA UP.</p><div class="history-filters"><button class="filter-chip active" data-history-filter="all">Всё время</button><button class="filter-chip" data-history-filter="30">30 дней</button></div><div id="historySummary" class="history-summary"></div><div id="historyRows" class="tab-content-list"></div>'],
+    history:["Дневник",'<p class="muted">Все завершённые занятия и нагрузка — из общего дневника SASHA UP.</p><div class="history-filters"><button class="filter-chip active" data-history-filter="all">Всё время</button><button class="filter-chip" data-history-filter="30">30 дней</button></div><div id="historySummary" class="history-summary"></div><div id="historyTrend" class="history-trend" aria-label="Динамика тренировок за четыре недели"></div><div id="historyRows" class="tab-content-list"></div>'],
     programs:["Программы",'<p class="muted">Доступные и купленные программы SASHA UP.</p><div id="programRows" class="tab-content-list"></div>'],
     profile:["Профиль",'<p class="muted">Заполни основные данные — они помогут точнее подбирать нагрузку и отслеживать изменения.</p><div class="profile-form"><label>Моя цель<select id="profileGoal"><option value="">Выбери цель</option><option>Похудение</option><option>Набор мышечной массы</option><option>Сила и выносливость</option><option>Поддержание формы</option><option>Общее здоровье</option></select></label><label>Опыт тренировок<select id="profileExperience"><option value="">Выбери опыт</option><option>Новичок</option><option>До 1 года</option><option>1–3 года</option><option>3+ лет</option></select></label><label>Где тренируюсь<select id="profilePlace"><option value="">Выбери место</option><option>Тренажёрный зал</option><option>Дома</option><option>Уличная площадка</option><option>Зал и дом</option></select></label><label>Удобные дни<input id="profileDays" maxlength="120" placeholder="Например: Пн, Ср, Пт"></label><label>Заметка о себе<textarea id="profileNotes" rows="3" maxlength="1000" placeholder="Ограничения, предпочтения, что важно учесть…"></textarea></label><button class="primary full" id="saveProfile">Сохранить профиль</button><p class="muted" id="profileStatus"></p></div><div class="profile-measurements"><div class="section-heading"><div><p class="eyebrow">ДИНАМИКА</p><h3>Параметры тела</h3></div></div><p class="muted">Записывай вес и при желании рост. Измерения видны только в твоём профиле.</p><div class="measurement-inputs"><label>Вес, кг<input id="measureWeight" type="number" min="25" max="350" step="0.1" placeholder="Например, 78.5"></label><label>Рост, см<input id="measureHeight" type="number" min="100" max="250" step="0.5" placeholder="Необязательно"></label></div><button class="secondary full" id="saveMeasurement">Добавить измерение</button><p id="measurementStatus" class="muted"></p><div id="measurementHistory" class="measurement-history"></div></div>'],
     notifications:["Уведомления",'<p class="muted">Выбери, какие напоминания хочешь получать в Telegram.</p>'+["Тренировки","Достижения","Привычки","Сообщения"].map((x,i)=>'<label class="setting-row"><span>'+x+'<small>Настройка категории уведомлений</small></span><input type="checkbox" data-notification="'+["training","achievements","habits","messages"][i]+'" checked></label>').join("")+'<button class="primary full" id="saveNotifications">Сохранить настройки</button><p id="notificationStatus" class="muted"></p>']
@@ -379,9 +379,37 @@ function formatHistoryDate(value){
   const date=new Date(value+"T12:00:00");
   return Number.isNaN(date.getTime())?escapeHtml(value):date.toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
 }
+function renderWeeklyTrend(){
+  const target=$("historyTrend");if(!target)return;
+  const now=new Date();now.setHours(0,0,0,0);
+  const mondayOffset=(now.getDay()+6)%7;
+  const currentMonday=new Date(now);currentMonday.setDate(now.getDate()-mondayOffset);
+  const weeks=Array.from({length:4},(_,index)=>{
+    const start=new Date(currentMonday);start.setDate(currentMonday.getDate()-(3-index)*7);
+    const end=new Date(start);end.setDate(start.getDate()+7);
+    const rows=historyCache.filter(session=>{
+      if(!session.workout_date)return false;
+      const date=new Date(session.workout_date+"T12:00:00");
+      return !Number.isNaN(date.getTime())&&date>=start&&date<end;
+    });
+    return {start,count:rows.length,volume:rows.reduce((sum,row)=>sum+Math.max(0,Number(row.volume_kg)||0),0)};
+  });
+  const maxCount=Math.max(1,...weeks.map(week=>week.count));
+  const hasData=weeks.some(week=>week.count>0);
+  target.innerHTML='<div class="history-trend-head"><div><b>Ритм тренировок</b><small>Последние 4 недели</small></div><span>'+weeks.reduce((sum,week)=>sum+week.count,0)+' занятий</span></div>'+
+    (hasData?'<div class="history-trend-bars">'+weeks.map(week=>{
+      const height=week.count?Math.max(12,Math.round(week.count/maxCount*64)):4;
+      const label=week.start.toLocaleDateString("ru-RU",{day:"numeric",month:"short"});
+      return '<div class="history-trend-week"><b>'+week.count+'</b><span class="history-trend-track"><i style="height:'+height+'px"></i></span><small>'+escapeHtml(label)+'</small></div>';
+    }).join("")+'</div><div class="history-trend-foot">'+weeks.map(week=>'<span>'+Math.round(week.volume).toLocaleString("ru-RU")+' кг</span>').join("")+'</div>':'<div class="history-trend-empty">Заверши первую тренировку — здесь появится динамика по неделям.</div>');
+}
 function renderHistory(filter="all"){
   const target=$("historyRows"),summary=$("historySummary");
-  const sessions=filter==="30"?historyCache.filter(x=>Date.now()-new Date(x.workout_date+"T23:59:59").getTime()<=30*86400000):historyCache;
+  const sessions=filter==="30"?historyCache.filter(x=>{
+    const time=new Date(x.workout_date+"T23:59:59").getTime();
+    return Number.isFinite(time)&&time<=Date.now()&&Date.now()-time<=30*86400000;
+  }):historyCache;
+  renderWeeklyTrend();
   const sets=sessions.reduce((sum,x)=>sum+Number(x.set_count||0),0);
   const volume=sessions.reduce((sum,x)=>sum+Number(x.volume_kg||0),0);
   summary.innerHTML='<div><strong>'+sessions.length+'</strong><small>тренировок</small></div><div><strong>'+sets+'</strong><small>подходов</small></div><div><strong>'+Math.round(volume).toLocaleString("ru-RU")+' кг</strong><small>объём</small></div>';
