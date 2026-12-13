@@ -107,3 +107,10 @@ Still required before production:
 - After the session starts, the chosen exercise is placed into the active workout form and its previous performance is loaded.
 - When a session is already active, selection immediately switches to the workout form and confirms the chosen exercise.
 - The handoff prompt stacks its action button on narrow screens and respects reduced-motion preferences.
+
+
+### Active exercise guidance
+- The active workout now shows a compact muscle-focus panel when the entered exercise exactly matches an exercise-library entry.
+- The panel reuses the library's real muscle group and target-muscle description and shows the count of confirmed saved sets for that exercise; unknown/custom exercise names do not display guessed anatomy.
+- Saved sets are numbered and the latest confirmed set is visually highlighted. Set values and order remain sourced from the API response.
+- Added responsive and reduced-motion styling; no backend, schema, or API changes.
