@@ -68,8 +68,8 @@ async function verifyTelegramInitData(raw: string, botToken: string) {
   if (authDate > now + 30 || now - authDate > MAX_INIT_AGE_SECONDS) throw new Error("EXPIRED_INIT_DATA");
   const dataCheckString = [...params.entries()]
     .filter(([key]) => key !== "hash")
+    .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
     .map(([key, value]) => `${key}=${value}`)
-    .sort((a, b) => a < b ? -1 : a > b ? 1 : 0)
     .join("\n");
   const secretKey = await hmac(encoder.encode("WebAppData"), botToken);
   const calculatedHash = toHex(await hmac(secretKey, dataCheckString));
