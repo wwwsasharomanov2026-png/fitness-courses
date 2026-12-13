@@ -1105,6 +1105,12 @@ else:
         '"./visual-experience.css?v=1"',
         '"./program-preview.css?v=1"',
         '"./program-cards.css?v=2"',
+        '"./brand-blue.css?v=1"',
+        '"./visual-polish.css?v=1"',
+        '"./dashboard-polish.css?v=1"',
+        '"./exercise-nutrition-polish.css?v=1"',
+        '"./program-detail-polish.css?v=1"',
+        '"./program-landing-polish.css?v=1"',
     ):
         if offline_asset not in service_worker:
             fail(f"Service worker offline shell must precache {offline_asset}.")
