@@ -45,6 +45,7 @@ Implemented in this branch:
 - Program details are returned only after a paid order is confirmed.
 - Program content is rendered from the real JSON structure: weeks, weekday workout blocks, nutrition, meal examples, recovery and key notes.
 - Each recognized weekday has a “Start this workout” action; the Mini App preloads its exercises, rep targets and rest periods, then advances through the plan after the prescribed number of sets.
+- The selected program slug, week and weekday are stored on the shared `workout_sessions` row; reopening an active session restores the planned exercise queue and the next unfinished exercise.
 - Notification preference storage (training, achievements, habits, messages).
 
 Still required before production:
@@ -53,4 +54,5 @@ Still required before production:
 - Review and apply the SQL migration only after a staging test.
 - Implement the notification scheduler/sender and coordinate it with existing bot notifications to prevent duplicates.
 - Complete profile editing, richer exercise selection/templates, and end-to-end testing inside Telegram on iOS and Android.
+- Apply the draft migration before deploying the matching API version because the API reads/writes the new `program_slug`, `program_week` and `program_day` columns.
 - Test access control with linked users who have paid, pending, and no orders.
