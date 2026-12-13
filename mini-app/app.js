@@ -244,6 +244,7 @@
       }
       clearWorkoutSessionKeys(currentSession.user.id, activeWorkoutSessionId);
       activeWorkoutSessionId = null;
+      activeWorkoutProgramName = null;
       $("#trainingSaveStatus").textContent = "Тренировка завершена и сохранена.";
       $("#trainingSaveStatus").className = "save-status saved";
       closeTraining();
@@ -288,6 +289,7 @@
 
   let telegramLinked = false;
   let activeWorkoutSessionId = null;
+  let activeWorkoutProgramName = null;
   const localDateString = () => {
     const date = new Date();
     return date.getFullYear() + "-" + String(date.getMonth()+1).padStart(2,"0") + "-" + String(date.getDate()).padStart(2,"0");
@@ -322,6 +324,8 @@
       return;
     }
     activeWorkoutSessionId = data.session.id;
+    activeWorkoutProgramName = data.session.program_name || activeProgram?.title || "Личный дневник";
+    $("#trainingTitle").textContent = activeWorkoutProgramName;
     localStorage.setItem("sasha_up_active_session_" + currentSession.user.id, activeWorkoutSessionId);
     $("#trainingSaveStatus").textContent = data.resumed
       ? "Продолжаем незавершённую тренировку. Подходы сохраняются автоматически."
@@ -391,7 +395,7 @@
       exercise: "Жим лёжа",
       reps,
       weight_kg: weight,
-      program_name: activeProgram?.title || "Личный дневник",
+      program_name: activeWorkoutProgramName || activeProgram?.title || "Личный дневник",
       workout_date: localDateString(),
       notes: null,
     };
