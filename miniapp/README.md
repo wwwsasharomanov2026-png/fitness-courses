@@ -38,6 +38,7 @@ Implemented in this branch:
 - Active workout start/resume, per-set persistence, rest timer, and explicit workout completion.
 - Workout plan picker: free training or a program with confirmed paid access; unpaid programs are disabled in the picker and rejected by the server.
 - Exercise suggestions for common gym movements while still allowing custom exercise names.
+- Previous exercise performance lookup during a workout, with an explicit action to copy the last recorded weight and reps; the app never changes training loads automatically.
 - A partial unique index in the draft migration to prevent concurrent active sessions for one account.
 - Retry-safe set submission using a stable client idempotency key.
 - Workout history and summary statistics using the existing website diary tables.
@@ -56,7 +57,7 @@ Still required before production:
 - Deploy the Edge Function with the Telegram bot token and server-side Supabase key configured; keep JWT verification disabled only for this Telegram-signed endpoint after review.
 - Review and apply the SQL migration only after a staging test.
 - Implement the notification scheduler/sender and coordinate it with existing bot notifications to prevent duplicates.
-- Complete profile editing, richer exercise selection/templates, and end-to-end testing inside Telegram on iOS and Android.
+- Richer exercise selection/templates and end-to-end testing inside Telegram on iOS and Android.
 - Review the updated diary aggregation against legacy records where one row may represent multiple sets; the query has been checked read-only against the live column schema.
 - Apply the draft migration before deploying the matching API version because the API reads/writes the new `program_slug`, `program_week` and `program_day` columns.
 - Test access control with linked users who have paid, pending, and no orders.
