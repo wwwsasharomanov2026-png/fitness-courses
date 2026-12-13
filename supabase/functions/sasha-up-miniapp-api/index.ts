@@ -93,8 +93,23 @@ Deno.serve(async(req)=>{
       return json({sessions:sessions||[]});
     }
     if(action==="programs"){
-      const programs=await db("programs?is_published=eq.true&select=id,slug,title,description,price,currency&order=created_at.asc");
-      return json({programs:programs||[]});
+      const [programs,orders]=await Promise.all([
+        db("programs?is_published=eq.true&select=id,slug,title,description,price,currency&order=created_at.asc"),
+        db("orders?user_id=eq."+userId+"&status=eq.paid&archived_at=is.null&select=program_id")
+      ]);
+      const owned=new Set((orders||[]).map((x:any)=>x.program_id));
+      return json({programs:(programs||[]).map((p:any)=>({...p,owned:owned.has(p.id)}))});
+    }
+    if(action==="program_detail"){
+      const slug=String(input.slug||"");
+      if(!/^[a-z0-9-]{1,60}$/.test(slug))throw new Error("Некорректная программа.");
+      const found=await db("programs?slug=eq."+slug+"&is_published=eq.true&select=id,slug,title,description,price,currency&limit=1");
+      const program=found?.[0];
+      if(!program)throw new Error("Программа не найдена.");
+      const orders=await db("orders?user_id=eq."+userId+"&program_id=eq."+program.id+"&status=eq.paid&archived_at=is.null&select=id&limit=1");
+      if(!orders?.length)return json({program,owned:false,content:null});
+      const rows=await db("program_content?program_id=eq."+program.id+"&select=content&limit=1");
+      return json({program,owned:true,content:rows?.[0]?.content||{}});
     }
     if(action==="get_notifications"){
       const rows=await db("sasha_up_notification_preferences?user_id=eq."+userId+"&select=training,achievements,habits,messages,quiet_hours_start,quiet_hours_end,timezone");
