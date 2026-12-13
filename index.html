@@ -737,6 +737,16 @@ section[id],main[id],article[id]{scroll-margin-top:96px}
 </div></section>
 <section id="client-area"><div class="wrap"><div class="head"><div><div class="eyebrow">ТВОЯ СИСТЕМА</div><h2>Тренировочный кабинет</h2></div><p>Всё главное в одном месте: выбери программу, открой план и следи за своим движением к цели.</p></div><div class="client-grid"><a class="client-tile" href="#programs"><span>01 / ПЛАН</span><h3>Мои программы</h3><p>Выбери направление и открой план тренировок на 4 недели.</p><b>Открыть программы ↗</b></a><a class="client-tile" href="#progress"><span>02 / ДЕЙСТВИЕ</span><h3>Мои тренировки</h3><p>Отмечай занятия и смотри, сколько уже выполнено.</p><b>Перейти к тренировкам ↗</b></a><a class="client-tile" href="#progress"><span>03 / РЕЗУЛЬТАТ</span><h3>Мой прогресс</h3><p id="clientProgressSummary">Твой календарь и история выполнения программы.</p><b>Посмотреть прогресс ↗</b></a><a class="client-tile" href="#nutrition"><span>04 / БАЛАНС</span><h3>Питание</h3><p>Рассчитай ориентиры и выстраивай питание без крайностей.</p><b>Открыть раздел ↗</b></a></div><div class="aboutbox client-note" id="customerOrdersPanel"><div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h3 id="customerOrdersTitle">Мои заказы и программы</h3><div class="actions" style="margin:10px 0"><button class="btn alt" type="button" id="refreshCustomerOrders" hidden>Обновить мои заказы</button><button class="btn alt" type="button" id="exportAccountDataBtn" hidden>Скачать копию моих данных</button></div><p class="note" id="customerOrdersHint">Войди в аккаунт ниже, чтобы увидеть свои заказы и доступные программы.</p><p class="note" id="accountExportStatus" aria-live="polite"></p><div id="customerOrdersList" aria-live="polite"></div></div><p class="note client-note">История заказов и доступ к программам привязаны к аккаунту. Календарь, заметки и отметки подходов синхронизируются после входа; без входа сохраняются только на этом устройстве.</p></div></section>
 <section id="account"><div class="wrap"><div class="head"><div><div class="eyebrow">Личный доступ</div><h2>Вход в кабинет</h2></div><p>Создай аккаунт или войди, чтобы оформлять заказы и получать доступ к купленным программам.</p></div><div class="aboutbox" style="max-width:620px"><form id="authForm"><label for="authEmail">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Не менее 8 символов" required><div class="actions"><button class="btn" type="submit" id="signInBtn">Войти</button><button class="btn alt" type="button" id="signUpBtn">Создать аккаунт</button><button class="btn alt" type="button" id="forgotPasswordBtn">Забыли пароль?</button><button class="btn" type="submit" id="saveNewPasswordBtn" hidden>Сохранить новый пароль</button><button class="btn alt" type="button" id="signOutBtn" hidden>Выйти</button></div><p class="note" id="authStatus" aria-live="polite">Войди или создай аккаунт. После регистрации может потребоваться подтверждение почты.</p><p class="note" id="authUser" hidden></p></form>
+<div id="memberProfilePanel" hidden class="aboutbox" style="margin-top:16px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface)">
+ <div class="eyebrow">ТВОЯ ОТПРАВНАЯ ТОЧКА</div>
+ <h3 style="margin:6px 0 12px">Цель и параметры</h3>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+  <div><span class="note">Цель</span><strong id="memberProfileGoal" style="display:block">—</strong></div>
+  <div><span class="note">Опыт</span><strong id="memberProfileExperience" style="display:block">—</strong></div>
+  <div><span class="note">Где тренируешься</span><strong id="memberProfilePlace" style="display:block">—</strong></div>
+ </div>
+ <p class="note" id="memberProfileStatus" aria-live="polite" style="margin:12px 0 0">Загружаем данные…</p>
+</div>
 <div id="telegramLinkPanel" hidden style="margin-top:20px;padding-top:18px;border-top:1px solid var(--line)">
 <strong>Связать Telegram с кабинетом</strong>
 <p class="note">После привязки бот сможет учитывать твою цель и записывать тренировки в тот же дневник, который открыт на сайте.</p>
@@ -983,6 +993,33 @@ async function loadCustomerOrders(user){
  }).join("");
  list.querySelectorAll("[data-open-owned]").forEach(button=>button.addEventListener("click",()=>showProgram(button.dataset.openOwned,button.dataset.orderId)));
 }
+let memberProfileLoadVersion=0;
+async function loadMemberProfile(user){
+ const panel=document.getElementById("memberProfilePanel");
+ const status=document.getElementById("memberProfileStatus");
+ const version=++memberProfileLoadVersion;
+ if(!user){panel.hidden=true;return}
+ panel.hidden=false;
+ status.textContent="Загружаем данные из Telegram и сайта…";
+ try{
+  const {data,error}=await formSupabase.from("sasha_up_member_profiles")
+   .select("goal,experience,training_place,preferred_days,notes,updated_at")
+   .eq("user_id",user.id).maybeSingle();
+  if(version!==memberProfileLoadVersion||authStateUserId!==user.id)return;
+  if(error)throw error;
+  const profile=data||{};
+  document.getElementById("memberProfileGoal").textContent=profile.goal||"Пока не указана";
+  document.getElementById("memberProfileExperience").textContent=profile.experience||"Пока не указан";
+  document.getElementById("memberProfilePlace").textContent=profile.training_place||"Пока не указано";
+  status.textContent=data
+   ?"Данные синхронизированы с Telegram"+(profile.updated_at?" · обновлено "+new Date(profile.updated_at).toLocaleString("ru-RU"):"")+"."
+   :"Пока нет сохранённой отправной точки. Её можно добавить в Telegram командой /goal.";
+ }catch(error){
+  if(version!==memberProfileLoadVersion)return;
+  status.textContent="Не удалось загрузить профиль. Обнови страницу позже.";
+  console.warn("Member profile load:",error);
+ }
+}
 async function fetchOwnedRowsForExport(table,columns,owner,orderColumn){
  const rows=[],pageSize=500;let offset=0;
  while(true){
@@ -1035,6 +1072,7 @@ function showAuthState(session){
  if(typeof setNutritionUser==="function")setNutritionUser(user).catch(error=>{const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Ошибка синхронизации питания. Локальные данные сохранены.";console.warn("Nutrition sync:",error)});
  checkFormAdmin(user).catch(error=>console.warn("Admin panel:",error));
  loadCustomerOrders(user).catch(error=>{document.getElementById("customerOrdersHint").textContent="Не удалось загрузить кабинет. Обнови страницу.";console.warn("Customer cabinet:",error)});
+ loadMemberProfile(user);
  if(accountChanged)loadPrograms().catch(error=>console.warn("Programs after account change:",error));
  authUser.hidden=!user;authUser.textContent=user?"Выполнен вход: "+user.email:"";
  signOutBtn.hidden=!user;
