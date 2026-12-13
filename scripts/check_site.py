@@ -359,7 +359,7 @@ if (keys.filter(id => typeof catalog[id].breathing === "string" && catalog[id].b
 if (keys.filter(id => catalog[id].media && catalog[id].media.alt && catalog[id].media.source &&
     (catalog[id].media.id || (Array.isArray(catalog[id].media.images) && catalog[id].media.images.length))).length !== 48)
   throw new Error("Every exercise must have a photo source in the catalog");
-if (keys.filter(id => catalog[id].hasVerifiedVideo).length !== 15)
+if (keys.filter(id => catalog[id].hasVerifiedVideo).length !== 19)
   throw new Error("Verified video flags changed unexpectedly");
 const allowedImageHosts = new Set([
   "raw.githubusercontent.com", "domf5oio6qrcr.cloudfront.net", "images.pexels.com"
@@ -401,9 +401,13 @@ if (!window.FORM_EXERCISE_VISUAL("squat").includes("Приседание"))
 # Keep exercise catalog video flags synchronized with the embedded YouTube map.
 index_html = (ROOT / "index.html").read_text(encoding="utf-8")
 for video_mapping in (
-    'dumbbellBench:"5Y3VZsLb1Ys"',
-    'machineChestPress:"xUm0BiZCWlQ"',
+    'dumbbellBench:"Y_7aHqXeCfQ"',
+    'machineChestPress:"P8Hx90LdGH4"',
     'seatedLegCurl:"ELOCsoDSmrg"',
+    'inclinePress:"IP4oeKh1Sd4"',
+    'cableRow:"7BkgqzC6WsM"',
+    'legExtension:"YyvSfVjQeL0"',
+    'tricepsPushdown:"2-LAMcpzODU"',
 ):
     if video_mapping not in index_html:
         fail(f"Missing embedded exercise video mapping: {video_mapping}.")
