@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071321">
+  <meta name="color-scheme" content="dark">
+  <title>SASHA UP — Mini App</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="SASHA UP — главная"><span class="brand-mark">S</span><span>SASHA <b>UP</b><small>FITNESS SPACE</small></span></a>
+      <div class="top-actions"><span class="connection" id="connectionState"><i></i> Предпросмотр</span><button class="avatar" id="profileShortcut" aria-label="Открыть профиль">SU</button></div>
+    </header>
+
+    <main id="appMain">
+      <section class="screen active" id="screen-home" data-screen="home">
+        <div class="welcome-row"><div><p class="eyebrow">ТВОЁ ПРОСТРАНСТВО РОСТА</p><h1>Становись <span>сильнее.</span></h1><p class="subline">План. Действие. Результат.</p></div><div class="streak"><span>🔥</span><b>0</b><small>дней подряд</small></div></div>
+        <div class="hero-card"><div class="hero-copy"><span class="pill blue">ТВОЙ СЛЕДУЮЩИЙ ШАГ</span><h2>Начни с малого.<br>Закрепи результат.</h2><p>Тренировки, дневник и прогресс — в одном месте.</p><button class="btn primary" data-go="workouts">Выбрать тренировку <span>→</span></button></div><div class="hero-orbit"><div class="orbit-ring"></div><div class="orbit-core">UP</div><span class="orbit-label">MOVE<br>FORWARD</span></div></div>
+        <div class="section-title"><div><p class="eyebrow">ТВОЙ РИТМ</p><h2>Сегодня</h2></div><span class="date-label" id="todayLabel"></span></div>
+        <div class="metric-grid"><article class="metric-card"><span class="metric-icon">◷</span><b>0</b><small>тренировок</small></article><article class="metric-card"><span class="metric-icon">↗</span><b>0 кг</b><small>личный прогресс</small></article><article class="metric-card"><span class="metric-icon">◎</span><b>0%</b><small>план недели</small></article></div>
+        <div class="section-title"><div><p class="eyebrow">РЕКОМЕНДАЦИЯ</p><h2>Подходящая программа</h2></div><button class="text-btn" data-go="workouts">Все программы</button></div>
+        <article class="program-card featured"><div class="program-art"><span>01 / BASE</span><strong>START<br>STRONG</strong><div class="art-lines"></div></div><div class="program-info"><span class="pill cyan">ДЛЯ НАЧАЛА</span><h3>Тело с нуля</h3><p>Понятная база для постепенного развития силы и привычки тренироваться.</p><div class="program-meta"><span>4 недели</span><span>Зал</span><span>Базовый уровень</span></div><button class="btn secondary" data-go="workouts">Подробнее <span>→</span></button></div></article>
+        <div class="section-title"><div><p class="eyebrow">НЕ ТЕРЯЙ ТЕМП</p><h2>Твой дневник</h2></div></div>
+        <div class="empty-card"><div class="empty-icon">✦</div><div><b>Здесь будет твоя история</b><p>Завершённые тренировки, заметки и личные рекорды появятся после подключения аккаунта.</p></div></div>
+      </section>
+
+      <section class="screen" id="screen-workouts" data-screen="workouts">
+        <div class="page-heading"><p class="eyebrow">ПЛАНИРУЙ И ДЕЙСТВУЙ</p><h1>Тренировки<span>.</span></h1><p>Выбери программу под свою цель и уровень подготовки.</p></div>
+        <div class="filter-row"><button class="filter active">Все</button><button class="filter">Похудение</button><button class="filter">Масса</button><button class="filter">Сила</button></div>
+        <div class="workout-list">
+          <article class="workout-card"><div class="workout-cover cover-one"><span>01</span><b>BASE<br>BODY</b></div><div class="workout-body"><span class="pill blue">УНИВЕРСАЛЬНАЯ БАЗА</span><h3>Тело с нуля</h3><p>Фундамент техники, силы и регулярности.</p><div class="program-meta"><span>4 недели</span><span>Начальный</span></div><button class="btn secondary start-workout" data-program="start">Открыть программу →</button></div></article>
+          <article class="workout-card"><div class="workout-cover cover-two"><span>02</span><b>LEAN<br>MODE</b></div><div class="workout-body"><span class="pill cyan">ЦЕЛЬ — ПОХУДЕНИЕ</span><h3>Похудение за 4 недели</h3><p>Силовая база и разумная нагрузка.</p><div class="program-meta"><span>4 недели</span><span>Любой уровень*</span></div><button class="btn secondary start-workout" data-program="fat">Открыть программу →</button></div></article>
+          <article class="workout-card"><div class="workout-cover cover-three"><span>03</span><b>BUILD<br>UP</b></div><div class="workout-body"><span class="pill blue">ЦЕЛЬ — МАССА</span><h3>Набор мышечной массы</h3><p>Постепенное увеличение рабочих нагрузок.</p><div class="program-meta"><span>4 недели</span><span>Средний</span></div><button class="btn secondary start-workout" data-program="mass">Открыть программу →</button></div></article>
+          <article class="workout-card"><div class="workout-cover cover-four"><span>04</span><b>POWER<br>DRIVE</b></div><div class="workout-body"><span class="pill cyan">ЦЕЛЬ — СИЛА</span><h3>Сила и выносливость</h3><p>Развитие силы и общей работоспособности.</p><div class="program-meta"><span>4 недели</span><span>Средний</span></div><button class="btn secondary start-workout" data-program="strength">Открыть программу →</button></div></article>
+        </div>
+        <p class="footnote">* Подбор нагрузки и уровень программы уточняются после анкеты. Содержание и доступ к купленным материалам будут загружаться с сервера.</p>
+      </section>
+
+      <section class="screen" id="screen-progress" data-screen="progress">
+        <div class="page-heading"><p class="eyebrow">МАЛЕНЬКИЕ ШАГИ — БОЛЬШОЙ ПУТЬ</p><h1>Прогресс<span>.</span></h1><p>Отслеживай изменения и замечай собственный рост.</p></div>
+        <div class="progress-summary"><div><small>Тренировок всего</small><strong>—</strong></div><div><small>Время в зале</small><strong>—</strong></div><div><small>Личные рекорды</small><strong>—</strong></div></div>
+        <article class="chart-card"><div class="section-title"><div><p class="eyebrow">ДИНАМИКА</p><h2>Активность</h2></div><span class="pill blue">7 дней</span></div><div class="chart-placeholder"><div class="chart-grid"></div><div class="chart-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><p class="muted">График появится после первых сохранённых тренировок.</p></article>
+        <article class="empty-card"><div class="empty-icon">↗</div><div><b>Твои достижения впереди</b><p>Личные рекорды, замеры и история будут собираться в одном месте.</p></div></article>
+      </section>
+
+      <section class="screen" id="screen-coach" data-screen="coach">
+        <div class="page-heading"><p class="eyebrow">УМНЫЙ ПОМОЩНИК</p><h1>AI-тренер<span>.</span></h1><p>Помощь с техникой, планом и привычками — без пустых обещаний.</p></div>
+        <div class="coach-hero"><div class="coach-symbol">✳</div><span class="pill cyan">SASHA UP ASSISTANT</span><h2>Разберёмся вместе.</h2><p>Помогу понять упражнение, разобрать тренировочный дневник и сориентироваться в базовых вопросах питания.</p><div class="coach-note">AI-функции подключаются через защищённый сервер. Пока чат не отправляет сообщения и не расходует API.</div></div>
+        <div class="section-title"><div><p class="eyebrow">ТЕМЫ ПОМОЩИ</p><h2>С чего начнём?</h2></div></div>
+        <div class="topic-grid"><div>⌁ <b>Техника упражнений</b><small>Разбор движений</small></div><div>▤ <b>Моя программа</b><small>План и нагрузка</small></div><div>↗ <b>Мой прогресс</b><small>Анализ дневника</small></div><div>◌ <b>Питание</b><small>Базовые ориентиры</small></div></div>
+      </section>
+
+      <section class="screen" id="screen-profile" data-screen="profile">
+        <div class="page-heading"><p class="eyebrow">ЛИЧНОЕ ПРОСТРАНСТВО</p><h1>Профиль<span>.</span></h1><p>Твои цели, настройки и параметры.</p></div>
+        <div class="profile-card"><div class="profile-avatar">SU</div><div><b id="profileName">Гость SASHA UP</b><small id="profileStatus">Предпросмотр — аккаунт не подключён</small></div><span class="pill blue">FITNESS</span></div>
+        <div class="settings-list"><button class="setting-row"><span>◎</span><span><b>Моя цель</b><small>Настроим после первого входа</small></span><i>›</i></button><button class="setting-row"><span>◷</span><span><b>Уведомления</b><small>Тренировки, привычки, достижения</small></span><i>›</i></button><button class="setting-row"><span>⚖</span><span><b>Единицы измерения</b><small>Килограммы, сантиметры</small></span><i>›</i></button><button class="setting-row"><span>⌘</span><span><b>Связаться с тренером</b><small>Telegram и WhatsApp</small></span><i>›</i></button><button class="setting-row"><span>ⓘ</span><span><b>Конфиденциальность</b><small>Условия и обработка данных</small></span><i>›</i></button></div>
+        <div class="profile-footer">SASHA UP · BUILD YOUR BASE<br><small>Версия интерфейса 0.1 · режим предпросмотра</small></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Основная навигация">
+      <button class="nav-item active" data-nav="home"><span>⌂</span><small>Главная</small></button>
+      <button class="nav-item" data-nav="workouts"><span>▤</span><small>Тренировки</small></button>
+      <button class="nav-item" data-nav="progress"><span>↗</span><small>Прогресс</small></button>
+      <button class="nav-item" data-nav="coach"><span>✳</span><small>AI-тренер</small></button>
+      <button class="nav-item" data-nav="profile"><span>◉</span><small>Профиль</small></button>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="trainingModal" aria-hidden="true">
+    <section class="training-modal" role="dialog" aria-modal="true" aria-labelledby="trainingTitle">
+      <div class="modal-top"><button class="icon-btn" id="closeTraining" aria-label="Закрыть">×</button><span class="pill blue">РЕЖИМ ТРЕНИРОВКИ</span><span class="modal-step">01 / 04</span></div>
+      <p class="eyebrow">ДЕМО-СЕССИЯ</p><h2 id="trainingTitle">Тренировка</h2><p class="muted">Показываем механику. Сохранение подключим к аккаунту на сервере.</p>
+      <div class="exercise-card"><small>УПРАЖНЕНИЕ 01</small><h3>Жим лёжа</h3><p>Контролируй движение и сохраняй технику.</p></div>
+      <div class="set-header"><b>Подходы</b><span>Вес · кг / Повторения</span></div>
+      <div id="setRows"><div class="set-row"><b>1</b><input type="number" min="0" placeholder="Вес"><input type="number" min="0" placeholder="Повторы"><span class="set-check">○</span></div><div class="set-row"><b>2</b><input type="number" min="0" placeholder="Вес"><input type="number" min="0" placeholder="Повторы"><span class="set-check">○</span></div><div class="set-row"><b>3</b><input type="number" min="0" placeholder="Вес"><input type="number" min="0" placeholder="Повторы"><span class="set-check">○</span></div></div>
+      <button class="text-btn add-set" id="addSet">+ Добавить подход</button>
+      <div class="rest-box"><div><small>ОТДЫХ МЕЖДУ ПОДХОДАМИ</small><b id="timerValue">01:30</b></div><button class="btn secondary" id="startTimer">Запустить таймер</button></div>
+      <button class="btn primary full" id="finishTraining">Завершить демо-тренировку</button>
+      <p class="demo-disclaimer">Демо-режим: данные не отправляются и не сохраняются в аккаунт.</p>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
