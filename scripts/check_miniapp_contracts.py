@@ -123,6 +123,12 @@ require(".progress-showcase-head" in CSS and ".progress-orbit svg" in CSS,
         "Progress showcase visual styling is missing.")
 require(".welcome:before" in CSS and ".workout-card:before" in CSS,
         "Layered hero and workout card surfaces are missing.")
+require("#tabPanel{position:relative" in CSS and ".exercise-library-card details summary:after" in CSS,
+        "Premium exercise library and tab panel styling is missing.")
+require(".history-summary>div:after" in CSS and ".history-session[open]" in CSS,
+        "Premium diary summary styling is missing.")
+require(".profile-form select" in CSS and ".builder-create" in CSS,
+        "Premium profile and workout builder styling is missing.")
 if errors:
     print("SASHA UP Mini App checks: FAIL")
     for error in errors:
