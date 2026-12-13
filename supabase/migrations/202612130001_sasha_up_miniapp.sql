@@ -8,7 +8,8 @@ alter table public.workout_sessions
   add column if not exists program_day text;
 
 -- Prevent two concurrent active sessions for the same account.
-create unique index if not exists workout_sessions_one_active_per_user
+-- The live project already has this unique index; keep the same name to avoid a duplicate index.
+create unique index if not exists workout_sessions_one_active_per_user_idx
   on public.workout_sessions(user_id)
   where finished_at is null;
 create table if not exists public.sasha_up_miniapp_set_events (
