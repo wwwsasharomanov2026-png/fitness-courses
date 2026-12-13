@@ -438,3 +438,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){
   #activeWorkout #saveSet,#activeWorkout .rest-actions button{transition:none}
 }
+
+
+/* Clearer exercise anatomy diagrams and group-specific visual cues */
+.muscle-map-wrap{position:relative;display:flex;align-items:center;gap:12px;min-height:84px;margin:12px 0;padding:9px 13px;border:1px solid rgba(104,180,231,.2);border-radius:15px;background:radial-gradient(circle at 18% 50%,rgba(62,157,220,.13),transparent 42%),linear-gradient(115deg,rgba(13,36,57,.96),rgba(10,25,42,.96));overflow:hidden}
+.muscle-map-wrap:after{content:"";position:absolute;right:-20px;top:-35px;width:104px;height:104px;border:1px solid rgba(116,194,242,.1);border-radius:50%;box-shadow:0 0 0 11px rgba(116,194,242,.025),0 0 0 23px rgba(116,194,242,.018);pointer-events:none}
+.muscle-map{position:relative;z-index:1;width:55px;height:68px;flex:none;overflow:visible;filter:drop-shadow(0 3px 8px rgba(48,151,219,.12))}
+.muscle-body{fill:#29445e;stroke:#7195b4;stroke-width:1.15;stroke-linejoin:round;stroke-linecap:round}
+.muscle-highlight{fill:#63c7ff;stroke:#c3edff;stroke-width:.8;opacity:.98;filter:drop-shadow(0 0 3px rgba(81,190,255,.55))}
+.muscle-map-wrap>span{position:relative;z-index:1;display:grid;gap:5px;color:#d9edfb;font-size:12px;font-weight:850;letter-spacing:.1px}
+.muscle-map-wrap>span small{color:#8eabc4;font-size:9px;font-weight:650;letter-spacing:.25px}
+.muscle-map-wrap.is-back{background:radial-gradient(circle at 18% 50%,rgba(130,131,255,.14),transparent 42%),linear-gradient(115deg,rgba(16,33,58,.97),rgba(10,25,42,.96))}
+.muscle-map-wrap.is-back .muscle-highlight{fill:#9d9aff;stroke:#e0ddff;filter:drop-shadow(0 0 3px rgba(143,135,255,.6))}
+.muscle-map-wrap.is-cardio{background:radial-gradient(circle at 18% 50%,rgba(255,111,139,.14),transparent 42%),linear-gradient(115deg,rgba(48,30,51,.88),rgba(15,26,43,.96))}
+.cardio-heart{fill:#f0789b;stroke:#ffc0d0;stroke-width:1.5;filter:drop-shadow(0 0 5px rgba(255,104,144,.4))}
+.cardio-pulse{fill:none;stroke:#ffe0e8;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.exercise-library-card .muscle-map-wrap{margin:12px 0 10px}
+@media(max-width:360px){.muscle-map-wrap{min-height:78px;padding:8px 10px}.muscle-map{width:49px;height:62px}.muscle-map-wrap>span{font-size:11px}}
