@@ -722,6 +722,9 @@ for analytics_fragment, label in (
     ("activeWorkoutSession=result.data||null;renderWorkoutSessionPanel();if(workoutDiaryRows.length)renderDiaryAnalytics();", "refresh completed-workout analytics after active-session restoration"),
     ("row.workout_session_id!==current.id&&row.workout_session_id!==activeWorkoutSession?.id", "exclude both current and active sessions from prior record baseline"),
     ("item.first.program_name===current.first.program_name", "compare same training program"),
+    ("const draftSnapshot=JSON.stringify({exercise,program:", "capture the workout form before saving"),
+    ("const draftUnchanged=currentDraft===draftSnapshot", "preserve edits made while a save is in flight"),
+    ("Новые изменения в форме оставлены — их ещё нужно сохранить.", "tell the user when newer unsaved edits were preserved"),
     ("reps<=12?weight*(1+reps/30):null", "labelled estimated one-rep max range"),
 ):
     if analytics_fragment not in homepage:
