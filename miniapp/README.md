@@ -43,6 +43,8 @@ Implemented in this branch:
 - Workout history and summary statistics using the existing website diary tables.
 - Published program catalog with purchase status derived from non-archived paid orders.
 - Program details are returned only after a paid order is confirmed.
+- Program content is rendered from the real JSON structure: weeks, weekday workout blocks, nutrition, meal examples, recovery and key notes.
+- Each recognized weekday has a “Start this workout” action; the Mini App preloads its exercises, rep targets and rest periods, then advances through the plan after the prescribed number of sets.
 - Notification preference storage (training, achievements, habits, messages).
 
 Still required before production:
@@ -50,5 +52,5 @@ Still required before production:
 - Deploy the Edge Function with the Telegram bot token and server-side Supabase key configured; keep JWT verification disabled only for this Telegram-signed endpoint after review.
 - Review and apply the SQL migration only after a staging test.
 - Implement the notification scheduler/sender and coordinate it with existing bot notifications to prevent duplicates.
-- Complete profile editing, exercise selection/templates, and end-to-end testing inside Telegram on iOS and Android.
+- Complete profile editing, richer exercise selection/templates, and end-to-end testing inside Telegram on iOS and Android.
 - Test access control with linked users who have paid, pending, and no orders.
