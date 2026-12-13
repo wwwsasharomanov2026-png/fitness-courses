@@ -380,3 +380,61 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(hover:hover){.exercise-library-card,.history-session,.program-item,.workout-template-list>*,.saved-workout-plans>*{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}.exercise-library-card:hover,.history-session:hover,.program-item:hover,.workout-template-list>*:hover,.saved-workout-plans>*:hover{transform:translateY(-2px);border-color:rgba(119,195,245,.34);box-shadow:0 14px 30px rgba(0,0,0,.2)}}
 @media(max-width:480px){#tabPanel{padding:15px;border-radius:20px}.exercise-library-card{padding:13px}.history-summary{gap:6px}.history-summary>div{padding:11px 6px}.history-summary strong{font-size:18px}.builder-add-row{grid-template-columns:1fr}.builder-add-row button{width:100%}}
 @media(prefers-reduced-motion:reduce){.exercise-library-card,.history-session,.program-item,.workout-template-list>*,.saved-workout-plans>*{transition:none}}
+
+
+/* Active workout: focused, one-hand-friendly training workspace */
+#activeWorkout{position:relative;scroll-margin-top:16px}
+#activeWorkout>.section-heading{align-items:center;margin-bottom:15px}
+#activeWorkout>.section-heading h2{font-size:25px;letter-spacing:-.8px}
+#activeWorkout .timer{display:inline-flex;align-items:center;justify-content:center;min-width:88px;min-height:43px;padding:7px 13px;border:1px solid rgba(112,192,246,.27);border-radius:13px;background:linear-gradient(145deg,#173b58,#10243a);color:#c7eaff;font-size:19px;font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:.7px;box-shadow:0 6px 18px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.06)}
+#activeWorkout .exercise-form{position:relative;gap:15px;padding:18px;border-color:rgba(112,184,231,.24);border-radius:21px;background:linear-gradient(150deg,rgba(19,43,65,.99),rgba(10,25,42,.99));box-shadow:0 17px 38px rgba(0,0,0,.19),inset 0 1px 0 rgba(255,255,255,.055)}
+#activeWorkout .exercise-form:before{content:"УПРАЖНЕНИЕ И НАГРУЗКА";display:block;color:#78c9ff;font-size:9px;font-weight:900;letter-spacing:1.55px}
+#activeWorkout .exercise-form label{gap:8px;color:#b5c9dc;font-size:11px;font-weight:800}
+#activeWorkout .exercise-form>label:first-of-type input{height:54px;padding:0 14px;border-color:rgba(117,185,232,.28);border-radius:14px;background:linear-gradient(145deg,#091a2b,#0d2238);font-size:16px;font-weight:650;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+#activeWorkout .exercise-form input{height:56px;padding:0 10px;border-color:rgba(120,178,221,.23);border-radius:14px;background:linear-gradient(145deg,#091a2a,#0d2034);font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+#activeWorkout .exercise-form input:focus{border-color:#83d1ff;box-shadow:0 0 0 3px rgba(91,177,235,.13),inset 0 1px 0 rgba(255,255,255,.04)}
+#activeWorkout .exercise-form .input-grid{gap:10px}
+#activeWorkout .exercise-history-hint{display:block;min-height:16px;color:#8daac3;font-size:10px;line-height:1.45}
+#activeWorkout #saveSet{min-height:56px;border:1px solid rgba(198,237,255,.28);border-radius:15px;font-size:14px;letter-spacing:.1px;box-shadow:0 10px 24px rgba(50,143,214,.23),inset 0 1px 0 rgba(255,255,255,.42)}
+#activeWorkout #plannedExerciseNav{min-height:49px;border-color:rgba(108,192,246,.25);border-radius:14px;background:linear-gradient(110deg,rgba(28,74,108,.8),rgba(31,52,91,.8));font-size:12px}
+#activeWorkout .save-hint{padding:10px 11px;border:1px solid rgba(117,179,221,.13);border-radius:11px;background:rgba(5,17,29,.28);font-size:10px;line-height:1.55}
+#activeWorkout .rest-card{position:relative;overflow:hidden;margin-top:12px;padding:15px 17px;border-color:rgba(113,184,229,.2);border-radius:17px;background:linear-gradient(115deg,#142f49,#10243a 70%,#1a2b49);box-shadow:0 10px 25px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.04)}
+#activeWorkout .rest-card:after{content:"";position:absolute;right:-28px;top:-46px;width:118px;height:118px;border:1px solid rgba(126,199,245,.13);border-radius:50%;box-shadow:0 0 0 12px rgba(126,199,245,.025),0 0 0 25px rgba(126,199,245,.018);pointer-events:none}
+#activeWorkout .rest-card>div{position:relative;z-index:1}
+#activeWorkout .rest-card strong{margin-top:3px;color:#d9f1ff;font-size:29px;letter-spacing:.5px;text-shadow:0 0 18px rgba(98,191,246,.2)}
+#activeWorkout .rest-actions{position:relative;z-index:1}
+#activeWorkout .rest-actions button{min-width:74px;min-height:41px;border-radius:11px;font-size:11px}
+#activeWorkout .compact{align-items:center;margin:22px 0 10px}
+#activeWorkout .compact h3{font-size:16px;letter-spacing:-.25px}
+#activeWorkout #setCount{padding:5px 9px;border:1px solid rgba(110,183,230,.2);border-radius:999px;background:rgba(32,75,108,.35);color:#bfe5ff;font-size:10px;font-weight:800}
+#activeWorkout .set-list{gap:8px}
+#activeWorkout .set-row{min-height:61px;padding:11px 13px;border-color:rgba(119,176,217,.17);border-radius:14px;background:linear-gradient(115deg,#132b42,#0b1e31);box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+#activeWorkout .set-row span{min-width:0;overflow-wrap:anywhere}
+#activeWorkout .set-row strong{font-size:12px;color:#e3f3ff}
+#activeWorkout .set-row small{color:#8faac2;font-size:10px}
+#activeWorkout .set-row>b{flex:none;padding:7px 9px;border:1px solid rgba(104,181,235,.17);border-radius:10px;background:rgba(32,82,121,.24);color:#bce5ff;font-size:12px;font-variant-numeric:tabular-nums}
+#activeWorkout #finishWorkout{min-height:50px;margin-top:18px;border-radius:14px;background:linear-gradient(110deg,rgba(79,39,52,.78),rgba(48,29,44,.92));border-color:rgba(220,112,137,.32);color:#ffc0c9;font-size:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+#activeWorkout button:disabled{opacity:.55;filter:saturate(.6);cursor:not-allowed}
+@media(max-width:480px){
+  #activeWorkout .exercise-form{padding:15px;border-radius:18px;gap:13px}
+  #activeWorkout .exercise-form .input-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  #activeWorkout .exercise-form label{font-size:10px}
+  #activeWorkout .exercise-form input{height:54px;padding:0 5px;font-size:18px}
+  #activeWorkout .rest-card{gap:9px;padding:13px}
+  #activeWorkout .rest-actions{width:auto}
+  #activeWorkout .rest-actions button{min-width:67px;padding:0 9px}
+}
+@media(max-width:350px){
+  #activeWorkout .exercise-form .input-grid{gap:5px}
+  #activeWorkout .exercise-form input{font-size:16px}
+  #activeWorkout .rest-card{align-items:center;flex-direction:row}
+  #activeWorkout .rest-actions{gap:5px}
+  #activeWorkout .rest-actions button{min-width:59px;font-size:10px}
+}
+@media(hover:hover){
+  #activeWorkout #saveSet:hover{filter:brightness(1.06);box-shadow:0 13px 28px rgba(50,143,214,.3),inset 0 1px 0 rgba(255,255,255,.45)}
+  #activeWorkout .rest-actions button:hover{border-color:rgba(134,204,250,.5)}
+}
+@media(prefers-reduced-motion:reduce){
+  #activeWorkout #saveSet,#activeWorkout .rest-actions button{transition:none}
+}
