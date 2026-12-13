@@ -671,7 +671,14 @@ section[id],main[id],article[id]{scroll-margin-top:96px}
  <p class="journey-note"><strong>Важно:</strong> для оформления заказа нужен аккаунт. Полная программа открывается после подтверждения оплаты. После входа отметки тренировок и заметки синхронизируются с аккаунтом и доступны на других устройствах. Без входа данные остаются только на этом устройстве.</p>
 </div></section>
 <section id="client-area"><div class="wrap"><div class="head"><div><div class="eyebrow">ТВОЯ СИСТЕМА</div><h2>Тренировочный кабинет</h2></div><p>Всё главное в одном месте: выбери программу, открой план и следи за своим движением к цели.</p></div><div class="client-grid"><a class="client-tile" href="#programs"><span>01 / ПЛАН</span><h3>Мои программы</h3><p>Выбери направление и открой план тренировок на 4 недели.</p><b>Открыть программы ↗</b></a><a class="client-tile" href="#progress"><span>02 / ДЕЙСТВИЕ</span><h3>Мои тренировки</h3><p>Отмечай занятия и смотри, сколько уже выполнено.</p><b>Перейти к тренировкам ↗</b></a><a class="client-tile" href="#progress"><span>03 / РЕЗУЛЬТАТ</span><h3>Мой прогресс</h3><p id="clientProgressSummary">Твой календарь и история выполнения программы.</p><b>Посмотреть прогресс ↗</b></a><a class="client-tile" href="#nutrition"><span>04 / БАЛАНС</span><h3>Питание</h3><p>Рассчитай ориентиры и выстраивай питание без крайностей.</p><b>Открыть раздел ↗</b></a></div><div class="aboutbox client-note" id="customerOrdersPanel"><div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h3 id="customerOrdersTitle">Мои заказы и программы</h3><div class="actions" style="margin:10px 0"><button class="btn alt" type="button" id="refreshCustomerOrders" hidden>Обновить мои заказы</button><button class="btn alt" type="button" id="exportAccountDataBtn" hidden>Скачать копию моих данных</button></div><p class="note" id="customerOrdersHint">Войди в аккаунт ниже, чтобы увидеть свои заказы и доступные программы.</p><p class="note" id="accountExportStatus" aria-live="polite"></p><div id="customerOrdersList" aria-live="polite"></div></div><p class="note client-note">История заказов и доступ к программам привязаны к аккаунту. Календарь, заметки и отметки подходов синхронизируются после входа; без входа сохраняются только на этом устройстве.</p></div></section>
-<section id="account"><div class="wrap"><div class="head"><div><div class="eyebrow">Личный доступ</div><h2>Вход в кабинет</h2></div><p>Создай аккаунт или войди, чтобы оформлять заказы и получать доступ к купленным программам.</p></div><div class="aboutbox" style="max-width:620px"><form id="authForm"><label for="authEmail">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Не менее 8 символов" required><div class="actions"><button class="btn" type="submit" id="signInBtn">Войти</button><button class="btn alt" type="button" id="signUpBtn">Создать аккаунт</button><button class="btn alt" type="button" id="forgotPasswordBtn">Забыли пароль?</button><button class="btn" type="submit" id="saveNewPasswordBtn" hidden>Сохранить новый пароль</button><button class="btn alt" type="button" id="signOutBtn" hidden>Выйти</button></div><p class="note" id="authStatus" aria-live="polite">Войди или создай аккаунт. После регистрации может потребоваться подтверждение почты.</p><p class="note" id="authUser" hidden></p></form></div></div></section>
+<section id="account"><div class="wrap"><div class="head"><div><div class="eyebrow">Личный доступ</div><h2>Вход в кабинет</h2></div><p>Создай аккаунт или войди, чтобы оформлять заказы и получать доступ к купленным программам.</p></div><div class="aboutbox" style="max-width:620px"><form id="authForm"><label for="authEmail">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required><label for="authPassword">Пароль</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="Не менее 8 символов" required><div class="actions"><button class="btn" type="submit" id="signInBtn">Войти</button><button class="btn alt" type="button" id="signUpBtn">Создать аккаунт</button><button class="btn alt" type="button" id="forgotPasswordBtn">Забыли пароль?</button><button class="btn" type="submit" id="saveNewPasswordBtn" hidden>Сохранить новый пароль</button><button class="btn alt" type="button" id="signOutBtn" hidden>Выйти</button></div><p class="note" id="authStatus" aria-live="polite">Войди или создай аккаунт. После регистрации может потребоваться подтверждение почты.</p><p class="note" id="authUser" hidden></p></form>
+<div id="telegramLinkPanel" hidden style="margin-top:20px;padding-top:18px;border-top:1px solid var(--line)">
+<strong>Связать Telegram с кабинетом</strong>
+<p class="note">После привязки бот сможет учитывать твою цель и записывать тренировки в тот же дневник, который открыт на сайте.</p>
+<div class="actions"><button class="btn alt" type="button" id="createTelegramLinkBtn">Привязать Telegram</button><a class="btn" id="openTelegramLink" href="https://t.me/SashaUpFitnessBot" target="_blank" rel="noopener noreferrer" hidden>Открыть Telegram</a></div>
+<p class="note" id="telegramLinkStatus" aria-live="polite"></p>
+</div>
+</div></div></section>
 <section id="adminPanel" hidden><div class="wrap"><div class="head"><div><div class="eyebrow">Управление</div><h2>Заказы клиентов</h2></div><p>Панель доступна только администратору. Подтверждай оплату после фактического поступления денег.</p></div><div class="aboutbox"><div class="actions" style="margin-bottom:16px"><button class="btn alt" type="button" id="refreshOrders">Обновить заказы</button><span class="note" id="adminStatus" aria-live="polite"></span></div><div id="ordersList"><p class="note">Загружаем заказы…</p></div></div><div class="aboutbox" style="margin-top:16px"><details><summary style="cursor:pointer;font-weight:800">История тестовых заказов</summary><p class="note">Архивные записи сохранены для истории и не открывают доступ к программам.</p><div id="archivedOrdersList"><p class="note">Загружаем историю…</p></div></details></div><div class="aboutbox admin-program-editor" id="adminProgramEditor">
  <div class="head"><div><div class="eyebrow">Контент</div><h3>Редактор программ</h3></div><p>Обновляй содержание четырёхнедельных планов без правки кода. Изменения увидят пользователи с доступом к программе.</p></div>
  <div class="admin-program-toolbar"><label for="adminProgramSelect">Выбери программу<select id="adminProgramSelect"><option value="">Загружаем программы…</option></select></label><button class="btn alt" type="button" id="reloadAdminProgram">Загрузить содержание</button></div>
@@ -955,9 +962,30 @@ function showAuthState(session){
  document.getElementById("signUpBtn").hidden=!!user;
  forgotPasswordBtn.hidden=!!user||recoveryMode;
  saveNewPasswordBtn.hidden=!recoveryMode;
+ document.getElementById("telegramLinkPanel").hidden=!user;
  if(user&&!recoveryMode)authStatus.textContent="Аккаунт подключён. Здесь отображаются твои заказы и купленные программы.";
  if(recoveryMode)authStatus.textContent="Придумай новый пароль не короче 8 символов и сохрани его.";
 }
+
+document.getElementById("createTelegramLinkBtn").addEventListener("click",async()=>{
+ const button=document.getElementById("createTelegramLinkBtn");
+ const status=document.getElementById("telegramLinkStatus");
+ const open=document.getElementById("openTelegramLink");
+ if(!authStateUserId){status.textContent="Сначала войди в аккаунт сайта.";return}
+ button.disabled=true;button.textContent="Создаём код…";status.textContent="Готовим безопасную привязку…";open.hidden=true;
+ try{
+  const bytes=new Uint8Array(24);crypto.getRandomValues(bytes);
+  const code=Array.from(bytes).map(value=>value.toString(16).padStart(2,"0")).join("");
+  const {error}=await formSupabase.rpc("create_sasha_up_telegram_link_code",{p_code:code});
+  if(error)throw error;
+  open.href="https://t.me/SashaUpFitnessBot?start=link_"+code;
+  open.hidden=false;
+  status.textContent="Код создан и действует 10 минут. Нажми «Открыть Telegram и привязать» — бот подтвердит связь.";
+ }catch(error){
+  status.textContent="Не удалось создать код привязки. Обнови страницу и попробуй ещё раз.";
+  console.warn("Telegram account link:",error);
+ }finally{button.disabled=false;button.textContent="Создать новый код";}
+});
 formSupabase.auth.getSession().then(async({data,error})=>{
  if(error)authStatus.textContent="Не удалось проверить вход: "+error.message;
  else{
