@@ -46,6 +46,7 @@
     modal.classList.add("open");
     modal.setAttribute("aria-hidden", "false");
     if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+    beginWorkoutSession();
   };
   const closeTraining = () => {
     modal.classList.remove("open");
@@ -99,13 +100,18 @@
     const number = rows.children.length + 1;
     const row = document.createElement("div");
     row.className = "set-row";
-    row.innerHTML = `<b>${number}</b><input type="number" min="0" placeholder="Вес" aria-label="Вес подхода ${number}"><input type="number" min="0" placeholder="Повторы" aria-label="Повторения подхода ${number}"><span class="set-check">○</span>`;
+    row.innerHTML = `<b>${number}</b><input type="number" min="0" placeholder="Вес" aria-label="Вес подхода ${number}"><input type="number" min="0" placeholder="Повторы" aria-label="Повторения подхода ${number}"><button type="button" class="set-check" aria-label="Сохранить подход">○</button>`;
     rows.appendChild(row);
   });
   $("#setRows").addEventListener("click", event => {
     if (!event.target.classList.contains("set-check")) return;
-    event.target.textContent = event.target.textContent === "✓" ? "○" : "✓";
-    event.target.style.color = event.target.textContent === "✓" ? "#51d9ed" : "";
+    const row = event.target.closest(".set-row");
+    if (row) saveWorkoutSet(row);
+  });
+  $("#setRows").addEventListener("change", event => {
+    if (!event.target.matches("input")) return;
+    const row = event.target.closest(".set-row");
+    if (row) saveWorkoutSet(row);
   });
 
   const renderTimer = () => {
@@ -132,9 +138,29 @@
       }
     }, 1000);
   });
-  $("#finishTraining").addEventListener("click", () => {
-    closeTraining();
-    toast("Демо завершено. Подключение сохранения — следующий этап.");
+  $("#finishTraining").addEventListener("click", async () => {
+    if (currentSession && telegramLinked && activeWorkoutSessionId) {
+      $("#finishTraining").disabled = true;
+      const { error } = await supabaseClient.from("workout_sessions")
+        .update({ finished_at: new Date().toISOString() })
+        .eq("id", activeWorkoutSessionId)
+        .eq("user_id", currentSession.user.id);
+      $("#finishTraining").disabled = false;
+      if (error) {
+        $("#trainingSaveStatus").textContent = "Не удалось завершить сессию. Проверь интернет и повтори.";
+        $("#trainingSaveStatus").className = "save-status error";
+        return;
+      }
+      clearWorkoutSessionKeys(currentSession.user.id, activeWorkoutSessionId);
+      activeWorkoutSessionId = null;
+      $("#trainingSaveStatus").textContent = "Тренировка завершена и сохранена.";
+      $("#trainingSaveStatus").className = "save-status saved";
+      closeTraining();
+      toast("Тренировка сохранена. Хорошая работа! 💪");
+    } else {
+      closeTraining();
+      toast("Демо завершено. Для сохранения войди и привяжи Telegram.");
+    }
     secondsLeft = 90;
     renderTimer();
   });
@@ -154,9 +180,148 @@
   let currentSession = null;
   const initData = tg?.initData || "";
 
+
+  let telegramLinked = false;
+  let activeWorkoutSessionId = null;
+  const localDateString = () => {
+    const date = new Date();
+    return date.getFullYear() + "-" + String(date.getMonth()+1).padStart(2,"0") + "-" + String(date.getDate()).padStart(2,"0");
+  };
+  function clearWorkoutSessionKeys(userId, sessionId) {
+    const prefixes = [
+      "sasha_up_set_" + userId + "_" + sessionId + "_",
+      "sasha_up_pending_set_" + userId + "_" + sessionId + "_",
+    ];
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key && prefixes.some(prefix => key.startsWith(prefix))) localStorage.removeItem(key);
+    }
+    localStorage.removeItem("sasha_up_active_session_" + userId);
+  }
+  async function beginWorkoutSession() {
+    if (!currentSession || !telegramLinked || !supabaseClient) {
+      activeWorkoutSessionId = null;
+      $("#trainingSaveStatus").textContent = "Демо-режим: для сохранения войди и привяжи Telegram.";
+      $("#trainingSaveStatus").className = "save-status";
+      return;
+    }
+    const userId = currentSession.user.id;
+    $("#trainingSaveStatus").textContent = "Подключаем тренировочную сессию…";
+    $("#trainingSaveStatus").className = "save-status";
+    let { data, error } = await supabaseClient.from("workout_sessions")
+      .select("id,program_name").eq("user_id", userId).is("finished_at", null)
+      .order("started_at", { ascending: false }).limit(1).maybeSingle();
+    if (error) {
+      $("#trainingSaveStatus").textContent = "Не удалось загрузить активную тренировку.";
+      $("#trainingSaveStatus").className = "save-status error";
+      return;
+    }
+    if (!data) {
+      const created = await supabaseClient.from("workout_sessions")
+        .insert({ user_id: userId, program_name: activeProgram?.title || "Личный дневник" })
+        .select("id,program_name").single();
+      data = created.data;
+      error = created.error;
+      if (error) {
+        const retry = await supabaseClient.from("workout_sessions")
+          .select("id,program_name").eq("user_id", userId).is("finished_at", null)
+          .order("started_at", { ascending: false }).limit(1).maybeSingle();
+        data = retry.data;
+        error = retry.error;
+      }
+    }
+    if (error || !data?.id) {
+      $("#trainingSaveStatus").textContent = "Не удалось создать тренировку. Попробуй ещё раз.";
+      $("#trainingSaveStatus").className = "save-status error";
+      return;
+    }
+    activeWorkoutSessionId = data.id;
+    localStorage.setItem("sasha_up_active_session_" + userId, activeWorkoutSessionId);
+    $("#trainingSaveStatus").textContent = "Сессия активна. Подходы сохраняются автоматически после ввода.";
+    $("#trainingSaveStatus").className = "save-status saved";
+    await retryPendingWorkoutSets();
+  }
+  async function saveWorkoutSet(row) {
+    if (!currentSession || !telegramLinked || !activeWorkoutSessionId || !supabaseClient) {
+      $("#trainingSaveStatus").textContent = "Демо-режим: подход не отправлен в аккаунт.";
+      $("#trainingSaveStatus").className = "save-status";
+      return;
+    }
+    const inputs = row.querySelectorAll("input");
+    const weightRaw = inputs[0]?.value?.trim() ?? "";
+    const reps = Number(inputs[1]?.value);
+    const weight = weightRaw === "" ? null : Number(weightRaw);
+    if (!Number.isInteger(reps) || reps < 1 || reps > 100) {
+      $("#trainingSaveStatus").textContent = "Укажи корректное количество повторений (1–100).";
+      $("#trainingSaveStatus").className = "save-status error";
+      return;
+    }
+    if (weight !== null && (!Number.isFinite(weight) || weight < 0 || weight > 2000)) {
+      $("#trainingSaveStatus").textContent = "Проверь вес: допустимое значение от 0 до 2000 кг.";
+      $("#trainingSaveStatus").className = "save-status error";
+      return;
+    }
+    const setNumber = [...$("#setRows").children].indexOf(row) + 1;
+    const userId = currentSession.user.id;
+    const sessionId = activeWorkoutSessionId;
+    const idKey = "sasha_up_set_" + userId + "_" + sessionId + "_" + setNumber;
+    let operationId = localStorage.getItem(idKey);
+    if (!operationId) {
+      operationId = crypto.randomUUID();
+      localStorage.setItem(idKey, operationId);
+    }
+    const payload = {
+      id: operationId,
+      user_id: userId,
+      program_name: activeProgram?.title || "Личный дневник",
+      exercise: "Жим лёжа",
+      sets: 1,
+      reps,
+      weight_kg: weight,
+      workout_date: localDateString(),
+      notes: null,
+      session_id: sessionId,
+      set_number: setNumber,
+      workout_session_id: sessionId,
+    };
+    const pendingKey = "sasha_up_pending_set_" + userId + "_" + sessionId + "_" + setNumber;
+    const check = row.querySelector(".set-check");
+    if (check) { check.disabled = true; check.textContent = "…"; }
+    const { error } = await supabaseClient.from("workout_logs").upsert(payload, { onConflict: "id" });
+    if (check) { check.disabled = false; check.textContent = error ? "↻" : "✓"; }
+    if (error) {
+      localStorage.setItem(pendingKey, JSON.stringify(payload));
+      $("#trainingSaveStatus").textContent = "Нет подтверждения сервера. Подход сохранён в очереди повторной отправки.";
+      $("#trainingSaveStatus").className = "save-status error";
+      return;
+    }
+    localStorage.removeItem(pendingKey);
+    $("#trainingSaveStatus").textContent = "Подход " + setNumber + " сохранён.";
+    $("#trainingSaveStatus").className = "save-status saved";
+  }
+  async function retryPendingWorkoutSets() {
+    if (!currentSession || !activeWorkoutSessionId || !supabaseClient) return;
+    const prefix = "sasha_up_pending_set_" + currentSession.user.id + "_" + activeWorkoutSessionId + "_";
+    const pending = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(prefix)) pending.push(key);
+    }
+    for (const key of pending) {
+      try {
+        const payload = JSON.parse(localStorage.getItem(key) || "null");
+        if (!payload || payload.user_id !== currentSession.user.id || payload.workout_session_id !== activeWorkoutSessionId) continue;
+        const { error } = await supabaseClient.from("workout_logs").upsert(payload, { onConflict: "id" });
+        if (!error) localStorage.removeItem(key);
+      } catch (_) { /* Keep malformed or failed queue entries for manual recovery. */ }
+    }
+  }
+  window.addEventListener("online", retryPendingWorkoutSets);
+
   const setAuthMessage = (message) => { $("#authMessage").textContent = message; };
   const setAuthUI = (session) => {
     currentSession = session || null;
+    if (!currentSession) telegramLinked = false;
     const loggedIn = Boolean(session?.user);
     $("#authTitle").textContent = loggedIn ? "Аккаунт подключён" : "Войди или создай аккаунт";
     $("#authHelp").textContent = loggedIn
@@ -192,8 +357,10 @@
       setAuthMessage(data?.error === "ACCOUNT_ALREADY_LINKED" || data?.error === "ACCOUNT_LINK_CONFLICT"
         ? "Этот Telegram или аккаунт уже связан с другой учётной записью. Не создавай второй аккаунт — потребуется проверка привязки."
         : "Не удалось подтвердить Telegram. Закрой Mini App, открой его снова через бота и повтори вход.");
+      telegramLinked = false;
       return false;
     }
+    telegramLinked = true;
     $("#connectionState").innerHTML = "<i></i> Telegram привязан";
     $("#profileStatus").textContent = "Аккаунт сайта и Telegram связаны";
     setAuthMessage("Готово! Telegram связан с твоим аккаунтом SASHA UP.");
