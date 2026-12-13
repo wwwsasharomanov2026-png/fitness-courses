@@ -3004,7 +3004,8 @@ document.getElementById("diaryRestStart").addEventListener("click",()=>{
 document.getElementById("diaryRestReset").addEventListener("click",resetDiaryRest);
 
 /* Account-backed workout diary */
-let diaryUserId=null,workoutDiaryLoadVersion=0,diaryMutationVersion=0,activeWorkoutSession=null,activeWorkoutSessionLoadVersion=0;
+let diaryUserId=null,workoutDiaryLoadVersion=0,diaryMutationVersion=0,activeWorkoutSession=null;
+let activeWorkoutSessionLoadVersion=0;
 function renderWorkoutSessionPanel(){
  const panel=document.getElementById("diarySessionPanel"),title=document.getElementById("diarySessionTitle"),status=document.getElementById("diarySessionStatus");
  const start=document.getElementById("diaryStartWorkout"),finish=document.getElementById("diaryFinishWorkout");
@@ -3167,7 +3168,7 @@ function setWorkoutDiaryUser(user){
   resetWorkoutDiaryForm();activeWorkoutSession=null;renderWorkoutSessionPanel();diaryUserId=null;workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingMore=false;renderWorkoutCalendar();form.hidden=true;hint.textContent="Войди в аккаунт выше, чтобы сохранять результаты тренировок в своём профиле.";status.textContent="Нужен вход";renderWorkoutDiary();renderWorkoutHistory();return;
  }
  if(diaryUserId===user.id)return;
- workoutDiaryLoadVersion++;activeWorkoutSessionLoadVersion++;diaryMutationVersion++;resetDiaryActionButtons();diaryUserId=user.id;
+ diaryMutationVersion++;diaryUserId=user.id;workoutDiaryLoadVersion++;activeWorkoutSessionLoadVersion++;resetDiaryActionButtons();
  workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingMore=false;renderWorkoutCalendar();renderWorkoutDiary();resetWorkoutDiaryForm();renderWorkoutHistory();
  const draftRestored=restoreWorkoutDiaryDraft(user.id);
  const saveButton=document.getElementById("diarySaveBtn");saveButton.disabled=false;saveButton.textContent="Сохранить упражнение";form.hidden=false;hint.textContent=draftRestored?"Черновик восстановлен на этом устройстве. После сохранения запись появится в истории и синхронизируется с аккаунтом.":"Каждая запись сохранится в твоём аккаунте и будет доступна после входа с другого устройства.";status.textContent="Загружаем…";
