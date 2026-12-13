@@ -42,6 +42,19 @@ async function db(path:string,method="GET",body?:unknown,prefer?:string){
   const text=await res.text();if(!res.ok)throw new Error("Database error "+res.status+": "+text.slice(0,250));return text?JSON.parse(text):null;
 }
 async function rpc(name:string,args:Record<string,unknown>){return db("rpc/"+name,"POST",args);}
+async function readJsonBody(req: Request) {
+  const declaredLength = Number(req.headers.get("content-length") || 0);
+  if (declaredLength > 32768) throw new Error("Request body is too large");
+  const raw = await req.text();
+  if (new TextEncoder().encode(raw).byteLength > 32768) throw new Error("Request body is too large");
+  try {
+    const value = JSON.parse(raw);
+    if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid request body");
+    return value as Record<string, unknown>;
+  } catch {
+    throw new Error("Invalid JSON request body");
+  }
+}
 async function requireAccount(telegramId:number){
   const links=await db("sasha_up_telegram_accounts?telegram_user_id=eq."+telegramId+"&select=user_id,chat_id");
   if(!Array.isArray(links)||links.length!==1)throw new Error("Сначала свяжи Telegram с аккаунтом SASHA UP на сайте.");
@@ -54,7 +67,7 @@ Deno.serve(async(req)=>{
     const raw=(req.headers.get("authorization")||"").replace(/^tma\s+/i,"");
     const telegramUser=await validateInitData(raw);
     const account=await requireAccount(Number(telegramUser.id));
-    const input=await req.json(),userId=account.user_id,action=String(input.action||"");
+    const input=await readJsonBody(req),userId=account.user_id,action=String(input.action||"");
     if(action==="bootstrap"){
       const [profiles,progressRows,active,stats]=await Promise.all([
         db("sasha_up_member_profiles?user_id=eq."+userId+"&select=goal,experience,training_place,preferred_days,notes"),
