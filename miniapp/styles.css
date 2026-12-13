@@ -52,3 +52,29 @@
 .empty-state strong{font-size:14px}
 .empty-state p{margin:6px 0 0;color:var(--muted);font-size:11px}
 @media(max-width:360px){.weekly-progress{gap:10px;padding:13px}.weekly-progress strong{font-size:20px}.history-session summary{padding:11px}}
+
+
+/* Athlete profile and body progress */
+.profile-form{display:grid;gap:12px}
+.profile-form label,.measurement-inputs label{display:grid;gap:6px;color:var(--muted);font-size:12px}
+.profile-form select,.profile-form input,.profile-form textarea,.measurement-inputs input{width:100%;min-height:45px;padding:10px 12px;background:#091727;border:1px solid #304a65;border-radius:11px;color:var(--text);font:inherit;font-size:14px;outline:none}
+.profile-form textarea{resize:vertical;min-height:82px}
+.profile-form select:focus,.profile-form input:focus,.profile-form textarea:focus,.measurement-inputs input:focus{border-color:var(--blue)}
+.profile-measurements{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.profile-measurements .section-heading{margin-bottom:8px}
+.profile-measurements .section-heading h3{margin:0;font-size:17px}
+.measurement-inputs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.measurement-latest{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}
+.measurement-latest>div{padding:12px;border:1px solid var(--line);border-radius:12px;background:#102033}
+.measurement-latest small,.measurement-latest strong{display:block}
+.measurement-latest small{color:var(--muted);font-size:10px}
+.measurement-latest strong{font-size:20px;margin-top:3px}
+.measurement-chart{display:flex;align-items:end;gap:7px;min-height:100px;padding:12px 8px 4px;border:1px solid var(--line);border-radius:12px;background:#0b1928;overflow-x:auto}
+.measurement-bar{flex:1;min-width:24px;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:5px}
+.measurement-bar span{display:block;width:100%;max-width:28px;min-height:8px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#83caff,#2e82cf)}
+.measurement-bar small{font-size:9px;color:var(--muted);white-space:nowrap}
+.measurement-list{display:grid;gap:0;margin-top:10px}
+.measurement-list>div{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:10px 2px;border-bottom:1px solid #ffffff0c;font-size:11px}
+.measurement-list span,.measurement-list small{color:var(--muted)}
+.measurement-list b{font-size:12px}
+@media(max-width:360px){.measurement-inputs{grid-template-columns:1fr}.measurement-list>div{gap:7px}}
