@@ -39,7 +39,7 @@ require("SUPABASE_SERVICE_ROLE_KEY" not in APP and "SUPABASE_SECRET_KEYS" not in
         "A server-only Supabase secret appears in the browser app.")
 
 for column in ("program_slug", "program_week", "program_day"):
-    require(bool(re.search(r"add\\s+column\\s+if\\s+not\\s+exists\\s+" + column, MIGRATION, re.I)),
+    require(bool(re.search(r"add\s+column\s+if\s+not\s+exists\s+" + column, MIGRATION, re.I)),
             "Draft migration is missing column " + column + ".")
     require(column in API, "API does not reference expected session column " + column + ".")
 
