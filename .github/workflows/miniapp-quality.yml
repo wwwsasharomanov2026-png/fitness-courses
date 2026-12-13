@@ -38,5 +38,7 @@ jobs:
         run: node --check miniapp/app.js
       - name: Test real program schedule parsing
         run: node scripts/test_miniapp_program_parser.mjs
+      - name: Test Mini App API security contract
+        run: node scripts/test_miniapp_api_security_contract.mjs
       - name: Check Mini App and API contracts
         run: python scripts/check_miniapp_contracts.py
