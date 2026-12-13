@@ -1,10 +1,10 @@
 /* FORM offline shell: bounded network requests and resilient cache installation. */
-const CACHE_NAME = "sasha-form-shell-v169";
+const CACHE_NAME = "sasha-form-shell-v170";
 const APP_SHELL = [
   "./", "./index.html", "./exercise-catalog.js", "./exercise.html",
   "./exercise-page.js", "./manifest.webmanifest", "./icon.svg",
   "./visual-refresh.css?v=57", "./motion.css?v=3", "./motion.js?v=3",
-  "./visual-finish.css?v=4", "./readability.css?v=3",
+  "./visual-finish.css?v=4", "./visual-finish-december.css?v=3", "./readability.css?v=3",
   "./navigation-polish.css?v=1", "./navigation-polish.js?v=1",
   "./visual-experience.css?v=1", "./program-preview.css?v=1",
   "./program-cards.css?v=2", "./program-catalogue-polish.css?v=1", "./exercise-library-polish.css?v=1", "./brand-blue.css?v=1", "./visual-polish.css?v=1",
