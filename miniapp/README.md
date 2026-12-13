@@ -114,3 +114,10 @@ Still required before production:
 - The panel reuses the library's real muscle group and target-muscle description and shows the count of confirmed saved sets for that exercise; unknown/custom exercise names do not display guessed anatomy.
 - Saved sets are numbered and the latest confirmed set is visually highlighted. Set values and order remain sourced from the API response.
 - Added responsive and reduced-motion styling; no backend, schema, or API changes.
+
+
+### Workout completion recap
+- After the server confirms workout completion, the Mini App displays a recap with elapsed time, confirmed set count, exercise count, and a per-exercise set breakdown.
+- Estimated training volume is calculated only from saved sets with an explicitly entered weight and repetitions; unweighted work is not silently treated as loaded volume.
+- The recap is rendered from a snapshot taken before the active session state is cleared. A failed finish request does not show a success recap.
+- Dashboard-stat refresh failure does not incorrectly report the already-completed workout as failed.
