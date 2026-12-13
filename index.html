@@ -670,7 +670,7 @@ section[id],main[id],article[id]{scroll-margin-top:96px}
 <link rel="stylesheet" href="./navigation-polish.css?v=1">
 <link rel="stylesheet" href="./visual-experience.css?v=1"><link rel="stylesheet" href="./program-preview.css?v=1">
 <link rel="stylesheet" href="./program-cards.css?v=2"><link rel="stylesheet" href="./program-catalogue-polish.css?v=1"><link rel="stylesheet" href="./exercise-library-polish.css?v=1">
-<link rel="stylesheet" href="./brand-blue.css?v=1"><link rel="stylesheet" href="./visual-polish.css?v=1"><link rel="stylesheet" href="./dashboard-polish.css?v=1">
+<link rel="stylesheet" href="./brand-blue.css?v=1"><link rel="stylesheet" href="./visual-polish.css?v=1"><link rel="stylesheet" href="./dashboard-polish.css?v=2">
 <link rel="stylesheet" href="./training-diary-polish.css?v=1">
 <link rel="stylesheet" href="./home-experience-polish.css?v=1">\n<link rel="stylesheet" href="./trainer-story-polish.css?v=1">
 <link rel="stylesheet" href="./faq-contact-polish.css?v=1">
@@ -890,7 +890,7 @@ section[id],main[id],article[id]{scroll-margin-top:96px}
   <div class="diary-set-heading"><strong>Подходы</strong><button class="btn alt" type="button" id="diaryAddSet">+ Добавить подход</button></div>
   <div class="diary-set-labels"><span>№</span><span>Повторения</span><span>Вес, кг</span><span></span></div>
   <div id="diarySetRows" class="diary-set-rows">
-   <div class="diary-set-row"><span data-set-index>1</span><input type="number" min="1" max="100" step="1" value="10" data-set-reps aria-label="Повторения в подходе 1" required><input type="number" min="0" max="2000" step="0.5" placeholder="Без веса" data-set-weight aria-label="Вес в подходе 1, кг"><button type="button" class="diary-remove-set" data-remove-set aria-label="Удалить подход 1" disabled>×</button></div>
+   <div class="diary-set-row"><span data-set-index>1</span><input type="number" inputmode="numeric" enterkeyhint="next" autocomplete="off" min="1" max="100" step="1" value="10" data-set-reps aria-label="Повторения в подходе 1" required><input type="number" inputmode="decimal" enterkeyhint="next" autocomplete="off" min="0" max="2000" step="0.5" placeholder="Без веса" data-set-weight aria-label="Вес в подходе 1, кг"><button type="button" class="diary-remove-set" data-remove-set aria-label="Удалить подход 1" disabled>×</button></div>
    <div class="diary-set-row"><span data-set-index>2</span><input type="number" min="1" max="100" step="1" value="10" data-set-reps aria-label="Повторения в подходе 2" required><input type="number" min="0" max="2000" step="0.5" placeholder="Без веса" data-set-weight aria-label="Вес в подходе 2, кг"><button type="button" class="diary-remove-set" data-remove-set aria-label="Удалить подход 2">×</button></div>
    <div class="diary-set-row"><span data-set-index>3</span><input type="number" min="1" max="100" step="1" value="10" data-set-reps aria-label="Повторения в подходе 3" required><input type="number" min="0" max="2000" step="0.5" placeholder="Без веса" data-set-weight aria-label="Вес в подходе 3, кг"><button type="button" class="diary-remove-set" data-remove-set aria-label="Удалить подход 3">×</button></div>
   </div>
@@ -2947,7 +2947,7 @@ function renderDiarySetRows(count=3){
  const safeCount=Math.max(1,Math.min(30,Number(count)||1));
  container.innerHTML=Array.from({length:safeCount},(_,index)=>{
   const n=index+1;
-  return '<div class="diary-set-row"><span data-set-index>'+n+'</span><input type="number" min="1" max="100" step="1" value="10" data-set-reps aria-label="Повторения в подходе '+n+'" required><input type="number" min="0" max="2000" step="0.5" placeholder="Без веса" data-set-weight aria-label="Вес в подходе '+n+', кг"><button type="button" class="diary-remove-set" data-remove-set aria-label="Удалить подход '+n+'" '+(safeCount===1?'disabled':'')+'>×</button></div>';
+  return '<div class="diary-set-row"><span data-set-index>'+n+'</span><input type="number" inputmode="numeric" enterkeyhint="next" autocomplete="off" min="1" max="100" step="1" value="10" data-set-reps aria-label="Повторения в подходе '+n+'" required><input type="number" inputmode="decimal" enterkeyhint="next" autocomplete="off" min="0" max="2000" step="0.5" placeholder="Без веса" data-set-weight aria-label="Вес в подходе '+n+', кг"><button type="button" class="diary-remove-set" data-remove-set aria-label="Удалить подход '+n+'" '+(safeCount===1?'disabled':'')+'>×</button></div>';
  }).join("");
 }
 function updateDiarySetNumbers(){
