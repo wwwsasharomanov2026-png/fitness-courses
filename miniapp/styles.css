@@ -78,3 +78,9 @@
 .measurement-list span,.measurement-list small{color:var(--muted)}
 .measurement-list b{font-size:12px}
 @media(max-width:360px){.measurement-inputs{grid-template-columns:1fr}.measurement-list>div{gap:7px}}
+
+
+.exercise-history-hint{display:block;min-height:18px;margin-top:7px;color:var(--muted);font-size:11px;line-height:1.5}
+.exercise-history-hint b{color:var(--text);font-weight:700}
+.history-use-button{margin-left:7px;padding:4px 9px;border:1px solid #397db7;border-radius:8px;background:#102d48;color:#9bd1ff;font:inherit;font-size:10px;font-weight:700}
+.history-use-button:active{transform:scale(.97)}
