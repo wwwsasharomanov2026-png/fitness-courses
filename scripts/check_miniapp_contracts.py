@@ -73,6 +73,10 @@ require("savedSets.filter(set=>set.exercise===item.name)" in APP and "aria-value
         "Planned progress must derive from confirmed saved sets and expose accessible progress.")
 require(".workout-progress-card" in CSS and ".next-exercise-preview" in CSS,
         "Planned workout progress styling or next-exercise preview is missing.")
+require('id="libraryTotal"' in APP and 'id="libraryVisible"' in APP and 'id="libraryFavorites"' in APP,
+        "Exercise library live overview counters are missing.")
+require(".library-overview" in CSS and ".exercise-library-card:before" in CSS,
+        "Premium exercise library overview or card styling is missing.")
 require("Premium polish pass" in CSS and "position:sticky;top:0;z-index:30" in CSS,
         "Premium WebView visual polish or sticky top bar is missing.")
 require('"Избранное"' in APP and 'aria-pressed="' in APP and "data-favorite" in APP,

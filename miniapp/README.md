@@ -16,6 +16,7 @@ This launch branch adds the Mini App frontend to the existing public site reposi
 ## Premium visual system
 - Rest timer includes an animated progress ring driven by the actual selected exercise rest duration; it does not change workout or rest values stored in the database.
 - Planned workout progress is calculated from confirmed saved sets against the prescribed set counts; the next exercise preview follows the active plan queue. Free workouts do not show a fabricated percentage.
+- Exercise library includes live total/visible/favorites counters and a refined responsive card system; the existing search, muscle-group filters, favorites, technique notes and exercise-selection actions are preserved.
 
 - Dark cinematic graphite palette with layered glass surfaces, electric-blue highlights, restrained gradients, soft ambient lighting, and lightweight CSS/SVG depth effects.
 - Original vector hero emblem; no external 3D runtime or heavy rendering dependency.

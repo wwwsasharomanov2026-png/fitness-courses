@@ -108,7 +108,45 @@
 .library-prompt{padding:10px;border:1px solid #3b668a;border-radius:10px;color:#b8d9f4;font-size:12px}
 @media(min-width:640px){.exercise-library-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* Ready-to-start workout templates */
+/* Exercise library — premium cards, clear hierarchy and compact live counters. */
+.library-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 15px}
+.library-overview>div{position:relative;display:grid;gap:3px;min-width:0;padding:11px 10px;border:1px solid rgba(115,183,231,.16);border-radius:13px;background:linear-gradient(145deg,rgba(22,51,77,.88),rgba(9,24,40,.94));box-shadow:inset 0 1px 0 rgba(255,255,255,.045)}
+.library-overview-icon{position:absolute;right:9px;top:8px;color:#75caff;font-size:13px;text-shadow:0 0 12px rgba(90,190,255,.5)}
+.library-overview strong{font-size:20px;line-height:1.1;color:#e5f5ff;font-variant-numeric:tabular-nums}
+.library-overview small{color:var(--muted);font-size:9px;line-height:1.25}
+.library-tools{display:grid;gap:10px}
+.exercise-library-card{position:relative;isolation:isolate;overflow:hidden;padding:15px;border-color:rgba(116,173,218,.2);background:radial-gradient(ellipse at 100% 0,rgba(44,129,192,.16),transparent 42%),linear-gradient(145deg,#122a42 0%,#0a1929 78%);box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 12px 28px rgba(0,0,0,.14);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.exercise-library-card:before{content:"";position:absolute;z-index:-1;top:0;left:15px;right:15px;height:1px;background:linear-gradient(90deg,transparent,rgba(126,207,255,.55),transparent)}
+.exercise-library-card h3{font-size:16px;line-height:1.3;letter-spacing:-.02em}
+.exercise-library-card .library-target{max-width:95%;color:#b9cfe2;font-size:11px;line-height:1.5}
+.exercise-library-top{min-height:27px}
+.library-group{border:1px solid rgba(115,194,246,.2);background:rgba(47,116,169,.2);color:#bce6ff;font-weight:800;letter-spacing:.03em}
+.library-level{padding:4px 8px;border:1px solid rgba(156,185,211,.13);border-radius:20px;background:rgba(4,14,25,.35);font-size:9px}
+.library-card-actions{display:flex;align-items:center;gap:7px}
+.favorite-toggle{width:32px;height:32px;min-height:32px;padding:0;border:1px solid rgba(125,190,234,.18);border-radius:10px;background:rgba(6,19,32,.65);color:#91bad9;font-size:18px;line-height:1;transition:all .2s ease}
+.favorite-toggle.is-favorite{border-color:rgba(255,207,106,.35);background:rgba(153,108,32,.16);color:#ffd47d;text-shadow:0 0 12px rgba(255,199,92,.42)}
+.muscle-map-wrap{min-height:72px;margin:12px 0 9px;padding:8px 12px;border-color:rgba(113,181,228,.16);background:linear-gradient(100deg,rgba(7,22,37,.9),rgba(18,47,70,.72))}
+.muscle-map{width:55px;height:62px;filter:drop-shadow(0 3px 8px rgba(0,0,0,.22))}
+.muscle-body{fill:#294762;stroke:#7194b1;stroke-opacity:.72}
+.muscle-highlight{fill:#65caff;stroke:#c6efff;filter:drop-shadow(0 0 4px rgba(79,190,255,.45))}
+.muscle-map-wrap span{color:#a7c7df;font-size:10px}
+.library-meta{display:flex;align-items:center;gap:6px;margin-top:8px;color:#9eb6cb;font-size:10px}
+.exercise-library-card details{padding:10px 11px;border:1px solid rgba(114,178,222,.13);border-radius:11px;background:rgba(4,15,27,.42)}
+.exercise-library-card summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none}
+.exercise-library-card summary::-webkit-details-marker{display:none}
+.exercise-library-card summary:after{content:"＋";color:#8ed6ff;font-size:16px}
+.exercise-library-card details[open] summary:after{content:"−"}
+.exercise-library-card ol{margin:10px 0 0;padding-left:19px;font-size:11px;line-height:1.6}
+.exercise-library-card .secondary{min-height:42px}
+.workout-template-card{position:relative;border-color:rgba(118,179,224,.2);background:radial-gradient(ellipse at 100% 0,rgba(53,139,201,.16),transparent 42%),linear-gradient(145deg,#122b43,#091827);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 26px rgba(0,0,0,.14)}
+.template-card-top span{padding:5px 8px;border:1px solid rgba(115,194,246,.2);border-radius:8px;background:rgba(46,111,161,.18)}
+.template-exercise-list>div{align-items:center;min-height:39px}
+.template-exercise-list b{padding:4px 7px;border-radius:7px;background:rgba(66,137,190,.13);color:#b5dfff}
+@media(hover:hover){.exercise-library-card:hover,.workout-template-card:hover{transform:translateY(-2px);border-color:rgba(121,199,255,.38);box-shadow:0 16px 34px rgba(0,0,0,.24),0 0 24px rgba(58,146,208,.08)}}
+@media(max-width:380px){.library-overview{gap:6px}.library-overview>div{padding:9px 8px}.library-overview strong{font-size:18px}.library-overview small{font-size:8px}.library-overview-icon{right:7px;top:6px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.exercise-library-card,.favorite-toggle{transition:none}}
+
+ /* Ready-to-start workout templates */
 .workout-template-list{display:grid;gap:12px}
 .workout-template-card{padding:15px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#10253b,#0a1929);overflow:hidden}
 .template-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
