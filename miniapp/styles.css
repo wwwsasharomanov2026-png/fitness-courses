@@ -1332,3 +1332,69 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 .rest-actions button{min-width:66px}
 @media(max-width:360px){.rest-clock{width:68px;height:68px}.rest-actions{width:100%}.rest-actions button{flex:1}}
 @media(prefers-reduced-motion:reduce){.rest-clock{transition:none}}
+
+/* Dashboard hero — compact cinematic composition */
+.dashboard-hero{
+  position:relative;isolation:isolate;overflow:hidden;min-height:218px;
+  padding:25px 24px;margin:12px 0 18px;border:1px solid rgba(115,190,245,.22);
+  border-radius:25px;background:
+    radial-gradient(ellipse at 82% 46%,rgba(38,139,207,.2),transparent 42%),
+    linear-gradient(118deg,rgba(17,35,54,.98),rgba(8,20,34,.96) 62%,rgba(12,31,51,.98));
+  box-shadow:0 20px 46px rgba(0,0,0,.24),inset 0 1px 0 rgba(220,244,255,.07);
+}
+.dashboard-hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.24;background-image:linear-gradient(rgba(138,205,245,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(138,205,245,.07) 1px,transparent 1px);background-size:27px 27px;mask-image:linear-gradient(90deg,#000,transparent 80%)}
+.dashboard-hero-copy{position:relative;z-index:2;max-width:62%;min-width:0}
+.dashboard-hero .eyebrow{display:flex;align-items:center;gap:8px;font-size:9px;letter-spacing:2px;margin-bottom:12px}
+.hero-eyebrow-dot{width:6px;height:6px;border-radius:50%;background:#7de2ff;box-shadow:0 0 12px #63d7ff}
+.dashboard-hero h1{font-size:clamp(25px,5vw,34px);line-height:1.08;letter-spacing:-1.1px;margin:0 0 10px;overflow-wrap:anywhere}
+.dashboard-hero h1 span{color:#9bdcff;text-shadow:0 0 24px rgba(92,185,245,.2)}
+.dashboard-hero p.muted{max-width:310px;font-size:12px;line-height:1.55;color:#a8bdd1}
+.hero-signature{display:flex;align-items:center;gap:10px;margin-top:18px}
+.hero-signature .avatar{width:34px;height:34px;flex-basis:34px;border-radius:11px;font-size:10px}
+.hero-signature>span:last-child{display:grid;gap:2px}
+.hero-signature b{font-size:9px;letter-spacing:1.7px;color:#d9efff}
+.hero-signature small{font-size:9px;color:#809bb4}
+.hero-visual{position:absolute;z-index:1;right:4%;top:50%;width:205px;height:205px;transform:translateY(-50%);display:grid;place-items:center;pointer-events:none}
+.hero-emblem{position:relative;z-index:2;width:166px;height:166px;display:grid;place-items:center;filter:drop-shadow(0 10px 24px rgba(49,159,230,.22));animation:hero-float 6s ease-in-out infinite}
+.hero-emblem svg{width:100%;height:100%;overflow:visible}
+.hero-glow{position:absolute;width:145px;height:145px;border-radius:50%;background:#2c9edc;filter:blur(58px);opacity:.2}
+.hero-orbit{position:absolute;border:1px solid rgba(127,211,255,.17);border-radius:50%;transform:rotate(-25deg)}
+.hero-orbit-one{width:188px;height:88px}
+.hero-orbit-two{width:210px;height:112px;transform:rotate(53deg);border-style:dashed}
+.hero-visual-label{position:absolute;z-index:3;bottom:15px;right:1px;font-size:8px;line-height:1.25;letter-spacing:2px;font-weight:900;color:#b8eaff;text-align:right;text-shadow:0 0 12px #2c9edc}
+.hero-float{position:absolute;z-index:3;font-size:8px;letter-spacing:1px;color:#d7f3ff;border:1px solid rgba(137,214,255,.2);background:rgba(7,22,37,.72);padding:7px 9px;border-radius:9px;box-shadow:0 8px 18px rgba(0,0,0,.2);backdrop-filter:blur(8px)}
+.hero-float i{font-style:normal;color:#7e9bb5;font-size:7px}
+.hero-float-top{top:29px;right:0}
+.hero-float-bottom{bottom:27px;left:-3px;color:#8dcfff;font-size:7px}
+.stats-grid{gap:10px}
+.stat{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(20,41,63,.94),rgba(11,25,41,.96));border-color:rgba(119,170,210,.2);box-shadow:0 10px 25px rgba(0,0,0,.12),inset 0 1px 0 rgba(220,244,255,.035)}
+.stat:after{content:"";position:absolute;top:0;left:13px;right:13px;height:1px;background:linear-gradient(90deg,transparent,rgba(120,204,255,.35),transparent)}
+.stat strong{font-size:25px;letter-spacing:-.7px}
+.weekly-progress{border:1px solid rgba(111,176,220,.2);background:linear-gradient(110deg,rgba(17,38,58,.96),rgba(10,25,41,.96));box-shadow:0 12px 28px rgba(0,0,0,.13)}
+.workout-card{position:relative;overflow:hidden;background:radial-gradient(ellipse at 100% 0,rgba(58,148,212,.18),transparent 44%),linear-gradient(145deg,#172e46,#0d1b2b);box-shadow:0 16px 34px rgba(0,0,0,.18),inset 0 1px 0 rgba(220,244,255,.06)}
+.workout-card:after{content:"";position:absolute;right:-40px;bottom:-80px;width:180px;height:180px;border-radius:50%;border:1px solid rgba(113,200,255,.1);box-shadow:0 0 0 18px rgba(113,200,255,.025),0 0 0 38px rgba(113,200,255,.018);pointer-events:none}
+.workout-card>*{position:relative;z-index:1}
+.workout-art{opacity:.42;filter:drop-shadow(0 0 18px rgba(75,177,240,.3))}
+@keyframes hero-float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+@media(max-width:520px){
+ .dashboard-hero{min-height:202px;padding:21px 17px;border-radius:21px}
+ .dashboard-hero-copy{max-width:67%}
+ .dashboard-hero h1{font-size:clamp(23px,6.1vw,29px)}
+ .dashboard-hero p.muted{font-size:11px;max-width:230px}
+ .hero-visual{right:-22px;width:174px;height:174px}
+ .hero-emblem{width:143px;height:143px}
+ .hero-orbit-one{width:160px;height:76px}.hero-orbit-two{width:178px;height:96px}
+ .hero-float-top{top:25px;right:18px}.hero-float-bottom{left:0;bottom:20px}
+ .hero-visual-label{right:18px;bottom:10px}
+ .hero-signature{margin-top:13px}
+}
+@media(max-width:380px){
+ .dashboard-hero{min-height:190px;padding:18px 14px}
+ .dashboard-hero-copy{max-width:70%}
+ .dashboard-hero .eyebrow{font-size:8px;letter-spacing:1.4px}
+ .dashboard-hero h1{font-size:23px}
+ .dashboard-hero p.muted{font-size:10px;max-width:190px}
+ .hero-visual{right:-37px;transform:translateY(-50%) scale(.88)}
+ .hero-signature small{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.hero-emblem{animation:none}}
