@@ -37,7 +37,7 @@ for (const fn of [
 
 assert.ok(migration.includes("enable row level security"), "New Mini App tables must enable RLS");
 assert.ok(migration.includes("set search_path = public, pg_temp"), "SECURITY DEFINER functions must pin search_path");
-assert.ok(app.includes('authorization: "tma " + initData'), "Mini App must send Telegram initData, not a client database key");
+assert.ok(app.includes('"authorization": "tma " + initData'), "Mini App must send Telegram initData, not a client database key");
 assert.ok(app.includes("client_set_id:createClientSetId()"), "Set saves must use a stable retry ID");
 
 console.log("Mini App API security and database contract checks passed.");
