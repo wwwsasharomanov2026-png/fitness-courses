@@ -455,3 +455,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .cardio-pulse{fill:none;stroke:#ffe0e8;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .exercise-library-card .muscle-map-wrap{margin:12px 0 10px}
 @media(max-width:360px){.muscle-map-wrap{min-height:78px;padding:8px 10px}.muscle-map{width:49px;height:62px}.muscle-map-wrap>span{font-size:11px}}
+
+
+/* Three-stage movement guides inside exercise library cards */
+.exercise-motion-guide{margin:12px 0 13px;padding:12px;border:1px solid rgba(107,177,226,.18);border-radius:16px;background:linear-gradient(145deg,rgba(13,34,54,.96),rgba(8,22,38,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 9px 22px rgba(0,0,0,.12)}
+.motion-guide-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.motion-guide-head b{color:#e8f5ff;font-size:12px;letter-spacing:.1px}
+.motion-guide-head span{padding:4px 8px;border:1px solid rgba(99,193,245,.18);border-radius:999px;background:rgba(54,145,204,.1);color:#9edbff;font-size:9px;font-weight:800;white-space:nowrap}
+.motion-guide-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.motion-step{display:flex;min-width:0;flex-direction:column;align-items:center;gap:5px;padding:8px 5px 7px;border:1px solid rgba(105,158,198,.13);border-radius:12px;background:linear-gradient(160deg,rgba(25,49,71,.72),rgba(11,28,46,.76));text-align:center}
+.motion-step svg{width:100%;max-width:76px;height:53px;overflow:visible}
+.guide-person{fill:none;stroke:#c3eaff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.guide-person circle,.guide-person path{vector-effect:non-scaling-stroke}
+.guide-equipment{fill:none;stroke:#6687a4;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.guide-arrow{fill:none;stroke:#66d0ff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px rgba(74,188,255,.55))}
+.motion-step b{color:#a9dfff;font-size:9px;line-height:1.2}
+.motion-step small{color:#9bb2c7;font-size:9px;line-height:1.35;overflow-wrap:anywhere}
+.motion-guide-note{margin:9px 1px 0;color:#7f9bb3;font-size:9px;line-height:1.4}
+@media(max-width:360px){.exercise-motion-guide{padding:9px}.motion-guide-steps{gap:5px}.motion-step{padding:7px 3px}.motion-step small{font-size:8px}.motion-step svg{height:47px}}
+@media(prefers-reduced-motion:reduce){.exercise-motion-guide *{scroll-behavior:auto}}
