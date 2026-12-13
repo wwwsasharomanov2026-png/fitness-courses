@@ -146,3 +146,12 @@ print("SASHA UP Mini App checks: PASS")
 print(f" - {len(client_actions)} client API actions match server handlers")
 print(f" - {len(element_refs)} referenced DOM IDs are declared")
 print(" - Telegram auth, account mapping, server secrets, migration, mobile layout, and accessibility contracts checked")
+
+require('class="workout-stage"' in HTML and 'id="elapsed"' in HTML and 'class="workout-stage-visual"' in HTML,
+        "Active workout focus header or existing elapsed timer hook is missing.")
+require('#activeWorkout .exercise-form' in CSS and '#activeWorkout .rest-card' in CSS
+        and '#activeWorkout .set-row:before' in CSS,
+        "Active workout form, rest timer, or saved-set visual styling is missing.")
+require('.workout-stage-visual' in CSS and '@media(max-width:380px)' in CSS
+        and '@media(prefers-reduced-motion:reduce)' in CSS,
+        "Active workout responsive or reduced-motion styling is missing.")
