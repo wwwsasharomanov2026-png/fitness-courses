@@ -13,7 +13,11 @@ const videos={
   hyperextension:"xIr3O7aT-cM",
   farmersWalk:"lLAw6fUccKA",
   oneArmRow:"ze6J_KJtJJ8",
-  bike:"bK9ZwzDDrM",
+  bike:"bK9ZwzDDrM",,neutralLatPulldown:"kVB6SlEyjQM"
+};
+const videoOptions={
+ squatOrHack:[{label:"Присед со штангой",id:"pSRbiqeM12Q"},{label:"Гакк-присед",id:"IMsh3zskks8"}],
+ benchOrMachine:[{label:"Жим штанги лёжа",id:"JY2PW3LhHtQ"},{label:"Жим от груди в тренажёре",id:"P8Hx90LdGH4"}]
 };
 const groups={
  legs:"Ноги и ягодицы",chest:"Грудь",back:"Спина",
@@ -39,7 +43,7 @@ const item=catalog[key];
 const group=groups[item.muscleGroup]||"Упражнения";
 const image=visual(key).replace('loading="lazy" decoding="async"','loading="eager" fetchpriority="high" decoding="async"');
 const related=keys.filter(other=>other!==key&&catalog[other].muscleGroup===item.muscleGroup).slice(0,3);
-const videoId=videos[key]||"";
+const videoOptionsForExercise=videoOptions[key]||(videos[key]?[{label:"Смотреть видеодемонстрацию",id:videos[key]}]:[]);\nconst videoId=videoOptionsForExercise[0]?.id||"";
 const title=item.name+" — техника выполнения";
 document.title=title+" | SASHA ROMANOV × FORM";
 const description=(item.instructions||"Подробная техника выполнения упражнения.").slice(0,155);
@@ -113,8 +117,8 @@ const breathingHtml=item.breathing?'<section class="exercise-page-section"><h2><
 const workoutHint=item.workoutHint
  ?'<section class="exercise-page-section"><h2><span>04</span>Рабочий ориентир</h2><p>'+escapeHtml(item.workoutHint)+'</p></section>'
  :'';
-const videoButton=videoId
- ?'<button class="exercise-page-video-button" id="exercisePageVideoOpen" type="button">▶ Смотреть видеодемонстрацию</button>'
+const videoButton=videoOptionsForExercise.length
+ ?'<div class="exercise-page-video-options" style="display:grid;gap:8px">'+videoOptionsForExercise.map((option,index)=>'<button class="exercise-page-video-button" type="button" data-exercise-video-id="'+escapeHtml(option.id)+'" data-exercise-video-title="'+escapeHtml(option.label)+'">▶ '+escapeHtml(option.label)+'</button>').join("")+'</div>'
  :'<p class="exercise-page-video-foot">Проверенная видеодемонстрация для этого упражнения пока не добавлена. Используй фото и пошаговое описание.</p>';
 const relatedHtml=related.length
  ?'<section class="exercise-page-related"><h2>Ещё упражнения из этой группы</h2><div class="exercise-page-related-grid">'+related.map(other=>'<a class="exercise-page-related-link" href="./exercise.html?id='+encodeURIComponent(other)+'"><span>'+escapeHtml(catalog[other].name)+'</span><span aria-hidden="true">↗</span></a>').join("")+'</div></section>'
@@ -182,7 +186,7 @@ if(motionToggle){
 const modal=document.getElementById("exercisePageVideoModal");
 const frame=document.getElementById("exercisePageVideoFrame");
 const closeButton=document.getElementById("exercisePageVideoClose");
-const openButton=document.getElementById("exercisePageVideoOpen");
+const openButtons=[...root.querySelectorAll("[data-exercise-video-id]")];
 let videoOpener=null;
 function closeVideo(){
  modal.classList.remove("open");
@@ -192,12 +196,14 @@ function closeVideo(){
  if(videoOpener&&videoOpener.isConnected)videoOpener.focus();
  videoOpener=null;
 }
-if(openButton&&videoId){
+openButtons.forEach(openButton=>{
  openButton.addEventListener("click",()=>{
   videoOpener=openButton;
+  const selectedVideoId=openButton.dataset.exerciseVideoId;
+  const selectedVideoTitle=openButton.dataset.exerciseVideoTitle||item.name;
   const iframe=document.createElement("iframe");
-  iframe.src="https://www.youtube-nocookie.com/embed/"+videoId+"?playsinline=1&rel=0";
-  iframe.title="Техника выполнения: "+item.name;
+  iframe.src="https://www.youtube-nocookie.com/embed/"+selectedVideoId+"?playsinline=1&rel=0";
+  iframe.title="Техника выполнения: "+selectedVideoTitle;
   iframe.loading="eager";
   iframe.referrerPolicy="strict-origin-when-cross-origin";
   iframe.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
@@ -208,7 +214,7 @@ if(openButton&&videoId){
   document.body.style.overflow="hidden";
   closeButton.focus();
  });
-}
+});
 closeButton.addEventListener("click",closeVideo);
 modal.addEventListener("click",event=>{if(event.target===modal)closeVideo();});
 document.addEventListener("keydown",event=>{
