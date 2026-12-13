@@ -1,0 +1,69 @@
+/* SASHA ROMANOV × FORM — December visual finish. Presentation only; no application logic. */
+:root{--form-ice:#e8f5ff;--form-blue:#82c9ff;--form-border:rgba(137,197,245,.23)}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:-.012em}
+::selection{background:rgba(100,177,239,.35);color:#fff}
+.top{border-bottom-color:var(--form-border)}
+.logo{letter-spacing:-.055em}
+.logo span{color:#91d0ff}
+.navlinks a{padding:8px 10px;border-radius:999px}
+.navlinks a:hover,.navlinks a.active{background:rgba(103,173,229,.13)}
+.btn{font-weight:800;letter-spacing:-.015em;box-shadow:0 7px 22px rgba(49,128,194,.13)}
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #9bd5ff;outline-offset:3px}
+.hero{padding-top:clamp(48px,7vw,86px);padding-bottom:clamp(42px,6vw,72px);gap:clamp(25px,4vw,48px)}
+.hero h1{max-width:11ch;font-size:clamp(43px,6.6vw,78px);line-height:.96;letter-spacing:-.065em;text-wrap:balance}
+.hero h1 em{background:linear-gradient(100deg,#e9f6ff,#8acbff 60%,#c7e9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{line-height:1.72;color:#c0d2e4}
+.hero .art{min-height:clamp(340px,42vw,500px);border-radius:26px;box-shadow:0 28px 75px rgba(0,0,0,.4),0 0 0 1px rgba(151,207,250,.1)}
+.hero .art:after{background:linear-gradient(0deg,rgba(3,12,22,.95),rgba(3,12,22,.12) 65%,transparent)}
+.hero .stats{gap:9px}
+.hero .stat{background:linear-gradient(145deg,rgba(18,43,67,.76),rgba(8,22,37,.8));border-color:var(--form-border);border-radius:13px}
+.hero .stat b{color:#9bd5ff}
+section{padding:clamp(46px,6vw,72px) 0}
+.head{margin-bottom:clamp(20px,3vw,30px)}
+.head h2{letter-spacing:-.055em;text-wrap:balance}
+.head .eyebrow,.eyebrow{color:#91ceff}
+.cards{gap:16px}
+.card,.consult,.aboutbox{border-color:var(--form-border);background:linear-gradient(145deg,rgba(17,42,66,.96),rgba(7,20,34,.98));box-shadow:0 16px 42px rgba(0,0,0,.17)}
+.card{border-radius:18px}
+.card h3{letter-spacing:-.04em}
+.card p,.card li{line-height:1.65}
+.card .btn{margin-top:auto}
+.program-card{overflow:hidden}
+.program-photo{transition:filter .25s ease,transform .35s ease}
+.program-card:hover .program-photo{filter:saturate(1.08);transform:scale(1.012)}
+.aboutbox{border-radius:22px}
+.trainer-photo{border-color:var(--form-border);box-shadow:0 22px 55px rgba(0,0,0,.24)}
+.consult,.contact{border-radius:22px}
+.faq details{border-color:rgba(137,197,245,.16)}
+.faq summary{padding:5px 0;line-height:1.5}
+footer{border-top:1px solid rgba(137,197,245,.12)}
+@media(max-width:900px){.hero{grid-template-columns:1fr 1fr}.hero .art{min-height:380px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+ .hero{grid-template-columns:1fr;padding-top:38px;gap:24px}
+ .hero h1{max-width:12ch;font-size:clamp(42px,11vw,62px);letter-spacing:-.06em}
+ .hero p{font-size:16px}
+ .hero .art{min-height:340px;padding:24px;border-radius:21px}
+ .hero .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .hero .stat{padding:11px 9px}
+ .hero .stat b{font-size:18px}
+ .hero .stat small{font-size:11px;line-height:1.35}
+ .head{align-items:flex-start;flex-direction:column;gap:8px}
+ .head p{margin:0}
+ section{padding:44px 0}
+ .cards{gap:11px}
+ .card{padding:16px;min-height:0}
+ .card h3{font-size:20px}
+ .card p{font-size:13px}
+}
+@media(max-width:430px){
+ .wrap{width:min(100% - 28px,1120px)}
+ .hero .actions{display:grid;grid-template-columns:1fr}
+ .hero .actions .btn{width:100%}
+ .hero .stats{gap:6px}
+ .hero .stat{padding:10px 7px}
+ .hero .stat b{font-size:16px}
+ .hero .stat small{font-size:10px}
+ .cards{grid-template-columns:1fr}
+ .card{padding:17px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
