@@ -3004,7 +3004,7 @@ document.getElementById("diaryRestStart").addEventListener("click",()=>{
 document.getElementById("diaryRestReset").addEventListener("click",resetDiaryRest);
 
 /* Account-backed workout diary */
-let diaryUserId=null,workoutDiaryLoadVersion=0,diaryMutationVersion=0,activeWorkoutSession=null;
+let diaryUserId=null,workoutDiaryLoadVersion=0,diaryMutationVersion=0,activeWorkoutSession=null,activeWorkoutSessionLoadVersion=0;
 function renderWorkoutSessionPanel(){
  const panel=document.getElementById("diarySessionPanel"),title=document.getElementById("diarySessionTitle"),status=document.getElementById("diarySessionStatus");
  const start=document.getElementById("diaryStartWorkout"),finish=document.getElementById("diaryFinishWorkout");
@@ -3023,13 +3023,14 @@ function renderWorkoutSessionPanel(){
  document.getElementById("diaryProgram").disabled=active;
 }
 async function loadActiveWorkoutSession(owner){
+ const loadVersion=++activeWorkoutSessionLoadVersion;
  try{
   const result=await formSupabase.from("workout_sessions").select("id,user_id,program_name,workout_date,started_at,finished_at").eq("user_id",owner).is("finished_at",null).order("started_at",{ascending:false}).limit(1).maybeSingle();
-  if(owner!==diaryUserId)return;
+  if(owner!==diaryUserId||loadVersion!==activeWorkoutSessionLoadVersion)return;
   if(result.error)throw result.error;
   activeWorkoutSession=result.data||null;renderWorkoutSessionPanel();if(workoutDiaryRows.length)renderDiaryAnalytics();
  }catch(error){
-  if(owner!==diaryUserId)return;
+  if(owner!==diaryUserId||loadVersion!==activeWorkoutSessionLoadVersion)return;
   document.getElementById("diaryAccessHint").textContent="Не удалось проверить активную тренировку. Обнови дневник и попробуй снова.";
   console.warn("Active workout session:",error);
  }
@@ -3147,14 +3148,26 @@ function restoreWorkoutDiaryDraft(userId){
 }
 document.getElementById("diaryForm").addEventListener("input",saveWorkoutDiaryDraft);
 document.getElementById("diaryForm").addEventListener("change",saveWorkoutDiaryDraft);
+function resetDiaryActionButtons(){
+ const controls=[
+  ["diarySaveBtn","Сохранить упражнение"],
+  ["diaryStartWorkout","Начать тренировку"],
+  ["diaryFinishWorkout","Завершить тренировку"],
+  ["diaryLoadMore","Загрузить ещё записи"]
+ ];
+ controls.forEach(([id,label])=>{
+  const button=document.getElementById(id);
+  if(button){button.disabled=false;button.textContent=label;}
+ });
+}
 function setWorkoutDiaryUser(user){
  const form=document.getElementById("diaryForm"),hint=document.getElementById("diaryAccessHint"),status=document.getElementById("diarySyncStatus");
  if(!user){
-  workoutDiaryLoadVersion++;diaryMutationVersion++;
+  workoutDiaryLoadVersion++;activeWorkoutSessionLoadVersion++;diaryMutationVersion++;resetDiaryActionButtons();
   resetWorkoutDiaryForm();activeWorkoutSession=null;renderWorkoutSessionPanel();diaryUserId=null;workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingMore=false;renderWorkoutCalendar();form.hidden=true;hint.textContent="Войди в аккаунт выше, чтобы сохранять результаты тренировок в своём профиле.";status.textContent="Нужен вход";renderWorkoutDiary();renderWorkoutHistory();return;
  }
  if(diaryUserId===user.id)return;
- diaryMutationVersion++;diaryUserId=user.id;
+ workoutDiaryLoadVersion++;activeWorkoutSessionLoadVersion++;diaryMutationVersion++;resetDiaryActionButtons();diaryUserId=user.id;
  workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingMore=false;renderWorkoutCalendar();renderWorkoutDiary();resetWorkoutDiaryForm();renderWorkoutHistory();
  const draftRestored=restoreWorkoutDiaryDraft(user.id);
  const saveButton=document.getElementById("diarySaveBtn");saveButton.disabled=false;saveButton.textContent="Сохранить упражнение";form.hidden=false;hint.textContent=draftRestored?"Черновик восстановлен на этом устройстве. После сохранения запись появится в истории и синхронизируется с аккаунтом.":"Каждая запись сохранится в твоём аккаунте и будет доступна после входа с другого устройства.";status.textContent="Загружаем…";
