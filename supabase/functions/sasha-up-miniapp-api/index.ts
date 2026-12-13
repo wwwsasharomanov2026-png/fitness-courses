@@ -132,5 +132,10 @@ Deno.serve(async(req)=>{
       return json({ok:true});
     }
     return json({error:"Unknown action"},400);
-  }catch(error){console.error("Mini App API:",error);return json({error:error instanceof Error?error.message:"Unexpected server error"},401);}
+  }catch(error){
+    console.error("Mini App API:",error);
+    const message=error instanceof Error?error.message:"Unexpected server error";
+    const status=/Сначала свяжи/.test(message)?403:/Telegram|signature|authorization|expired|auth_date/i.test(message)?401:/Database error|database key/i.test(message)?500:400;
+    return json({error:status===500?"Внутренняя ошибка сервера. Попробуй позже.":message},status);
+  }
 });
