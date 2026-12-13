@@ -73,6 +73,7 @@ async function bootstrap() {
   setConnection("Подключено");
   $("loading").hidden = true; $("error").hidden = true; $("app").hidden = false;
   renderSession();
+  if(activeSession?.program_slug && activeSession?.program_week && activeSession?.program_day) await restorePlannedWorkout();
 }
 function populateProgramPicker(){
   const select=$("workoutProgram");if(!select)return;
@@ -80,15 +81,18 @@ function populateProgramPicker(){
   select.innerHTML='<option value="">Свободная тренировка</option>'+availablePrograms.map(p=>'<option value="'+escapeHtml(p.slug)+'" '+(!p.owned?'disabled':'')+'>'+escapeHtml(p.title)+(p.owned?'':' · не куплена')+'</option>').join("");
   if([...select.options].some(option=>option.value===selected))select.value=selected;
 }
-async function startWorkout() {
-  $("startWorkout").disabled = true;
+async function startWorkout(programSlugOverride = null, programWeek = null, programDay = null) {
+  const button = $("startWorkout");
+  if (button) button.disabled = true;
   try {
-    const programSlug=$("workoutProgram")?.value||"";
-    const data = await api("start_workout",{program_slug:programSlug});
+    const programSlug = programSlugOverride ?? ($("workoutProgram")?.value || "");
+    const data = await api("start_workout", { program_slug: programSlug, program_week: programWeek, program_day: programDay });
     activeSession = data.session; savedSets = [];
-    renderSession(); $("activeWorkout").scrollIntoView({behavior:"smooth"});
-  } catch(error) { alert(error.message); }
-  finally { if($("startWorkout")) $("startWorkout").disabled = false; }
+    renderSession();
+    if (plannedExercises.length) loadPlannedExercise(0);
+    $("activeWorkout").scrollIntoView({ behavior: "smooth" });
+  } catch (error) { alert(error.message); }
+  finally { if ($("startWorkout")) $("startWorkout").disabled = false; }
 }
 async function saveSet() {
   if(!activeSession)return;
@@ -189,11 +193,32 @@ function loadPlannedExercise(index) {
   $("plannedExerciseNav").textContent = index + 1 < plannedExercises.length ? "Следующее упражнение →" : "Последнее упражнение";
   $("plannedExerciseNav").disabled = index + 1 >= plannedExercises.length;
 }
-async function startPlannedDay(slug, dayTitle, exercises) {
+async function startPlannedDay(slug, weekNo, dayCode, exercises) {
   if (!exercises.length) { alert("В этом дне пока не удалось распознать список упражнений."); return; }
   plannedExercises = exercises;
-  plannedDayTitle = dayTitle;
-  await startWorkout(slug);
+  plannedDayTitle = "Неделя " + weekNo + " · " + dayCode;
+  await startWorkout(slug, weekNo, dayCode);
+}
+async function restorePlannedWorkout() {
+  try {
+    const data = await api("program_detail", { slug: activeSession.program_slug });
+    if (!data.owned || !data.content) return;
+    const week = data.content.weeks?.[Number(activeSession.program_week) - 1];
+    const body = Array.isArray(week) ? week[1] : week?.content;
+    const day = parseWeekDays(body).find(item => item.name === activeSession.program_day);
+    if (!day?.exercises?.length) return;
+    plannedExercises = day.exercises;
+    plannedDayTitle = "Неделя " + activeSession.program_week + " · " + activeSession.program_day;
+    const counts = plannedExercises.map(item => savedSets.filter(set => set.exercise === item.name).length);
+    let next = counts.findIndex((count, index) => count < plannedExercises[index].sets);
+    if (next < 0) next = plannedExercises.length - 1;
+    loadPlannedExercise(next);
+    $("setNumber").value = Math.min(30, counts[next] + 1);
+    if (counts.every((count, index) => count >= plannedExercises[index].sets)) {
+      $("saveHint").textContent = "Все упражнения этого дня отмечены в дневнике. Можно завершить тренировку или добавить дополнительные подходы.";
+      $("plannedExerciseNav").hidden = true;
+    }
+  } catch (error) { console.warn("Could not restore planned workout:", error); }
 }
 function renderStructuredValue(value) {
   if (value === null || value === undefined) return "";
@@ -237,7 +262,7 @@ async function openProgram(slug){
     $("backToPrograms").addEventListener("click",loadPrograms);
     target.querySelectorAll("[data-start-day]").forEach(button => button.addEventListener("click", () => {
       let exercises=[];try{exercises=JSON.parse(decodeURIComponent(button.dataset.exercises));}catch{}
-      startPlannedDay(button.dataset.startDay, 'Неделя ' + (Number(button.dataset.week)+1) + ' · ' + button.dataset.day, exercises);
+      startPlannedDay(button.dataset.startDay, Number(button.dataset.week)+1, button.dataset.day, exercises);
     }));
   }catch(e){target.textContent=e.message;}
 }
