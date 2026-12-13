@@ -251,6 +251,38 @@ def check_exercise_catalog() -> None:
     if 'document.getElementById("modal").classList.add("open")' in page_source:
         fail("Accessibility: program modal is opened without focus management.")
 
+    navigation_path = ROOT / "navigation-polish.js"
+    if not navigation_path.is_file():
+        fail("Navigation: dedicated navigation script is missing.")
+    else:
+        navigation_source = navigation_path.read_text(encoding="utf-8")
+        modal_open = page_source[page_source.find("function openFormModal()"):page_source.find("function openFormModal()") + 700]
+        modal_close = page_source[page_source.find("function closeModal()"):page_source.find("function closeModal()") + 650]
+        popstate_start = navigation_source.find('window.addEventListener("popstate",()=>{')
+        popstate_end = navigation_source.find("\\n    });", popstate_start)
+        popstate_handler = navigation_source[popstate_start:popstate_end] if popstate_start >= 0 and popstate_end > popstate_start else ""
+        for fragment, label in [
+            ('history.pushState({...history.state,formModal:"open"},"",location.href);', "program modal adds a browser history entry"),
+            ("window.__FORM_MODAL_HISTORY__=true;", "program modal history state is tracked"),
+        ]:
+            if fragment not in modal_open:
+                fail(f"Navigation: missing {label}.")
+        for fragment, label in [
+            ("window.__FORM_MODAL_SKIP_POPSTATE__=true;", "closing the modal by its close button suppresses cleanup popstate"),
+            ("history.back();", "closing the modal restores the previous browser history entry"),
+        ]:
+            if fragment not in modal_close:
+                fail(f"Navigation: missing {label}.")
+        for fragment, label in [
+            ("window.__FORM_MODAL_SKIP_POPSTATE__", "history cleanup popstate guard"),
+            ('modal?.classList.contains("open")&&window.__FORM_MODAL_HISTORY__', "browser Back recognizes an open program modal"),
+            ('window.closeModal()', "browser Back closes the program modal"),
+        ]:
+            if fragment not in popstate_handler:
+                fail(f"Navigation: missing {label}.")
+        if popstate_handler.find('modal?.classList.contains("open")') > popstate_handler.find('const current=resolveScreen(location.hash)'):
+            fail("Navigation: browser Back must close the open program modal before changing tabs.")
+
     catalog_script = page_source.find('<script src="./exercise-catalog.js"></script>')
     app_script = page_source.find("<script>\nconst exerciseCatalog=window.FORM_EXERCISE_CATALOG;")
     if catalog_script < 0 or app_script < 0 or catalog_script > app_script:
