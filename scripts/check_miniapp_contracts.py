@@ -49,6 +49,8 @@ require("aria-current" in HTML and "aria-current" in APP,
         "Mobile navigation current-page state is missing.")
 require("function hapticFeedback(" in APP and "notificationOccurred" in APP,
         "Telegram-native haptic feedback is missing.")
+require('aria-live="polite"' in HTML and 'role="alert"' in HTML,
+        "Accessible live status and error announcements are missing.")
 require("safe-area-inset-bottom" in CSS and "backdrop-filter" in CSS,
         "Mobile navigation safe-area or visual treatment is missing.")
 
