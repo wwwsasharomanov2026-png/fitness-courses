@@ -70,6 +70,13 @@ async function api(action, payload = {}) {
   return result;
 }
 function setConnection(text, ok = true) { $("connection").textContent = text; $("connection").style.color = ok ? "var(--green)" : "var(--danger)"; }
+function hapticFeedback(kind="light"){
+  try{
+    const feedback=tg?.HapticFeedback;
+    if(kind==="success"||kind==="error") feedback?.notificationOccurred?.(kind);
+    else feedback?.impactOccurred?.(kind);
+  }catch(error){console.debug("Haptic feedback unavailable:",error);}
+}
 function formatTime(seconds) { return String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0"); }
 function renderSets() {
   $("setCount").textContent = savedSets.length + " подходов";
@@ -133,7 +140,7 @@ async function startWorkout(programSlugOverride = null, programWeek = null, prog
   try {
     const programSlug = programSlugOverride ?? ($("workoutProgram")?.value || "");
     const data = await api("start_workout", { program_slug: programSlug, program_week: programWeek, program_day: programDay });
-    activeSession = data.session; savedSets = [];
+    activeSession = data.session; savedSets = []; hapticFeedback("light");
     renderSession();
     if (plannedExercises.length) loadPlannedExercise(0);
     $("activeWorkout").scrollIntoView({ behavior: "smooth" });
@@ -177,7 +184,7 @@ async function saveSet() {
   try{
     const data=await api("save_set",{...pendingSet.payload,client_set_id:pendingSet.client_set_id});
     pendingSet=null;
-    savedSets=data.sets||[...savedSets,data.set];
+    savedSets=data.sets||[...savedSets,data.set]; hapticFeedback("success");
     renderSets(); $("saveHint").textContent="Подход сохранён. Можно переходить к следующему.";
     $("setNumber").value=Math.min(30,setNumber+1);
     $("reps").focus();
@@ -199,7 +206,7 @@ async function finishWorkout() {
   const button=$("finishWorkout");button.disabled=true;button.textContent="Завершаем…";
   try{
     await api("finish_workout",{session_id:activeSession.id});
-    activeSession=null;savedSets=[];plannedExercises=[];plannedExerciseIndex=0;plannedDayTitle="";$("plannedExerciseNav").hidden=true;stopRest();renderSession();
+    hapticFeedback("success");activeSession=null;savedSets=[];plannedExercises=[];plannedExerciseIndex=0;plannedDayTitle="";$("plannedExerciseNav").hidden=true;stopRest();renderSession();
     $("sessionDescription").textContent="Занятие завершено. Отличная работа — прогресс сохранён.";
     $("activeWorkout").hidden=true;
     const data=await api("bootstrap");$("statSessions").textContent=data.stats?.sessions??"—";$("statSets").textContent=data.stats?.sets??"—";
@@ -485,7 +492,7 @@ $("finishWorkout").addEventListener("click",finishWorkout);
 $("restStart").addEventListener("click",startRest);
 $("restReset").addEventListener("click",()=>{stopRest();$("restDisplay").textContent="01:30";});
 document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>openTab(button.dataset.tab)));
-$("closeTab").addEventListener("click",()=>{$("tabPanel").hidden=true;});
+$("closeTab").addEventListener("click",()=>{$("tabPanel").hidden=true;document.querySelectorAll(".bottom-nav-item").forEach(item=>{item.classList.remove("is-active");item.removeAttribute("aria-current");});document.querySelector("[data-bottom-home]")?.classList.add("is-active");document.querySelector("[data-bottom-home]")?.setAttribute("aria-current","page");});
 document.querySelectorAll("[data-bottom-tab]").forEach(button=>button.addEventListener("click",()=>{
   document.querySelectorAll(".bottom-nav-item").forEach(item=>{item.classList.remove("is-active");item.removeAttribute("aria-current");});
   button.classList.add("is-active");button.setAttribute("aria-current","page");
