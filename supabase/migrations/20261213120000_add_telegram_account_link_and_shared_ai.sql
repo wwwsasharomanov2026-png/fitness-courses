@@ -54,7 +54,7 @@ begin
   delete from public.sasha_up_telegram_link_codes
     where user_id = v_user_id or expires_at < now() or consumed_at is not null;
   insert into public.sasha_up_telegram_link_codes(token_hash,user_id,expires_at)
-    values (encode(public.digest(p_code,'sha256'),'hex'),v_user_id,now()+interval '10 minutes');
+    values (encode(extensions.digest(p_code,'sha256'),'hex'),v_user_id,now()+interval '10 minutes');
 end;
 $$;
 revoke all on function public.create_sasha_up_telegram_link_code(text) from public, anon;
