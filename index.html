@@ -3077,6 +3077,7 @@ document.getElementById("diaryForm").addEventListener("submit",async e=>{
  }
  const sessionId=createDiarySessionId();
  const note=document.getElementById("diaryNotes").value.trim()||null;
+ const draftSnapshot=JSON.stringify({exercise,program:document.getElementById("diaryProgram").value,date:document.getElementById("diaryDate").value,notes:note,sets});
  const payload=sets.map((set,index)=>({
   user_id:owner,
   program_name:document.getElementById("diaryProgram").value,
@@ -3096,11 +3097,26 @@ document.getElementById("diaryForm").addEventListener("submit",async e=>{
   if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
   if(error)throw error;
   btn.disabled=false;btn.textContent="Сохранить упражнение";
-  document.getElementById("diaryExercise").value="";
-  document.getElementById("diaryNotes").value="";
-  renderDiarySetRows(3);resetDiaryRest();
+  const currentRows=[...document.querySelectorAll("#diarySetRows .diary-set-row")];
+  const currentDraft=JSON.stringify({
+   exercise:document.getElementById("diaryExercise").value.trim(),
+   program:document.getElementById("diaryProgram").value,
+   date:document.getElementById("diaryDate").value,
+   notes:document.getElementById("diaryNotes").value.trim()||null,
+   sets:currentRows.map((row,index)=>({
+    set_number:index+1,
+    reps:Number(row.querySelector("[data-set-reps]").value),
+    weight:row.querySelector("[data-set-weight]").value===""?null:Number(row.querySelector("[data-set-weight]").value)
+   }))
+  });
+  const draftUnchanged=currentDraft===draftSnapshot;
+  if(draftUnchanged){
+   document.getElementById("diaryExercise").value="";
+   document.getElementById("diaryNotes").value="";
+   renderDiarySetRows(3);resetDiaryRest();
+  }
   document.getElementById("diarySyncStatus").textContent="Синхронизировано";
-  document.getElementById("diaryAccessHint").textContent=sets.length+" подхода сохранены отдельно в истории упражнения.";
+  document.getElementById("diaryAccessHint").textContent=sets.length+" подхода сохранены отдельно в истории упражнения."+(draftUnchanged?"":" Новые изменения в форме оставлены — их ещё нужно сохранить.");
   await loadWorkoutDiary();
  }catch(error){
   if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
