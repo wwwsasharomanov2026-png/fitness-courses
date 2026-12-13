@@ -3204,15 +3204,17 @@ async function loadMoreWorkoutDiary(){
 function renderLatestWorkoutInsights(rows){
  const dateEl=document.getElementById("diaryWorkoutDate"),volumeEl=document.getElementById("diaryWorkoutVolume"),exerciseEl=document.getElementById("diaryWorkoutExerciseCount"),setsEl=document.getElementById("diaryWorkoutSetCount"),prEl=document.getElementById("diaryWorkoutPrCount"),comparisonEl=document.getElementById("diaryWorkoutComparison");
  if(!dateEl||!volumeEl||!exerciseEl||!setsEl||!prEl||!comparisonEl)return;
+ const sessionKey=row=>row.workout_session_id||row.session_id||null;
  const sessions=new Map();
- rows.filter(row=>row.workout_session_id&&row.workout_date&&row.workout_session_id!==activeWorkoutSession?.id).forEach(row=>{
-  if(!sessions.has(row.workout_session_id))sessions.set(row.workout_session_id,[]);
-  sessions.get(row.workout_session_id).push(row);
+ rows.filter(row=>sessionKey(row)&&row.workout_date&&sessionKey(row)!==activeWorkoutSession?.id).forEach(row=>{
+  const key=sessionKey(row);
+  if(!sessions.has(key))sessions.set(key,[]);
+  sessions.get(key).push(row);
  });
  const ordered=[...sessions.entries()].map(([id,items])=>({id,rows:items,first:items[0],last:items.reduce((latest,row)=>String(row.created_at||"")>String(latest.created_at||"")?row:latest,items[0])})).sort((a,b)=>String(b.first.workout_date).localeCompare(String(a.first.workout_date))||String(b.last.created_at||"").localeCompare(String(a.last.created_at||"")));
  if(!ordered.length){
   dateEl.textContent="Пока нет";volumeEl.textContent="—";exerciseEl.textContent="—";setsEl.textContent="—";prEl.textContent="—";
-  comparisonEl.textContent="Заверши первую полноценную тренировку — здесь появятся общий объём, сравнение и новые рекорды.";
+  comparisonEl.textContent="Заверши первую тренировку или сохрани запись через Telegram — здесь появятся общий объём, сравнение и новые рекорды.";
   return;
  }
  const current=ordered[0],previous=ordered.slice(1).find(item=>item.first.program_name===current.first.program_name);
@@ -3222,7 +3224,7 @@ function renderLatestWorkoutInsights(rows){
  const setCount=current.rows.reduce((sum,row)=>sum+Math.max(1,Number(row.sets)||1),0);
  const estimate=row=>{const weight=Number(row.weight_kg),reps=Number(row.reps);return Number.isFinite(weight)&&weight>0&&Number.isInteger(reps)&&reps>=1&&reps<=12?weight*(1+reps/30):null};
  const bestBefore=new Map();
- rows.filter(row=>row.workout_session_id!==current.id&&row.workout_session_id!==activeWorkoutSession?.id).forEach(row=>{const value=estimate(row);if(value===null)return;bestBefore.set(row.exercise,Math.max(bestBefore.get(row.exercise)||0,value));});
+ rows.filter(row=>sessionKey(row)!==current.id&&sessionKey(row)!==activeWorkoutSession?.id).forEach(row=>{const value=estimate(row);if(value===null)return;bestBefore.set(row.exercise,Math.max(bestBefore.get(row.exercise)||0,value));});
  const bestNow=new Map();
  current.rows.forEach(row=>{const value=estimate(row);if(value===null)return;bestNow.set(row.exercise,Math.max(bestNow.get(row.exercise)||0,value));});
  const records=[...bestNow.entries()].filter(([name,value])=>bestBefore.has(name)&&value>bestBefore.get(name)+0.01).length;
@@ -3231,7 +3233,7 @@ function renderLatestWorkoutInsights(rows){
  exerciseEl.textContent=String(exercises.size);
  setsEl.textContent=String(setCount);
  prEl.textContent=String(records);
- let comparison="Это первая сохранённая полноценная тренировка по этой программе.";
+ let comparison="Это первая сохранённая тренировка по этой программе.";
  if(previous){
   const before=previous.rows.reduce((sum,row)=>sum+setVolume(row),0);
   if(before>0&&volume>0){
