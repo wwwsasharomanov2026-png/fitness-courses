@@ -580,6 +580,7 @@
     setAuthMessage(data.linked ? "Telegram уже связан с твоим аккаунтом SASHA UP." : "Готово! Telegram связан с твоим аккаунтом SASHA UP.");
     await loadMemberProfile(session);
     await loadProgressData(session);
+    await loadBodyMeasurements(session);
     return true;
     })();
     try { return await telegramLinkPromise; }
@@ -675,6 +676,120 @@
     }
   }
 
+
+  function measurementValue(id) {
+    const raw = $("#" + id).value.trim();
+    if (!raw) return null;
+    const value = Number(raw);
+    return Number.isFinite(value) ? value : null;
+  }
+  async function loadBodyMeasurements(session = currentSession) {
+    const history = $("#measurementHistory");
+    if (!session?.user?.id || !supabaseClient) {
+      $("#measurementMessage").textContent = "Войди в аккаунт, чтобы вести личный дневник.";
+      history.innerHTML = '<p class="muted">История доступна после входа.</p>';
+      return;
+    }
+    const { data, error } = await supabaseClient.from("sasha_up_body_measurements")
+      .select("id,measured_on,weight_kg,waist_cm,chest_cm,hips_cm,arm_cm,thigh_cm,notes")
+      .eq("user_id", session.user.id)
+      .order("measured_on", { ascending: false }).order("created_at", { ascending: false }).limit(12);
+    if (error) {
+      console.warn("Body measurements unavailable:", error.message);
+      $("#measurementMessage").textContent = "Дневник подготовлен. Для сохранения потребуется включить миграцию базы данных.";
+      history.innerHTML = '<p class="muted">История замеров станет доступна после настройки таблицы дневника.</p>';
+      return;
+    }
+    $("#measurementMessage").textContent = data?.length
+      ? "Последние записи твоего дневника."
+      : "Пока нет записей. Добавь первые замеры выше.";
+    history.replaceChildren();
+    if (!data?.length) {
+      const empty = document.createElement("p"); empty.className = "muted";
+      empty.textContent = "Сохрани первые показатели — здесь появится история.";
+      history.appendChild(empty); return;
+    }
+    data.forEach((item, index) => {
+      const row = document.createElement("article"); row.className = "measurement-entry";
+      const head = document.createElement("div"); head.className = "measurement-entry-head";
+      const date = document.createElement("b");
+      date.textContent = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short", year: "numeric" })
+        .format(new Date(item.measured_on + "T00:00:00"));
+      const weight = document.createElement("strong");
+      weight.textContent = item.weight_kg == null ? "Вес не указан" : Number(item.weight_kg).toLocaleString("ru-RU") + " кг";
+      head.append(date, weight); row.append(head);
+      const values = [
+        ["Талия", item.waist_cm], ["Грудь", item.chest_cm], ["Бёдра", item.hips_cm],
+        ["Рука", item.arm_cm], ["Бедро", item.thigh_cm],
+      ].filter(([, value]) => value != null);
+      if (values.length) {
+        const metrics = document.createElement("div"); metrics.className = "measurement-entry-metrics";
+        values.forEach(([label, value]) => {
+          const chip = document.createElement("span");
+          chip.textContent = label + ": " + Number(value).toLocaleString("ru-RU") + " см";
+          metrics.appendChild(chip);
+        });
+        row.appendChild(metrics);
+      }
+      if (item.notes) {
+        const note = document.createElement("p"); note.className = "measurement-entry-note";
+        note.textContent = item.notes; row.appendChild(note);
+      }
+      history.appendChild(row);
+    });
+  }
+  $("#measurementDate").value = localDateString();
+  $("#measurementForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!currentSession?.user?.id || !supabaseClient) {
+      $("#measurementMessage").textContent = "Сначала войди в аккаунт.";
+      return;
+    }
+    const fields = [
+      ["weight_kg", "measurementWeight", 25, 350],
+      ["waist_cm", "measurementWaist", 30, 250],
+      ["chest_cm", "measurementChest", 30, 250],
+      ["hips_cm", "measurementHips", 30, 250],
+      ["arm_cm", "measurementArm", 10, 100],
+      ["thigh_cm", "measurementThigh", 20, 150],
+    ];
+    const payload = { user_id: currentSession.user.id, measured_on: $("#measurementDate").value };
+    if (!payload.measured_on) {
+      $("#measurementMessage").textContent = "Укажи дату замера.";
+      return;
+    }
+    let hasValue = false;
+    for (const [column, id, min, max] of fields) {
+      const raw = $("#" + id).value.trim();
+      const value = measurementValue(id);
+      if (raw && (value === null || value < min || value > max)) {
+        $("#measurementMessage").textContent = "Проверь значение поля: " + $("#" + id).closest("label").firstChild.textContent;
+        return;
+      }
+      payload[column] = value;
+      if (value !== null) hasValue = true;
+    }
+    payload.notes = $("#measurementNotes").value.trim().slice(0, 500) || null;
+    if (!hasValue && !payload.notes) {
+      $("#measurementMessage").textContent = "Добавь хотя бы один показатель или заметку.";
+      return;
+    }
+    const button = $("#saveMeasurement");
+    button.disabled = true;
+    $("#measurementMessage").textContent = "Сохраняем запись…";
+    const { error } = await supabaseClient.from("sasha_up_body_measurements").insert(payload);
+    button.disabled = false;
+    if (error) {
+      console.warn("Body measurement save failed:", error.message);
+      $("#measurementMessage").textContent = "Не удалось сохранить. Возможно, миграция дневника ещё не применена.";
+      return;
+    }
+    $("#measurementForm").querySelectorAll('input[type="number"], textarea').forEach(input => { input.value = ""; });
+    $("#measurementDate").value = localDateString();
+    toast("Замеры сохранены.");
+    await loadBodyMeasurements(currentSession);
+  });
+
   async function loadPrograms() {
     if (!supabaseClient) return;
     const { data, error } = await supabaseClient
@@ -734,6 +849,7 @@
     } else if (data.session) {
       await loadMemberProfile(data.session);
       await loadProgressData(data.session);
+      await loadBodyMeasurements(data.session);
     }
   }
 
@@ -841,7 +957,7 @@
     supabaseClient.auth.onAuthStateChange((_event, session) => {
       setAuthUI(session);
       if (session && initData) Promise.resolve().then(() => linkTelegramAccount(session));
-      else if (session) Promise.resolve().then(() => loadProgressData(session));
+      else if (session) Promise.resolve().then(async () => { await loadProgressData(session); await loadBodyMeasurements(session); });
     });
   } else {
     setAuthMessage("Модуль Supabase Auth не загрузился.");
