@@ -17,6 +17,8 @@ const videos={
   neutralLatPulldown:"ywhh5jbw1PI",
   cableCrunch:"aBd6T01PBqw",
   hipAbduction:"h9BqUMqK-SY",
+  squatOrHack:"3PRwtVpyslo",
+  benchOrMachine:"JY2PW3LhHtQ",
 };
 const groups={
  legs:"Ноги и ягодицы",chest:"Грудь",back:"Спина",
