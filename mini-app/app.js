@@ -173,7 +173,7 @@
     const url = "https://wa.me/375256302262?text=" + encodeURIComponent(message);
     toast(existing ? "У тебя уже есть заявка на эту программу." : "Заявка создана. Открываю WhatsApp.");
     if (tg?.openLink) tg.openLink(url);
-    else window.open(url, "_blank", "noopener");
+    else window.location.assign(url);
   });
   $("#tryProgram").addEventListener("click", () => {
     if (activeProgram) $("#trainingTitle").textContent = activeProgram.title + " · демо";
@@ -498,13 +498,16 @@
   async function loadProgressData(session) {
     if (!supabaseClient || !session?.user?.id) return;
     const userId = session.user.id;
-    const [sessionsResult, logsResult] = await Promise.all([
+    const [sessionsResult, logsResult, bestResult] = await Promise.all([
       supabaseClient.from("workout_sessions")
         .select("id,program_name,workout_date,started_at,finished_at", { count: "exact" })
         .eq("user_id", userId).not("finished_at", "is", null).order("started_at", { ascending: false }).limit(120),
       supabaseClient.from("workout_logs")
         .select("id,exercise,reps,weight_kg,workout_date,created_at,program_name", { count: "exact" })
         .eq("user_id", userId).order("created_at", { ascending: false }).limit(500),
+      supabaseClient.from("workout_logs").select("weight_kg")
+        .eq("user_id", userId).not("weight_kg", "is", null)
+        .order("weight_kg", { ascending: false }).limit(1).maybeSingle(),
     ]);
     if (sessionsResult.error || logsResult.error) {
       console.warn("Mini App progress could not be loaded.");
@@ -513,10 +516,7 @@
     const sessions = Array.isArray(sessionsResult.data) ? sessionsResult.data : [];
     const logs = Array.isArray(logsResult.data) ? logsResult.data : [];
     const completed = sessions;
-    const best = logs.reduce((max, item) => {
-      const weight = item.weight_kg === null ? 0 : Number(item.weight_kg);
-      return Number.isFinite(weight) ? Math.max(max, weight) : max;
-    }, 0);
+    const best = Number(bestResult.data?.weight_kg ?? 0);
     const today = new Date();
     const dateKey = date => date.getFullYear() + "-" + String(date.getMonth()+1).padStart(2,"0") + "-" + String(date.getDate()).padStart(2,"0");
     const dayKeys = Array.from({length:7},(_,index) => {
