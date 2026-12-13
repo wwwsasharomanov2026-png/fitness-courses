@@ -1192,7 +1192,7 @@ else:
         '"./brand-blue.css?v=1"',
         '"./visual-polish.css?v=1"',
         '"./dashboard-polish.css?v=2"',
-        '"./training-diary-polish.css?v=2"',
+        '"./training-diary-polish.css?v=3"',
         '"./home-experience-polish.css?v=1"',
         '"./trainer-story-polish.css?v=1"',
         '"./faq-contact-polish.css?v=1"',
@@ -1283,6 +1283,20 @@ for fragment, label in (
 ):
     if fragment not in readability_css.read_text(encoding="utf-8"):
         fail(f"Diary readability rule is missing {label}: {fragment!r}.")
+
+
+# Workout history entries must remain compact and scannable on small screens.
+training_diary_css = (ROOT / "training-diary-polish.css").read_text(encoding="utf-8")
+for fragment, label in (
+    ("#workoutDiary .diary-entry{", "compact workout history card"),
+    ("#workoutDiary .diary-exercise-group", "exercise grouping"),
+    ("#workoutDiary .diary-set-entry", "at-a-glance working set rows"),
+    ("grid-template-columns:minmax(0,1fr) auto auto", "responsive set summary layout"),
+    ("@media(max-width:520px)", "mobile workout history layout"),
+    ("font-variant-numeric:tabular-nums", "aligned working weight values"),
+):
+    if fragment not in training_diary_css:
+        fail(f"Workout history styling is missing {label}: {fragment!r}.")
 
 if failures:
     print(f"\nSite checks failed: {failures} issue(s).")
