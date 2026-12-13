@@ -345,6 +345,16 @@ footer{border-color:#1e3554}
 .diary-stat strong{font-size:clamp(20px,3vw,27px);line-height:1.2;color:#78c5ff}
 .diary-stat span{margin-top:5px;font-size:11px;line-height:1.35;color:#aab8cf}
 .diary-stat-detail{display:block;margin-top:4px;color:#78c5ff;font-size:10px;line-height:1.3;overflow-wrap:anywhere}.diary-record-change{margin-top:5px;color:#78c5ff!important;font-weight:700}
+.diary-four-week-report{margin:18px 0;padding:15px;border:1px solid #315d83;border-radius:14px;background:linear-gradient(135deg,#102033,#0d1d31)}
+.diary-four-week-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.diary-four-week-head strong{color:#eaf3ff;font-size:15px}
+.diary-four-week-head span{color:#9fb4ce;font-size:11px}
+.diary-four-week-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.diary-four-week-item{min-width:0;padding:11px;border:1px solid #294564;border-radius:11px;background:#0a1728}
+.diary-four-week-item span,.diary-four-week-item small{display:block;color:#aab8cf;font-size:11px;line-height:1.35}
+.diary-four-week-item strong{display:block;margin:6px 0;color:#78c5ff;font-size:clamp(20px,3vw,25px);line-height:1.15;overflow-wrap:anywhere}
+.diary-four-week-item small{color:#9fb4ce;font-size:10px}
+@media(max-width:600px){.diary-four-week-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.diary-four-week-item{padding:10px}}
 .diary-chart-block{margin-top:18px}
 .diary-chart-block h4{margin:0 0 10px;color:#eaf3ff}
 .diary-chart{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;align-items:end;min-height:120px}
@@ -793,6 +803,16 @@ section[id],main[id],article[id]{scroll-margin-top:96px}
   <div class="diary-stat"><strong id="diaryBestWeight">—</strong><span>самый большой записанный вес</span></div><div class="diary-stat"><strong id="diaryEstimatedMax">—</strong><span>оценка силы · 1ПМ</span><small id="diaryEstimatedExercise" class="diary-stat-detail"></small></div>
  </div>
  <p class="note" style="margin:9px 0 0">*Объём считается как вес × подходы × повторения только для записей с указанным весом. Это ориентир, а не медицинская или спортивная оценка.</p>
+ <section class="diary-four-week-report" id="diaryFourWeekReport" aria-live="polite">
+  <div class="diary-four-week-head"><strong>Сводка за последние 4 недели</strong><span id="diaryFourWeekRange">—</span></div>
+  <div class="diary-four-week-grid">
+   <div class="diary-four-week-item"><span>Завершённые тренировки</span><strong id="diaryFourWeekSessions">0</strong><small id="diaryFourWeekSessionsChange">—</small></div>
+   <div class="diary-four-week-item"><span>Рабочие подходы</span><strong id="diaryFourWeekSets">0</strong><small id="diaryFourWeekSetsChange">—</small></div>
+   <div class="diary-four-week-item"><span>Тоннаж с указанным весом</span><strong id="diaryFourWeekVolume">0</strong><small id="diaryFourWeekVolumeChange">—</small></div>
+   <div class="diary-four-week-item"><span>Разных упражнений</span><strong id="diaryFourWeekExercises">0</strong><small id="diaryFourWeekExercisesChange">—</small></div>
+  </div>
+  <p class="note">Сравнение с предыдущими 4 неделями. Незавершённая активная тренировка не учитывается; тоннаж включает только подходы с записанным весом.</p>
+ </section>
  <div class="diary-chart-block"><h4>Тренировки за последние 8 недель</h4><div class="diary-chart" id="diaryWeeklyActivity"></div></div>
  <div class="diary-chart-block"><h4>Активность за последние 6 месяцев</h4><div class="diary-chart months" id="diaryMonthlyActivity"></div></div>
  <div class="diary-chart-block"><h4>Личные рекорды по упражнениям</h4><div class="diary-records" id="diaryRecords"></div></div>
@@ -2949,6 +2969,47 @@ function renderDiaryAnalytics(){
  panel.hidden=false;
  renderLatestWorkoutInsights(workoutDiaryRows);
  const validRows=workoutDiaryRows.filter(row=>row.workout_date);
+ const activeSessionId=activeWorkoutSession?.id||null;
+ const completedRows=validRows.filter(row=>!activeSessionId||(row.workout_session_id!==activeSessionId&&row.session_id!==activeSessionId));
+ const reportToday=new Date();reportToday.setHours(12,0,0,0);
+ const reportEnd=localDateString(reportToday);
+ const currentStartDate=new Date(reportToday);currentStartDate.setDate(currentStartDate.getDate()-27);
+ const currentStart=localDateString(currentStartDate);
+ const previousEndDate=new Date(currentStartDate);previousEndDate.setDate(previousEndDate.getDate()-1);
+ const previousEnd=localDateString(previousEndDate);
+ const previousStartDate=new Date(previousEndDate);previousStartDate.setDate(previousStartDate.getDate()-27);
+ const previousStart=localDateString(previousStartDate);
+ const summarizeFourWeeks=(rows,start,end)=>{
+  const periodRows=rows.filter(row=>row.workout_date>=start&&row.workout_date<=end);
+  const sessions=new Set(),exercises=new Set();
+  let sets=0,volume=0;
+  periodRows.forEach(row=>{
+   const sessionId=row.workout_session_id||row.session_id;
+   sessions.add(sessionId?"session:"+sessionId:"legacy:"+row.workout_date+"|"+(row.program_name||""));
+   if(row.exercise)exercises.add(row.exercise);
+   sets+=Math.max(1,Number(row.sets)||1);
+   const weight=Number(row.weight_kg),reps=Number(row.reps);
+   if(row.weight_kg!==null&&row.weight_kg!==undefined&&row.weight_kg!==""&&Number.isFinite(weight)&&weight>=0&&Number.isFinite(reps)&&reps>0)volume+=weight*reps*Math.max(1,Number(row.sets)||1);
+  });
+  return {sessions:sessions.size,sets,volume,exercises:exercises.size};
+ };
+ const currentFourWeeks=summarizeFourWeeks(completedRows,currentStart,reportEnd);
+ const previousFourWeeks=summarizeFourWeeks(completedRows,previousStart,previousEnd);
+ const compareFourWeeks=(current,previous)=>{
+  if(previous===0)return current===0?"Пока нет записей":"Нет базы для сравнения";
+  const delta=(current-previous)/previous*100;
+  return (delta>0?"+":"")+delta.toLocaleString("ru-RU",{maximumFractionDigits:0})+"% к прошлым 4 неделям";
+ };
+ const reportDateLabel=date=>new Date(date+"T12:00:00").toLocaleDateString("ru-RU",{day:"2-digit",month:"short"});
+ document.getElementById("diaryFourWeekRange").textContent=reportDateLabel(currentStart)+" — "+reportDateLabel(reportEnd);
+ document.getElementById("diaryFourWeekSessions").textContent=currentFourWeeks.sessions;
+ document.getElementById("diaryFourWeekSets").textContent=currentFourWeeks.sets;
+ document.getElementById("diaryFourWeekVolume").textContent=(currentFourWeeks.volume/1000).toLocaleString("ru-RU",{maximumFractionDigits:2})+" т";
+ document.getElementById("diaryFourWeekExercises").textContent=currentFourWeeks.exercises;
+ document.getElementById("diaryFourWeekSessionsChange").textContent=compareFourWeeks(currentFourWeeks.sessions,previousFourWeeks.sessions);
+ document.getElementById("diaryFourWeekSetsChange").textContent=compareFourWeeks(currentFourWeeks.sets,previousFourWeeks.sets);
+ document.getElementById("diaryFourWeekVolumeChange").textContent=compareFourWeeks(currentFourWeeks.volume,previousFourWeeks.volume);
+ document.getElementById("diaryFourWeekExercisesChange").textContent=compareFourWeeks(currentFourWeeks.exercises,previousFourWeeks.exercises);
  const days=[...new Set(validRows.map(row=>row.workout_date))];
  const exercises=[...new Set(validRows.map(row=>row.exercise))];
  const volume=validRows.reduce((sum,row)=>sum+(row.weight_kg===null||row.weight_kg===undefined?0:Number(row.weight_kg)*Number(row.sets)*Number(row.reps)),0);
