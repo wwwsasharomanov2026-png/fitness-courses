@@ -79,3 +79,10 @@ Still required before production:
 - Review the updated diary aggregation against legacy records where one row may represent multiple sets; the query has been checked read-only against the live column schema.
 - Apply the draft migration before deploying the matching API version because the API reads/writes the new `program_slug`, `program_week` and `program_day` columns.
 - Test access control with linked users who have paid, pending, and no orders.
+
+
+### Dashboard visual pass
+- Reworked the existing home welcome area into a compact cinematic hero with layered CSS orbits, ambient glow, vector emblem, and restrained floating labels.
+- Kept the existing first-name and avatar hooks intact; no new API calls, account data, or fabricated performance metrics were introduced.
+- Refined the dashboard stat tiles, weekly summary, and workout launch card to create a clearer visual hierarchy.
+- Added small-screen layout rules and reduced-motion support. The hero remains lightweight CSS/SVG and does not add a 3D runtime or external image dependency.
