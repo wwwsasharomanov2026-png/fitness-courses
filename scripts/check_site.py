@@ -863,10 +863,18 @@ for input_mode, field in (
 ):
     if input_mode not in diary_completion:
         fail(f"Workout diary {field} input must expose a mobile-friendly numeric keyboard.")
-if 'inputmode="numeric" enterkeyhint="next" autocomplete="off"' not in diary_completion:
+if diary_completion.count('inputmode="numeric" enterkeyhint="next" autocomplete="off"') < 3:
+    fail("All three initial workout set rows must request a numeric keyboard for repetitions.")
+if diary_completion.count('inputmode="decimal" enterkeyhint="next" autocomplete="off"') < 3:
+    fail("All three initial workout set rows must request a decimal keyboard for weight.")
+if 'inputmode="numeric" enterkeyhint="next" autocomplete="off"' not in diary_homepage:
     fail("Dynamically added workout sets must retain mobile numeric input hints.")
-if 'min-height:48px' not in (ROOT / "dashboard-polish.css").read_text(encoding="utf-8"):
-    fail("Mobile workout set fields must provide comfortable touch targets.")
+diary_css = (ROOT / "training-diary-polish.css").read_text(encoding="utf-8")
+dashboard_css = (ROOT / "dashboard-polish.css").read_text(encoding="utf-8")
+if 'min-height:48px' not in dashboard_css or 'font-size:16px' not in diary_css:
+    fail("Mobile workout set fields must remain large enough to tap without iOS input zoom.")
+if '#workoutDiary .diary-session-panel[hidden]{display:none!important}' not in diary_css:
+    fail("Inactive workout session panel must remain hidden until a session is available.")
 
 print("Workout completion confirmation checks passed.")
 
