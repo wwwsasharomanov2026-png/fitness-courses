@@ -1,2 +1,5 @@
 [functions.order-telegram-notify]
 verify_jwt = false
+
+[functions.sasha-up-miniapp-auth]
+verify_jwt = true
