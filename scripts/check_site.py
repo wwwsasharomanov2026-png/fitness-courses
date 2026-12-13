@@ -259,7 +259,7 @@ def check_exercise_catalog() -> None:
         modal_open = page_source[page_source.find("function openFormModal()"):page_source.find("function openFormModal()") + 700]
         modal_close = page_source[page_source.find("function closeModal()"):page_source.find("function closeModal()") + 650]
         popstate_start = navigation_source.find('window.addEventListener("popstate",()=>{')
-        popstate_end = navigation_source.find("\\n    });", popstate_start)
+        popstate_end = navigation_source.find("\n    });", popstate_start)
         popstate_handler = navigation_source[popstate_start:popstate_end] if popstate_start >= 0 and popstate_end > popstate_start else ""
         for fragment, label in [
             ('history.pushState({...history.state,formModal:"open"},"",location.href);', "program modal adds a browser history entry"),
