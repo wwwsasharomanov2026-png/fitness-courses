@@ -157,10 +157,6 @@
 #workoutDiary .diary-set-entry strong{color:#f0f7ff;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #workoutDiary .diary-set-entry .btn{min-height:30px;padding:4px 9px;border-radius:8px;font-size:11px}
 #workoutDiary .diary-exercise-group .note{margin:6px 0 0;font-size:11px;line-height:1.45;color:#9fbad4}
-@media(min-width:700px){
-  #workoutDiary .diary-entry:not(:has(.diary-empty)){grid-template-columns:1fr}
-  #workoutDiary .diary-entry .diary-exercise-group{display:inline-block;vertical-align:top}
-}
 @media(max-width:520px){
   #workoutDiary .diary-entry{gap:8px;padding:11px}
   #workoutDiary .diary-entry-top strong{font-size:14px}
