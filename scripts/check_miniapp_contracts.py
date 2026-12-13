@@ -77,6 +77,12 @@ require('id="libraryTotal"' in APP and 'id="libraryVisible"' in APP and 'id="lib
         "Exercise library live overview counters are missing.")
 require(".library-overview" in CSS and ".exercise-library-card:before" in CSS,
         "Premium exercise library overview or card styling is missing.")
+require('class="dashboard-hero"' in HTML and 'id="hero-visual"' not in HTML,
+        "Dashboard cinematic hero markup is missing or contains an unused visual hook.")
+require(".dashboard-hero" in CSS and ".hero-orbit-one" in CSS and ".hero-float-top" in CSS,
+        "Dashboard hero depth, orbit, or floating label styling is missing.")
+require("@media(max-width:380px)" in CSS and "prefers-reduced-motion:reduce" in CSS,
+        "Dashboard hero small-screen or reduced-motion handling is missing.")
 require("Premium polish pass" in CSS and "position:sticky;top:0;z-index:30" in CSS,
         "Premium WebView visual polish or sticky top bar is missing.")
 require('"Избранное"' in APP and 'aria-pressed="' in APP and "data-favorite" in APP,
