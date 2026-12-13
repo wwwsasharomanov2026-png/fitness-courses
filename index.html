@@ -3136,7 +3136,7 @@ function restoreWorkoutDiaryDraft(userId){
  exercise.value=draft.exercise.slice(0,120);
  if([...program.options].some(option=>option.value===draft.program))program.value=draft.program;
  const date=draft.date;
- if(typeof date==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(date))document.getElementById("diaryDate").value=date;
+ if(typeof date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(date))document.getElementById("diaryDate").value=date;
  document.getElementById("diaryNotes").value=typeof draft.notes==="string"?draft.notes.slice(0,500):"";
  renderDiarySetRows(draft.sets.length);
  [...document.querySelectorAll("#diarySetRows .diary-set-row")].forEach((row,index)=>{
@@ -3159,7 +3159,6 @@ function setWorkoutDiaryUser(user){
  const draftRestored=restoreWorkoutDiaryDraft(user.id);
  const saveButton=document.getElementById("diarySaveBtn");saveButton.disabled=false;saveButton.textContent="Сохранить упражнение";form.hidden=false;hint.textContent=draftRestored?"Черновик восстановлен на этом устройстве. После сохранения запись появится в истории и синхронизируется с аккаунтом.":"Каждая запись сохранится в твоём аккаунте и будет доступна после входа с другого устройства.";status.textContent="Загружаем…";
  activeWorkoutSession=null;renderWorkoutSessionPanel();loadActiveWorkoutSession(user.id);
- document.getElementById("diaryDate").value=localDateString(new Date());
  loadWorkoutDiary();
 }
 async function loadWorkoutDiary(){
