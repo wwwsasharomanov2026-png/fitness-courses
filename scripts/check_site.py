@@ -1075,11 +1075,11 @@ if "<style>" not in homepage_source or "</style>" not in homepage_source:
 else:
     homepage_style = homepage_source.split("<style>", 1)[1].split("</style>", 1)[0]
     for fragment, label in (
-        ("--bg:#08111f", "deep-blue page background"),
-        ("--panel:#101d2d", "blue-toned surface"),
-        ("--line:#26384d", "blue-toned borders"),
-        ("--lime:#65b3ff", "blue brand accent"),
-        ("radial-gradient(ellipse at 75% 18%,#1d4770", "blue hero highlight"),
+        ("--bg-primary:#0B0E14", "SASHA UP primary background"),
+        ("--bg-surface:#131822", "SASHA UP surface"),
+        ("--border-subtle:rgba(255,255,255,.08)", "SASHA UP subtle border"),
+        ("--accent-primary:#38BDF8", "SASHA UP cyan accent"),
+        ("radial-gradient(ellipse at 82% 0%,#172330", "unified graphite-blue hero highlight"),
     ):
         if fragment not in homepage_style:
             fail(f"Homepage is missing the {label}.")
