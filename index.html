@@ -1694,6 +1694,27 @@ main>.hero{padding-top:52px;padding-bottom:30px}
  .hero .stat b{font-size:12px}
  .hero .stat small{font-size:8px}
 }
+
+/* Final visual hierarchy accents */
+#trainer-story{position:relative}
+#trainer-story + #programs{position:relative}
+#trainer-story + #programs:before{content:"";display:block;width:min(180px,34vw);height:2px;margin:0 auto 24px;border-radius:99px;background:linear-gradient(90deg,transparent,#65b9f4,transparent);opacity:.72}
+#programs .program-card{position:relative;overflow:hidden}
+#programs .program-card:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,rgba(132,202,255,.7),transparent);pointer-events:none}
+#programs .program-level-badge{letter-spacing:.035em;text-transform:uppercase}
+#programs .program-card h3{margin-top:10px;letter-spacing:-.025em}
+#programs .program-purchase-meta{color:#a8bed2;font-size:11px}
+#reviews .review-proof-strip{border-color:rgba(112,177,228,.16);background:rgba(13,31,49,.55)}
+#reviews .review-example{min-height:100%;display:flex;flex-direction:column}
+#reviews .review-example p:last-child{margin-top:auto;padding-top:8px}
+.hero .stats{box-sizing:border-box}
+.hero .stat{box-sizing:border-box;text-align:center}
+@media(max-width:600px){
+ #trainer-story + #programs:before{margin-bottom:17px}
+ #programs .program-card{border-radius:18px}
+ .hero .stats{max-width:100%;overflow:visible}
+ .hero .stat b{white-space:nowrap;overflow:visible}
+}
 </style>
 </head><body>
 <section id="formAnalyticsConsent" role="dialog" aria-modal="false" aria-labelledby="formAnalyticsTitle" aria-describedby="formAnalyticsDescription" hidden>
