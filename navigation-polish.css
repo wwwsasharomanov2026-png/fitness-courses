@@ -25,3 +25,54 @@ button:focus-visible,a:focus-visible{outline:2px solid #a9dcff;outline-offset:3p
  .screen-enter{animation:none!important}
  .navlinks a,.mobile-app-nav a{transition:none!important}
 }
+
+/* Reference-aligned navigation: quiet desktop tabs, clear touch targets on mobile. */
+@media(min-width:901px){
+  .top .nav{min-height:54px;gap:14px}
+  .top .navlinks.app-nav{
+    flex:1 1 auto;
+    min-width:0;
+    justify-content:center;
+    align-items:center;
+    gap:3px;
+  }
+  .top .navlinks.app-nav a{
+    padding:9px 10px;
+    border-radius:9px;
+    color:#aab8c8;
+    font-size:12px;
+    white-space:nowrap;
+  }
+  .top .navlinks.app-nav a:hover,
+  .top .navlinks.app-nav a.active{
+    color:#eef7ff;
+    background:rgba(95,164,225,.1);
+  }
+  .top .navlinks.app-nav a.active:after{display:none}
+  .top .nav>.btn:not(.menu-toggle){
+    min-height:42px;
+    padding:9px 16px;
+    border-radius:11px;
+    font-size:12px;
+    white-space:nowrap;
+  }
+}
+@media(min-width:701px) and (max-width:900px){
+  .top .nav{gap:9px}
+  .top .logo{font-size:clamp(14px,2vw,18px);letter-spacing:-.04em}
+  .top .navlinks.app-nav{gap:0}
+  .top .navlinks.app-nav a{padding:8px 6px;font-size:11px}
+  .top .nav>.btn:not(.menu-toggle){min-height:40px;padding:8px 11px;font-size:11px}
+}
+@media(max-width:700px){
+  .mobile-app-nav{
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    min-height:60px;
+    padding-left:7px;
+    padding-right:7px;
+    padding-bottom:max(7px,env(safe-area-inset-bottom));
+  }
+  .mobile-app-nav a{min-height:44px;gap:4px}
+  .mobile-app-nav a small{font-size:10px;font-weight:700}
+  .mobile-app-nav a.active{color:#eaf6ff}
+}
