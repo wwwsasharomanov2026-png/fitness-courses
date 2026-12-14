@@ -1,0 +1,108 @@
+/* SASHA ROMANOV × FORM — premium depth, glass and restrained motion */
+:root{
+ --form-glass:rgba(15,35,56,.64);
+ --form-glass-strong:rgba(13,30,49,.78);
+ --form-glass-line:rgba(151,205,250,.2);
+ --form-shadow-soft:0 16px 42px rgba(0,0,0,.22),0 4px 14px rgba(5,18,32,.18),inset 0 1px rgba(255,255,255,.045);
+ --form-shadow-deep:0 26px 70px rgba(0,0,0,.34),0 8px 24px rgba(18,73,118,.13),inset 0 1px rgba(255,255,255,.055);
+}
+body{
+ background:
+  radial-gradient(ellipse at 12% 8%,rgba(27,105,168,.17),transparent 34%),
+  radial-gradient(ellipse at 88% 29%,rgba(27,91,151,.12),transparent 32%),
+  radial-gradient(ellipse at 48% 72%,rgba(20,83,133,.09),transparent 38%),
+  linear-gradient(145deg,#0b111b 0%,#0b1019 48%,#0d1420 100%);
+ background-attachment:fixed;
+}
+.top{
+ background:rgba(8,17,29,.72);
+ border-bottom-color:rgba(139,197,245,.16);
+ box-shadow:0 8px 28px rgba(0,0,0,.14);
+ -webkit-backdrop-filter:blur(22px) saturate(135%);
+ backdrop-filter:blur(22px) saturate(135%);
+}
+.navlinks a{font-weight:650;letter-spacing:.01em}
+main>.hero{isolation:isolate}
+main>.hero:after{
+ content:"";position:absolute;z-index:-1;inset:-4% -8% 0;
+ background:radial-gradient(ellipse at 78% 42%,rgba(58,151,219,.1),transparent 40%),radial-gradient(ellipse at 18% 18%,rgba(68,167,229,.07),transparent 36%);
+ filter:blur(14px);pointer-events:none;
+}
+main>.hero h1{font-weight:850;letter-spacing:-.06em}
+main>.hero h1 em{
+ background:linear-gradient(105deg,#e4f5ff 0%,#91d5ff 45%,#56b8ef 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ text-shadow:0 0 34px rgba(92,184,241,.12);
+}
+main>.hero .art{
+ border-color:rgba(155,211,255,.38);
+ box-shadow:0 34px 92px rgba(0,0,0,.48),0 10px 34px rgba(25,107,169,.16),inset 0 1px rgba(255,255,255,.12);
+}
+main>.hero .form-phone{
+ transform:perspective(1100px) rotateY(-5deg) rotateX(1.5deg) translateZ(0);
+ transform-origin:center;
+ box-shadow:0 28px 68px rgba(0,0,0,.48),0 0 36px rgba(83,172,232,.12),inset 0 1px rgba(255,255,255,.22);
+ transition:transform .65s cubic-bezier(.2,.72,.24,1),box-shadow .65s ease;
+}
+@media(hover:hover){
+ main>.hero .art:hover .form-phone{transform:perspective(1100px) rotateY(-2deg) rotateX(0) translateY(-3px);box-shadow:0 34px 76px rgba(0,0,0,.52),0 0 44px rgba(83,172,232,.17)}
+}
+.card,.program-card,.review-example,.journey-step,.journey-tool,.client-tile,.aboutbox,.contact,.consult,.nutrition-goal,.payment-info,.finder,.history-panel,.program-assurance{
+ border-color:var(--form-glass-line);
+ background:linear-gradient(145deg,rgba(24,52,78,.68),rgba(9,24,40,.76));
+ box-shadow:var(--form-shadow-soft);
+ -webkit-backdrop-filter:blur(15px) saturate(125%);
+ backdrop-filter:blur(15px) saturate(125%);
+}
+#cards .program-card{
+ background:linear-gradient(150deg,rgba(28,61,90,.78),rgba(9,25,42,.86) 78%);
+ border-color:rgba(139,199,246,.26);
+ box-shadow:var(--form-shadow-deep);
+}
+.review-example{
+ background:linear-gradient(145deg,rgba(26,53,79,.72),rgba(10,25,42,.8));
+ border-color:rgba(139,199,246,.22);
+ box-shadow:0 18px 48px rgba(0,0,0,.26),0 5px 16px rgba(10,56,94,.12),inset 0 1px rgba(255,255,255,.055);
+}
+.journey-step,.journey-tool{background:linear-gradient(145deg,rgba(23,49,74,.68),rgba(9,24,40,.78))}
+section .head h2,h2{font-weight:800;letter-spacing:-.045em}
+section .head p,.muted,.section-head p{color:#9fb2c7}
+.btn:not(.alt){
+ box-shadow:0 10px 28px rgba(43,151,218,.22),inset 0 1px rgba(255,255,255,.32);
+}
+@media(hover:hover){
+ .btn:not(.alt):hover{
+  box-shadow:0 12px 32px rgba(43,151,218,.34),0 0 22px rgba(77,177,239,.22),inset 0 1px rgba(255,255,255,.42);
+  filter:brightness(1.045);
+ }
+ .card:hover,.review-example:hover,.journey-step:hover,.journey-tool:hover,.client-tile:hover,.aboutbox:hover,.contact:hover,.consult:hover{
+  border-color:rgba(144,205,250,.42);
+  box-shadow:0 24px 54px rgba(0,0,0,.31),0 7px 22px rgba(22,93,145,.13),inset 0 1px rgba(255,255,255,.07);
+ }
+}
+main>.hero .stat{
+ background:linear-gradient(145deg,rgba(25,61,91,.76),rgba(8,26,43,.82));
+ border-color:rgba(137,201,247,.25);
+ box-shadow:0 12px 32px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.07);
+}
+main>.hero .stat b{text-shadow:0 0 22px rgba(111,198,255,.18)}
+@media(prefers-reduced-motion:no-preference){
+ main>.hero .stat{animation:formStatBreath 6.8s ease-in-out infinite;animation-delay:calc(var(--reveal-delay,0ms) + 500ms)}
+ main>.hero .stat:nth-child(2){animation-delay:1.2s}
+ main>.hero .stat:nth-child(3){animation-delay:1.8s}
+ @keyframes formStatBreath{0%,88%,100%{box-shadow:0 12px 32px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.07)}94%{box-shadow:0 14px 36px rgba(0,0,0,.22),0 0 20px rgba(83,174,231,.12),inset 0 1px rgba(255,255,255,.08)}}
+}
+@media(max-width:700px){
+ body{background-attachment:scroll}
+ main>.hero .form-phone{transform:perspective(1000px) rotateY(-2deg)}
+ .card,.program-card,.review-example,.journey-step,.journey-tool,.client-tile,.aboutbox,.contact,.consult,.nutrition-goal,.payment-info,.finder,.history-panel{
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+ }
+}
+@media(hover:none){
+ main>.hero .form-phone{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ main>.hero .form-phone{transform:none!important;transition:none!important}
+ main>.hero .stat{animation:none!important}
+}
