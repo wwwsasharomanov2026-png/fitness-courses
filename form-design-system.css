@@ -117,3 +117,108 @@ footer{border-color:rgba(255,255,255,.09);color:#9AA6B6}
 }
 @media(max-width:390px){.hero .actions{grid-template-columns:1fr}.stats{gap:5px}.stat{padding:9px 6px}.stat b{font-size:14px}.stat small{font-size:8px}.form-phone{right:5%;width:47%}.hero-image-caption{max-width:42%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Final responsive pass: keep every word readable and the athlete unobstructed. */
+:where(h1,h2,h3,h4,p,a,button,label,small,strong,span,li){
+  overflow-wrap:anywhere;
+}
+:where(h1,h2,h3,p,.card,.program-card,.client-tile,.review-example,.exercise-card,.food-card){
+  text-overflow:clip;
+}
+.hero{align-items:center}
+.hero-copy{position:relative;z-index:1;min-width:0}
+.art.form-hero-preview{position:relative;isolation:isolate;overflow:hidden;min-width:0}
+.art.form-hero-preview .hero-photo{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  object-fit:cover;object-position:center 28%;z-index:-1;
+}
+.art.form-hero-preview:after{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(5,10,16,.04) 18%,rgba(5,10,16,.22) 56%,rgba(5,10,16,.78) 100%);
+}
+.art.form-hero-preview .hero-image-caption{z-index:2}
+.art.form-hero-preview .form-phone{z-index:1}
+.card,.program-card,.client-tile,.aboutbox,.finder,.review-example,.exercise-card,.food-card,.meal-card{
+  min-width:0;transform:translateZ(0);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+@media(hover:hover) and (pointer:fine){
+  .card:hover,.program-card:hover,.client-tile:hover,.review-example:hover,.exercise-card:hover,.food-card:hover{
+    transform:translateY(-4px) perspective(900px) rotateX(.35deg);
+    border-color:rgba(56,189,248,.38);
+    box-shadow:0 22px 48px rgba(0,0,0,.32),0 0 24px rgba(56,189,248,.08);
+  }
+}
+:where(button,.btn,a.client-tile,.finder-option,.exercise-filter,.nutrition-goal):active{transform:translateY(1px) scale(.99)}
+:where(.cards,.client-grid,.nutrition-layout,.finder-options,.nutrition-form,.stats,.macro-list,.exercise-grid,.food-grid){
+  min-width:0;
+}
+:where(.card,.program-card,.client-tile,.aboutbox,.review-example) :where(h2,h3,p,li,strong,span){
+  max-width:100%;overflow-wrap:anywhere;
+}
+@media(max-width:760px){
+  .hero{align-items:stretch}
+  .hero-copy{width:100%;max-width:100%}
+  .hero h1{max-width:100%;font-size:clamp(31px,8.5vw,43px);line-height:1.16;letter-spacing:-.045em}
+  .hero-copy>p{max-width:100%}
+  /* Mobile: text first, then a clean athlete photo. No phone mockup or text over the body. */
+  .art.form-hero-preview{
+    display:flex;flex-direction:column;gap:0;min-height:0;height:auto;
+    padding:0;border-radius:22px;background:#101721;
+    box-shadow:0 20px 50px rgba(0,0,0,.4),0 0 28px rgba(56,189,248,.08);
+  }
+  .art.form-hero-preview:after{display:none}
+  .art.form-hero-preview .hero-image-caption{
+    position:relative!important;inset:auto!important;order:0;display:block;
+    max-width:none;width:100%;padding:20px 20px 18px;margin:0;
+    border:0;border-bottom:1px solid rgba(56,189,248,.2);border-radius:0;
+    background:linear-gradient(145deg,#182638,#111923);
+    backdrop-filter:none;
+  }
+  .art.form-hero-preview .hero-image-caption span{display:block;font-size:10px;letter-spacing:1.2px}
+  .art.form-hero-preview .hero-banner-title{
+    display:block;max-width:100%;font-size:clamp(20px,5.5vw,27px);
+    line-height:1.28;letter-spacing:-.035em;overflow-wrap:normal;
+  }
+  .art.form-hero-preview .hero-photo{
+    position:relative;inset:auto;order:1;z-index:0;width:100%;height:clamp(250px,72vw,330px);
+    object-fit:cover;object-position:center 24%;
+  }
+  .art.form-hero-preview .form-phone{display:none!important}
+  .hero .actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero .actions .btn{min-height:48px;display:flex;align-items:center;justify-content:center;line-height:1.35}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stat{min-width:0}
+  .stat small{font-size:clamp(8px,2.4vw,10px);overflow-wrap:anywhere}
+  .mobile-app-nav a small{font-size:clamp(8px,2.25vw,9px);overflow-wrap:anywhere}
+  .aboutbox{padding:18px}
+  .nutrition-layout{grid-template-columns:minmax(0,1fr)}
+  .nutrition-form{grid-template-columns:minmax(0,1fr)}
+  .client-grid{grid-template-columns:minmax(0,1fr)}
+  .program-card{width:100%}
+}
+@media(max-width:390px){
+  .hero{padding-top:30px}
+  .hero h1{font-size:clamp(29px,8.2vw,34px)}
+  .hero .actions{grid-template-columns:minmax(0,1fr)}
+  .stats{gap:5px}
+  .stat{padding:9px 5px}
+  .stat b{font-size:13px}
+  .stat small{font-size:8px;line-height:1.25}
+  .mobile-app-nav{left:5px;right:5px;padding-inline:3px}
+  .mobile-app-nav a small{font-size:8px}
+}
+@media(min-width:761px){
+  .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .hero-copy{padding-right:clamp(0px,1vw,12px)}
+  .art.form-hero-preview{min-height:500px}
+  .hero-image-caption{max-width:54%}
+}
+@media(prefers-reduced-motion:no-preference){
+  .hero-copy>*{animation:form-rise .65s both}
+  .hero-copy>*:nth-child(2){animation-delay:.06s}
+  .hero-copy>*:nth-child(3){animation-delay:.12s}
+  .hero-copy>*:nth-child(4){animation-delay:.18s}
+  .hero-copy>*:nth-child(5){animation-delay:.24s}
+  @keyframes form-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+}
