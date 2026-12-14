@@ -842,7 +842,7 @@ section{scroll-margin-top:88px}
 <div class="actions"><button class="btn alt" type="button" id="createTelegramLinkBtn">Создать код привязки</button><a class="btn" id="openTelegramLink" href="https://t.me/SashaUpFitnessBot" target="_blank" rel="noopener noreferrer" hidden>Открыть Telegram и привязать</a></div>
 <p class="note" id="telegramLinkStatus" aria-live="polite"></p>
 <div id="telegramManualLink" hidden style="margin-top:12px">
- <p class="note">Если Telegram открыл чат без автоматической команды, скопируй персональную команду ниже и отправь её боту вручную. Код действует 10 минут:</p>
+ <p class="note">Если Telegram открыл чат без автоматической команды, скопируй резервную команду /start link_<token> ниже и отправь её боту вручную. Код действует 10 минут:</p>
  <code id="telegramLinkCommand" style="display:block;overflow-wrap:anywhere;padding:12px;border-radius:10px;background:var(--surface);margin:8px 0"></code>
  <button class="btn alt" type="button" id="copyTelegramLinkCommand">Скопировать команду для бота</button>
 </div>
@@ -1204,7 +1204,7 @@ document.getElementById("createTelegramLinkBtn").addEventListener("click",async(
   const {error}=await formSupabase.rpc("create_sasha_up_telegram_link_code",{p_code:code});
   if(error)throw error;
   open.href="https://t.me/SashaUpFitnessBot?start=link_"+code;
-  command.textContent="/link "+code;
+  command.textContent="/start link_"+code;
   manual.hidden=false;
   open.hidden=false;
   status.textContent="Код создан и действует 10 минут. Сначала нажми «Открыть Telegram». Если бот ответит обычным приветствием, отправь ему команду из блока ниже.";
