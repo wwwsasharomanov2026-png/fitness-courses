@@ -175,3 +175,187 @@
 @media(prefers-reduced-motion:reduce){
   #workoutDiary .diary-entry,#workoutDiary .diary-exercise-group{transition:none!important}
 }
+
+
+/* Training diary refinement — stronger session flow, readable analytics and history. */
+#workoutDiary{
+  position:relative;
+  isolation:isolate;
+}
+#workoutDiary .diary-heading{
+  align-items:center;
+  padding-bottom:16px;
+  margin-bottom:15px;
+}
+#workoutDiary .diary-heading .eyebrow{letter-spacing:.13em}
+#workoutDiary #diarySyncStatus{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:32px;
+  padding:6px 11px;
+  font-size:11px;
+  font-weight:750;
+}
+#workoutDiary #diaryAccessHint{
+  padding:12px 14px;
+  border:1px solid rgba(127,185,235,.16);
+  border-radius:12px;
+  background:rgba(5,19,33,.42);
+}
+#workoutDiary .diary-session-panel{
+  position:relative;
+  overflow:hidden;
+  margin:16px 0;
+  padding:19px;
+  border:1px solid rgba(132,196,246,.3);
+  border-radius:17px;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(83,165,230,.2),transparent 48%),
+    linear-gradient(135deg,#163b5d,#0a1e31);
+}
+#workoutDiary .diary-session-panel>div:first-child{position:relative;z-index:1}
+#workoutDiary .diary-session-panel .actions{position:relative;z-index:1}
+#workoutDiary .diary-session-panel .btn{
+  min-height:46px;
+  border-radius:11px;
+  font-weight:800;
+}
+#workoutDiary #diaryStartWorkout{
+  box-shadow:0 8px 22px rgba(48,133,202,.2);
+}
+#workoutDiary #diaryForm.diary-grid{
+  padding:17px;
+  border:1px solid rgba(127,185,235,.2);
+  border-radius:17px;
+  background:rgba(5,19,33,.43);
+}
+#workoutDiary #diaryForm>label.wide:first-child{margin-bottom:2px}
+#workoutDiary .diary-set-builder{
+  border:1px solid rgba(127,185,235,.19);
+  border-radius:14px;
+  background:linear-gradient(145deg,rgba(13,36,58,.85),rgba(6,19,32,.88));
+}
+#workoutDiary .diary-set-heading strong{font-size:15px;color:#eaf5ff}
+#workoutDiary .diary-set-labels{letter-spacing:.03em}
+#workoutDiary .diary-set-row input{
+  box-sizing:border-box;
+  font-variant-numeric:tabular-nums;
+}
+#workoutDiary .diary-rest{
+  border:1px solid rgba(127,185,235,.16);
+  background:rgba(4,16,28,.62);
+}
+#workoutDiary .diary-rest strong{
+  color:#b5e0ff;
+  letter-spacing:.03em;
+}
+#workoutDiary .diary-analytics{
+  display:grid;
+  gap:13px;
+  padding-top:21px;
+}
+#workoutDiary .diary-workout-insights{
+  border:1px solid rgba(127,185,235,.22);
+  background:linear-gradient(145deg,rgba(17,44,69,.9),rgba(7,22,37,.95));
+}
+#workoutDiary .diary-workout-insights-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:12px;
+}
+#workoutDiary .diary-workout-insights-head strong{color:#eaf5ff}
+#workoutDiary .diary-workout-insights-head span{color:#9fc8e9;font-size:12px}
+#workoutDiary .diary-workout-insights-grid>div{
+  min-width:0;
+  background:rgba(5,19,33,.6);
+}
+#workoutDiary .diary-workout-insights-grid small{
+  display:block;
+  color:#9db6ce;
+  font-size:10px;
+  line-height:1.4;
+}
+#workoutDiary .diary-workout-insights-grid strong{
+  display:block;
+  margin-top:5px;
+  color:#b5e0ff;
+}
+#workoutDiary .diary-stat{
+  min-width:0;
+  border:1px solid rgba(127,185,235,.19);
+  border-radius:13px;
+  background:linear-gradient(145deg,rgba(17,43,68,.86),rgba(7,22,38,.96));
+}
+#workoutDiary .diary-stat strong{color:#b5e0ff}
+#workoutDiary .diary-stat span{line-height:1.4}
+#workoutDiary .diary-chart-block{
+  min-width:0;
+  padding:15px;
+  border:1px solid rgba(127,185,235,.18);
+  border-radius:15px;
+  background:rgba(5,19,33,.5);
+}
+#workoutDiary .diary-chart-block h4{
+  margin:0 0 12px;
+  color:#e7f3ff;
+  font-size:14px;
+  letter-spacing:-.015em;
+}
+#workoutDiary .diary-chart-block select{
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-height:44px;
+  margin-top:8px;
+  border:1px solid rgba(127,185,235,.24);
+  border-radius:10px;
+  background:#091a2b;
+  color:#eff7ff;
+  padding:9px 11px;
+}
+#workoutDiary .diary-records{display:grid;gap:8px}
+#workoutDiary .diary-trends{display:grid;gap:9px;margin-top:14px}
+#workoutDiary .diary-list{display:grid;gap:10px;margin-top:12px}
+#workoutDiary .diary-empty{
+  padding:20px;
+  border:1px dashed rgba(127,185,235,.25);
+  border-radius:14px;
+  background:rgba(5,19,33,.4);
+  color:#9fb6cc;
+  text-align:center;
+  line-height:1.6;
+}
+#workoutDiary #diaryLoadMore{
+  min-height:44px;
+  width:100%;
+  border-radius:11px;
+}
+#workoutDiary :is(button,input,select,textarea):focus-visible{
+  outline:2px solid #8dccff;
+  outline-offset:3px;
+}
+@media(max-width:650px){
+  #workoutDiary .diary-heading{gap:9px}
+  #workoutDiary #diaryForm.diary-grid{padding:12px}
+  #workoutDiary .diary-analytics{gap:10px}
+  #workoutDiary .diary-chart-block{padding:12px}
+  #workoutDiary .diary-workout-insights{padding:12px}
+  #workoutDiary .diary-stat{padding:11px}
+  #workoutDiary .diary-stat strong{font-size:21px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #workoutDiary .diary-session-panel,
+  #workoutDiary .diary-stat,
+  #workoutDiary .diary-chart-block{transition:border-color .2s ease,box-shadow .2s ease}
+  #workoutDiary .diary-session-panel:hover,
+  #workoutDiary .diary-chart-block:hover{border-color:rgba(141,205,255,.42)}
+}
+@media(prefers-reduced-motion:reduce){
+  #workoutDiary .diary-session-panel,
+  #workoutDiary .diary-stat,
+  #workoutDiary .diary-chart-block{transition:none!important}
+}
