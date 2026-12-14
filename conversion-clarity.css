@@ -247,3 +247,10 @@ body{
 @media(prefers-reduced-motion:reduce){
   #cards>.program-card,#cards .program-card-bottom .btn{transition:none!important}
 }
+
+/* Program price hierarchy: crossed-out reference price + current offer */
+#programs .program-card-price{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:2px 0 10px}
+#programs .program-card-price .old-price{color:#8796a8;font-size:13px;font-weight:600;text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:#9aa8b8;letter-spacing:.02em}
+#programs .program-card-price .new-price{display:block;color:#f5f9ff;font-family:var(--font-display);font-size:clamp(27px,3vw,34px);font-weight:800;line-height:1.12;letter-spacing:-.045em}
+#programs .program-card-bottom{margin-top:auto}
+@media(max-width:600px){#programs .program-card-price .new-price{font-size:28px}#programs .program-card-price .old-price{font-size:12px}}
