@@ -1527,14 +1527,16 @@ async function loadCustomerOrders(user){
  if(!orders?.length){hint.textContent="Пока заказов нет. Выбери программу в каталоге — она появится здесь.";return}
  const labels={pending:"Ожидает оплаты",paid:"Оплачено · доступ открыт",rejected:"Отклонён",cancelled:"Отменён",failed:"Не завершён"};
  const pendingCount=orders.filter(o=>o.status==="pending").length;
- hint.textContent="Твои последние "+orders.length+" заказ(ов)."+(pendingCount?" Ожидают оплаты: "+pendingCount+".":"");
+ const paidCount=orders.filter(o=>o.status==="paid").length;
+ hint.textContent="Всего заказов: "+orders.length+" · доступно программ: "+paidCount+(pendingCount?" · ожидают оплаты: "+pendingCount:"")+".";
  list.innerHTML=orders.map(o=>{
   const p=byId[o.program_id]||{};
-  const date=o.created_at?new Date(o.created_at).toLocaleDateString("ru-RU"):"—";
-  const openButton=o.status==="paid"&&p.slug?'<button class="btn" type="button" data-open-owned="'+escapeAdminText(p.slug)+'" data-order-id="'+escapeAdminText(o.id)+'">Открыть программу</button>':"";
-  const paymentButton=o.status==="pending"&&p.title?'<div class="actions"><a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/375256302262?text='+encodeURIComponent("Здравствуйте! Мой номер заказа: "+o.id+". Заказ на программу «"+p.title+"». Пришлите, пожалуйста, реквизиты для перевода.")+'">WhatsApp · реквизиты</a><a class="btn alt" target="_blank" rel="noopener" href="https://t.me/sanya_up">Telegram · написать</a></div>':"";
+  const date=o.created_at?new Date(o.created_at).toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"}):"—";
+  const statusClass=["paid","pending","rejected","cancelled","failed"].includes(o.status)?o.status:"unknown";
+  const openButton=o.status==="paid"&&p.slug?'<button class="btn" type="button" data-open-owned="'+escapeAdminText(p.slug)+'" data-order-id="'+escapeAdminText(o.id)+'">Открыть программу <span aria-hidden="true">↗</span></button>':"";
+  const paymentButton=o.status==="pending"&&p.title?'<div class="customer-order-actions"><a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/375256302262?text='+encodeURIComponent("Здравствуйте! Мой номер заказа: "+o.id+". Заказ на программу «"+p.title+"». Пришлите, пожалуйста, реквизиты для перевода.")+'">WhatsApp · реквизиты</a><a class="btn alt" target="_blank" rel="noopener" href="https://t.me/sanya_up">Telegram · написать</a></div>':"";
   const statusText=labels[o.status]||("Статус: "+o.status);
-  return '<article class="week" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h4>'+escapeAdminText(p.title||"Программа")+'</h4><b>'+escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)+'</b></div><p><b>'+escapeAdminText(statusText)+'</b> · Заказ от '+escapeAdminText(date)+'</p>'+openButton+paymentButton+'</article>';
+  return '<article class="customer-order-card"><div class="customer-order-head"><div><span class="customer-order-kicker">ТВОЯ ПРОГРАММА</span><h4>'+escapeAdminText(p.title||"Программа")+'</h4></div><span class="customer-order-status '+statusClass+'">'+escapeAdminText(statusText)+'</span></div><div class="customer-order-meta"><span>'+escapeAdminText(date)+'</span><b>'+escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)+'</b></div><div class="customer-order-footer">'+openButton+paymentButton+'</div></article>';
  }).join("");
  list.querySelectorAll("[data-open-owned]").forEach(button=>button.addEventListener("click",()=>showProgram(button.dataset.openOwned,button.dataset.orderId)));
 }
