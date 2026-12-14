@@ -1,0 +1,23 @@
+name: Recruiter Bot Quality
+
+on:
+  push:
+    branches:
+      - feature/sasha-up-recruiter-source-control
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Check Edge Function types
+        run: deno check supabase/functions/sasha-up-recruiter/index.ts
+      - name: Check recruiter contracts
+        run: python3 scripts/check_recruiter_contracts.py
