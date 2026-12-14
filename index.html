@@ -1550,6 +1550,39 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
  .art.form-hero-preview .hero-photo,.hero .stat{transition:none!important}
 }
 </style>
+
+<style id="hero-phone-fit-pass">
+/* Keep the miniature app preview fully composed inside the hero image */
+@media(max-width:700px){
+ .art.form-hero-preview .form-phone{
+  top:6%;right:5%;height:87%;min-height:0;box-sizing:border-box;
+  overflow:hidden;gap:clamp(6px,1.8vw,9px);
+  padding:clamp(8px,2.4vw,11px);
+ }
+ .art.form-hero-preview .phone-appbar{gap:6px;padding:7px}
+ .art.form-hero-preview .phone-avatar{flex-basis:26px;height:26px;border-radius:9px}
+ .art.form-hero-preview .phone-welcome{padding:10px 9px;border-radius:12px}
+ .art.form-hero-preview .phone-welcome>b{font-size:18px;margin:4px 0 2px}
+ .art.form-hero-preview .phone-welcome>span{font-size:8px;line-height:1.35}
+ .art.form-hero-preview .phone-pulse{right:8px;bottom:9px;width:24px;height:24px;font-size:14px}
+ .art.form-hero-preview .phone-metrics{gap:5px}
+ .art.form-hero-preview .phone-metrics>div{padding:7px;border-radius:10px}
+ .art.form-hero-preview .phone-plan{padding:9px;border-radius:11px}
+ .art.form-hero-preview .phone-plan>b{font-size:10px;line-height:1.25;margin:5px 0 2px}
+ .art.form-hero-preview .phone-progress{margin-top:8px}
+ .art.form-hero-preview .phone-bottom{padding:7px 1px 1px;font-size:12px}
+ .art.form-hero-preview .phone-bottom small{font-size:6px}
+}
+@media(max-width:390px){
+ .art.form-hero-preview .form-phone{height:88%;top:5%;right:4%;gap:6px;padding:7px}
+ .art.form-hero-preview .phone-welcome{padding:8px 8px}
+ .art.form-hero-preview .phone-welcome>span{max-width:90%;font-size:7px}
+ .art.form-hero-preview .phone-metrics>div{padding:6px}
+ .art.form-hero-preview .phone-plan{padding:8px}
+ .art.form-hero-preview .phone-plan>b{font-size:9px}
+ .art.form-hero-preview .phone-bottom{font-size:11px}
+}
+</style>
 </head><body>
 <section id="formAnalyticsConsent" role="dialog" aria-modal="false" aria-labelledby="formAnalyticsTitle" aria-describedby="formAnalyticsDescription" hidden>
   <h2 class="fac-title" id="formAnalyticsTitle">Настройки аналитики</h2>
