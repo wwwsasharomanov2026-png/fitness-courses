@@ -250,3 +250,80 @@ body{
 @media(prefers-reduced-motion:reduce){
  .form-hero-preview,.form-phone{transition:none!important}
 }
+
+/* Mobile hero correction: remove the floating mock phone that was clipping outside the photo. */
+@media(max-width:700px){
+  .hero .form-hero-preview{
+    position:relative;
+    display:block;
+    width:100%;
+    min-width:0;
+    height:clamp(230px,64vw,290px);
+    min-height:0;
+    max-height:290px;
+    margin:0;
+    padding:0;
+    overflow:hidden;
+    border-radius:18px;
+    background:#091827;
+  }
+  .hero .form-hero-preview .hero-photo{
+    position:absolute;
+    inset:0;
+    z-index:0;
+    display:block;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:center 42%;
+    opacity:.8;
+  }
+  .hero .form-hero-preview:before{
+    z-index:1;
+    background:linear-gradient(90deg,rgba(5,13,22,.55),rgba(5,13,22,.08) 80%),linear-gradient(0deg,rgba(5,13,22,.72),transparent 68%);
+  }
+  .hero .form-hero-preview:after{
+    z-index:1;
+    background:linear-gradient(0deg,rgba(3,12,22,.24),transparent 55%);
+    pointer-events:none;
+  }
+  .hero .form-hero-preview .form-phone{
+    display:none!important;
+  }
+  .hero .form-hero-preview .hero-image-caption{
+    z-index:2;
+    left:17px;
+    right:17px;
+    bottom:16px;
+    max-width:75%;
+    text-shadow:0 2px 18px rgba(0,0,0,.65);
+  }
+  .hero .form-hero-preview .hero-image-caption span{
+    display:inline-block;
+    margin:0 0 7px;
+    padding:6px 9px;
+    border:1px solid rgba(220,240,255,.25);
+    border-radius:999px;
+    background:rgba(5,17,30,.48);
+    color:#d5ebff;
+    font-size:8px;
+    letter-spacing:1.2px;
+    backdrop-filter:blur(7px);
+  }
+  .hero .form-hero-preview .hero-image-caption strong{
+    display:block;
+    margin:0;
+    font-size:clamp(22px,6.8vw,30px);
+    line-height:1.02;
+    letter-spacing:-.045em;
+  }
+}
+@media(max-width:430px){
+  .hero .form-hero-preview{
+    height:230px;
+    min-height:230px;
+    max-height:230px;
+    border-radius:16px;
+  }
+  .hero .form-hero-preview .hero-image-caption{left:14px;bottom:13px;max-width:82%}
+}
