@@ -20,6 +20,7 @@ const videos={
   squatOrHack:"3PRwtVpyslo",
   benchOrMachine:"JY2PW3LhHtQ",
   cardioChoice:"z3l-nIMIbPk",
+  cableFly:"XNf6TBErGys",barbellRow:"rqTOAM8WoeM",militaryPress:"1zsDHslcVJM",treadmillRun:"vo8kocLRJ8M",
 };
 const videoOptions={
  squatOrHack:[{label:"Присед со штангой",id:"3PRwtVpyslo"},{label:"Гакк-присед",id:"IMsh3zskks8"}],
