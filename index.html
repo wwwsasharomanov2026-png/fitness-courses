@@ -718,6 +718,111 @@ section{scroll-margin-top:88px}
 .review-example p b{color:#eaf3ff}
 .review-example-disclaimer{margin:0 0 18px}
 @media(max-width:850px){.review-examples{grid-template-columns:1fr}}
+
+/* FORM visual pass — photographic hero, layered app preview and calmer section rhythm */
+:root{--form-blue:#62baff;--form-blue-soft:rgba(98,186,255,.16);--form-glass:rgba(10,17,27,.76)}
+body{background:radial-gradient(ellipse at 12% 9%,rgba(36,105,163,.16),transparent 30%),radial-gradient(ellipse at 92% 38%,rgba(33,91,139,.10),transparent 32%),var(--bg-primary)}
+.top{background:rgba(8,13,20,.84);border-bottom:1px solid rgba(137,190,235,.16);box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.logo{letter-spacing:.045em}
+.logo span{color:var(--form-blue)}
+.navlinks{align-items:center;gap:clamp(10px,1.55vw,21px)}
+.navlinks a{position:relative;padding:8px 0;transition:color .2s ease}
+.navlinks a:after{content:"";position:absolute;left:0;right:100%;bottom:1px;height:2px;border-radius:2px;background:var(--form-blue);transition:right .22s ease}
+.navlinks a:hover:after,.navlinks a.active:after{right:0}
+.hero{padding-top:clamp(54px,7vw,92px);padding-bottom:clamp(48px,6vw,76px);gap:clamp(26px,4vw,54px)}
+.hero-copy{position:relative;z-index:1}
+.hero-kicker{display:inline-flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid rgba(98,186,255,.24);border-radius:999px;background:rgba(49,116,174,.10);color:#a9d8ff}
+.hero h1{max-width:760px;text-wrap:balance;text-shadow:0 8px 36px rgba(0,0,0,.3)}
+.hero h1 em{color:var(--form-blue);text-shadow:0 0 34px rgba(71,164,235,.22)}
+.hero-copy>p{max-width:540px;color:#b3bfce}
+.hero .actions{gap:11px}
+.hero .actions .btn{min-height:52px;padding-inline:23px}
+.hero .stats{max-width:570px;gap:9px}
+.hero .stat{background:linear-gradient(145deg,rgba(26,39,54,.78),rgba(14,22,32,.68));border-color:rgba(153,190,222,.14);box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.hero .stat b{color:#8bcaff}
+.art.form-hero-preview{isolation:isolate;position:relative;min-height:clamp(440px,48vw,560px);padding:24px;align-items:flex-end;justify-content:flex-start;border:1px solid rgba(147,196,234,.28);border-radius:30px;background:#0b1521;box-shadow:0 28px 80px rgba(0,0,0,.38),0 0 0 1px rgba(255,255,255,.025) inset}
+.art.form-hero-preview:before{z-index:-1;inset:10% -12% auto auto;width:75%;height:75%;border-color:rgba(126,194,246,.35);box-shadow:0 0 0 24px rgba(126,194,246,.055),0 0 0 50px rgba(126,194,246,.035)}
+.art.form-hero-preview:after{z-index:0;background:linear-gradient(180deg,rgba(4,10,17,.08) 8%,rgba(4,10,17,.08) 42%,rgba(4,10,17,.88) 100%),linear-gradient(115deg,rgba(6,16,27,.32),transparent 62%);inset:0}
+.hero-photo{position:absolute;z-index:-2;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center 42%;opacity:.72;filter:saturate(.78) contrast(1.05)}
+.hero-image-caption{position:relative;z-index:2;max-width:52%;padding:0 0 5px}
+.hero-image-caption>span{display:inline-block;margin-bottom:12px;color:#a9d8ff;font-size:10px;font-weight:800;letter-spacing:.16em}
+.hero-image-caption .hero-banner-title{margin:0;padding:0;max-width:100%;font-size:clamp(22px,3vw,36px);line-height:1.13;letter-spacing:-.045em;text-wrap:balance;text-shadow:0 4px 24px rgba(0,0,0,.5)}
+.form-phone{position:absolute;z-index:3;top:7%;right:7%;width:min(48%,238px);min-height:78%;padding:13px;border:1px solid rgba(214,235,255,.55);border-radius:27px;background:linear-gradient(155deg,rgba(20,31,44,.94),rgba(8,14,23,.94));box-shadow:0 24px 60px rgba(0,0,0,.52),inset 0 1px rgba(255,255,255,.12);display:flex;flex-direction:column;gap:12px;transform:rotate(2.2deg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.phone-status{display:flex;justify-content:space-between;padding:1px 5px;color:#d9e8f7;font-size:9px;font-weight:700}
+.phone-appbar{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid rgba(151,192,226,.13);border-radius:13px;background:rgba(255,255,255,.045)}
+.phone-avatar{display:grid;place-items:center;flex:0 0 29px;height:29px;border-radius:10px;background:linear-gradient(145deg,#8bcaff,#327fc0);color:#061421;font-weight:900}
+.phone-appbar b,.phone-appbar small{display:block}
+.phone-appbar b{font-size:10px;letter-spacing:.06em}
+.phone-appbar small{color:#9baec1;font-size:8px}
+.phone-appbar i{margin-left:auto;color:#9eb4c9;font-style:normal}
+.phone-welcome{position:relative;overflow:hidden;padding:15px 12px;border:1px solid rgba(109,184,241,.22);border-radius:15px;background:radial-gradient(circle at 100% 0,rgba(70,151,216,.27),transparent 48%),linear-gradient(145deg,#1b3853,#122338)}
+.phone-welcome small,.phone-plan>small{display:block;color:#9fd3ff;font-size:8px;font-weight:800;letter-spacing:.12em}
+.phone-welcome>b{display:block;margin:6px 0 3px;font-family:var(--font-display);font-size:20px}
+.phone-welcome>span,.phone-plan>span{display:block;max-width:85%;color:#c1d1e0;font-size:9px;line-height:1.45}
+.phone-pulse{position:absolute;right:12px;bottom:13px;display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#79c3ff;color:#081522;font-size:17px;font-weight:900}
+.phone-metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.phone-metrics>div{padding:10px;border:1px solid rgba(151,192,226,.14);border-radius:12px;background:rgba(255,255,255,.045)}
+.phone-metrics small,.phone-metrics span{display:block;color:#a4b6c8;font-size:8px}
+.phone-metrics b{display:block;margin:3px 0;color:#f5f9ff;font-family:var(--font-display);font-size:16px}
+.phone-plan{padding:12px;border:1px solid rgba(151,192,226,.14);border-radius:13px;background:rgba(255,255,255,.045)}
+.phone-plan>b{display:block;margin:7px 0 3px;font-size:11px;line-height:1.35}
+.phone-progress{height:5px;margin-top:11px;overflow:hidden;border-radius:9px;background:#34475b}
+.phone-progress i{display:block;width:68%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#4d9fe2,#9bd5ff)}
+.phone-bottom{display:flex;justify-content:space-around;gap:4px;margin-top:auto;padding:10px 2px 2px;border-top:1px solid rgba(151,192,226,.13);color:#9eb4c9;font-size:14px}
+.phone-bottom span{text-align:center}
+.phone-bottom small{display:block;margin-top:3px;font-size:7px}
+section{position:relative}
+section:not(.hero):not(.start-journey){padding-top:clamp(48px,5.5vw,70px);padding-bottom:clamp(48px,5.5vw,70px)}
+.head{margin-bottom:30px}
+.head h2{max-width:760px;text-wrap:balance}
+.head p{line-height:1.7}
+.journey-step,.journey-tool,.program-card,.exercise-card,.food-card,.meal-card,.supplement-card,.review-example{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.journey-step:hover,.journey-tool:hover,.program-card:hover,.exercise-card:hover,.food-card:hover,.meal-card:hover,.supplement-card:hover,.review-example:hover{transform:translateY(-3px);border-color:rgba(98,186,255,.42);box-shadow:0 16px 38px rgba(0,0,0,.24)}
+.btn{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.btn:hover{filter:brightness(1.08);box-shadow:0 12px 30px rgba(66,157,226,.25)}
+.btn:active{transform:translateY(0) scale(.985)}
+@media(max-width:900px){
+ .navlinks{gap:11px;font-size:12px}
+ .nav>.btn{padding-inline:14px;font-size:12px}
+ .form-phone{right:5%;width:52%}
+}
+@media(max-width:700px){
+ .hero{grid-template-columns:1fr;padding-top:37px;gap:22px}
+ .hero-copy{max-width:680px}
+ .hero .stats{margin-top:22px}
+ .art.form-hero-preview{min-height:390px;padding:18px;border-radius:23px}
+ .hero-photo{object-position:center 40%}
+ .form-phone{top:5%;right:5%;width:48%;min-height:78%;padding:10px;border-radius:22px;gap:9px}
+ .phone-welcome{padding:12px 10px}
+ .phone-welcome>b{font-size:17px}
+ .phone-metrics>div{padding:8px}
+ .phone-plan{padding:10px}
+ .hero-image-caption{max-width:48%}
+ .hero-image-caption .hero-banner-title{font-size:clamp(18px,5.5vw,27px);line-height:1.15}
+ .navlinks{display:none}
+ .top .nav>.btn{display:none}
+ .menu-toggle{display:inline-flex;min-height:42px;padding:9px 15px}
+}
+@media(max-width:390px){
+ .art.form-hero-preview{min-height:350px;padding:14px}
+ .form-phone{width:51%;right:4%;top:5%;min-height:78%;padding:8px;gap:7px}
+ .phone-appbar{padding:7px;gap:6px}
+ .phone-welcome{padding:10px 8px}
+ .phone-welcome>b{font-size:15px}
+ .phone-welcome>span,.phone-plan>span{font-size:8px}
+ .phone-metrics small,.phone-metrics span{font-size:7px}
+ .phone-metrics b{font-size:13px}
+ .phone-plan>b{font-size:10px}
+ .hero-image-caption{max-width:46%}
+ .hero-image-caption .hero-banner-title{font-size:18px}
+ .hero .stat b{font-size:16px}
+}
+@media(hover:none){
+ .journey-step:hover,.journey-tool:hover,.program-card:hover,.exercise-card:hover,.food-card:hover,.meal-card:hover,.supplement-card:hover,.review-example:hover{transform:none;box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .navlinks a:after,.journey-step,.journey-tool,.program-card,.exercise-card,.food-card,.meal-card,.supplement-card,.review-example,.btn{transition:none}
+}
 </style><link rel="stylesheet" href="./visual-refresh.css?v=57"><link rel="stylesheet" href="./motion.css?v=3">
 <link rel="stylesheet" href="./visual-finish.css?v=4"><script src="./motion.js?v=3" defer></script><link rel="stylesheet" href="./readability.css?v=3">
 <link rel="stylesheet" href="./navigation-polish.css?v=2">
