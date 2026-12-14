@@ -778,3 +778,89 @@ footer a{color:#9edfff}
  .navlinks a:after{transition:none}
  .navlinks a,.hero .stat,#programFinder .finder-option{transition:none}
 }
+
+
+/* SASHA UP — cohesive navigation and member-area finish */
+:root{--form-nav-glass:rgba(9,18,29,.92)}
+.top{border:1px solid rgba(125,190,232,.16);border-radius:16px;background:var(--form-nav-glass);box-shadow:0 12px 34px rgba(0,0,0,.24)}
+.navlinks{gap:5px}
+.navlinks a{padding:9px 11px;border:1px solid transparent;border-radius:999px;color:#a8b8c9;font-weight:700;transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease}
+.navlinks a:hover,.navlinks a.active{background:rgba(56,189,248,.1);border-color:rgba(125,211,252,.2);color:#eff9ff}
+.navlinks a:after{display:none}
+.top .nav>.btn{border-radius:999px}
+#client-area .head,#account .head,#progress .head{align-items:flex-end}
+#client-area .client-grid{gap:14px}
+#client-area .client-tile{min-height:178px;padding:20px;border-radius:19px}
+#client-area .client-tile>span{display:inline-flex;align-items:center;gap:7px;color:#8bd8ff;font-size:10px;font-weight:850;letter-spacing:1.2px}
+#client-area .client-tile h3{margin:13px 0 8px;font-size:clamp(17px,1.8vw,21px);letter-spacing:-.035em}
+#client-area .client-tile p{max-width:34ch;color:#a9bacb;font-size:13px;line-height:1.6}
+#client-area .client-tile>b{display:inline-block;margin-top:auto;padding-top:12px;color:#8bd8ff;font-size:11px}
+#customerOrdersPanel{margin-top:18px;padding:clamp(18px,3vw,26px);border-radius:20px}
+#customerOrdersPanel .actions{flex-wrap:wrap}
+#customerOrdersList:empty{display:none}
+#account .account-flow{gap:12px;margin:0 0 18px}
+#account .account-flow-step{min-width:0;border:1px solid rgba(125,190,232,.17);border-radius:15px;background:linear-gradient(145deg,rgba(20,39,58,.92),rgba(12,23,35,.96));}
+#account .account-flow-step>span{flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:rgba(56,189,248,.12);color:#8bd8ff}
+#account .account-auth-card{padding:clamp(18px,3vw,28px);border-radius:21px}
+#account #authForm .actions{gap:9px}
+#account #authForm .actions .btn{min-height:46px}
+#account #authStatus,#account #authUser{line-height:1.65}
+#account #telegramLinkPanel{border-radius:18px!important;box-shadow:0 16px 38px rgba(0,0,0,.2)}
+#progress .progress-overview{padding:clamp(17px,3vw,25px);border-radius:21px}
+#progress .progress-overview-grid{gap:11px}
+#progress .progress-overview-card{min-width:0;border-radius:15px}
+#progress .progress-overview-card strong{font-variant-numeric:tabular-nums}
+#progress .progress-overview-empty{border-radius:15px}
+#exercise-library .exercise-search{position:relative}
+#exercise-library #exerciseSearch{min-height:49px;border-radius:14px}
+#exercise-library .exercise-filters{gap:8px}
+#exercise-library .exercise-filter{min-height:40px;padding:9px 13px;border-radius:999px}
+#nutrition .nutrition-layout{align-items:stretch}
+#nutrition .nutrition-layout>.aboutbox,#nutrition .nutrition-result{border-radius:20px}
+#reviews .review-example{height:100%}
+#faq details{border-bottom-color:rgba(125,190,232,.15)}
+@media(max-width:900px) and (min-width:701px){
+ .top{width:calc(100% - 24px);margin:8px auto 0}
+ .nav{gap:10px}
+ .logo{font-size:14px}
+ .navlinks{gap:1px}
+ .navlinks a{padding:8px 7px;font-size:10px}
+ .top .nav>.btn{padding-inline:11px;font-size:10px}
+ #client-area .client-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+ .top{width:100%;margin:0;border:0;border-bottom:1px solid rgba(125,190,232,.18);border-radius:0 0 15px 15px}
+ .navlinks{display:none!important}
+ .mobile-app-nav{
+  left:9px;right:9px;bottom:calc(8px + env(safe-area-inset-bottom));
+  grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:7px 5px;
+  border:1px solid rgba(125,190,232,.28);border-radius:17px;
+  background:rgba(7,15,25,.94);box-shadow:0 14px 40px rgba(0,0,0,.48),0 0 25px rgba(56,189,248,.08)
+ }
+ .mobile-app-nav a{min-height:48px;gap:4px;padding:5px 1px;color:#91a7bb}
+ .mobile-app-nav a span{font-size:19px;line-height:1}
+ .mobile-app-nav a small{font-size:9px;font-weight:750;letter-spacing:-.02em}
+ .mobile-app-nav a.active{border:1px solid rgba(125,211,252,.24);background:linear-gradient(145deg,rgba(37,103,145,.38),rgba(18,49,75,.62));color:#eaf8ff;box-shadow:inset 0 0 0 1px rgba(125,211,252,.08)}
+ #client-area .client-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #client-area .client-tile{min-height:164px;padding:15px;border-radius:16px}
+ #client-area .client-tile h3{font-size:16px;margin:10px 0 6px}
+ #client-area .client-tile p{font-size:11px;line-height:1.5}
+ #client-area .client-tile>b{font-size:10px;padding-top:9px}
+ #account .account-flow{grid-template-columns:1fr;gap:8px}
+ #account .account-flow-step{padding:12px}
+ #account #authForm .actions{display:grid;grid-template-columns:1fr 1fr}
+ #account #authForm .actions .btn{width:100%;min-width:0;padding:10px 8px;font-size:12px}
+ #progress .progress-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #exercise-library .exercise-filters{display:flex;flex-wrap:nowrap;overflow-x:auto;padding:2px 2px 9px;scrollbar-width:thin;scroll-snap-type:x proximity}
+ #exercise-library .exercise-filter{flex:0 0 auto;scroll-snap-align:start}
+}
+@media(max-width:390px){
+ #client-area .client-tile{min-height:155px;padding:13px}
+ #client-area .client-tile>span{font-size:9px}
+ #client-area .client-tile h3{font-size:15px}
+ #account #authForm .actions{grid-template-columns:1fr}
+ .mobile-app-nav a small{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ .navlinks a,.mobile-app-nav a,#client-area .client-tile{transition:none!important}
+}
