@@ -249,3 +249,72 @@
 @media(prefers-reduced-motion:reduce){
   #cards .program-card{transition:none}
 }
+
+
+/* Mobile catalogue finish: one clear card per row, with readable copy and touch targets. */
+@media(max-width:680px){
+  #cards{
+    grid-template-columns:minmax(0,1fr);
+    gap:14px;
+  }
+  #cards .program-card{
+    padding:0 16px 17px;
+    border-radius:18px;
+  }
+  #cards .program-photo{
+    height:176px;
+    margin:0 -16px 15px;
+    border-radius:0 0 14px 14px;
+    background-position:center 40%;
+  }
+  #cards .program-card-top{
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  #cards .program-card .tag{
+    max-width:100%;
+    font-size:9px;
+    letter-spacing:.09em;
+  }
+  #cards .program-card h3{
+    min-height:0;
+    margin:10px 0 8px;
+    font-size:clamp(20px,5vw,23px);
+    line-height:1.24;
+  }
+  #cards .program-card .program-description{
+    min-height:0;
+    margin-bottom:13px;
+    font-size:13px;
+    line-height:1.6;
+  }
+  #cards .program-includes summary{
+    min-height:46px;
+    font-size:11px;
+  }
+  #cards .program-card-bottom{
+    gap:9px;
+    padding-top:13px;
+  }
+  #cards .program-card-bottom .price{font-size:27px}
+  #cards .program-card-bottom .btn{
+    min-height:48px;
+    font-size:12px;
+  }
+  #cards .program-payment-note{
+    font-size:10px;
+    line-height:1.5;
+  }
+}
+@media(max-width:360px){
+  #cards .program-photo{height:150px}
+  #cards .program-card{padding-inline:13px}
+  #cards .program-photo{margin-inline:-13px}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  #cards .program-card{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+  #cards .program-card:hover{transform:translateY(-3px)}
+}
+@media(prefers-reduced-motion:reduce){
+  #cards .program-card{transition:none!important}
+}
