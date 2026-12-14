@@ -1162,9 +1162,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
  .art.form-hero-preview{min-height:410px;padding:15px;border-radius:24px}
  .art.form-hero-preview .hero-image-caption{max-width:45%;padding:0 0 6px}
  .art.form-hero-preview .hero-banner-title{font-size:clamp(19px,5vw,26px)}
- .hero-float-label{top:5%;left:4%;padding:9px 10px}
- .hero-float-label b,.hero-float-progress b{font-size:8px}
- .hero-float-label small,.hero-float-progress small{font-size:8px}
+ .hero-float-label{top:5%;left:4%;width:39%;max-width:39%;padding:9px 8px;gap:7px;box-sizing:border-box}
+ .hero-float-label>span:last-child{min-width:0}
+ .hero-float-label b,.hero-float-progress b{font-size:8px;overflow-wrap:anywhere}
+ .hero-float-label small,.hero-float-progress small{font-size:8px;line-height:1.3;overflow-wrap:anywhere}
  .hero-float-progress{right:4%;bottom:4%;max-width:175px;padding:9px 10px}
  .hero-float-icon{width:27px;height:27px;flex-basis:27px}
 }
