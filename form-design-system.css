@@ -222,3 +222,103 @@ footer{border-color:rgba(255,255,255,.09);color:#9AA6B6}
   .hero-copy>*:nth-child(5){animation-delay:.24s}
   @keyframes form-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 }
+
+/* Hero readability fix: keep the complete headline and separate photo from text. */
+.hero h1{
+  max-width:100%;
+  font-size:clamp(34px,5.1vw,68px);
+  line-height:1.16;
+  letter-spacing:-.035em;
+  overflow-wrap:normal;
+  word-break:normal;
+  hyphens:none;
+}
+.hero h1 em{display:inline;color:#38BDF8}
+.hero-copy>p{
+  max-width:600px;
+  line-height:1.72;
+  overflow-wrap:normal;
+  word-break:normal;
+}
+.art.form-hero-preview{
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  align-items:stretch;
+  gap:0;
+  min-height:0;
+  height:auto;
+  padding:0;
+  overflow:hidden;
+}
+.art.form-hero-preview .hero-photo{
+  position:relative;
+  inset:auto;
+  order:0;
+  z-index:0;
+  display:block;
+  width:100%;
+  height:clamp(300px,34vw,430px);
+  object-fit:cover;
+  object-position:center 28%;
+}
+.art.form-hero-preview .hero-image-caption{
+  position:relative!important;
+  inset:auto!important;
+  order:1;
+  z-index:2;
+  display:block;
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:20px 24px 24px;
+  border:0;
+  border-top:1px solid rgba(56,189,248,.25);
+  border-radius:0;
+  background:linear-gradient(145deg,#182638,#111923);
+  backdrop-filter:none;
+}
+.art.form-hero-preview .hero-image-caption span{
+  display:block;
+  margin:0 0 10px;
+  font-size:10px;
+  letter-spacing:1.25px;
+  line-height:1.5;
+}
+.art.form-hero-preview .hero-banner-title{
+  display:block;
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:0;
+  font-family:var(--font-display);
+  font-size:clamp(21px,2.7vw,34px);
+  line-height:1.32;
+  letter-spacing:-.025em;
+  overflow-wrap:normal;
+  word-break:normal;
+  text-wrap:initial;
+}
+.art.form-hero-preview .form-phone{display:none!important}
+@media(max-width:760px){
+  .hero h1{
+    font-size:clamp(31px,8.4vw,43px);
+    line-height:1.2;
+    letter-spacing:-.035em;
+  }
+  .hero-copy>p{font-size:14px;line-height:1.7}
+  .art.form-hero-preview .hero-photo{
+    height:clamp(240px,72vw,330px);
+    object-position:center 25%;
+  }
+  .art.form-hero-preview .hero-image-caption{padding:18px 18px 20px}
+  .art.form-hero-preview .hero-banner-title{
+    font-size:clamp(20px,5.8vw,27px);
+    line-height:1.35;
+    letter-spacing:-.02em;
+  }
+}
+@media(max-width:390px){
+  .hero h1{font-size:clamp(29px,8vw,33px);letter-spacing:-.03em}
+  .art.form-hero-preview .hero-banner-title{font-size:20px}
+}
