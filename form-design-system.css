@@ -322,3 +322,203 @@ footer{border-color:rgba(255,255,255,.09);color:#9AA6B6}
   .hero h1{font-size:clamp(29px,8vw,33px);letter-spacing:-.03em}
   .art.form-hero-preview .hero-banner-title{font-size:20px}
 }
+
+/* Restored animated hero composition + site-wide typography and spacing pass. */
+:root{
+  --font-display:"Unbounded","Inter",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+html,body{font-family:var(--font-body)}
+body{font-size:16px;line-height:1.6;font-feature-settings:"kern" 1,"liga" 1}
+h1,h2,h3,h4,.logo,.stat b,.price,.journey-number{
+  font-family:var(--font-display);
+  font-optical-sizing:auto;
+  font-kerning:normal;
+  overflow-wrap:break-word;
+  word-break:normal;
+  hyphens:none;
+}
+h1,h2,h3,h4,p{max-width:100%}
+h2{line-height:1.2}
+h3{line-height:1.28}
+p{line-height:1.7}
+
+/* Hero: full-bleed gym photo, layered caption and app preview on desktop. */
+.art.form-hero-preview{
+  display:block;
+  position:relative;
+  min-height:490px;
+  height:clamp(430px,42vw,540px);
+  padding:28px;
+  overflow:hidden;
+  isolation:isolate;
+  border:1px solid rgba(56,189,248,.34);
+  border-radius:28px;
+  background:#101721;
+  box-shadow:0 28px 90px rgba(0,0,0,.48),0 0 42px rgba(56,189,248,.11);
+  animation:form-hero-enter .8s cubic-bezier(.2,.7,.2,1) both;
+}
+.art.form-hero-preview .hero-photo{
+  position:absolute;
+  inset:0;
+  z-index:-2;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 28%;
+  transform:scale(1.015);
+  animation:form-photo-drift 18s ease-in-out infinite alternate;
+}
+.art.form-hero-preview:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  border:1px solid rgba(125,211,252,.28);
+  border-radius:inherit;
+  pointer-events:none;
+  box-shadow:inset 0 0 70px rgba(56,189,248,.08);
+}
+.art.form-hero-preview:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:linear-gradient(180deg,rgba(5,10,16,.02) 28%,rgba(5,10,16,.18) 58%,rgba(5,10,16,.84) 100%);
+}
+.art.form-hero-preview .hero-image-caption{
+  position:absolute!important;
+  left:28px;bottom:28px;inset:auto  auto 28px 28px;
+  z-index:2;
+  display:block;
+  width:auto;
+  max-width:56%;
+  margin:0;
+  padding:16px 18px;
+  border:1px solid rgba(255,255,255,.17);
+  border-radius:16px;
+  background:rgba(7,14,23,.72);
+  backdrop-filter:blur(12px);
+  box-shadow:0 12px 32px rgba(0,0,0,.2);
+  animation:form-caption-rise .8s .18s both;
+}
+.art.form-hero-preview .hero-image-caption span{
+  display:block;margin:0 0 9px;
+  color:#7DD3FC;font-size:10px;line-height:1.5;
+  letter-spacing:1.2px;
+}
+.art.form-hero-preview .hero-banner-title{
+  display:block;width:100%;max-width:100%;margin:0;padding:0;
+  color:#F5F7FA;font:800 clamp(21px,2.4vw,32px)/1.28 var(--font-display);
+  letter-spacing:-.025em;overflow-wrap:normal;word-break:normal;text-wrap:initial;
+}
+.art.form-hero-preview .form-phone{
+  display:block!important;
+  position:absolute!important;
+  z-index:3;
+  top:50%;right:clamp(18px,5%,46px);
+  transform:translateY(-50%) rotate(2deg);
+  animation:form-phone-float 5s ease-in-out infinite;
+  transform-origin:center;
+  box-shadow:0 26px 65px rgba(0,0,0,.58),0 0 34px rgba(56,189,248,.2);
+}
+.hero-copy{min-width:0}
+.hero-copy>*{min-width:0}
+.hero h1{
+  font-size:clamp(34px,5.1vw,68px);
+  line-height:1.18;
+  letter-spacing:-.04em;
+  overflow-wrap:normal;
+}
+.hero h1 em{display:inline}
+.hero-copy>p{max-width:590px;line-height:1.75;overflow-wrap:normal}
+
+/* The three metric tiles always get their own space; labels wrap inside their tile. */
+.hero .stats,.stats{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:12px;
+  min-width:0;
+}
+.hero .stat,.stat{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  min-width:0;
+  min-height:88px;
+  padding:14px 13px;
+  overflow:hidden;
+}
+.hero .stat b,.stat b{
+  display:block;
+  max-width:100%;
+  font-size:clamp(16px,1.8vw,22px);
+  line-height:1.25;
+  white-space:normal;
+  overflow-wrap:break-word;
+}
+.hero .stat small,.stat small{
+  display:block;
+  max-width:100%;
+  margin-top:6px;
+  font-size:clamp(10px,.95vw,12px);
+  line-height:1.4;
+  white-space:normal;
+  overflow-wrap:break-word;
+}
+@media(max-width:760px){
+  .art.form-hero-preview{
+    display:block;
+    min-height:350px;
+    height:clamp(350px,88vw,430px);
+    padding:14px;
+    border-radius:22px;
+  }
+  .art.form-hero-preview .hero-photo{
+    position:absolute;inset:0;width:100%;height:100%;
+    object-position:center 25%;
+  }
+  .art.form-hero-preview:after{
+    display:block;
+    background:linear-gradient(180deg,rgba(5,10,16,.04) 18%,rgba(5,10,16,.12) 45%,rgba(5,10,16,.86) 100%);
+  }
+  .art.form-hero-preview .hero-image-caption{
+    position:absolute!important;
+    left:14px;right:14px;bottom:14px;inset:auto 14px 14px 14px;
+    width:auto;max-width:none;padding:13px 14px;
+    border-radius:14px;
+  }
+  .art.form-hero-preview .hero-banner-title{
+    font-size:clamp(20px,5.8vw,27px);
+    line-height:1.32;
+  }
+  .art.form-hero-preview .form-phone{display:none!important}
+  .hero .stats,.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .hero .stat,.stat{min-height:82px;padding:10px 8px}
+  .hero .stat b,.stat b{font-size:clamp(13px,3.8vw,17px)}
+  .hero .stat small,.stat small{font-size:clamp(9px,2.55vw,10px);line-height:1.35}
+}
+@media(max-width:390px){
+  .hero .stats,.stats{gap:5px}
+  .hero .stat,.stat{padding:9px 6px;min-height:78px}
+  .hero .stat b,.stat b{font-size:13px}
+  .hero .stat small,.stat small{font-size:8.5px}
+}
+@media(min-width:761px) and (max-width:1050px){
+  .art.form-hero-preview{min-height:420px;height:440px}
+  .art.form-hero-preview .form-phone{right:14px;width:min(42%,205px)}
+  .art.form-hero-preview .hero-image-caption{max-width:54%;left:18px;bottom:18px}
+}
+@keyframes form-hero-enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes form-photo-drift{from{transform:scale(1.015) translate3d(0,0,0)}to{transform:scale(1.075) translate3d(-1.2%,.5%,0)}}
+@keyframes form-caption-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes form-phone-float{0%,100%{translate:0 0;rotate:2deg}50%{translate:0 -10px;rotate:1deg}}
+@media(prefers-reduced-motion:reduce){
+ .art.form-hero-preview,.art.form-hero-preview .hero-photo,
+ .art.form-hero-preview .hero-image-caption,.art.form-hero-preview .form-phone{
+   animation:none!important;transform:none!important;translate:none!important;rotate:none!important;
+ }
+}
