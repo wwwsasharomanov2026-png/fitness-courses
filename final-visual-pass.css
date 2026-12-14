@@ -864,3 +864,215 @@ footer a{color:#9edfff}
 @media(prefers-reduced-motion:reduce){
  .navlinks a,.mobile-app-nav a,#client-area .client-tile{transition:none!important}
 }
+
+
+/* ===== REFERENCE-WIDE VISUAL SYSTEM · SASHA ROMANOV × FORM =====
+   Adapted to the real site structure. Layout, forms, IDs and JS hooks are preserved. */
+:root{
+  --ref-bg:#070b14;
+  --ref-card:rgba(15,23,42,.66);
+  --ref-border:rgba(148,163,184,.14);
+  --ref-text:#f1f5f9;
+  --ref-muted:#94a3b8;
+  --ref-accent:#38bdf8;
+  --ref-accent-2:#0ea5e9;
+  --ref-glow:rgba(14,165,233,.22);
+}
+html{background:var(--ref-bg);scroll-padding-top:92px}
+body{
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(14,165,233,.075),transparent 34rem),
+    radial-gradient(ellipse at 92% 24%,rgba(56,189,248,.045),transparent 30rem),
+    var(--ref-bg);
+  color:var(--ref-text);
+}
+::selection{background:rgba(56,189,248,.28);color:#fff}
+:where(a,button,input,select,textarea,summary):focus-visible{
+  outline:2px solid #7dd3fc!important;outline-offset:3px;
+}
+.wrap{width:min(1200px,calc(100% - 44px))}
+section{position:relative}
+section:not(#quick-start):not(#client-area):not(#account):not(#adminPanel){
+  scroll-margin-top:94px;
+}
+section>.wrap>.head{margin-bottom:28px}
+.head h2,.aboutbox h2,.aboutbox h3,.contact h2{
+  color:#f1f5f9;text-wrap:balance;letter-spacing:-.035em;
+}
+.head h2{font-size:clamp(28px,4vw,43px);line-height:1.12}
+.head p{font-size:14px;line-height:1.75;color:#9eacc0}
+.eyebrow,.tag,.section-label{
+  color:#7dd3fc;letter-spacing:.11em;font-weight:800;
+}
+.top{
+  background:rgba(7,11,20,.88);
+  border-bottom:1px solid rgba(125,211,252,.14);
+  box-shadow:0 10px 35px rgba(0,0,0,.14);
+}
+.logo{color:#f1f5f9}
+.logo span{color:#38bdf8}
+.navlinks a{color:#a7b5c8}
+.navlinks a:hover,.navlinks a:focus-visible{color:#7dd3fc}
+.btn{
+  min-height:46px;padding:13px 22px;border-radius:12px;
+  background:linear-gradient(135deg,#38bdf8,#0ea5e9);
+  color:#071321;box-shadow:0 5px 20px rgba(14,165,233,.2);
+  font-weight:750;letter-spacing:-.01em;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 9px 28px rgba(14,165,233,.32)}
+.btn.alt{
+  color:#e7f4ff;background:rgba(15,23,42,.52);
+  border:1px solid rgba(148,163,184,.22);box-shadow:none;
+}
+.btn.alt:hover{color:#7dd3fc;border-color:rgba(56,189,248,.48);background:rgba(56,189,248,.07)}
+.hero{padding-top:76px;padding-bottom:58px}
+.hero-kicker{color:#7dd3fc}
+.hero h1{color:#f1f5f9}
+.hero h1 em{color:#38bdf8}
+.hero-copy>p{color:#a6b4c7}
+.hero .stat,.stat{
+  border:1px solid var(--ref-border);
+  border-radius:14px;
+  background:linear-gradient(145deg,rgba(15,23,42,.78),rgba(9,16,29,.72));
+}
+.hero .stat b,.stat b{color:#eaf7ff}
+.hero .stat small,.stat small{color:#94a3b8}
+.art.form-hero-preview{
+  border-color:rgba(56,189,248,.25);
+  box-shadow:0 26px 72px rgba(0,0,0,.4),0 0 42px rgba(14,165,233,.08);
+}
+:where(.card,.program-card,.consult,.aboutbox,.client-tile,.trainer-principle,
+.exercise-card,.food-card,.meal-card,.journey-step,.review-example,.program-sample,
+.account-flow-step,.progress-overview-card,.nutrition-weekly,.payment-info){
+  border-color:var(--ref-border);
+  background:linear-gradient(150deg,rgba(15,23,42,.78),rgba(9,16,29,.82));
+  box-shadow:0 14px 34px rgba(0,0,0,.14);
+}
+:where(.card,.consult,.journey-step,.review-example,.exercise-card,.food-card,.meal-card){
+  border-radius:18px;transition:transform .24s,border-color .24s,box-shadow .24s;
+}
+:where(.card,.consult,.journey-step,.review-example,.exercise-card,.food-card,.meal-card):hover{
+  border-color:rgba(56,189,248,.28);
+  box-shadow:0 18px 38px rgba(0,0,0,.24),0 0 24px rgba(14,165,233,.045);
+}
+.card h3,.consult h3,.journey-step h3,.exercise-card h3,.food-card h4,
+.meal-card h4,.trainer-principle strong{color:#edf6ff}
+.card p,.consult p,.journey-step p,.exercise-card p{color:#a8b6c8;line-height:1.7}
+#quick-start .journey-step{padding:24px;min-height:250px}
+.journey-number{color:#38bdf8}
+#client-area .client-tile{
+  background:linear-gradient(145deg,rgba(15,23,42,.88),rgba(9,16,29,.9));
+  border-color:rgba(148,163,184,.14);
+}
+#client-area .client-tile:hover{border-color:rgba(56,189,248,.4);transform:translateY(-3px)}
+#client-area .client-tile>span,#client-area .client-tile>b{color:#7dd3fc}
+#account .account-flow-step{background:rgba(15,23,42,.64);border-color:var(--ref-border)}
+#account .account-flow-step>span{color:#7dd3fc}
+#account .account-auth-card,.aboutbox{
+  background:linear-gradient(145deg,rgba(15,23,42,.86),rgba(9,16,29,.9));
+  border-color:rgba(148,163,184,.16);
+}
+#programs .program-assurance span{
+  border-color:rgba(56,189,248,.18);background:rgba(56,189,248,.055);color:#c6d9eb;
+}
+#cards>.program-card{
+  background:linear-gradient(155deg,rgba(20,31,49,.98),rgba(9,16,29,.98));
+  border-color:rgba(148,163,184,.16);
+}
+#cards>.program-card:hover{border-color:rgba(56,189,248,.38);box-shadow:0 22px 48px rgba(0,0,0,.34)}
+#cards .program-duration{border-color:rgba(56,189,248,.25);background:rgba(56,189,248,.08);color:#9cddff}
+#cards .program-card h3{color:#f1f7ff}
+#cards .program-card-bottom .price{color:#f1f7ff}
+#cards .program-card-bottom{border-top-color:rgba(148,163,184,.13)}
+.finder,.program-sample,.program-sample-row{
+  border-color:var(--ref-border);background:rgba(15,23,42,.68);
+}
+.finder-option,.exercise-filter,.nutrition-goal,.food-filter{
+  border-color:rgba(148,163,184,.2);background:rgba(15,23,42,.72);color:#cbd8e8;
+  transition:background .2s,border-color .2s,color .2s,transform .2s;
+}
+.finder-option:hover,.exercise-filter:hover,.nutrition-goal:hover,.food-filter:hover{
+  border-color:rgba(56,189,248,.45);color:#eaf7ff;
+}
+.finder-option[aria-pressed="true"],.exercise-filter.active,
+.nutrition-goal.active,.food-filter.active{
+  border-color:#38bdf8;background:rgba(14,165,233,.16);color:#eaf7ff;
+  box-shadow:inset 0 0 0 1px rgba(56,189,248,.1);
+}
+#exercise-library .exercise-search input,
+#nutrition input,#nutrition select,
+.meal-builder-controls select,.meal-builder-controls input,
+#account input,#contact input,#contact textarea,
+input,select,textarea{
+  color:#eef6ff;background:rgba(7,14,25,.82);
+  border-color:rgba(148,163,184,.22);border-radius:11px;
+}
+input::placeholder,textarea::placeholder{color:#718198}
+input:focus,select:focus,textarea:focus{
+  border-color:#38bdf8!important;box-shadow:0 0 0 3px rgba(56,189,248,.12);
+}
+.food-card,.meal-card,.exercise-card{
+  background:linear-gradient(145deg,rgba(15,23,42,.82),rgba(8,15,27,.9));
+}
+.food-macros span{background:rgba(7,14,25,.8);color:#b8c9dc}
+.food-macros b{color:#7dd3fc}
+.nutrition-goal-panel,.nutrition-result,.meal-goal-progress{
+  border-color:rgba(56,189,248,.22);
+  background:linear-gradient(135deg,rgba(14,34,54,.88),rgba(11,19,32,.92));
+}
+.meal-builder-controls{background:rgba(15,23,42,.72);border-color:var(--ref-border)}
+.meal-builder-summary>div{border-color:rgba(56,189,248,.22);background:rgba(14,34,54,.72)}
+.meal-builder-summary strong,.nutrition-number strong{color:#7dd3fc}
+#progress .progress-overview{
+  border-color:rgba(56,189,248,.22);
+  background:radial-gradient(ellipse at 100% 0,rgba(56,189,248,.1),transparent 43%),linear-gradient(145deg,rgba(15,23,42,.94),rgba(8,15,27,.96));
+}
+#progress .progress-overview-card{background:rgba(7,14,25,.58);border-color:rgba(148,163,184,.14)}
+#progress .progress-overview-card strong{color:#eaf7ff}
+.trainer-story-shell,.trainer-story-principles{
+  border-color:rgba(148,163,184,.15);
+}
+.trainer-principle{background:rgba(15,23,42,.58);border-color:rgba(148,163,184,.13)}
+.trainer-principle>span{color:#7dd3fc}
+.trainer-photo,.path-photo{border-color:rgba(148,163,184,.18)}
+.steps .step{border-bottom-color:rgba(148,163,184,.14)}
+.steps .step>b{color:#38bdf8}
+.consult{padding:24px}
+.review-proof-strip,.review-example,.faq details,.contact,.payment-info{
+  border-color:var(--ref-border);background:linear-gradient(145deg,rgba(15,23,42,.8),rgba(8,15,27,.88));
+}
+.faq details{border:1px solid var(--ref-border);border-radius:14px;padding:17px 19px;margin:9px 0}
+.faq summary{color:#eaf4ff;font-weight:700;cursor:pointer}
+.faq details[open]{border-color:rgba(56,189,248,.32)}
+.faq details p{color:#a8b6c8;line-height:1.75}
+.contact{border:1px solid var(--ref-border);border-radius:22px;padding:clamp(22px,4vw,38px)}
+.contact h2{font-size:clamp(30px,4.5vw,48px)}
+.note,.muted{color:#94a3b8}
+footer{color:#8fa0b5}
+hr{border:0;border-top:1px solid var(--ref-border)}
+:where(.program-card,.card,.consult,.aboutbox,.client-tile,.exercise-card,.food-card,.meal-card,.review-example,.faq details,.contact){
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+@media(max-width:900px){
+  .wrap{width:min(100% - 34px,1200px)}
+  section{padding:52px 0}
+  .hero{padding-top:52px}
+}
+@media(max-width:700px){
+  .wrap{width:calc(100% - 30px)}
+  section{padding:42px 0}
+  section>.wrap>.head{gap:9px;margin-bottom:20px}
+  .head h2{font-size:clamp(26px,7vw,34px);line-height:1.14}
+  .head p{font-size:13px;line-height:1.65}
+  .hero{padding-top:30px;padding-bottom:34px}
+  .hero-copy>p{font-size:14px}
+  .hero .stat,.stat{background:rgba(15,23,42,.76)}
+  .btn{min-height:45px}
+  #quick-start .journey-step{min-height:0;padding:19px}
+  .consult{padding:19px}
+  .contact{padding:21px}
+  .faq details{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
