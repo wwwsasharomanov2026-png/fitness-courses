@@ -4345,7 +4345,12 @@ function readWorkoutDiaryDraft(userId){
   const draft=JSON.parse(raw);
   if(!draft||typeof draft!=="object"||typeof draft.exercise!=="string"||!Array.isArray(draft.sets)||draft.sets.length<1||draft.sets.length>30)return null;
   if(!draft.sets.every(set=>Number.isInteger(set.reps)&&set.reps>=1&&set.reps<=100&&(set.weight===null||(Number.isFinite(set.weight)&&set.weight>=0&&set.weight<=2000))))return null;
-  return draft;
+  const pendingSave=draft.pendingSave&&typeof draft.pendingSave==="object"
+   &&typeof draft.pendingSave.sessionId==="string"
+   &&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(draft.pendingSave.sessionId)
+   &&typeof draft.pendingSave.snapshot==="string"&&draft.pendingSave.snapshot.length<=12000
+   ?draft.pendingSave:null;
+  return {...draft,pendingSave};
  }catch(error){console.warn("Workout diary draft read:",error);return null;}
 }
 function saveWorkoutDiaryDraft(){
@@ -4363,6 +4368,9 @@ function saveWorkoutDiaryDraft(){
    weight:row.querySelector("[data-set-weight]").value===""?null:Number(row.querySelector("[data-set-weight]").value)
   }))
  };
+ const snapshot=JSON.stringify({exercise:draft.exercise.trim(),program:draft.program,date:draft.date,notes:draft.notes.trim()||null,sets:draft.sets.map((set,index)=>({set_number:index+1,reps:set.reps,weight:set.weight}))});
+ const existing=readWorkoutDiaryDraft(diaryUserId);
+ if(existing?.pendingSave?.snapshot===snapshot)draft.pendingSave=existing.pendingSave;
  try{localStorage.setItem(workoutDiaryDraftKey(diaryUserId),JSON.stringify(draft));}
  catch(error){console.warn("Workout diary draft save:",error);}
 }
@@ -4710,9 +4718,17 @@ document.getElementById("diaryForm").addEventListener("submit",async e=>{
   document.getElementById("diaryAccessHint").textContent="Проверь упражнение и подходы: повторения 1–100, вес от 0 до 2000 кг.";
   return;
  }
- const sessionId=createDiarySessionId();
  const note=document.getElementById("diaryNotes").value.trim()||null;
  const draftSnapshot=JSON.stringify({exercise,program:document.getElementById("diaryProgram").value,date:document.getElementById("diaryDate").value,notes:note,sets});
+ const savedDraft=readWorkoutDiaryDraft(owner);
+ const sessionId=savedDraft?.pendingSave?.snapshot===draftSnapshot?savedDraft.pendingSave.sessionId:createDiarySessionId();
+ try{
+  localStorage.setItem(workoutDiaryDraftKey(owner),JSON.stringify({
+   exercise,program:document.getElementById("diaryProgram").value,date:document.getElementById("diaryDate").value,notes:note,
+   sets:sets.map(set=>({reps:set.reps,weight:set.weight})),
+   pendingSave:{sessionId,snapshot:draftSnapshot}
+  }));
+ }catch(storageError){console.warn("Workout diary pending save key:",storageError);}
  const payload=sets.map((set,index)=>({
   user_id:owner,
   program_name:document.getElementById("diaryProgram").value,
@@ -4730,7 +4746,25 @@ document.getElementById("diaryForm").addEventListener("submit",async e=>{
  try{
   const {error}=await formSupabase.from("workout_logs").insert(payload);
   if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
-  if(error)throw error;
+  if(error){
+   // A network failure can happen after Postgres committed the batch. Verify the same
+   // idempotency key before asking the user to retry, so an exact retry cannot duplicate rows.
+   const verification=await formSupabase.from("workout_logs")
+    .select("program_name,exercise,sets,reps,weight_kg,workout_date,notes,session_id,set_number,workout_session_id")
+    .eq("user_id",owner).eq("session_id",sessionId).order("set_number",{ascending:true});
+   if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
+   const verifiedRows=verification.data||[];
+   const alreadySaved=!verification.error&&verifiedRows.length===payload.length&&verifiedRows.every((row,index)=>{
+    const expected=payload[index];
+    return row.program_name===expected.program_name&&row.exercise===expected.exercise
+     &&Number(row.sets)===expected.sets&&Number(row.reps)===expected.reps
+     &&(row.weight_kg===null?expected.weight_kg===null:Number(row.weight_kg)===expected.weight_kg)
+     &&row.workout_date===expected.workout_date&&row.notes===expected.notes
+     &&row.session_id===expected.session_id&&Number(row.set_number)===expected.set_number
+     &&row.workout_session_id===expected.workout_session_id;
+   });
+   if(!alreadySaved)throw error;
+  }
   btn.disabled=false;btn.textContent="Сохранить упражнение";
   const currentRows=[...document.querySelectorAll("#diarySetRows .diary-set-row")];
   const currentDraft=JSON.stringify({
