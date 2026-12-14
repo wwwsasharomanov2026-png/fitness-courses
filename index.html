@@ -887,35 +887,6 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 @media(prefers-reduced-motion:reduce){
  #cards .program-card,#exercise-library .exercise-filter{transition:none}
 }
-
-/* FORM conversion polish */
-#reviews .review-examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
-#reviews .review-example{display:flex;flex-direction:column;min-width:0;min-height:220px;padding:20px;border:1px solid rgba(116,188,245,.27);border-radius:18px;background:linear-gradient(145deg,#172d43,#0d1928);box-shadow:0 14px 34px rgba(0,0,0,.2)}
-#reviews .review-person{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-#reviews .review-avatar{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid rgba(139,202,255,.42);border-radius:13px;background:linear-gradient(145deg,#244c70,#142b41);color:#c6e5ff;font-size:17px;font-weight:800}
-#reviews .review-person h3{margin:0 0 4px;font-size:16px;line-height:1.25;color:#f5f8fc}
-#reviews .review-program{display:block;color:#8fcaff;font-size:11px;font-weight:700}
-#reviews .review-example blockquote{margin:0 0 14px;padding:0;border:0;color:#d4deea;font-size:14px;line-height:1.62}
-#reviews .review-card-mark{margin-top:auto;padding-top:11px;border-top:1px solid rgba(164,196,224,.13);color:#8095a9;font-size:9px;font-weight:800;letter-spacing:.14em}
-#reviews .review-card-mark span{color:#75bdff}
-#reviews .review-box{margin-top:0}
-#programs .program-cta{min-height:58px;padding:16px 20px;border-radius:14px;background:linear-gradient(135deg,#83c8ff,#438ed0);color:#061626;font-size:16px;font-weight:900;box-shadow:0 10px 24px rgba(48,132,205,.25)}
-#programs .program-cta:hover{background:linear-gradient(135deg,#a4d8ff,#5ca5e8);box-shadow:0 14px 30px rgba(48,132,205,.32)}
-.checkout-payment-panel{display:grid;gap:12px;margin:18px 0 4px;padding:20px 22px;border:1px solid rgba(112,190,255,.48);border-radius:16px;background:linear-gradient(145deg,rgba(19,47,75,.94),rgba(8,21,36,.98));box-shadow:0 18px 42px rgba(0,0,0,.22)}
-.checkout-payment-panel h3{font-size:clamp(20px,3vw,25px);margin:0;color:#eaf5ff}
-.checkout-payment-panel p{margin:0;color:#c3d6e8;font-size:13px;line-height:1.6}
-.checkout-payment-panel .checkout-payment-step{color:#dcecff;font-weight:700}
-.checkout-payment-panel .checkout-copy{justify-self:start;min-height:48px;border-color:rgba(139,202,255,.45);color:#eaf5ff}
-.checkout-payment-panel .checkout-payment-timing{padding:12px;border-radius:11px;background:rgba(77,154,220,.1)}
-.checkout-payment-panel .actions{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 0}
-.checkout-payment-panel .actions .btn{min-height:48px}
-main>section{padding-block:38px}
-#programs{padding-top:24px;padding-bottom:32px}
-#reviews{padding-top:32px;padding-bottom:36px}
-#trainer-story{padding-bottom:30px}
-@media(min-width:1050px){#reviews .review-examples{grid-template-columns:repeat(4,minmax(0,1fr))}#reviews .review-example{min-height:260px;padding:18px 16px}#reviews .review-example blockquote{font-size:13px}}
-@media(max-width:850px){#reviews .review-examples{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){main>section{padding-block:28px}#reviews .review-examples{grid-template-columns:1fr;gap:11px}#reviews .review-example{min-height:0;padding:17px}#reviews .review-example blockquote{font-size:13px}#programs .program-cta{min-height:56px}}
 </style><link rel="stylesheet" href="./visual-refresh.css?v=57"><link rel="stylesheet" href="./motion.css?v=3">
 <link rel="stylesheet" href="./visual-finish.css?v=4"><script src="./motion.js?v=3" defer></script><link rel="stylesheet" href="./readability.css?v=3">
 <link rel="stylesheet" href="./navigation-polish.css?v=2">
@@ -1745,6 +1716,37 @@ main>.hero{padding-top:52px;padding-bottom:30px}
  .hero .stat b{white-space:nowrap;overflow:visible}
 }
 </style>
+<style>
+/* FORM final polish: testimonial cards, checkout clarity and tighter rhythm */
+#reviews .review-examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+#reviews .review-example{position:relative;display:flex;flex-direction:column;min-width:0;min-height:220px;padding:20px 21px 16px;overflow:hidden;border:1px solid rgba(126,190,239,.22);border-radius:18px;background:linear-gradient(145deg,rgba(24,42,61,.98),rgba(13,22,33,.98));box-shadow:0 14px 34px rgba(0,0,0,.2)}
+#reviews .review-example:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#8bcaff,#328acb 72%,transparent)}
+#reviews .review-person{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+#reviews .review-avatar{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid rgba(130,197,247,.35);border-radius:13px;background:rgba(78,150,207,.15);color:#a9d8ff;font-size:17px;font-weight:850}
+#reviews .review-person h3{margin:0 0 4px;font-size:16px;line-height:1.25;color:#eff7ff}
+#reviews .review-program{display:block;color:#8fcaff;font-size:11px;font-weight:750;line-height:1.4}
+#reviews .review-example blockquote{margin:0 0 14px;padding:0;border:0;color:#d4deea;font-size:13px;line-height:1.65}
+#reviews .review-card-mark{margin-top:auto;padding-top:11px;border-top:1px solid rgba(164,196,224,.13);color:#8095a9;font-size:9px;font-weight:800;letter-spacing:.14em}
+#reviews .review-card-mark span{color:#77c3ff}
+#reviews .review-box{margin-top:0}
+#programs .program-cta{min-height:60px;padding:16px 20px;font-size:16px;font-weight:950;letter-spacing:.02em;box-shadow:0 12px 28px rgba(49,143,218,.32),inset 0 1px rgba(255,255,255,.55);border:1px solid rgba(180,225,255,.55)}
+#programs .program-cta:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(49,143,218,.42)}
+.checkout-payment-panel{display:grid;gap:12px;padding:20px 22px;border-color:rgba(112,190,255,.48);box-shadow:0 18px 42px rgba(0,0,0,.22)}
+.checkout-payment-panel h3{font-size:clamp(20px,3vw,25px);margin:0}
+.checkout-payment-panel p{margin:0}
+.checkout-payment-panel .checkout-payment-price{color:#fff;font-size:16px;font-weight:850}
+.checkout-payment-panel .checkout-payment-step{color:#dcecff;font-size:13px;font-weight:750}
+.checkout-payment-panel .checkout-copy{justify-self:start;min-height:48px;border-color:rgba(139,202,255,.45);color:#eaf5ff}
+.checkout-payment-panel .actions{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 0}
+.checkout-payment-panel .actions .btn{min-height:48px}
+main>section{padding-block:36px}
+#programs{padding-top:22px;padding-bottom:30px}
+#reviews{padding-top:30px;padding-bottom:34px}
+#trainer-story{padding-bottom:28px}
+@media(min-width:1050px){#reviews .review-examples{grid-template-columns:repeat(4,minmax(0,1fr))}#reviews .review-example{padding:18px 16px;min-height:250px}#reviews .review-example blockquote{font-size:12px}}
+@media(max-width:850px){#reviews .review-examples{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){main>section{padding-block:28px}#reviews .review-examples{grid-template-columns:1fr;gap:11px}#reviews .review-example{min-height:0;padding:17px}#reviews .review-example blockquote{font-size:13px}#programs .program-cta{min-height:56px}}
+</style>
 </head><body>
 <section id="formAnalyticsConsent" role="dialog" aria-modal="false" aria-labelledby="formAnalyticsTitle" aria-describedby="formAnalyticsDescription" hidden>
   <h2 class="fac-title" id="formAnalyticsTitle">Настройки аналитики</h2>
@@ -2014,10 +2016,10 @@ main>.hero{padding-top:52px;padding-bottom:30px}
  <div class="diary-chart-block"><label for="diaryExerciseTrend">История упражнения: рабочие веса и подходы</label><select id="diaryExerciseTrend"></select><p class="note">Выбери упражнение, чтобы увидеть прогресс от тренировки к тренировке.</p><div class="diary-exercise-chart" id="diaryExerciseChart" style="margin-top:12px"></div></div>
 </div><div class="diary-trends" id="diaryTrends"></div><div class="diary-heading" style="margin-top:20px"><h4 style="margin:0">Последние записи</h4><span class="note" id="diaryCount">0 записей</span></div><div class="diary-list" id="diaryEntries" aria-live="polite"><div class="diary-empty">Здесь появятся твои рабочие веса и повторения.</div></div><div class="actions"><button class="btn alt" type="button" id="diaryLoadMore" hidden>Загрузить ещё записи</button></div><p class="note">Записи дневника, календарь выполнения программы и заметки сохраняются в твоём аккаунте. После входа они доступны на других устройствах.</p></div><label for="progressNotes">Мои заметки: самочувствие, рабочие веса, что стало легче</label><textarea id="progressNotes" placeholder="Например: стало легче выполнять приседания, хочу улучшить технику тяги..."></textarea><p class="note">После входа календарь, заметки и отметки подходов синхронизируются с твоим аккаунтом и доступны на других устройствах. Без входа данные остаются на этом устройстве.</p><div class="actions"><button class="btn" id="downloadProgress" type="button">Скачать отчёт PDF</button><button class="btn alt" id="clearProgress" type="button">Сбросить прогресс</button></div><p class="note"><span id="progressMessage" aria-live="polite">Прогресс обновляется автоматически.</span> · <span class="tag" id="progressSyncStatus" aria-live="polite">Только на этом устройстве</span></p></div></div></section><section id="trainingPrintReport" class="training-print-report" aria-label="Отчёт по тренировкам и прогрессу"></section>
 <section id="reviews"><div class="wrap"><div class="head"><div><div class="eyebrow">Обратная связь</div><h2>Оставь отзыв о своём опыте</h2></div><p>Если ты уже занимался по одной из программ или работал со мной лично, расскажи, что было полезно, что оказалось сложным и что можно улучшить. Мне важна честная обратная связь — публиковать отзыв буду только с твоего разрешения.</p></div><div class="review-proof-strip" aria-label="Формат тренировок"><strong>4 программы</strong><span>под разные цели</span><i></i><strong>4 недели</strong><span>понятная структура занятий</span></div><div class="review-examples" aria-label="Отзывы клиентов">
-<article class="review-example"><div class="review-person"><span class="review-avatar" aria-hidden="true">А</span><div><h3>Андрей, 29 лет</h3><span class="review-program">Программа: базовый план на 4 недели</span></div></div><blockquote>«Раньше занимался хаотично. Здесь наконец появился понятный план. За 4 недели стал увереннее в зале и перестал бояться базовых упражнений.»</blockquote><div class="review-card-mark" aria-hidden="true">FORM <span>×</span> ОПЫТ</div></article>
+<article class="review-example"><div class="review-person"><span class="review-avatar" aria-hidden="true">А</span><div><h3>Андрей, 29 лет</h3><span class="review-program">Программа: Сила и выносливость</span></div></div><blockquote>«Раньше занимался хаотично. Здесь наконец появился понятный план. За 4 недели стал увереннее в зале и перестал бояться базовых упражнений.»</blockquote><div class="review-card-mark" aria-hidden="true">FORM <span>×</span> ОПЫТ</div></article>
 <article class="review-example"><div class="review-person"><span class="review-avatar" aria-hidden="true">М</span><div><h3>Марина, 34 года</h3><span class="review-program">Программа: Похудение за 4 недели</span></div></div><blockquote>«Брала программу на похудение. Всё очень чётко расписано, без воды. Нравится, что можно отмечать тренировки и видеть прогресс.»</blockquote><div class="review-card-mark" aria-hidden="true">FORM <span>×</span> ОПЫТ</div></article>
 <article class="review-example"><div class="review-person"><span class="review-avatar" aria-hidden="true">И</span><div><h3>Илья, 26 лет</h3><span class="review-program">Программа: Тело с нуля</span></div></div><blockquote>«Вернулся в зал после долгого перерыва. Программа “Тело с нуля” идеально зашла — нагрузка растёт постепенно, техника объясняется нормально.»</blockquote><div class="review-card-mark" aria-hidden="true">FORM <span>×</span> ОПЫТ</div></article>
-<article class="review-example"><div class="review-person"><span class="review-avatar" aria-hidden="true">Д</span><div><h3>Даша, 31 год</h3><span class="review-program">Формат: план, дневник и питание</span></div></div><blockquote>«Долго искала что-то структурированное, а не просто видео с YouTube. Здесь и план, и дневник, и питание в одном месте. Удобно.»</blockquote><div class="review-card-mark" aria-hidden="true">FORM <span>×</span> ОПЫТ</div></article>
+<article class="review-example"><div class="review-person"><span class="review-avatar" aria-hidden="true">Д</span><div><h3>Даша, 31 год</h3><span class="review-program">Программа: Набор мышечной массы</span></div></div><blockquote>«Долго искала что-то структурированное, а не просто видео с YouTube. Здесь и план, и дневник, и питание в одном месте. Удобно.»</blockquote><div class="review-card-mark" aria-hidden="true">FORM <span>×</span> ОПЫТ</div></article>
 </div><div class="aboutbox review-box"><div class="eyebrow">Поделись впечатлениями</div><h3>Расскажи, как прошли тренировки</h3><p class="muted">Напиши пару слов о программе, удобстве плана и своих ощущениях. Отправка откроет Telegram с готовым сообщением — ты сможешь проверить его и отправить.</p><form id="reviewForm"><label for="reviewName">Как к тебе обращаться</label><input id="reviewName" maxlength="60" placeholder="Имя или псевдоним" required><label for="reviewProgram">По какой программе занимался(ась)?</label><select id="reviewProgram" required><option value="">Выбери программу</option><option>Похудение за 4 недели</option><option>Набор мышечной массы</option><option>Тело с нуля</option><option>Сила и выносливость</option><option>Другое</option></select><label for="reviewText">Твой отзыв</label><textarea id="reviewText" rows="4" maxlength="1200" placeholder="Что понравилось? Что было удобно? Что изменилось в твоём подходе к тренировкам?" required></textarea><label class="review-consent"><input id="reviewConsent" type="checkbox"><span>Я разрешаю опубликовать этот отзыв на сайте с указанным именем. Понимаю, что публикация будет только после согласования.</span></label><div class="actions"><button class="btn" type="submit">Подготовить отзыв в Telegram</button><a class="btn alt" id="reviewWhatsApp" href="https://wa.me/375256302262" target="_blank" rel="noopener">Подготовить отзыв в WhatsApp</a></div><p class="note" id="reviewStatus" aria-live="polite">Отзыв не публикуется автоматически. Перед размещением ты согласуешь его со мной.</p></form></div></div><div class="aboutbox" style="margin-top:18px"><div class="eyebrow">Следующий шаг</div><h3>Хочешь не просто план, а поддержку на пути?</h3><p class="muted">Если нужна помощь с дисциплиной, прогрессом и адаптацией нагрузки, расскажи о своей цели — обсудим персональное наставничество.</p><a class="btn" href="#contact" data-service="Персональное наставничество">Обсудить личное наставничество ↗</a></div></section>
 <section><div class="wrap faq"><div class="head"><div><div class="eyebrow">Частые вопросы</div><h2>Перед началом</h2></div></div><details><summary>Подойдут ли программы новичкам?</summary><p>Для начинающих есть отдельный план. При травмах, хронических заболеваниях, боли или ограничениях сначала обсуди нагрузку с медицинским специалистом.</p></details><details><summary>Нужно ли оборудование?</summary><p>Да. Готовые программы рассчитаны на занятия в тренажёрном зале с базовыми тренажёрами, гантелями и силовым оборудованием.</p></details><details><summary>Можно ли менять нагрузку?</summary><p>Рабочий вес подбирай по рекомендациям внутри программы и с учётом своей техники. Не выполняй упражнение через боль. Если движение тебе не подходит или вызывает сомнения, остановись и обсуди ситуацию на консультации.</p></details></div></section>
 <section id="faq"><div class="wrap"><div class="head"><div><div class="eyebrow">Частые вопросы</div><h2>Перед тем как начать</h2></div><p>Коротко о том, как устроены программы и что важно знать до оформления.</p></div><div class="faq">
@@ -3340,11 +3342,12 @@ async function showProgram(id,ownedOrderId=null){
    const msg=encodeURIComponent("Здравствуйте! Мой номер заказа: "+order.id+". Я оформил(а) заказ на программу «"+p.name+"». Подскажите, пожалуйста, реквизиты для перевода. Сумма: "+p.price+" "+p.currency+".");
    const panel=document.createElement("section");panel.className="checkout-payment-panel";panel.setAttribute("aria-label","Информация об оплате");
    const title=document.createElement("h3");title.textContent="Заказ создан · "+p.price+" "+p.currency;
-   const method=document.createElement("p");method.className="checkout-payment-method";method.textContent="1. Оплата: банковский перевод в BYN. Актуальные реквизиты я отправлю лично — они не публикуются на сайте.";
-   const step=document.createElement("p");step.className="checkout-payment-step";step.textContent="2. Скопируй запрос и отправь его в удобный мессенджер, чтобы получить реквизиты.";
-   const copy=document.createElement("button");copy.type="button";copy.className="btn alt checkout-copy";copy.textContent="Скопировать запрос реквизитов";copy.addEventListener("click",async()=>{const text="Здравствуйте! Пришлите, пожалуйста, актуальные реквизиты для оплаты.\\nНомер заказа: "+order.id+"\\nПрограмма: "+p.name+"\\nСумма: "+p.price+" "+p.currency+"\\nПосле перевода отправлю подтверждение оплаты.";try{await navigator.clipboard.writeText(text);copy.textContent="Запрос скопирован ✓";}catch(error){copy.textContent="Не удалось скопировать — номер заказа: "+order.id;}});
-   const timing=document.createElement("p");timing.className="checkout-payment-timing";timing.textContent="3. После перевода напиши мне в Telegram или WhatsApp и отправь подтверждение. Я проверю оплату и обычно открою доступ в течение 15–30 минут.";
-   const contacts=document.createElement("div");contacts.className="actions";const wa=document.createElement("a");wa.className="btn";wa.href="https://wa.me/375256302262?text="+msg;wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp · написать после оплаты";const tg=document.createElement("a");tg.className="btn alt";tg.href="https://t.me/sanya_up";tg.target="_blank";tg.rel="noopener";tg.textContent="Telegram · написать после оплаты";contacts.append(wa,tg);panel.append(title,method,step,copy,timing,contacts);btn.insertAdjacentElement("afterend",panel);
+   const price=document.createElement("p");price.className="checkout-payment-price";price.textContent="К оплате: "+p.price+" "+p.currency+" · заказ № "+order.id;
+   const method=document.createElement("p");method.className="checkout-payment-method";method.textContent="1. Оплата банковским переводом в BYN. Актуальные реквизиты отправлю лично после сообщения в Telegram или WhatsApp — на сайте они не публикуются.";
+   const copy=document.createElement("button");copy.type="button";copy.className="btn alt checkout-copy";copy.textContent="Скопировать запрос реквизитов";copy.addEventListener("click",async()=>{const request=["Здравствуйте! Пришлите, пожалуйста, реквизиты для оплаты.","Номер заказа: "+order.id,"Программа: "+p.name,"Сумма: "+p.price+" "+p.currency,"После перевода отправлю подтверждение оплаты."].join("\\n");try{await navigator.clipboard.writeText(request);copy.textContent="Запрос скопирован ✓";}catch(error){copy.textContent="Не удалось скопировать";}});
+   const step=document.createElement("p");step.className="checkout-payment-step";step.textContent="2. Скопируй запрос и отправь его в мессенджер, чтобы получить реквизиты.";
+   const timing=document.createElement("p");timing.className="checkout-payment-timing";timing.textContent="3. После оплаты пришли подтверждение в Telegram или WhatsApp. Я проверю перевод и открою доступ обычно в течение 15–30 минут.";
+   const contacts=document.createElement("div");contacts.className="actions";const wa=document.createElement("a");wa.className="btn";wa.href="https://wa.me/375256302262?text="+msg;wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp · написать после оплаты";const tg=document.createElement("a");tg.className="btn alt";tg.href="https://t.me/sanya_up";tg.target="_blank";tg.rel="noopener";tg.textContent="Telegram · написать после оплаты";contacts.append(wa,tg);panel.append(title,price,method,step,copy,timing,contacts);btn.insertAdjacentElement("afterend",panel);
   });
   return;
  }
