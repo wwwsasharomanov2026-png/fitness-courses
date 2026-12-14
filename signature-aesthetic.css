@@ -1,0 +1,119 @@
+
+/* SASHA ROMANOV × FORM — signature aesthetic layer. Visual only. */
+:root{
+  --sr-ink:#070d16;
+  --sr-panel:rgba(14,27,43,.78);
+  --sr-panel-strong:rgba(16,34,53,.94);
+  --sr-stroke:rgba(153,202,242,.16);
+  --sr-stroke-hot:rgba(126,195,247,.38);
+  --sr-sky:#9bd5ff;
+  --sr-muted:#9fb3c8;
+  --sr-radius:22px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:104px}
+body{
+  background:
+    radial-gradient(ellipse at 82% 4%,rgba(44,119,180,.16),transparent 36rem),
+    radial-gradient(ellipse at 4% 32%,rgba(31,83,130,.11),transparent 34rem),
+    linear-gradient(180deg,#080f19 0%,#070d16 52%,#091321 100%);
+  color:#f2f7fc;
+}
+body:before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.13;
+  background-image:linear-gradient(rgba(180,215,244,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(180,215,244,.035) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:linear-gradient(180deg,#000,transparent 78%);
+}
+.wrap{width:min(1180px,calc(100% - 44px))}
+section{position:relative;padding-block:clamp(54px,7vw,92px)}
+section+section{border-top:1px solid rgba(146,191,229,.055)}
+section>.wrap>.head{gap:clamp(18px,4vw,48px);margin-bottom:clamp(22px,3vw,34px)}
+section>.wrap>.head h2{
+  max-width:15ch;margin:9px 0 0;
+  font-family:var(--font-display,"Unbounded",sans-serif);
+  font-size:clamp(25px,3.3vw,42px);line-height:1.16;letter-spacing:-.055em;
+  text-wrap:balance;
+}
+section>.wrap>.head>p{max-width:510px;color:#aebfd0;line-height:1.75;font-size:14px}
+.eyebrow{color:#8fcaff;letter-spacing:.14em;font-size:10px;font-weight:800}
+.top{
+  background:rgba(5,12,21,.78);
+  border-bottom:1px solid rgba(147,196,237,.14);
+  box-shadow:0 12px 42px rgba(0,0,0,.2);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+}
+.top .logo{letter-spacing:-.045em}
+.top .logo:before{border-radius:13px;box-shadow:0 0 28px rgba(77,163,231,.15)}
+.navlinks a{transition:background .22s ease,color .22s ease,border-color .22s ease,transform .22s ease}
+.navlinks a:hover{transform:translateY(-1px)}
+.btn{
+  border-radius:14px;
+  transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s ease,filter .22s ease;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 13px 32px rgba(54,143,211,.25)}
+.btn:active{transform:translateY(0) scale(.985)}
+:is(.aboutbox,.journey-step,.program-card,.exercise-card,.diary-panel,.progress-overview,.nutrition-result,.faq details,.contact-card,.finder,.program-assurance,.program-preview,.trainer-card){
+  border-color:var(--sr-stroke);
+  box-shadow:0 18px 48px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.025);
+}
+.aboutbox,.journey-step,.program-card,.exercise-card,.diary-panel,.progress-overview,.faq details{
+  border-radius:var(--sr-radius);
+}
+.journey-step,.program-card,.exercise-card,.aboutbox,.faq details{
+  background:linear-gradient(145deg,rgba(17,36,56,.88),rgba(8,20,33,.94));
+}
+.journey-step,.program-card,.exercise-card{
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+.journey-step:hover,.program-card:hover,.exercise-card:hover{
+  transform:translateY(-4px);
+  border-color:var(--sr-stroke-hot);
+  box-shadow:0 24px 55px rgba(0,0,0,.24),0 0 28px rgba(71,151,211,.07);
+}
+.program-assurance{
+  border-radius:16px;background:rgba(11,26,42,.66);
+}
+.finder{border-radius:22px;background:linear-gradient(145deg,rgba(17,38,60,.94),rgba(8,20,33,.97))}
+#exercise-library .exercise-search input,
+#nutrition input,#nutrition select,
+#workoutDiary input,#workoutDiary select,#workoutDiary textarea{
+  border-color:rgba(139,190,233,.22);
+  border-radius:12px;
+  background:rgba(5,16,28,.76);
+  color:#f2f7fc;
+}
+#exercise-library .exercise-search input:focus,
+#nutrition :is(input,select):focus,
+#workoutDiary :is(input,select,textarea):focus{
+  border-color:#83c9ff;box-shadow:0 0 0 3px rgba(91,169,226,.13);
+}
+#progressOverview,.diary-panel{
+  background:linear-gradient(145deg,rgba(15,34,53,.96),rgba(7,19,32,.98));
+}
+#workoutDiary .diary-heading h3,
+#progressOverview h3{letter-spacing:-.04em}
+#nutrition .nutrition-layout>.aboutbox,
+#nutrition #mealBuilder,
+#nutrition #nutritionWeekly{
+  border-radius:20px;
+}
+#faq details{background:rgba(13,28,44,.8);transition:border-color .2s ease,background .2s ease}
+#faq details[open]{border-color:var(--sr-stroke-hot);background:rgba(15,35,55,.94)}
+#faq summary{padding:18px 20px;font-weight:750}
+#faq details p{padding:0 20px 19px;color:#b1c2d3;line-height:1.75}
+#contact .aboutbox{background:linear-gradient(145deg,rgba(18,39,60,.92),rgba(7,20,33,.96))}
+footer{border-top:1px solid rgba(146,191,229,.12)}
+@media(max-width:760px){
+  .wrap{width:min(100% - 30px,600px)}
+  section{padding-block:48px}
+  section>.wrap>.head{display:grid;gap:12px}
+  section>.wrap>.head h2{font-size:clamp(25px,7vw,34px)}
+  section>.wrap>.head>p{font-size:13px;line-height:1.68}
+  .journey-step:hover,.program-card:hover,.exercise-card:hover{transform:none}
+  #faq summary{padding:16px}
+  #faq details p{padding:0 16px 16px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
