@@ -34,6 +34,10 @@ jobs:
           deno-version: v2.x
       - name: Type-check Mini App Edge Function
         run: deno check supabase/functions/sasha-up-miniapp-api/index.ts
+      - name: Type-check Recruiter Edge Function
+        run: deno check supabase/functions/sasha-up-recruiter/index.ts
+      - name: Check recruiter bot contracts
+        run: python scripts/check_recruiter_contracts.py
       - name: Check browser JavaScript syntax
         run: node --check miniapp/app.js
       - name: Test real program schedule parsing
