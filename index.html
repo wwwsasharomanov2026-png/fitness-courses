@@ -1201,6 +1201,236 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 }
 @media(prefers-reduced-motion:reduce){#account .account-flow-step{transition:none!important}}
 </style>
+
+<style id="hero-clarity-refresh">
+/* SASHA ROMANOV × FORM — hero clarity pass */
+#main-content>.hero{
+  position:relative;
+  isolation:isolate;
+  padding-top:clamp(46px,6vw,78px);
+  padding-bottom:clamp(38px,5vw,62px);
+  gap:clamp(26px,4vw,54px);
+}
+#main-content>.hero:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:520px;
+  height:420px;
+  left:-230px;
+  top:-110px;
+  border-radius:50%;
+  background:radial-gradient(ellipse,rgba(43,124,196,.13),transparent 68%);
+  pointer-events:none;
+}
+.hero-copy{max-width:660px;min-width:0}
+.hero-kicker{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:32px;
+  padding:7px 11px;
+  border:1px solid rgba(125,190,239,.2);
+  border-radius:999px;
+  background:rgba(13,32,51,.7);
+  color:#b8dfff;
+}
+.hero h1{
+  max-width:650px;
+  margin:18px 0 16px;
+  font-size:clamp(46px,6.15vw,78px);
+  line-height:.99;
+  letter-spacing:-.06em;
+  text-wrap:balance;
+}
+.hero-copy>p{
+  max-width:500px;
+  margin:0;
+  color:#c2d2e2;
+  font-size:clamp(15px,1.3vw,17px);
+  line-height:1.68;
+  text-wrap:pretty;
+}
+.hero .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:23px}
+.hero .actions .btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:50px;
+  padding:12px 19px;
+  border-radius:13px;
+  font-size:13px;
+  font-weight:800;
+}
+.hero .actions .btn:not(.alt){
+  border:1px solid rgba(151,213,255,.35);
+  background:linear-gradient(115deg,#398bc8,#205d9a 72%,#194a7c);
+  box-shadow:0 12px 30px rgba(35,119,190,.25),inset 0 1px rgba(255,255,255,.16);
+}
+.hero .actions .btn.alt{
+  border-color:rgba(151,190,223,.28);
+  background:rgba(13,29,46,.54);
+  color:#dcecff;
+}
+.hero .stats{max-width:540px;margin-top:24px;gap:9px}
+.hero .stat{
+  min-width:0;
+  min-height:78px;
+  padding:13px 12px;
+  border-radius:14px;
+}
+.hero .stat b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero .stat small{display:block;line-height:1.35}
+.art.form-hero-preview{
+  min-width:0;
+  min-height:clamp(430px,43vw,535px);
+  border-radius:28px;
+  border-color:rgba(150,205,247,.34);
+  background:#0b1725;
+  box-shadow:0 30px 85px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.035) inset,0 0 55px rgba(53,139,207,.12);
+}
+.art.form-hero-preview .hero-photo{
+  object-position:54% 43%;
+  opacity:.82;
+  filter:saturate(.9) contrast(1.07);
+}
+.art.form-hero-preview:before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:0;
+  width:auto;
+  height:auto;
+  border:0;
+  border-radius:inherit;
+  background:linear-gradient(115deg,rgba(4,12,21,.14),transparent 55%),linear-gradient(0deg,rgba(3,10,18,.84),transparent 52%);
+  box-shadow:none;
+  pointer-events:none;
+}
+.art.form-hero-preview .hero-image-caption{
+  max-width:47%;
+  padding:0 0 7px 4px;
+}
+.art.form-hero-preview .hero-image-caption>span{
+  color:#b9e2ff;
+  font-size:9px;
+  letter-spacing:.14em;
+}
+.art.form-hero-preview .hero-banner-title{
+  font-size:clamp(25px,3.2vw,40px);
+  line-height:1.06;
+  letter-spacing:-.055em;
+}
+.art.form-hero-preview .form-phone{
+  right:6%;
+  width:min(46%,238px);
+  min-height:76%;
+}
+@media(max-width:900px) and (min-width:701px){
+  #main-content>.hero{grid-template-columns:1fr .9fr;gap:22px}
+  .hero h1{font-size:clamp(43px,5.5vw,60px)}
+  .art.form-hero-preview{min-height:420px}
+  .hero-float-progress{max-width:190px}
+}
+@media(max-width:700px){
+  #main-content>.hero{
+    grid-template-columns:minmax(0,1fr);
+    gap:19px;
+    padding-top:31px;
+    padding-bottom:29px;
+  }
+  .hero-copy{max-width:100%}
+  .hero-kicker{font-size:9px;letter-spacing:.09em}
+  .hero h1{
+    max-width:100%;
+    margin:13px 0 12px;
+    font-size:clamp(39px,10.6vw,55px);
+    line-height:1.015;
+    letter-spacing:-.055em;
+  }
+  .hero-copy>p{max-width:100%;font-size:14px;line-height:1.58}
+  .hero .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:17px}
+  .hero .actions .btn{width:100%;min-width:0;min-height:47px;padding:10px 9px;font-size:12px;line-height:1.2;text-align:center}
+  .hero .stats{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;margin-top:15px;gap:7px}
+  .hero .stat{min-height:69px;padding:10px 8px}
+  .hero .stat b{font-size:16px}
+  .hero .stat small{font-size:9px;line-height:1.28}
+  .art.form-hero-preview{
+    min-height:350px;
+    height:350px;
+    padding:13px;
+    border-radius:22px;
+  }
+  .art.form-hero-preview .hero-photo{
+    object-position:48% 42%;
+    opacity:.8;
+    animation:form-hero-mobile-drift 20s ease-in-out infinite alternate;
+  }
+  .art.form-hero-preview .form-phone{
+    top:7%;
+    right:5%;
+    width:44%;
+    min-height:72%;
+    padding:9px;
+    gap:8px;
+    border-radius:19px;
+    transform:rotate(1deg);
+  }
+  .art.form-hero-preview .phone-status{font-size:8px}
+  .art.form-hero-preview .phone-appbar{padding:7px;gap:6px}
+  .art.form-hero-preview .phone-avatar{flex-basis:25px;height:25px;border-radius:8px}
+  .art.form-hero-preview .phone-appbar b{font-size:9px}
+  .art.form-hero-preview .phone-appbar small{font-size:7px}
+  .art.form-hero-preview .phone-welcome{padding:10px 8px}
+  .art.form-hero-preview .phone-welcome>b{font-size:16px}
+  .art.form-hero-preview .phone-welcome>span,.art.form-hero-preview .phone-plan>span{font-size:8px}
+  .art.form-hero-preview .phone-metrics{gap:5px}
+  .art.form-hero-preview .phone-metrics>div{padding:7px 6px}
+  .art.form-hero-preview .phone-metrics small,.art.form-hero-preview .phone-metrics span{font-size:7px}
+  .art.form-hero-preview .phone-metrics b{font-size:13px}
+  .art.form-hero-preview .phone-plan{padding:8px}
+  .art.form-hero-preview .phone-plan>b{font-size:10px;line-height:1.25}
+  .art.form-hero-preview .phone-bottom{gap:2px;padding:7px 3px}
+  .art.form-hero-preview .phone-bottom span{font-size:10px}
+  .art.form-hero-preview .phone-bottom small{font-size:6px}
+  .art.form-hero-preview .hero-image-caption{
+    max-width:43%;
+    padding:0 0 7px 2px;
+  }
+  .art.form-hero-preview .hero-image-caption>span{font-size:7px;letter-spacing:.1em;margin-bottom:8px}
+  .art.form-hero-preview .hero-banner-title{font-size:clamp(18px,5vw,23px);line-height:1.1}
+  .hero-float-label{
+    top:4%;
+    left:4%;
+    width:39%;
+    max-width:39%;
+    padding:8px 7px;
+    gap:6px;
+    border-radius:11px;
+  }
+  .hero-float-label b{font-size:7px;letter-spacing:.06em}
+  .hero-float-label small{font-size:7px;line-height:1.25}
+  .hero-float-progress{display:none}
+}
+@media(max-width:390px){
+  .hero .actions{grid-template-columns:1fr}
+  .hero .actions .btn{min-height:45px}
+  .hero .stats{gap:5px}
+  .hero .stat{padding:9px 5px}
+  .hero .stat b{font-size:14px}
+  .hero .stat small{font-size:8px}
+  .art.form-hero-preview{height:325px;min-height:325px}
+  .art.form-hero-preview .form-phone{width:45%;right:4%;padding:8px;gap:6px}
+  .art.form-hero-preview .hero-image-caption{max-width:42%}
+  .art.form-hero-preview .hero-banner-title{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .art.form-hero-preview .hero-photo{animation:none!important;transform:none!important}
+  .hero-float-label,.hero-float-progress{animation:none!important;translate:none!important}
+}
+</style>
+
 </head><body>
 <section id="formAnalyticsConsent" role="dialog" aria-modal="false" aria-labelledby="formAnalyticsTitle" aria-describedby="formAnalyticsDescription" hidden>
   <h2 class="fac-title" id="formAnalyticsTitle">Настройки аналитики</h2>
@@ -1223,10 +1453,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
  <div class="hero-copy">
   <div class="eyebrow hero-kicker"><span aria-hidden="true">⚡</span> TELEGRAM MINI APP · SASHA UP</div>
   <h1>ТВОЯ ФОРМА.<br><em>ТВОИ ПРАВИЛА.</em></h1>
-  <p>Четырёхнедельные программы для зала, понятная техника упражнений, калькулятор питания и личный дневник с синхронизацией с @SashaUpFitnessBot. Без хаоса и лишних нагрузок.</p>
+  <p>План тренировок на 4 недели, понятная техника упражнений, питание и личный дневник прогресса. Всё в одном месте — от первого занятия до отметок результата.</p>
   <div class="actions">
-   <a class="btn" href="#programs">Выбрать программу ↗</a>
-   <a class="btn alt" href="#client-area">Привязать Telegram</a>
+   <a class="btn" href="#programs">Выбрать программу <span aria-hidden="true">↗</span></a>
+   <a class="btn alt" href="#quick-start">Как всё устроено</a>
   </div>
   <div class="stats">
    <div class="stat"><b>7+</b><small>лет практического опыта</small></div>
