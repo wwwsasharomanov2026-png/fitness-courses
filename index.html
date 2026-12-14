@@ -2979,8 +2979,45 @@ const foodData=[
 ["Творог 5%","dairy","Молочный продукт · ориентир",121,17,5,3],["Йогурт натуральный","dairy","Без добавленного сахара · 2%",60,4.5,2,6],["Кефир 2,5%","dairy","Обычный кефир",53,3,2.5,4],["Молоко 2,5%","dairy","Обычное молоко",52,3,2.5,4.7],
 ["Овсяные хлопья","grains","Сухой продукт",370,13,7,62],["Гречка","grains","Сухая крупа",343,13,3.4,72],["Рис","grains","Сухой продукт",360,7,0.7,79],["Макароны","grains","Сухие · из твёрдых сортов",350,13,1.5,70],["Хлеб ржаной","grains","Готовый продукт",210,6,1.3,42],
 ["Картофель","vegetables","Сырой продукт",77,2,0.1,17],["Капуста белокочанная","vegetables","Сырая",25,1.3,0.1,5.8],["Морковь","vegetables","Сырая",41,0.9,0.2,9.6],["Овощная смесь","vegetables","Замороженная · без соуса",50,2.5,0.5,8],["Яблоко","vegetables","Свежее · с кожурой",52,0.3,0.2,14],["Банан","vegetables","Без кожуры",89,1.1,0.3,23],
-["Подсолнечное масло","fats","Растительное масло",884,0,100,0],["Арахис","fats","Без добавленной соли",567,26,49,16],["Семечки подсолнечника","fats","Очищенные",584,21,51,20]];
+["Подсолнечное масло","fats","Растительное масло",884,0,100,0],["Арахис","fats","Без добавленной соли",567,26,49,16],["Семечки подсолнечника","fats","Очищенные",584,21,51,20],
+["Говядина постная","protein","Приготовленная · без видимого жира",210,29,10,0,["говядина","говяжье мясо","мясо"]],
+["Свинина вырезка","protein","Приготовленная · постная часть",190,29,7,0,["свинина","свиная вырезка"]],
+["Лосось","protein","Приготовленный · без костей",206,22,12,0,["семга","сёмга","красная рыба"]],
+["Треска","protein","Приготовленная",89,20,0.7,0,["рыба","филе трески"]],
+["Креветки","protein","Отварные · очищенные",99,24,0.3,0,["морепродукты","креветка"]],
+["Сардины","protein","Консервированные · в собственном соку",185,25,10,0,["рыбные консервы"]],
+["Яичные белки","protein","Приготовленные",52,11,0.2,0.7,["белок яйца","белок яиц"]],
+["Тофу","protein","Плотный · натуральный",144,17,9,3,["соевый сыр"]],
+["Протеиновый порошок","protein","Ориентир · смотри этикетку",400,80,6,8,["сывороточный протеин","протеин"]],
+["Творог 0%","dairy","Ориентировочно · смотри упаковку",72,16,0.5,1.5,["обезжиренный творог"]],
+["Творог 9%","dairy","Ориентировочно · смотри упаковку",159,16,9,2,["творог"]],
+["Сыр твёрдый","dairy","Среднее значение",350,25,27,0,["сыр","голландский сыр"]],
+["Сырники","dairy","Без добавок · готовые",220,16,10,18,["сырник"]],
+["Ряженка 2,5%","dairy","Обычная",54,3,2.5,4.2,["ряженка"]],
+["Йогурт греческий","dairy","Натуральный · без сахара",73,10,2,3.5,["греческий йогурт"]],
+["Кукурузная крупа","grains","Сухая крупа",338,8.3,1.2,75,["кукурузная каша"]],
+["Перловка","grains","Сухая крупа",352,9.3,1.1,74,["перловая крупа"]],
+["Пшено","grains","Сухая крупа",378,11,4.2,73,["пшенная крупа","пшёнка"]],
+["Булгур","grains","Сухой продукт",342,12,1.3,76,["булгур"]],
+["Киноа","grains","Сухой продукт",368,14,6,64,["киноа"]],
+["Лаваш","grains","Тонкий · готовый",275,9,1.2,56,["армянский лаваш"]],
+["Хлеб цельнозерновой","grains","Готовый продукт",247,13,4,41,["цельнозерновой хлеб"]],
+["Батат","vegetables","Сырой продукт",86,1.6,0.1,20,["сладкий картофель"]],
+["Огурец","vegetables","Свежий",15,0.7,0.1,3.6,["огурцы"]],
+["Помидор","vegetables","Свежий",18,0.9,0.2,3.9,["помидоры","томат"]],
+["Брокколи","vegetables","Приготовленная",35,2.4,0.4,7.2,["брокколи"]],
+["Авокадо","fats","Мякоть свежая",160,2,14.7,8.5,["авокадо"]],
+["Грецкие орехи","fats","Ядра",654,15,65,14,["грецкий орех","орехи"]],
+["Миндаль","fats","Ядра",579,21,50,22,["миндаль"]],
+["Оливковое масло","fats","Растительное масло",884,0,100,0,["оливковое масло"]],
+["Сливочное масло","fats","82% жирности",748,0.5,82,0.8,["масло сливочное"]],
+["Тёмный шоколад","fats","70–85% какао",598,8,43,46,["темный шоколад","горький шоколад"]]];
 let activeFoodCategory="all";
+function normalizeSearchText(value){return String(value??"").toLocaleLowerCase("ru").replace(/ё/g,"е").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/\s+/g," ");}
+function renderFood(){const query=normalizeSearchText(document.getElementById("foodSearch").value);const list=foodData.filter(item=>{const searchable=normalizeSearchText([item[0],item[2],...(item[7]||[])].join(" "));return (activeFoodCategory==="all"||item[1]===activeFoodCategory)&&(!query||searchable.includes(query));});document.getElementById("foodCount").textContent=list.length+" из "+foodData.length+" продуктов";document.getElementById("foodGrid").innerHTML=list.length?list.map(item=>'<article class="food-card"><h4>'+item[0]+'</h4><div class="food-meta">'+item[2]+'</div><div class="food-macros"><span><b>'+item[3]+'</b>ккал</span><span><b>'+item[4]+' г</b>белки</span><span><b>'+item[5]+' г</b>жиры</span><span><b>'+item[6]+' г</b>углев.</span></div></article>').join(""):'<div class="food-empty">Не нашёл этот продукт в базе. Попробуй другое название или выбери «Все».</div>';}
+document.getElementById("foodFilters").addEventListener("click",event=>{const button=event.target.closest("[data-food-category]");if(!button)return;activeFoodCategory=button.dataset.foodCategory;document.querySelectorAll(".food-filter").forEach(item=>item.classList.toggle("active",item===button));renderFood();});
+document.getElementById("foodSearch").addEventListener("input",()=>{if(document.getElementById("foodSearch").value.trim()){activeFoodCategory="all";document.querySelectorAll(".food-filter").forEach(item=>item.classList.toggle("active",item.dataset.foodCategory==="all"));}renderFood();});renderFood();
+
 function renderFood(){const query=document.getElementById("foodSearch").value.trim().toLocaleLowerCase("ru");const list=foodData.filter(item=>(activeFoodCategory==="all"||item[1]===activeFoodCategory)&&(item[0]+" "+item[2]).toLocaleLowerCase("ru").includes(query));document.getElementById("foodCount").textContent=list.length+" из "+foodData.length+" продуктов";document.getElementById("foodGrid").innerHTML=list.length?list.map(item=>'<article class="food-card"><h4>'+item[0]+'</h4><div class="food-meta">'+item[2]+'</div><div class="food-macros"><span><b>'+item[3]+'</b>ккал</span><span><b>'+item[4]+' г</b>белки</span><span><b>'+item[5]+' г</b>жиры</span><span><b>'+item[6]+' г</b>углев.</span></div></article>').join(""):'<div class="food-empty">Ничего не найдено. Попробуй другое название или категорию.</div>';}
 document.getElementById("foodFilters").addEventListener("click",event=>{const button=event.target.closest("[data-food-category]");if(!button)return;activeFoodCategory=button.dataset.foodCategory;document.querySelectorAll(".food-filter").forEach(item=>item.classList.toggle("active",item===button));renderFood();});
 document.getElementById("foodSearch").addEventListener("input",renderFood);renderFood();
@@ -3246,11 +3283,13 @@ try{const savedNutrition=JSON.parse(localStorage.getItem("sashaFormNutritionProf
 
 let activeExerciseMuscle="all";
 function renderExerciseLibrary(query=""){
- const q=query.trim().toLocaleLowerCase("ru");
+ const q=normalizeSearchText(query);
+ if(q&&activeExerciseMuscle!=="all"){activeExerciseMuscle="all";document.querySelectorAll(".exercise-filter").forEach(el=>el.classList.toggle("active",el.dataset.muscle==="all"));}
  const matches=exerciseKeys.filter(key=>{
   const item=exerciseCatalog[key];
   const muscleOk=activeExerciseMuscle==="all"||item.muscleGroup===activeExerciseMuscle;
-  const searchable=[item.name,item.startingPosition,item.instructions,item.workoutHint,item.commonErrors,item.muscleGroup].filter(Boolean).join(" ").toLocaleLowerCase("ru");
+  const catalogAliases=Object.entries(exerciseCatalogAliases).filter(([,target])=>target===key).map(([alias])=>alias);
+  const searchable=normalizeSearchText([item.name,item.startingPosition,item.instructions,item.workoutHint,item.commonErrors,item.muscleGroup,...(item.aliases||[]),...catalogAliases].filter(Boolean).join(" "));
   return muscleOk&&(!q||searchable.includes(q));
  });
  const count=document.getElementById("exerciseCount");
