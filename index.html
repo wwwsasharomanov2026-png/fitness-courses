@@ -887,6 +887,52 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 @media(prefers-reduced-motion:reduce){
  #cards .program-card,#exercise-library .exercise-filter{transition:none}
 }
+
+/* Conversion and mobile finishing pass — Dec 2026 */
+.checkout-payment-panel{display:grid;gap:12px;margin:16px 0 8px;padding:clamp(16px,3vw,24px);border-color:rgba(115,190,249,.48);box-shadow:0 18px 42px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.04)}
+.checkout-payment-panel h3{margin:0;color:#eaf5ff;font-size:clamp(20px,3vw,25px)}
+.checkout-payment-panel p{margin:0;color:#c3d6e8;font-size:13px;line-height:1.6}
+.checkout-payment-panel .checkout-payment-price{padding:12px 14px;border:1px solid rgba(139,202,255,.2);border-radius:12px;background:rgba(77,154,220,.1);color:#fff;font-size:16px;font-weight:850}
+.checkout-payment-panel .checkout-payment-method,.checkout-payment-panel .checkout-payment-step{color:#dcecff}
+.checkout-payment-panel .checkout-payment-step{font-weight:750}
+.checkout-payment-panel .checkout-copy{justify-self:start;min-height:48px;border-color:rgba(139,202,255,.45);color:#eaf5ff}
+.checkout-payment-panel .checkout-payment-timing{padding:12px 14px;border:1px solid rgba(84,181,137,.24);border-radius:12px;background:rgba(40,130,94,.12);color:#d9f6e8}
+.checkout-payment-panel .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:2px 0 0}
+.checkout-payment-panel .actions .btn{width:100%;min-height:52px;padding:12px 14px;text-align:center;white-space:normal}
+#programs{padding-top:22px;padding-bottom:30px}
+#reviews{padding-top:28px;padding-bottom:32px}
+#trainer-story{padding-top:30px;padding-bottom:26px}
+#programs .program-card{padding:17px}
+#programs .program-includes{margin-top:10px}
+#programs .program-cta{min-height:60px;font-size:16px}
+#reviews .review-examples{margin-top:12px;gap:12px}
+#reviews .review-example{padding:17px}
+@media(max-width:600px){
+ main>section{padding-block:26px}
+ main>.hero{padding-top:30px;padding-bottom:20px;gap:18px}
+ #programs{padding-top:20px;padding-bottom:24px}
+ #programs .program-card{padding:14px;border-radius:17px}
+ #programs .program-includes{padding:9px}
+ #programs .program-cta{min-height:58px;font-size:15px}
+ #reviews{padding-top:22px;padding-bottom:26px}
+ #reviews .review-examples{grid-template-columns:minmax(0,1fr);gap:10px}
+ #reviews .review-example{padding:15px}
+ .hero .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .hero .stat{min-width:0;padding:9px 4px;border-radius:11px}
+ .hero .stat b{font-size:clamp(13px,4.2vw,18px);line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+ .hero .stat small{font-size:9px;line-height:1.25;overflow-wrap:anywhere}
+ .hero .actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ .hero .actions .btn{width:100%;min-height:54px;font-size:14px}
+ .checkout-payment-panel{padding:15px;gap:10px}
+ .checkout-payment-panel .actions{grid-template-columns:1fr}
+ .checkout-payment-panel .actions .btn{min-height:52px}
+}
+@media(max-width:360px){
+ .hero .stat{padding:8px 3px}
+ .hero .stat b{font-size:12px}
+ .hero .stat small{font-size:8px}
+}
+
 </style><link rel="stylesheet" href="./visual-refresh.css?v=57"><link rel="stylesheet" href="./motion.css?v=3">
 <link rel="stylesheet" href="./visual-finish.css?v=4"><script src="./motion.js?v=3" defer></script><link rel="stylesheet" href="./readability.css?v=3">
 <link rel="stylesheet" href="./navigation-polish.css?v=2">
@@ -3343,11 +3389,11 @@ async function showProgram(id,ownedOrderId=null){
    const panel=document.createElement("section");panel.className="checkout-payment-panel";panel.setAttribute("aria-label","Информация об оплате");
    const title=document.createElement("h3");title.textContent="Заказ создан · "+p.price+" "+p.currency;
    const price=document.createElement("p");price.className="checkout-payment-price";price.textContent="К оплате: "+p.price+" "+p.currency+" · заказ № "+order.id;
-   const method=document.createElement("p");method.className="checkout-payment-method";method.textContent="1. Оплата банковским переводом в BYN. Актуальные реквизиты отправлю лично после сообщения в Telegram или WhatsApp — на сайте они не публикуются.";
+   const method=document.createElement("p");method.className="checkout-payment-method";method.textContent="1. Способ оплаты: банковский перевод в BYN. Реквизиты отправлю лично в ответ на сообщение — на сайте они не публикуются.";
    const copy=document.createElement("button");copy.type="button";copy.className="btn alt checkout-copy";copy.textContent="Скопировать запрос реквизитов";copy.addEventListener("click",async()=>{const request=["Здравствуйте! Пришлите, пожалуйста, реквизиты для оплаты.","Номер заказа: "+order.id,"Программа: "+p.name,"Сумма: "+p.price+" "+p.currency,"После перевода отправлю подтверждение оплаты."].join("\\n");try{await navigator.clipboard.writeText(request);copy.textContent="Запрос скопирован ✓";}catch(error){copy.textContent="Не удалось скопировать";}});
-   const step=document.createElement("p");step.className="checkout-payment-step";step.textContent="2. Скопируй запрос и отправь его в мессенджер, чтобы получить реквизиты.";
-   const timing=document.createElement("p");timing.className="checkout-payment-timing";timing.textContent="3. После оплаты пришли подтверждение в Telegram или WhatsApp. Я проверю перевод и открою доступ обычно в течение 15–30 минут.";
-   const contacts=document.createElement("div");contacts.className="actions";const wa=document.createElement("a");wa.className="btn";wa.href="https://wa.me/375256302262?text="+msg;wa.target="_blank";wa.rel="noopener";wa.textContent="WhatsApp · написать после оплаты";const tg=document.createElement("a");tg.className="btn alt";tg.href="https://t.me/sanya_up";tg.target="_blank";tg.rel="noopener";tg.textContent="Telegram · написать после оплаты";contacts.append(wa,tg);panel.append(title,price,method,step,copy,timing,contacts);btn.insertAdjacentElement("afterend",panel);
+   const step=document.createElement("p");step.className="checkout-payment-step";step.textContent="2. Скопируй запрос и напиши мне в Telegram или WhatsApp ДО перевода — я пришлю актуальные реквизиты.";
+   const timing=document.createElement("p");timing.className="checkout-payment-timing";timing.textContent="3. После перевода отправь подтверждение оплаты в этом же чате. После проверки доступ обычно открывается в течение 15–30 минут.";
+   const contacts=document.createElement("div");contacts.className="actions";const wa=document.createElement("a");wa.className="btn";wa.href="https://wa.me/375256302262?text="+msg;wa.target="_blank";wa.rel="noopener";wa.textContent="Получить реквизиты · WhatsApp";const tg=document.createElement("a");tg.className="btn alt";tg.href="https://t.me/sanya_up";tg.target="_blank";tg.rel="noopener";tg.textContent="Получить реквизиты · Telegram";contacts.append(wa,tg);panel.append(title,price,method,step,copy,timing,contacts);panel.tabIndex=-1;btn.insertAdjacentElement("afterend",panel);panel.focus({preventScroll:false});
   });
   return;
  }
