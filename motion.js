@@ -9,7 +9,7 @@
       ".hero > div:first-child", ".hero > .art", ".stats > .stat",
       ".journey-step", ".journey-tool", ".program-card", ".client-tile",
       ".card", ".aboutbox", ".trainer-photo", ".path-photo",
-      ".consult", ".exercise-card", ".food-card", ".contact",
+      ".consult", ".exercise-card", ".food-card", ".contact", ".review-example", ".review-proof-strip", ".program-assurance", ".nutrition-goal", ".journey-tools",
       ".nutrition-goal-panel", ".payment-info", ".finder", ".history-panel"
     ];
     const items = [...new Set(selectors.flatMap(selector => [...document.querySelectorAll(selector)]))];
