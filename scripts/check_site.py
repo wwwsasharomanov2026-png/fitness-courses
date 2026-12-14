@@ -966,10 +966,12 @@ for fragment, label in [
     if fragment not in workout_session_migration:
         fail(f"Complete workout session migration is missing {label}: {fragment!r}.")
 for visible_label, accessible_name in (
-    ("<small>Домой</small>", 'aria-label="Домой — главная"'),
-    ("<small>Прогр.</small>", 'aria-label="Прогр. — программы"'),
-    ("<small>Трен.</small>", 'aria-label="Трен. — тренировки"'),
-    ("<small>Пит.</small>", 'aria-label="Пит. — питание"'),
+    ("<small>Главная</small>", 'aria-label="Главная"'),
+    ("<small>Планы</small>", 'aria-label="Планы"'),
+    ("<small>Техника</small>", 'aria-label="Техника"'),
+    ("<small>Питание</small>", 'aria-label="Питание"'),
+    ("<small>Отзывы</small>", 'aria-label="Отзывы"'),
+    ("<small>Кабинет</small>", 'aria-label="Кабинет"'),
 ):
     if visible_label not in homepage or accessible_name not in homepage:
         fail(f"Accessibility: mobile navigation label {visible_label} must be included in its accessible name.")
