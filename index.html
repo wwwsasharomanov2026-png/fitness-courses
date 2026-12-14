@@ -4728,7 +4728,12 @@ document.getElementById("diaryForm").addEventListener("submit",async e=>{
    sets:sets.map(set=>({reps:set.reps,weight:set.weight})),
    pendingSave:{sessionId,snapshot:draftSnapshot}
   }));
- }catch(storageError){console.warn("Workout diary pending save key:",storageError);}
+ }catch(storageError){
+  document.getElementById("diarySyncStatus").textContent="Не сохранено";
+  document.getElementById("diaryAccessHint").textContent="Не удалось безопасно сохранить ключ операции на устройстве. Подходы не отправлены — освободи место в браузере или проверь настройки хранения и повтори попытку. Данные остались в форме.";
+  console.warn("Workout diary pending save key:",storageError);
+  return;
+ }
  const payload=sets.map((set,index)=>({
   user_id:owner,
   program_name:document.getElementById("diaryProgram").value,
