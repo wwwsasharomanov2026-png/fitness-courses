@@ -3162,7 +3162,7 @@ async function showProgram(id,ownedOrderId=null){
    btn.textContent="Заказ оформлен";
    status.textContent="Заказ создан и ожидает оплаты. Доступ откроется после подтверждения оплаты.";
    loadCustomerOrders(authData.user).catch(error=>console.warn("Customer orders refresh after checkout:",error));
-   const msg=encodeURIComponent("Здравствуйте! Мой номер заказа: "+order.id+". Программа: «"+p.name+"». Сумма: "+p.price+" "+p.currency+". Пришлите, пожалуйста, актуальные реквизиты для оплаты.");
+   const msg=encodeURIComponent("Здравствуйте! Мой номер заказа: "+order.id+". Я оформил(а) заказ на программу «"+p.name+"». Подскажите, пожалуйста, реквизиты для перевода. Сумма: "+p.price+" "+p.currency+".");
    const panel=document.createElement("section");panel.className="checkout-payment-panel";panel.setAttribute("aria-label","Информация об оплате");
    const title=document.createElement("h3");title.textContent="Заказ создан · "+p.price+" "+p.currency;
    const method=document.createElement("p");method.textContent="Оплата: банковский перевод в BYN. Актуальные реквизиты я отправлю лично в Telegram или WhatsApp. ЕРИП и оплата картой — только после индивидуального подтверждения доступного способа.";
