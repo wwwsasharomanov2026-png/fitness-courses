@@ -1628,6 +1628,72 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 @media(max-width:850px){#reviews .review-examples{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){#programs{padding-top:30px;padding-bottom:36px}#programs .program-card{padding:16px}#programs .program-exercise-preview li{font-size:11px}#reviews .review-examples{grid-template-columns:1fr}.hero{padding-top:42px;padding-bottom:34px}.stats{gap:6px}.stat{padding:10px 7px}.stat b{font-size:clamp(15px,4.4vw,19px)}.stat small{font-size:10px}.footer-miniapp{align-items:flex-start;flex-direction:column}.footer-miniapp .btn{width:100%}#formAnalyticsConsent{bottom:calc(78px + env(safe-area-inset-bottom));max-height:48vh;opacity:.97}}
 #formAnalyticsConsent{bottom:calc(76px + env(safe-area-inset-bottom));max-height:min(56vh,360px)}
+
+/* Visual rhythm pass — tighter sections, clearer CTA hierarchy and mobile-safe hero metrics */
+main>section{padding-block:42px}
+main>section .head{margin-bottom:20px}
+main>.hero{padding-top:52px;padding-bottom:30px}
+#programs{padding-top:28px;padding-bottom:34px}
+#programs .head{margin-bottom:15px}
+#programs .program-assurance{margin-bottom:14px}
+#programs .program-card{padding:16px;gap:0;box-shadow:0 12px 30px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.025)}
+#programs .program-exercise-preview{margin-top:10px;padding:10px 12px}
+#programs .program-exercise-preview li{padding:6px 0}
+#programs .program-includes{margin-top:9px;padding:10px 11px}
+#programs .program-includes ul{gap:6px;margin-top:8px}
+#programs .program-includes li{display:flex;align-items:center;gap:9px;padding:0;color:#d0dfed}
+#programs .program-includes li:before{content:none}
+#programs .program-includes-icon{display:inline-flex;flex:0 0 25px;width:25px;height:25px;align-items:center;justify-content:center;border:1px solid rgba(112,188,245,.25);border-radius:8px;background:rgba(75,151,213,.13);color:#9bd2ff;font-size:12px;font-weight:900}
+#programs .program-card-bottom{padding-top:11px}
+#programs .program-cta{min-height:58px;background:linear-gradient(115deg,#a4dcff 0%,#65b6f3 48%,#348bd2 100%);color:#041526;font-size:15px;font-weight:950;letter-spacing:.01em;box-shadow:0 12px 28px rgba(49,143,218,.32),inset 0 1px rgba(255,255,255,.55);border:1px solid rgba(180,225,255,.55)}
+#programs .program-cta:hover{transform:translateY(-2px);background:linear-gradient(115deg,#c1e8ff,#76c2fa 48%,#459ce0);box-shadow:0 16px 34px rgba(49,143,218,.42)}
+#reviews{padding-top:34px;padding-bottom:38px}
+#reviews .review-examples{gap:14px;margin-top:14px}
+#reviews .review-example{position:relative;overflow:hidden;padding:18px;border:1px solid rgba(104,181,239,.28);border-radius:18px;background:linear-gradient(150deg,rgba(23,48,74,.98),rgba(8,20,34,.98));box-shadow:0 14px 32px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035)}
+#reviews .review-example:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#9bd7ff,#368bd0);opacity:.9}
+#reviews .review-example>span{display:inline-flex;padding:5px 8px;border:1px solid rgba(119,190,246,.2);border-radius:7px;background:rgba(72,145,204,.1);color:#a7d8ff;font-size:9px;letter-spacing:.07em}
+#reviews .review-example h3{margin:11px 0 8px;color:#f0f7ff}
+#reviews .review-example blockquote{margin:9px 0 12px;color:#d9e8f6}
+#reviews .review-example p{color:#b7c9da}
+#reviews .review-example p b{color:#9bd2ff}
+#trainer-story{padding-top:36px;padding-bottom:34px}
+#quick-start{padding-top:34px;padding-bottom:34px}
+#faq{padding-top:34px;padding-bottom:38px}
+.hero .actions{gap:14px;margin-top:24px}
+.hero .actions .btn{min-height:56px;padding:16px 25px;font-size:14px;font-weight:850}
+.hero .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:570px;gap:8px}
+.hero .stat{min-width:0;overflow:hidden;padding:12px 9px}
+.hero .stat b{display:block;min-width:0;font-size:clamp(15px,2.1vw,22px);line-height:1.15;white-space:normal;overflow-wrap:anywhere}
+.hero .stat small{display:block;min-width:0;font-size:clamp(9px,1vw,11px);line-height:1.3;overflow-wrap:anywhere}
+#formAnalyticsConsent{top:auto;bottom:calc(82px + env(safe-area-inset-bottom));max-height:min(52vh,340px)}
+@media(max-width:850px){
+ main>section{padding-block:34px}
+ #reviews .review-examples{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ main>section{padding-block:28px}
+ main>.hero{padding-top:34px;padding-bottom:24px;gap:22px}
+ #programs{padding-top:24px;padding-bottom:28px}
+ #programs .program-card{padding:14px}
+ #programs .program-includes{padding:9px}
+ #programs .program-cta{min-height:56px;font-size:14px}
+ #reviews{padding-top:26px;padding-bottom:30px}
+ #reviews .review-examples{grid-template-columns:minmax(0,1fr);gap:10px}
+ #reviews .review-example{padding:15px}
+ .hero .actions{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;margin-top:20px}
+ .hero .actions .btn{width:100%;min-height:56px;justify-content:center}
+ .hero .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .hero .stat{padding:9px 5px;border-radius:12px}
+ .hero .stat b{font-size:clamp(13px,4.1vw,18px);letter-spacing:-.03em}
+ .hero .stat small{font-size:9px;line-height:1.25}
+ #formAnalyticsConsent{bottom:calc(78px + env(safe-area-inset-bottom));max-height:46vh}
+}
+@media(max-width:360px){
+ .hero .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ .hero .stat{padding:8px 3px}
+ .hero .stat b{font-size:12px}
+ .hero .stat small{font-size:8px}
+}
 </style>
 </head><body>
 <section id="formAnalyticsConsent" role="dialog" aria-modal="false" aria-labelledby="formAnalyticsTitle" aria-describedby="formAnalyticsDescription" hidden>
@@ -2678,7 +2744,7 @@ const programCardInfo={
  strength:{tag:"ТРЕНАЖЁРНЫЙ ЗАЛ · 3 ТРЕНИРОВКИ В НЕДЕЛЮ",level:"Средний · базовый опыт силовых тренировок",levelBadge:"Средний",desc:"Базовый маршрут для развития силы, общей физической формы и уверенной техники в ключевых движениях. Нагрузка выстроена последовательно на четыре недели.",sample:[["Присед со штангой или гакк-присед","3 × 4–6"],["Жим штанги лёжа или тренажёр","3 × 4–6"],["Тяга горизонтального блока","3 × 8"],["Румынская тяга","2 × 8"]],bullets:["План на 4 недели","Техника упражнений с фото/видео","Дневник прогресса","Рекомендации по питанию"]}
 };
 function renderProgramCards(){
- document.getElementById("cards").innerHTML=data.filter(p=>p.is_published).map(p=>'<article class="card program-card"><div class="program-photo program-photo-'+escapeAdminText(p.id)+'" role="img" aria-label="Фото к программе '+escapeAdminText(p.name)+'"></div><div class="program-card-top"><div class="tag">'+escapeAdminText(p.tag||"Программа на 4 недели")+'</div><span class="program-duration">4 НЕДЕЛИ</span></div><div class="program-level-badge level-'+escapeAdminText(p.levelBadge||"Средний").toLowerCase()+'">'+escapeAdminText(p.levelBadge||"Средний")+'</div><h3>'+escapeAdminText(p.name)+'</h3><p class="program-description">'+escapeAdminText(p.desc)+'</p><div class="program-audience"><span>Уровень</span><strong>'+escapeAdminText(p.level||"Начальный и средний")+'</strong><span>График</span><strong>'+escapeAdminText(p.tag||"3 тренировки в неделю")+'</strong></div><div class="program-exercise-preview"><strong>Примеры упражнений из плана</strong><ul>'+(p.sample||[]).slice(0,4).map(x=>'<li><span>'+escapeAdminText(x[0])+'</span><b>'+escapeAdminText(x[1])+'</b></li>').join("")+'</ul></div><details class="program-includes" open><summary>Что входит</summary><ul>'+(p.bullets||[]).map(x=>'<li>'+escapeAdminText(x)+'</li>').join("")+'</ul></details><div class="program-card-bottom"><p class="price">'+escapeAdminText(p.price)+' '+escapeAdminText(p.currency)+'</p><p class="program-purchase-meta"><span aria-hidden="true">✓</span> Онлайн · доступ после подтверждения оплаты</p><button class="btn program-cta" type="button" data-program="'+escapeAdminText(p.id)+'">Подробнее и оформить <span aria-hidden="true">↗</span></button></div></article>').join("");
+ document.getElementById("cards").innerHTML=data.filter(p=>p.is_published).map(p=>'<article class="card program-card"><div class="program-photo program-photo-'+escapeAdminText(p.id)+'" role="img" aria-label="Фото к программе '+escapeAdminText(p.name)+'"></div><div class="program-card-top"><div class="tag">'+escapeAdminText(p.tag||"Программа на 4 недели")+'</div><span class="program-duration">4 НЕДЕЛИ</span></div><div class="program-level-badge level-'+escapeAdminText(p.levelBadge||"Средний").toLowerCase()+'">'+escapeAdminText(p.levelBadge||"Средний")+'</div><h3>'+escapeAdminText(p.name)+'</h3><p class="program-description">'+escapeAdminText(p.desc)+'</p><div class="program-audience"><span>Уровень</span><strong>'+escapeAdminText(p.level||"Начальный и средний")+'</strong><span>График</span><strong>'+escapeAdminText(p.tag||"3 тренировки в неделю")+'</strong></div><div class="program-exercise-preview"><strong>Примеры упражнений из плана</strong><ul>'+(p.sample||[]).slice(0,4).map(x=>'<li><span>'+escapeAdminText(x[0])+'</span><b>'+escapeAdminText(x[1])+'</b></li>').join("")+'</ul></div><details class="program-includes" open><summary>Что входит</summary><ul>'+(p.bullets||[]).map((x,i)=>'<li><span class="program-includes-icon" aria-hidden="true">'+['▦','▶','↗','✦'][i%4]+'</span><span>'+escapeAdminText(x)+'</span></li>').join("")+'</ul></details><div class="program-card-bottom"><p class="price">'+escapeAdminText(p.price)+' '+escapeAdminText(p.currency)+'</p><p class="program-purchase-meta"><span aria-hidden="true">✓</span> Онлайн · доступ после подтверждения оплаты</p><button class="btn program-cta" type="button" data-program="'+escapeAdminText(p.id)+'">Подробнее и оформить <span aria-hidden="true">↗</span></button></div></article>').join("");
  document.querySelectorAll("#cards [data-program]").forEach(b=>b.addEventListener("click",()=>showProgram(b.dataset.program)));
 }
 async function loadPrograms(){
@@ -4595,7 +4661,7 @@ document.getElementById("diaryEntries").addEventListener("click",async e=>{
     window.FORM_ANALYTICS_CONSENT="unset";
     panel.hidden=true;
     // Show the optional notice only after the visitor has had time to see the page.
-    window.setTimeout(()=>{if(readChoice()!=="granted"&&readChoice()!=="denied")panel.hidden=false;},6000);
+    window.setTimeout(()=>{if(readChoice()!=="granted"&&readChoice()!=="denied")panel.hidden=false;},3500);
     window.setTimeout(()=>{if(readChoice()!=="granted"&&readChoice()!=="denied")panel.hidden=true;},14000);
   }
   document.getElementById("formAnalyticsAccept").addEventListener("click",()=>applyChoice("granted"));
