@@ -15,6 +15,10 @@
     const items = [...new Set(selectors.flatMap(selector => [...document.querySelectorAll(selector)]))];
     if (!items.length) return;
     body.classList.add("motion-ready");
+    const heroCopy = document.querySelector(".hero-copy");
+    if (heroCopy) {
+      [...heroCopy.children].forEach(child => child.setAttribute("data-reveal-child", ""));
+    }
     items.forEach((item, index) => {
       item.setAttribute("data-reveal", "");
       const siblingIndex = item.parentElement ? [...item.parentElement.children].indexOf(item) : index;
