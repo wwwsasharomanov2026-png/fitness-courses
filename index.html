@@ -3018,10 +3018,6 @@ function renderFood(){const query=normalizeSearchText(document.getElementById("f
 document.getElementById("foodFilters").addEventListener("click",event=>{const button=event.target.closest("[data-food-category]");if(!button)return;activeFoodCategory=button.dataset.foodCategory;document.querySelectorAll(".food-filter").forEach(item=>item.classList.toggle("active",item===button));renderFood();});
 document.getElementById("foodSearch").addEventListener("input",()=>{if(document.getElementById("foodSearch").value.trim()){activeFoodCategory="all";document.querySelectorAll(".food-filter").forEach(item=>item.classList.toggle("active",item.dataset.foodCategory==="all"));}renderFood();});renderFood();
 
-function renderFood(){const query=document.getElementById("foodSearch").value.trim().toLocaleLowerCase("ru");const list=foodData.filter(item=>(activeFoodCategory==="all"||item[1]===activeFoodCategory)&&(item[0]+" "+item[2]).toLocaleLowerCase("ru").includes(query));document.getElementById("foodCount").textContent=list.length+" из "+foodData.length+" продуктов";document.getElementById("foodGrid").innerHTML=list.length?list.map(item=>'<article class="food-card"><h4>'+item[0]+'</h4><div class="food-meta">'+item[2]+'</div><div class="food-macros"><span><b>'+item[3]+'</b>ккал</span><span><b>'+item[4]+' г</b>белки</span><span><b>'+item[5]+' г</b>жиры</span><span><b>'+item[6]+' г</b>углев.</span></div></article>').join(""):'<div class="food-empty">Ничего не найдено. Попробуй другое название или категорию.</div>';}
-document.getElementById("foodFilters").addEventListener("click",event=>{const button=event.target.closest("[data-food-category]");if(!button)return;activeFoodCategory=button.dataset.foodCategory;document.querySelectorAll(".food-filter").forEach(item=>item.classList.toggle("active",item===button));renderFood();});
-document.getElementById("foodSearch").addEventListener("input",renderFood);renderFood();
-
 const builderFoodSelect=document.getElementById("builderFood");
 const builderMealNames=["Завтрак","Обед","Ужин","Перекус"];
 const builderStorageKey="sashaFormDailyMealPlanV1";
