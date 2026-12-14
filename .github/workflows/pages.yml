@@ -35,15 +35,16 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      - name: Inject public PostHog project token at build time
+      - name: Configure optional PostHog analytics
         env:
           POSTHOG_PROJECT_TOKEN: ${{ secrets.POSTHOG_PROJECT_TOKEN }}
         run: |
           if [ -z "$POSTHOG_PROJECT_TOKEN" ]; then
-            echo "Missing repository secret POSTHOG_PROJECT_TOKEN."
-            exit 1
+            echo "PostHog is not configured; deploying with analytics disabled."
+            printf 'window.FORM_POSTHOG_TOKEN = "";\\n' > posthog-config.js
+          else
+            node -e "require('fs').writeFileSync('posthog-config.js', 'window.FORM_POSTHOG_TOKEN = ' + JSON.stringify(process.env.POSTHOG_PROJECT_TOKEN) + ';\\n')"
           fi
-          node -e "require('fs').writeFileSync('posthog-config.js', 'window.FORM_POSTHOG_TOKEN = ' + JSON.stringify(process.env.POSTHOG_PROJECT_TOKEN) + ';\\n')"
 
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
