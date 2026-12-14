@@ -405,7 +405,7 @@ if (keys.filter(id => typeof catalog[id].breathing === "string" && catalog[id].b
 if (keys.filter(id => catalog[id].media && catalog[id].media.alt && catalog[id].media.source &&
     (catalog[id].media.id || (Array.isArray(catalog[id].media.images) && catalog[id].media.images.length))).length !== 48)
   throw new Error("Every exercise must have a photo source in the catalog");
-if (keys.filter(id => catalog[id].hasVerifiedVideo).length !== 44)
+if (keys.filter(id => catalog[id].hasVerifiedVideo).length !== 45)
   throw new Error("Verified video flags changed unexpectedly");
 const allowedImageHosts = new Set([
   "raw.githubusercontent.com", "domf5oio6qrcr.cloudfront.net", "images.pexels.com"
@@ -441,7 +441,7 @@ if (!window.FORM_EXERCISE_VISUAL("squat").includes("Приседание"))
         if result.returncode:
             fail("exercise catalog runtime smoke check failed: " + (result.stderr or result.stdout).strip())
         else:
-            print("Exercise catalog integrity passed: 48 canonical records, metadata, aliases, media, visuals, 44 verified video flags, and frozen exports.")
+            print("Exercise catalog integrity passed: 48 canonical records, metadata, aliases, media, visuals, 45 verified video flags, and frozen exports.")
 
 
 # Keep the exercise catalog, detail-page videos, and in-workout controls synchronized.
