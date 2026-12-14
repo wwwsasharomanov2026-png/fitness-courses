@@ -44,6 +44,7 @@ jobs:
             printf 'window.FORM_POSTHOG_TOKEN = "";\\n' > posthog-config.js
           else
             node -e "require('fs').writeFileSync('posthog-config.js', 'window.FORM_POSTHOG_TOKEN = ' + JSON.stringify(process.env.POSTHOG_PROJECT_TOKEN) + ';\\n')"
+            echo "PostHog project token is configured; analytics config generated."
           fi
 
       - name: Upload site
