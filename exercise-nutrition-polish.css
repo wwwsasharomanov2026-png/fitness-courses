@@ -147,3 +147,172 @@
   #exercise-library .exercise-card,#nutrition .food-card{transition:none!important}
   #exercise-library .exercise-card:hover,#nutrition .food-card:hover{transform:none}
 }
+
+
+/* Exercise library final pass — clear collapsed state and a focused technique view. */
+#exercise-library .exercise-card{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  overflow:hidden;
+  padding:0;
+  border:1px solid rgba(119,184,239,.2);
+  border-radius:18px;
+  background:linear-gradient(155deg,#142a40 0%,#0b1928 100%);
+  box-shadow:0 12px 30px rgba(0,0,0,.18);
+}
+#exercise-library .exercise-card>summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:76px;
+  padding:16px 17px;
+  list-style:none;
+  cursor:pointer;
+  color:#f2f8ff;
+  font-size:15px;
+  font-weight:800;
+  line-height:1.35;
+}
+#exercise-library .exercise-card>summary::-webkit-details-marker{display:none}
+#exercise-library .exercise-card>summary>span:first-child{
+  min-width:0;
+  max-width:none;
+  overflow-wrap:anywhere;
+}
+#exercise-library .exercise-card>summary:after{
+  content:"+";
+  flex:0 0 29px;
+  width:29px;
+  height:29px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(125,194,249,.3);
+  border-radius:50%;
+  background:rgba(48,117,174,.13);
+  color:#a9dcff;
+  font-size:19px;
+  font-weight:500;
+}
+#exercise-library .exercise-card[open]>summary:after{content:"−"}
+#exercise-library .exercise-open-label{
+  flex:0 0 auto;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:27px;
+  padding:5px 9px;
+  border:1px solid rgba(112,190,244,.2);
+  border-radius:999px;
+  background:rgba(48,117,174,.1);
+  color:#9bd5ff;
+  font-size:9px;
+  font-weight:850;
+  letter-spacing:.07em;
+}
+#exercise-library .exercise-card[open]{
+  border-color:rgba(117,194,250,.48);
+  background:linear-gradient(155deg,#18334d 0%,#0b1a2a 100%);
+  box-shadow:0 17px 38px rgba(0,0,0,.25),0 0 24px rgba(63,153,220,.07);
+}
+#exercise-library .exercise-visual{
+  margin:0 12px;
+  padding:10px;
+  border:1px solid rgba(126,185,233,.16);
+  border-radius:14px;
+  background:rgba(4,14,25,.55);
+}
+#exercise-library .exercise-photo-grid{
+  align-items:stretch;
+  gap:8px;
+  border-radius:10px;
+}
+#exercise-library .exercise-photo{
+  height:clamp(130px,16vw,190px);
+  object-fit:contain;
+  background:linear-gradient(145deg,#172b40,#0a1929);
+}
+#exercise-library .exercise-visual-caption{
+  align-items:center;
+  margin-top:10px;
+  color:#9bd5ff;
+  font-size:9px;
+  letter-spacing:.12em;
+}
+#exercise-library .exercise-photo-credit{
+  margin-top:6px;
+  color:#849eb8;
+  font-size:9px;
+}
+#exercise-library .exercise-instructions{
+  gap:0;
+  padding:8px 16px 16px;
+}
+#exercise-library .exercise-instructions>p{
+  margin:0;
+  padding:12px 0;
+  border-bottom:1px solid rgba(126,171,211,.13);
+  color:#c1d1e0;
+  font-size:12px;
+  line-height:1.65;
+}
+#exercise-library .exercise-instructions>p:last-of-type{border-bottom:0}
+#exercise-library .exercise-detail-label{
+  display:block;
+  margin:0 0 5px;
+  color:#83c9ff;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.12em;
+}
+#exercise-library .exercise-instructions .exercise-tip{
+  margin:0;
+  padding:12px 0;
+  border-top:0;
+}
+#exercise-library .exercise-instructions .exercise-error{
+  margin-top:9px;
+  padding:11px 12px;
+  border:1px solid rgba(229,171,104,.2);
+  border-radius:11px;
+  background:rgba(111,65,28,.13);
+  color:#e4c9a7;
+}
+#exercise-library .exercise-video-link{
+  width:100%;
+  min-height:46px;
+  margin:12px 0 0;
+  border:1px solid rgba(142,210,255,.28);
+  border-radius:11px;
+  background:linear-gradient(120deg,#8ed2ff,#4b9ce7);
+  color:#061626!important;
+  font-size:12px;
+  font-weight:850;
+}
+#exercise-library .exercise-video-note{
+  margin:7px 0 0!important;
+  padding:0!important;
+  border:0!important;
+  color:#91abc4!important;
+  text-align:center;
+  font-size:10px!important;
+}
+#exercise-library .exercise-card:focus-within{
+  outline:2px solid rgba(132,202,255,.55);
+  outline-offset:3px;
+}
+@media(max-width:650px){
+  #exercise-library .exercise-card>summary{min-height:68px;padding:14px}
+  #exercise-library .exercise-visual{margin-inline:10px;padding:8px}
+  #exercise-library .exercise-photo{height:clamp(145px,48vw,205px)}
+  #exercise-library .exercise-instructions{padding:7px 14px 14px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #exercise-library .exercise-card{transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+  #exercise-library .exercise-card[open]{transform:translateY(-1px)}
+}
+@media(prefers-reduced-motion:reduce){
+  #exercise-library .exercise-card{transition:none!important}
+}
