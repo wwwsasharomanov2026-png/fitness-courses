@@ -1,0 +1,16 @@
+/* SASHA UP photo finish — 15 Dec 2026 */
+.hero.form-hero-preview,.form-hero-preview{isolation:isolate;overflow:hidden}
+.form-hero-preview::before{z-index:-1;pointer-events:none;background:radial-gradient(circle,rgba(56,189,248,.18),transparent 68%);animation:formPhotoGlow 8s ease-in-out infinite alternate}
+.form-hero-preview .hero-photo{z-index:-2;transform:scale(1.035);animation:formHeroPhotoIn 1.15s cubic-bezier(.2,.7,.2,1) both,formHeroPhotoDrift 18s ease-in-out 1.2s infinite alternate;will-change:transform}
+.form-hero-preview::after{z-index:-1;background:linear-gradient(90deg,rgba(5,13,23,.64),rgba(5,13,23,.08) 78%),linear-gradient(0deg,rgba(5,13,23,.46),transparent 58%);pointer-events:none}
+.form-hero-preview .hero-image-caption{filter:drop-shadow(0 8px 26px rgba(0,0,0,.45))}
+.trainer-photo{isolation:isolate;box-shadow:0 22px 58px rgba(0,0,0,.28);transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease}
+.trainer-photo:hover{transform:translateY(-5px);border-color:rgba(56,189,248,.48);box-shadow:0 30px 70px rgba(0,0,0,.38),0 0 34px rgba(56,189,248,.09)}
+.trainer-photo img{transform:scale(1.015);transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .5s ease;filter:saturate(.88) contrast(1.04)}
+.trainer-photo:hover img{transform:scale(1.055);filter:saturate(1.02) contrast(1.06)}
+.trainer-photo .trainer-caption{width:100%;text-shadow:0 2px 16px rgba(0,0,0,.55)}
+@keyframes formHeroPhotoIn{from{opacity:0;transform:scale(1.09)}to{opacity:.82;transform:scale(1.035)}}
+@keyframes formHeroPhotoDrift{from{transform:scale(1.035) translate3d(-.4%,0,0)}to{transform:scale(1.09) translate3d(.7%,-.4%,0)}}
+@keyframes formPhotoGlow{from{opacity:.45;transform:scale(.92)}to{opacity:1;transform:scale(1.08)}}
+@media(max-width:700px){.form-hero-preview .hero-photo{object-position:center 34%}.form-hero-preview::after{background:linear-gradient(90deg,rgba(5,13,23,.54),rgba(5,13,23,.1)),linear-gradient(0deg,rgba(5,13,23,.52),transparent 62%)}.trainer-photo{min-height:320px}.trainer-photo img{object-position:center 30%}}
+@media(prefers-reduced-motion:reduce){.form-hero-preview .hero-photo,.form-hero-preview::before{animation:none!important;transform:none!important}.trainer-photo,.trainer-photo img{transition:none!important}.trainer-photo:hover{transform:none}}
