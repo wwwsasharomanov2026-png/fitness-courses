@@ -1854,7 +1854,7 @@ input,select,textarea{font-size:16px}
 .hero .stats{max-width:610px}
 .hero .stat{min-width:0;backdrop-filter:blur(10px)}
 .hero .stat b{letter-spacing:-.4px}
-.art{min-height:500px;align-self:stretch;justify-content:flex-start;background-image:linear-gradient(180deg,rgba(4,12,23,.12) 0%,rgba(4,12,23,.28) 38%,rgba(4,12,23,.91) 100%),linear-gradient(135deg,rgba(7,22,39,.2),rgba(7,22,39,.25)),url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1100&q=68");background-size:cover;background-position:center 42%;border-color:rgba(125,194,249,.42);box-shadow:0 30px 90px rgba(0,0,0,.42),0 0 60px rgba(46,132,211,.13)}
+.art{min-height:500px;align-self:stretch;justify-content:flex-start;background-image:linear-gradient(180deg,rgba(4,12,23,.12) 0%,rgba(4,12,23,.28) 38%,rgba(4,12,23,.91) 100%),linear-gradient(135deg,rgba(7,22,39,.2),rgba(7,22,39,.25)),linear-gradient(145deg,rgba(56,189,248,.22),rgba(10,22,36,.94));background-size:cover;background-position:center 42%;border-color:rgba(125,194,249,.42);box-shadow:0 30px 90px rgba(0,0,0,.42),0 0 60px rgba(46,132,211,.13)}
 .art:before{width:min(72%,360px);height:auto;aspect-ratio:1;right:-7%;top:7%;border-color:rgba(144,207,255,.36);box-shadow:0 0 0 24px rgba(101,179,255,.08),0 0 0 52px rgba(101,179,255,.045),inset 0 0 45px rgba(75,159,230,.08)}
 .art:after{background:linear-gradient(125deg,transparent 42%,rgba(123,195,255,.15) 42.2%,transparent 42.7%),linear-gradient(0deg,rgba(3,10,19,.25),transparent 65%)}
 .art>div{max-width:100%;padding:22px 20px 4px 0}
@@ -4491,16 +4491,16 @@ footer a:focus-visible{outline:2px solid #8bcaff;outline-offset:3px;border-radiu
  color:#91caff;font-size:9px;letter-spacing:.1em;
 }
 #programs .program-photo-fat{
- background-image:linear-gradient(180deg,rgba(5,14,25,.03) 20%,rgba(5,14,25,.72) 100%),url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=68');
+ background-image:linear-gradient(180deg,rgba(5,14,25,.03) 20%,rgba(5,14,25,.72) 100%),linear-gradient(145deg,rgba(56,189,248,.22),rgba(10,22,36,.94));
 }
 #programs .program-photo-mass{
- background-image:linear-gradient(180deg,rgba(5,14,25,.02) 18%,rgba(5,14,25,.74) 100%),url('https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=800&q=68');
+ background-image:linear-gradient(180deg,rgba(5,14,25,.02) 18%,rgba(5,14,25,.74) 100%),linear-gradient(145deg,rgba(56,189,248,.22),rgba(10,22,36,.94));
 }
 #programs .program-photo-start{
- background-image:linear-gradient(180deg,rgba(5,14,25,.02) 18%,rgba(5,14,25,.74) 100%),url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=68');
+ background-image:linear-gradient(180deg,rgba(5,14,25,.02) 18%,rgba(5,14,25,.74) 100%),linear-gradient(145deg,rgba(56,189,248,.22),rgba(10,22,36,.94));
 }
 #programs .program-photo-strength{
- background-image:linear-gradient(180deg,rgba(5,14,25,.02) 18%,rgba(5,14,25,.74) 100%),url('https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=800&q=68');
+ background-image:linear-gradient(180deg,rgba(5,14,25,.02) 18%,rgba(5,14,25,.74) 100%),linear-gradient(145deg,rgba(56,189,248,.22),rgba(10,22,36,.94));
 }
 #programs .program-photo{background-color:#0b1c2e;background-size:cover;background-position:center 38%}
 #programs .program-card{
@@ -5240,7 +5240,7 @@ button:active,.finder-option:active,.nutrition-goal:active,.food-filter:active{t
   background:
     linear-gradient(90deg,rgba(7,15,27,.96) 0%,rgba(7,15,27,.78) 46%,rgba(7,15,27,.24) 100%),
     linear-gradient(0deg,rgba(7,15,27,.58),transparent 58%),
-    url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1100&q=75") center 34%/cover no-repeat,
+    linear-gradient(145deg,rgba(56,189,248,.22),rgba(10,22,36,.94)) center 34%/cover no-repeat,
     linear-gradient(145deg,#172b43,#0b1421);
 }
 .art:before{pointer-events:none}
@@ -5275,10 +5275,10 @@ details[open]>*:not(summary){animation:detail-in .22s ease both}
 /* Editorial photo headers for the four training paths */
 .program-photo{position:relative;height:172px;margin:-20px -20px 18px;overflow:hidden;border-radius:17px 17px 12px 12px;background-color:#101d2e;background-size:cover;background-position:center 36%;isolation:isolate}
 .program-photo:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(180deg,transparent,rgba(7,15,27,.62));pointer-events:none}
-.program-photo-fat{background-image:url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1100&q=75");background-position:center 32%}
-.program-photo-mass{background-image:url("https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=800&q=72");background-position:center 30%}
-.program-photo-start{background-image:url("https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=72");background-position:center 38%}
-.program-photo-strength{background-image:url("https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=800&q=72");background-position:center 52%}
+.program-photo-fat{background-image:linear-gradient(145deg,rgba(56,189,248,.22),rgba(10,22,36,.94));background-position:center 32%}
+.program-photo-mass{background-image:linear-gradient(145deg,rgba(56,189,248,.22),rgba(10,22,36,.94));background-position:center 30%}
+.program-photo-start{background-image:linear-gradient(145deg,rgba(56,189,248,.22),rgba(10,22,36,.94));background-position:center 38%}
+.program-photo-strength{background-image:linear-gradient(145deg,rgba(56,189,248,.22),rgba(10,22,36,.94));background-position:center 52%}
 .program-card{overflow:hidden}
 .program-card .program-card-top{position:relative;z-index:1}
 .program-card .program-photo{transition:transform .55s cubic-bezier(.2,.8,.2,1),filter .4s ease}
@@ -6742,19 +6742,19 @@ main>.hero .stat b{text-shadow:0 0 22px rgba(111,198,255,.18)}
   text-shadow:0 2px 12px rgba(0,0,0,.65);
 }
 #cards .program-photo-fat{
-  background-image:url("https://images.unsplash.com/photo-1758875569118-ca98d110a1fa?auto=format&fit=crop&w=1000&q=78");
+  background-image:linear-gradient(145deg,rgba(56,189,248,.22),rgba(10,22,36,.94));
   background-position:center 38%;
 }
 #cards .program-photo-mass{
-  background-image:url("https://images.unsplash.com/photo-1598268030450-7a476f602bf6?auto=format&fit=crop&w=1000&q=78");
+  background-image:linear-gradient(145deg,rgba(56,189,248,.22),rgba(10,22,36,.94));
   background-position:center 42%;
 }
 #cards .program-photo-start{
-  background-image:url("https://images.unsplash.com/photo-1718633561231-864a4c466991?auto=format&fit=crop&w=1000&q=78");
+  background-image:linear-gradient(145deg,rgba(56,189,248,.22),rgba(10,22,36,.94));
   background-position:center 42%;
 }
 #cards .program-photo-strength{
-  background-image:url("https://images.unsplash.com/photo-1654906546323-ceb7ee0d699b?auto=format&fit=crop&w=1000&q=78");
+  background-image:linear-gradient(145deg,rgba(56,189,248,.22),rgba(10,22,36,.94));
   background-position:center 40%;
 }
 #cards .program-card{padding-top:21px}
@@ -10360,7 +10360,7 @@ body{background:radial-gradient(ellipse at 82% -8%,rgba(56,189,248,.10),transpar
 .stat{min-width:0;padding:16px;border:1px solid var(--border-subtle);border-radius:16px;background:linear-gradient(145deg,#182030,#111721)}
 .stat b{font-size:clamp(17px,2vw,22px);color:#7DD3FC}
 .stat small{display:block;margin-top:5px;color:#9AA6B6;font-size:11px;line-height:1.45}
-.art.form-hero-preview{min-height:490px;padding:28px;border:1px solid rgba(56,189,248,.34);border-radius:28px;background-image:linear-gradient(180deg,rgba(5,11,18,.05) 5%,rgba(5,11,18,.82) 100%),url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=85");background-size:cover;background-position:center;box-shadow:0 28px 90px rgba(0,0,0,.55),0 0 48px rgba(56,189,248,.10)}
+.art.form-hero-preview{min-height:490px;padding:28px;border:1px solid rgba(56,189,248,.34);border-radius:28px;background-image:linear-gradient(180deg,rgba(5,11,18,.05) 5%,rgba(5,11,18,.82) 100%),linear-gradient(145deg,rgba(56,189,248,.22),rgba(10,22,36,.94));background-size:cover;background-position:center;box-shadow:0 28px 90px rgba(0,0,0,.55),0 0 48px rgba(56,189,248,.10)}
 .art.form-hero-preview:before{border-color:rgba(125,211,252,.5)}
 .hero-image-caption{position:absolute!important;left:28px;bottom:28px;z-index:2;max-width:46%;padding:14px 16px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(8,14,22,.72);backdrop-filter:blur(12px)}
 .hero-image-caption span{color:#7DD3FC;font-size:9px;letter-spacing:1.2px}
