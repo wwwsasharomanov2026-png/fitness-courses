@@ -147,14 +147,27 @@ try {
       });
       // Follow the account handoff, but stop before authentication or payment.
       await goToAccount.click();
-      await page.locator("#authEmail").waitFor({ state: "visible", timeout: 5000 });
-      const orderEntry = await page.evaluate(() => ({
-        emailVisible: !!document.querySelector("#authEmail") && document.querySelector("#authEmail").getClientRects().length > 0,
-        passwordVisible: !!document.querySelector("#authPassword") && document.querySelector("#authPassword").getClientRects().length > 0,
-        signInVisible: !!document.querySelector("#signInBtn") && document.querySelector("#signInBtn").getClientRects().length > 0,
-        signUpVisible: !!document.querySelector("#signUpBtn") && document.querySelector("#signUpBtn").getClientRects().length > 0,
-        manualPaymentCopy: /после подтверждения оплаты/i.test(document.querySelector("#account")?.innerText || "")
-      }));
+      await page.waitForTimeout(500);
+      const orderEntry = await page.evaluate(() => {
+        const email = document.querySelector("#authEmail");
+        const account = document.querySelector("#account");
+        const profileLinks = [...document.querySelectorAll('#siteNav [data-view="profile"],#mobileAppNav [data-view="profile"]')];
+        return {
+          emailVisible: !!email && email.getClientRects().length > 0 && getComputedStyle(email).display !== "none",
+          passwordVisible: !!document.querySelector("#authPassword") && document.querySelector("#authPassword").getClientRects().length > 0,
+          signInVisible: !!document.querySelector("#signInBtn") && document.querySelector("#signInBtn").getClientRects().length > 0,
+          signUpVisible: !!document.querySelector("#signUpBtn") && document.querySelector("#signUpBtn").getClientRects().length > 0,
+          manualPaymentCopy: /после подтверждения оплаты/i.test(account?.innerText || ""),
+          activeScreen: document.documentElement.dataset.activeScreen || null,
+          hash: location.hash,
+          navigateHelper: typeof window.__FORM_NAVIGATE_TO,
+          accountClass: account?.className || null,
+          accountHidden: account?.hidden ?? null,
+          accountDisplay: account ? getComputedStyle(account).display : null,
+          profileLinks: profileLinks.map(link => ({ visible: link.getClientRects().length > 0, href: link.getAttribute("href") }))
+        };
+      });
+      console.log("account-handoff-debug", JSON.stringify(orderEntry));
       if (!orderEntry.emailVisible || !orderEntry.passwordVisible || !orderEntry.signInVisible || !orderEntry.signUpVisible || !orderEntry.manualPaymentCopy) {
         localFailures.push("Program order entry is missing its account or manual-payment steps: " + JSON.stringify(orderEntry));
       }
