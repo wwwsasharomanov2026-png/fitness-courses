@@ -2447,7 +2447,7 @@ async function loadAdminOrders(){
  if(!orders?.length)list.innerHTML='<p class="note">Активных заказов пока нет.</p>';
  else list.innerHTML=orders.map(o=>{
   const date=o.created_at?new Date(o.created_at).toLocaleString("ru-RU"):"—",paid=o.status==="paid";
-  const action=o.status==="pending"?'<button class="btn" type="button" data-confirm-order="'+escapeAdminText(o.id)+'">Подтвердить оплату</button>':(paid?'<p class="note">Оплата прошла — доступ открыт '+escapeAdminText(o.confirmed_at?new Date(o.confirmed_at).toLocaleString("ru-RU"):"")+'</p>':'<p class="note">Для этого статуса подтверждение оплаты недоступно.</p>');
+  const action=o.status==="pending"?'<button class="btn" type="button" data-confirm-order="'+escapeAdminText(o.id)+'">Подтвердить оплату</button>':(paid?'<p class="note">Оплата подтверждена '+escapeAdminText(o.confirmed_at?new Date(o.confirmed_at).toLocaleString("ru-RU"):"")+'</p>':'<p class="note">Для этого статуса подтверждение оплаты недоступно.</p>');
   return '<article class="week" style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><h4>'+escapeAdminText(names[o.program_id]||"Программа")+'</h4><b>'+escapeAdminText(o.amount)+' '+escapeAdminText(o.currency)+'</b></div><p><b>Номер заказа:</b> '+escapeAdminText(o.id)+'</p><p><b>Пользователь:</b> '+escapeAdminText(o.user_id)+'</p><p><b>Статус:</b> '+escapeAdminText(o.status)+' · <b>Создан:</b> '+escapeAdminText(date)+'</p>'+action+'</article>';
  }).join("");
  list.querySelectorAll("[data-confirm-order]").forEach(button=>button.addEventListener("click",async()=>{
@@ -2466,8 +2466,8 @@ async function loadAdminOrders(){
   if(!updatedOrder){status.textContent="Заказ уже изменён или не найден. Обновляю список.";await loadAdminOrders();return}
   status.textContent="Оплата прошла — доступ открыт";await loadAdminOrders();
  }));
- const pendingCount=(orders||[]).filter(o=>o.status==="pending").length;
- status.textContent="Активных: "+(orders||[]).length+". Ожидают оплаты: "+pendingCount+".";
+ const pendingCount=orders.filter(o=>o.status==="pending").length;
+ status.textContent="Активных: "+orders.length+". Ожидают оплаты: "+pendingCount+".";
 }
 document.getElementById("refreshOrders").addEventListener("click",loadAdminOrders);
 
