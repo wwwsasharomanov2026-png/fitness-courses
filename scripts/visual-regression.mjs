@@ -120,8 +120,9 @@ try {
         await new Promise(resolve => setTimeout(resolve, 90));
       }
       window.scrollTo(0, 0);
+      document.querySelectorAll("[data-fx-reveal]").forEach(element => element.classList.add("fx-visible"));
     });
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(700);
 
     const metrics = await page.evaluate(() => {
       const hero = document.querySelector(".hero-photo");
