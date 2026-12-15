@@ -11,8 +11,8 @@
     const faq=sections.find(section=>!section.id);
     if(faq)faq.id="faq";
     const groups = {
-      home:["hero","quick-start"],
-      about:["approach","my-path","outcomes","reviews","trainer-story","faq"],
+      home:["hero","quick-start","trainer-story"],
+      about:["approach","my-path","outcomes","reviews","faq"],
       programs:["programs"],
       training:["exercise-library","progress"],
       nutrition:["nutrition"],
