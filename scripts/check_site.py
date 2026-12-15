@@ -983,12 +983,14 @@ for visible_label, accessible_name in (
 # Homepage hero uses the owner's current local photo, preloaded and rendered consistently.
 hero_preload = re.search(r'<link rel="preload" as="image"[^>]+>', homepage)
 hero_image = re.search(r'<img class="hero-photo"[^>]+>', homepage)
-hero_asset = "./assets/IMG_0993.jpeg"
+hero_asset = "./IMG_0042.png"
 if not hero_preload or not hero_image:
     fail("Homepage hero must preload and render its lead image.")
 else:
-    if f'href="{hero_asset}"' not in hero_preload.group(0) or f'src="{hero_asset}"' not in hero_image.group(0):
-        fail("Homepage hero preload and rendered image must use the same local photo.")
+    if 'href="./IMG_0042.webp"' not in hero_preload.group(0) or f'src="{hero_asset}"' not in hero_image.group(0):
+        fail("Homepage hero must preload its optimized WebP and retain the owner's PNG fallback.")
+    if 'srcset="./IMG_0042.webp"' not in homepage:
+        fail("Homepage hero picture must prefer its optimized WebP copy.")
     if 'fetchpriority="high"' not in hero_preload.group(0) or 'fetchpriority="high"' not in hero_image.group(0):
         fail("Homepage hero preload and image must both use high fetch priority.")
     if "elevenlabsusercontent.com/database/workspace/" in homepage:
@@ -1039,8 +1041,9 @@ for page_path in (
     "terms.html", "privacy.html",
 ):
     page_source = (ROOT / page_path).read_text(encoding="utf-8")
-    if not re.search(r"readability\.css\?v=\d+", page_source):
-        fail(f"{page_path} must load the shared readability layer with a cache-busted version.")
+    required_style = r"home-visual-system\.css\?v=\d+" if page_path == "index.html" else r"readability\.css\?v=\d+"
+    if not re.search(required_style, page_source):
+        fail(f"{page_path} must load its shared responsive stylesheet with a cache-busted version.")
 
 # Payment copy must match the currently supported Belarus-only manual flow.
 homepage_payment_source = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -1053,11 +1056,17 @@ if "российские рубли (RUB)" in homepage_payment_source:
 trainer_homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
 trainer_png = ROOT / "assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.png"
 trainer_webp = ROOT / "assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.webp"
+hero_png = ROOT / "IMG_0042.png"
+hero_webp = ROOT / "IMG_0042.webp"
 optimizer_script = ROOT / "scripts/optimize_images.py"
 if not trainer_png.is_file() or not trainer_webp.is_file():
     fail("Current trainer portrait PNG and generated WebP must both be present in the site build.")
 elif trainer_webp.stat().st_size >= trainer_png.stat().st_size:
     fail("Current trainer portrait WebP must be smaller than its original PNG.")
+if not hero_png.is_file() or not hero_webp.is_file():
+    fail("Homepage hero must ship both the original IMG_0042 PNG and generated WebP.")
+elif hero_webp.stat().st_size >= hero_png.stat().st_size:
+    fail("Homepage hero WebP must be smaller than its original PNG.")
 if not optimizer_script.is_file():
     fail("Trainer portrait WebP build script is missing.")
 if '<picture class="trainer-picture"><source type="image/webp" srcset="./assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.webp">' not in trainer_homepage_source:
@@ -1182,28 +1191,13 @@ else:
     if 'requestUrl.pathname.startsWith(APP_SCOPE.pathname)' not in service_worker:
         fail("Service worker must only intercept requests inside its app scope.")
     for offline_asset in (
+        '"./home-visual-system.css?v=1"',
+        '"./IMG_0042.webp"',
+        '"./IMG_0042.png"',
         '"./readability.css?v=3"',
-        '"./navigation-polish.css?v=1"',
         '"./navigation-polish.js?v=1"',
-        '"./visual-experience.css?v=1"',
-        '"./program-preview.css?v=1"',
-        '"./program-cards.css?v=2"',
-        '"./program-catalogue-polish.css?v=1"',
-        '"./exercise-library-polish.css?v=1"',
-        '"./brand-blue.css?v=1"',
-        '"./visual-polish.css?v=1"',
-        '"./dashboard-polish.css?v=2"',
-        '"./training-diary-polish.css?v=3"',
-        '"./home-experience-polish.css?v=1"',
-        '"./trainer-story-polish.css?v=1"',
-        '"./faq-contact-polish.css?v=1"',
-        '"./visual-signature.css?v=1"',
-        '"./exercise-nutrition-polish.css?v=1"',
-        '"./nutrition-calculator-polish.css?v=1"',
-        '"./program-detail-polish.css?v=1"',
-        '"./program-landing-polish.css?v=1"',
         '"./mentorship-polish.css?v=1"',
-        '"./program-visual-identity.css?v=1"',
+        '"./program-visual-system.css?v=1"',
     ):
         if offline_asset not in service_worker:
             fail(f"Service worker offline shell must precache {offline_asset}.")
