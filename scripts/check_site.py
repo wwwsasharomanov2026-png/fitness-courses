@@ -1067,6 +1067,15 @@ trainer_webp = ROOT / "assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.webp"
 hero_png = ROOT / "IMG_0042.png"
 hero_webp = ROOT / "IMG_0042.webp"
 optimizer_script = ROOT / "scripts/optimize_images.py"
+css_source = ROOT / "home-visual-system.css"
+css_minified = ROOT / "home-visual-system.min.css"
+css_minifier_script = ROOT / "scripts/minify_home_css.mjs"
+if not css_source.is_file() or not css_minified.is_file():
+    fail("Homepage source and generated minified stylesheets must both be present in the site build.")
+elif css_minified.stat().st_size >= css_source.stat().st_size:
+    fail("Homepage production stylesheet must be smaller than its readable source bundle.")
+if not css_minifier_script.is_file():
+    fail("Homepage CSS minifier script is missing.")
 if not trainer_png.is_file() or not trainer_webp.is_file():
     fail("Current trainer portrait PNG and generated WebP must both be present in the site build.")
 elif trainer_webp.stat().st_size >= trainer_png.stat().st_size:
@@ -1083,8 +1092,11 @@ if 'src="./assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.png"' not in trainer_home
     fail("Trainer portrait must retain the original PNG fallback.")
 for workflow_path in (".github/workflows/site-quality.yml", ".github/workflows/pages.yml"):
     workflow_file = ROOT / workflow_path
-    if not workflow_file.is_file() or "python scripts/optimize_images.py" not in workflow_file.read_text(encoding="utf-8"):
+    workflow_source = workflow_file.read_text(encoding="utf-8") if workflow_file.is_file() else ""
+    if "python scripts/optimize_images.py" not in workflow_source:
         fail(f"{workflow_path} must generate the trainer WebP before checking or deploying the site.")
+    if "node scripts/minify_home_css.mjs" not in workflow_source:
+        fail(f"{workflow_path} must generate the minified homepage stylesheet before checking or deploying the site.")
 
 # Prevent a stray escaped newline from closing the HTML head and rendering CSS text.
 homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -1214,7 +1226,7 @@ else:
     if 'requestUrl.pathname.startsWith(APP_SCOPE.pathname)' not in service_worker:
         fail("Service worker must only intercept requests inside its app scope.")
     for offline_asset in (
-        '"./home-visual-system.css?v=1"',
+        '"./home-visual-system.min.css?v=1"',
         '"./IMG_0042.webp"',
         '"./IMG_0042.png"',
         '"./exercise-visual-system.css?v=1"',
