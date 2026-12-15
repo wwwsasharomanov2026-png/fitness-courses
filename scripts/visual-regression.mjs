@@ -42,7 +42,7 @@ try {
     const page = await context.newPage();
     const pageErrors = [];
     const failedLocalRequests = [];
-    page.on("pageerror", error => pageErrors.push(error.message));
+    page.on("pageerror", error => pageErrors.push({ message: error.message, stack: error.stack }));
     page.on("requestfailed", request => {
       if (request.url().startsWith(base)) failedLocalRequests.push(request.url());
     });
@@ -123,6 +123,7 @@ try {
         .map(image => image.getAttribute("src"));
       return {
         title: document.title,
+        diaryGlobalType: typeof window.diaryUserId,
         viewportWidth: window.innerWidth,
         documentWidth: document.documentElement.scrollWidth,
         documentHeight: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight),
@@ -146,7 +147,7 @@ try {
     if (route.name === "miniapp" && metrics.mutedContrast !== null && metrics.mutedContrast < 4.5) localFailures.push("Mini App muted text contrast below 4.5:1");
     if (metrics.brokenLocalImages.length) localFailures.push("broken local images: " + metrics.brokenLocalImages.join(", "));
     if (route.name === "home" && !metrics.heroImage?.loaded) localFailures.push("homepage hero image failed to load");
-    if (pageErrors.length) localFailures.push(...pageErrors.map(error => "page error: " + error));
+    if (pageErrors.length) localFailures.push(...pageErrors.map(error => "page error: " + error.message + " | " + (error.stack || "").split("\n")[1]));
     if (failedLocalRequests.length) localFailures.push(...failedLocalRequests.map(url => "local request failed: " + url));
 
     const screenshot = "artifacts/visual/" + route.name + "-" + viewport.name + ".png";
