@@ -488,6 +488,12 @@ def check_program_seo() -> None:
         "start": "3 тренировки всего тела в неделю",
         "strength": "три занятия в неделю",
     }
+    expected_price = {
+        "fat": "149 BYN",
+        "mass": "169 BYN",
+        "start": "129 BYN",
+        "strength": "149 BYN",
+    }
     sitemap_path = ROOT / "sitemap.xml"
     robots_path = ROOT / "robots.txt"
     if not sitemap_path.is_file() or not robots_path.is_file():
@@ -546,8 +552,9 @@ def check_program_seo() -> None:
         description = description_match.group(1).strip()
         if expected_frequency[slug] not in page.lower():
             fail(f"Program content: {relative} must clearly state its weekly training frequency.")
-        if "Стоимость программы — 150 BYN." not in page:
-            fail(f"Program content: {relative} must clearly display the current 150 BYN price.")
+        expected_price_text = f"Стоимость программы — {expected_price[slug]}."
+        if expected_price_text not in page:
+            fail(f"Program content: {relative} must clearly display its current {expected_price[slug]} price.")
         canonical = canonical_match.group(1).strip()
         if not title or not description:
             fail(f"SEO: {relative} must have a non-empty title and description.")
