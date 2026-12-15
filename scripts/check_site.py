@@ -1090,10 +1090,10 @@ for workflow_path in (".github/workflows/site-quality.yml", ".github/workflows/p
 homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
 if r'\n<style id="conversion-polish-dec14">' in homepage_source:
     fail("Homepage contains a literal escaped newline before an inline stylesheet.")
-diary_declaration = homepage_source.find("var diaryUserId=null")
-diary_first_reference = homepage_source.find("diaryUserId")
-if diary_declaration < 0 or diary_declaration != diary_first_reference:
-    fail("Workout diary state must be declared before the first homepage script uses it.")
+diary_declaration = homepage_source.find("<script>var diaryUserId=null;</script>")
+exercise_script = homepage_source.find("const exerciseCatalog")
+if diary_declaration < 0 or exercise_script < 0 or diary_declaration > exercise_script:
+    fail("Workout diary state must be declared in a classic global script before the homepage app script uses it.")
 # The homepage shell and hero artwork must follow the blue brand palette.
 homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
 if "<style>" not in homepage_source or "</style>" not in homepage_source:
