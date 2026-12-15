@@ -1177,3 +1177,8 @@ footer{border-color:rgba(133,187,226,.13)}
   .app-shell{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   .app-shell main{padding-bottom:calc(124px + env(safe-area-inset-bottom))!important}
 }
+
+
+/* Compact goal labels remain readable on narrow Telegram screens. */
+#statGoal{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:16px;line-height:1.15}
+@media(max-width:340px){#statGoal{font-size:14px}}
