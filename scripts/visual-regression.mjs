@@ -180,12 +180,12 @@ try {
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await page.waitForTimeout(150);
       const bottomLayout = await page.evaluate(() => {
-        const main = document.querySelector(".app-shell main");
+        const footer = document.querySelector(".app-shell footer");
         const nav = document.querySelector("#bottomNav");
-        if (!main || !nav || getComputedStyle(nav).display === "none" || nav.getBoundingClientRect().height === 0) return { skipped: true, reason: "Telegram authenticated UI did not render in browser preview" };
-        const mainBottom = main.getBoundingClientRect().bottom;
+        if (!footer || !nav || getComputedStyle(nav).display === "none" || nav.getBoundingClientRect().height === 0) return { skipped: true, reason: "Telegram authenticated UI did not render in browser preview" };
+        const footerBottom = footer.getBoundingClientRect().bottom;
         const navTop = nav.getBoundingClientRect().top;
-        return { skipped: false, mainBottom: Math.round(mainBottom), navTop: Math.round(navTop), overlap: Math.round(mainBottom - navTop) };
+        return { skipped: false, footerBottom: Math.round(footerBottom), navTop: Math.round(navTop), overlap: Math.round(footerBottom - navTop) };
       });
       if (bottomLayout && !bottomLayout.skipped && bottomLayout.overlap > 2) localFailures.push("Mini App bottom navigation overlaps the app content by " + bottomLayout.overlap + "px");
       await page.screenshot({ path: "artifacts/visual/miniapp-bottom-mobile.png", fullPage: true, animations: "disabled" });
