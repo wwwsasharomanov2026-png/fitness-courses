@@ -974,7 +974,7 @@ for visible_label, accessible_name in (
     ("<small>Планы</small>", 'aria-label="Планы"'),
     ("<small>Техника</small>", 'aria-label="Техника"'),
     ("<small>Питание</small>", 'aria-label="Питание"'),
-    ("<small>Отзывы</small>", 'aria-label="Отзывы"'),
+    ("<small>Обо мне</small>", 'aria-label="Обо мне"'),
     ("<small>Кабинет</small>", 'aria-label="Кабинет"'),
 ):
     if visible_label not in homepage or accessible_name not in homepage:
