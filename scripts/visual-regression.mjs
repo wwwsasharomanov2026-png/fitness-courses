@@ -102,12 +102,15 @@ try {
             const style = getComputedStyle(node), rect = node.getBoundingClientRect();
             ancestors.push({ tag: node.tagName, id: node.id, className: String(node.className || ""), display: style.display, visibility: style.visibility, opacity: style.opacity, height: Math.round(rect.height) });
           }
-          return { visible: !!(element.offsetWidth || element.offsetHeight || element.getClientRects().length), display: getComputedStyle(element).display, visibility: getComputedStyle(element).visibility, opacity: getComputedStyle(element).opacity, ancestors, activeScreen: document.documentElement.dataset.activeScreen };
+          return { visible: element.getClientRects().length > 0 && element.getBoundingClientRect().width > 0 && element.getBoundingClientRect().height > 0 && getComputedStyle(element).display !== "none" && getComputedStyle(element).visibility !== "hidden" && Number(getComputedStyle(element).opacity) > 0 && ancestors.every(item => item.display !== "none" && item.visibility !== "hidden" && Number(item.opacity) > 0), display: getComputedStyle(element).display, visibility: getComputedStyle(element).visibility, opacity: getComputedStyle(element).opacity, ancestors, activeScreen: document.documentElement.dataset.activeScreen };
         });
         console.log("nutrition-summary-debug", JSON.stringify(debug));
         const firstAccordion = page.locator("#nutrition details.nutrition-accordion").first();
         const alreadyOpen = await firstAccordion.evaluate(element => element.open);
-        if (debug.visible && !alreadyOpen) await summary.click();
+        if (debug.visible && !alreadyOpen) {
+          try { await summary.click({ timeout: 5000 }); }
+          catch (error) { localFailures.push("nutrition accordion click failed: " + error.message + " " + JSON.stringify(debug)); }
+        }
         if (!debug.visible) localFailures.push("nutrition accordion summary is not visible: " + JSON.stringify(debug));
         const opened = await firstAccordion.evaluate(element => element.open);
         if (!opened) localFailures.push("nutrition accordion did not open on mobile");
