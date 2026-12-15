@@ -109,6 +109,9 @@ try {
     const response = await page.goto(base + route.path, { waitUntil: "domcontentloaded", timeout: 45000 });
     await page.waitForTimeout(1000);
     if (route.name === "miniapp") {
+      const programsCard = page.locator('button.quick-card[data-tab="programs"]');
+      await programsCard.waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
+      if (await programsCard.isVisible().catch(() => false)) await programsCard.click();
       const firstOwnedProgram = page.locator("[data-open-program]").first();
       await firstOwnedProgram.waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
       if (await firstOwnedProgram.isVisible().catch(() => false)) {
@@ -121,6 +124,8 @@ try {
           fullPage: true,
           animations: "disabled"
         });
+      } else {
+        pageErrors.push(new Error("Mini-app program list did not expose an owned program card."));
       }
     }
     if (route.name === "home") {
