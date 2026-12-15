@@ -107,3 +107,9 @@
  .finder-step{animation:none}
  .finder-progress span{transition:none}
 }
+
+
+/* Keep the hero portrait above the panel background and below its text overlay. */
+.art.form-hero-preview .hero-photo{z-index:0!important}
+.art.form-hero-preview:after{z-index:1!important}
+.art.form-hero-preview .hero-image-caption{z-index:2!important}
