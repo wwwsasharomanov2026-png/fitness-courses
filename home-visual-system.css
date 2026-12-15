@@ -12933,3 +12933,16 @@ body{
 
 
 
+
+
+/* Compact first-visit analytics consent toast; keep clear controls above mobile navigation. */
+#formAnalyticsConsent{padding:12px}
+#formAnalyticsConsent .fac-title{margin-bottom:4px;font-size:14px}
+#formAnalyticsConsent .fac-copy{font-size:12px;line-height:1.4}
+#formAnalyticsConsent .fac-actions{margin-top:9px;gap:7px}
+#formAnalyticsConsent button{min-height:38px;padding:8px 12px}
+@media(max-width:390px){
+  #formAnalyticsConsent{padding:10px;max-height:44vh;border-radius:14px}
+  #formAnalyticsConsent .fac-copy{font-size:11px;line-height:1.35}
+  #formAnalyticsConsent button{min-height:36px;padding:7px 8px;font-size:10px}
+}
