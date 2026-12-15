@@ -1077,7 +1077,7 @@ for workflow_path in (".github/workflows/site-quality.yml", ".github/workflows/p
 
 # Prevent a stray escaped newline from closing the HTML head and rendering CSS text.
 homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
-if r'\\n<style id="conversion-polish-dec14">' in homepage_source:
+if r'\n<style id="conversion-polish-dec14">' in homepage_source:
     fail("Homepage contains a literal escaped newline before an inline stylesheet.")
 if "var diaryUserId=null" not in homepage_source:
     fail("Workout diary state must be shared across the homepage script blocks.")
