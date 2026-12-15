@@ -441,7 +441,7 @@ if (!window.FORM_EXERCISE_VISUAL("squat").includes("Приседание"))
         if result.returncode:
             fail("exercise catalog runtime smoke check failed: " + (result.stderr or result.stdout).strip())
         else:
-            print("Exercise catalog integrity passed: 48 canonical records, metadata, aliases, media, visuals, 45 verified video flags, and frozen exports.")
+            print("Exercise catalog integrity passed: 48 canonical records, metadata, aliases, media, visuals, 48 verified video flags, and frozen exports.")
 
 
 # Keep the exercise catalog, detail-page videos, and in-workout controls synchronized.
