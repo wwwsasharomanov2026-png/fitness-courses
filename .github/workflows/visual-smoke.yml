@@ -1,0 +1,53 @@
+name: Visual screenshots
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install image optimization dependency
+        run: python -m pip install --disable-pip-version-check Pillow
+      - name: Generate optimized trainer portrait
+        run: python scripts/optimize_images.py
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1.58.0
+          npx playwright install --with-deps chromium
+      - name: Start local site
+        run: |
+          python -m http.server 8000 > /tmp/form-site.log 2>&1 &
+          echo $! > /tmp/form-site.pid
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8000/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/form-site.log
+          exit 1
+      - name: Capture desktop and mobile screenshots
+        run: node scripts/visual-smoke.mjs
+      - name: Upload visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-screenshots-${{ github.sha }}
+          path: artifacts/visual/
+          if-no-files-found: warn
+          retention-days: 14
