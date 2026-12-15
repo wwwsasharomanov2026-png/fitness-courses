@@ -974,7 +974,7 @@ for visible_label, accessible_name in (
     ("<small>Планы</small>", 'aria-label="Планы"'),
     ("<small>Техника</small>", 'aria-label="Техника"'),
     ("<small>Питание</small>", 'aria-label="Питание"'),
-    ("<small>Отзывы</small>", 'aria-label="Отзывы"'),
+    ("<small>Обо мне</small>", 'aria-label="Обо мне"'),
     ("<small>Кабинет</small>", 'aria-label="Кабинет"'),
 ):
     if visible_label not in homepage or accessible_name not in homepage:
@@ -1175,8 +1175,8 @@ else:
         fail("Deferred navigation animations must skip detached or hidden screens.")
     if "restartScreenEnter(el);" not in navigation_polish:
         fail("Screen changes must use the non-blocking animation restart helper.")
-    if 'home:["hero","quick-start","approach","my-path","outcomes","reviews","trainer-story","faq"]' not in navigation_polish:
-        fail("The trainer story must belong to the home screen rather than extending every tab.")
+    if 'home:["hero","quick-start","trainer-story"]' not in navigation_polish or 'about:["approach","my-path","outcomes","reviews","faq"]' not in navigation_polish:
+        fail("The homepage must stay focused while long story and review sections live in the About tab.")
     if "const allById=id=>[...document.querySelectorAll(\"[id]\")].filter(element=>element.id===id);" not in navigation_polish:
         fail("Navigation must hide all matching nodes when an ID is duplicated at runtime.")
     if "elements.forEach(el=>" not in navigation_polish:
