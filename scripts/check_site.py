@@ -1063,6 +1063,9 @@ if "российские рубли (RUB)" in homepage_payment_source:
 
 # The current trainer portrait keeps its PNG fallback and gets a smaller generated WebP copy.
 trainer_homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
+for stale_price in ("149 BYN", "169 BYN", "129 BYN"):
+    if stale_price in homepage_source:
+        fail(f"Homepage fallback program cards must not show stale price {stale_price}.")
 trainer_png = ROOT / "assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.png"
 trainer_webp = ROOT / "assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.webp"
 hero_png = ROOT / "IMG_0042.png"
