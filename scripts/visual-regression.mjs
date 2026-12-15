@@ -71,7 +71,8 @@ try {
           await intercepted.fulfill({ status: 204, headers });
           return;
         }
-        const action = request.postDataJSON()?.action;
+        const requestBody = request.postDataJSON() || {};
+        const action = requestBody.action;
         let payload = {};
         if (action === "bootstrap") {
           payload = {
@@ -89,6 +90,20 @@ try {
             { slug: "start", title: "Тело с нуля", owned: true },
             { slug: "strength", title: "Сила и выносливость", owned: true }
           ] };
+        } else if (action === "program_detail") {
+          payload = {
+            owned: true,
+            program: { slug: requestBody.slug || "mass", title: "Набор мышечной массы", description: "Проверка отображения следующего цикла." },
+            content: {
+              tag: "СЛЕДУЮЩИЙ ЭТАП",
+              weeks: [],
+              afterCycle: {
+                title: "Что делать после 4 недель",
+                intro: "Оцени динамику, технику и восстановление перед следующим циклом.",
+                items: ["Сравни рабочие веса и самочувствие.", "Повышай нагрузку небольшими шагами.", "Если накопилась усталость, начни с меньшего объёма."]
+              }
+            }
+          };
         }
         await intercepted.fulfill({ status: 200, headers, body: JSON.stringify(payload) });
       });
@@ -182,6 +197,13 @@ try {
     const screenshot = "artifacts/visual/" + route.name + "-" + viewport.name + ".png";
     await page.screenshot({ path: screenshot, fullPage: true, animations: "disabled" });
     if (route.name === "miniapp" && viewport.width < 650) {
+      await page.locator('button[data-tab="programs"]').click();
+      await page.locator("#programRows").waitFor({ state: "visible", timeout: 5000 });
+      await page.locator('[data-open-program="mass"]').click();
+      await page.locator(".after-cycle").waitFor({ state: "visible", timeout: 5000 });
+      const continuation = await page.locator(".after-cycle").innerText();
+      if (!continuation.includes("Что делать после 4 недель")) localFailures.push("Mini App did not render the next-cycle guidance.");
+      await page.screenshot({ path: "artifacts/visual/miniapp-program-detail-mobile.png", fullPage: true, animations: "disabled" });
       await page.evaluate(() => {
         document.documentElement.style.scrollBehavior = "auto";
         document.body.style.scrollBehavior = "auto";
