@@ -546,8 +546,9 @@ def check_program_seo() -> None:
         description = description_match.group(1).strip()
         if expected_frequency[slug] not in page.lower():
             fail(f"Program content: {relative} must clearly state its weekly training frequency.")
-        if "Стоимость программы — 150 BYN." not in page:
-            fail(f"Program content: {relative} must clearly display the current 150 BYN price.")
+        expected_price = {"fat": "149", "mass": "169", "start": "129", "strength": "149"}[slug]
+        if f"Стоимость программы — {expected_price} BYN." not in page:
+            fail(f"Program content: {relative} must clearly display the published {expected_price} BYN price.")
         canonical = canonical_match.group(1).strip()
         if not title or not description:
             fail(f"SEO: {relative} must have a non-empty title and description.")
@@ -983,12 +984,14 @@ for visible_label, accessible_name in (
 # Homepage hero uses the owner's current local photo, preloaded and rendered consistently.
 hero_preload = re.search(r'<link rel="preload" as="image"[^>]+>', homepage)
 hero_image = re.search(r'<img class="hero-photo"[^>]+>', homepage)
-hero_asset = "./assets/IMG_0993.jpeg"
+hero_asset = "./IMG_0042.png"
 if not hero_preload or not hero_image:
     fail("Homepage hero must preload and render its lead image.")
 else:
-    if f'href="{hero_asset}"' not in hero_preload.group(0) or f'src="{hero_asset}"' not in hero_image.group(0):
-        fail("Homepage hero preload and rendered image must use the same local photo.")
+    if 'href="./IMG_0042.webp"' not in hero_preload.group(0) or f'src="{hero_asset}"' not in hero_image.group(0):
+        fail("Homepage hero must preload its optimized WebP and retain the owner's PNG fallback.")
+    if 'srcset="./IMG_0042.webp"' not in homepage:
+        fail("Homepage hero picture must prefer its optimized WebP copy.")
     if 'fetchpriority="high"' not in hero_preload.group(0) or 'fetchpriority="high"' not in hero_image.group(0):
         fail("Homepage hero preload and image must both use high fetch priority.")
     if "elevenlabsusercontent.com/database/workspace/" in homepage:
@@ -1039,8 +1042,17 @@ for page_path in (
     "terms.html", "privacy.html",
 ):
     page_source = (ROOT / page_path).read_text(encoding="utf-8")
-    if not re.search(r"readability\.css\?v=\d+", page_source):
-        fail(f"{page_path} must load the shared readability layer with a cache-busted version.")
+    required_styles = {
+        "index.html": "home-visual-system.min.css?v=",
+        "exercise.html": "exercise-visual-system.css?v=",
+        "programs/fat/index.html": "program-visual-system.css?v=",
+        "programs/mass/index.html": "program-visual-system.css?v=",
+        "programs/start/index.html": "program-visual-system.css?v=",
+        "programs/strength/index.html": "program-visual-system.css?v=",
+    }
+    required_style = required_styles.get(page_path, "readability.css?v=")
+    if required_style not in page_source:
+        fail(f"{page_path} must load its shared responsive stylesheet with a cache-busted version.")
 
 # Payment copy must match the currently supported Belarus-only manual flow.
 homepage_payment_source = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -1053,11 +1065,26 @@ if "российские рубли (RUB)" in homepage_payment_source:
 trainer_homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
 trainer_png = ROOT / "assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.png"
 trainer_webp = ROOT / "assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.webp"
+hero_png = ROOT / "IMG_0042.png"
+hero_webp = ROOT / "IMG_0042.webp"
 optimizer_script = ROOT / "scripts/optimize_images.py"
+css_source = ROOT / "home-visual-system.css"
+css_minified = ROOT / "home-visual-system.min.css"
+css_minifier_script = ROOT / "scripts/minify_home_css.mjs"
+if not css_source.is_file() or not css_minified.is_file():
+    fail("Homepage source and generated minified stylesheets must both be present in the site build.")
+elif css_minified.stat().st_size >= css_source.stat().st_size:
+    fail("Homepage production stylesheet must be smaller than its readable source bundle.")
+if not css_minifier_script.is_file():
+    fail("Homepage CSS minifier script is missing.")
 if not trainer_png.is_file() or not trainer_webp.is_file():
     fail("Current trainer portrait PNG and generated WebP must both be present in the site build.")
 elif trainer_webp.stat().st_size >= trainer_png.stat().st_size:
     fail("Current trainer portrait WebP must be smaller than its original PNG.")
+if not hero_png.is_file() or not hero_webp.is_file():
+    fail("Homepage hero must ship both the original IMG_0042 PNG and generated WebP.")
+elif hero_webp.stat().st_size >= hero_png.stat().st_size:
+    fail("Homepage hero WebP must be smaller than its original PNG.")
 if not optimizer_script.is_file():
     fail("Trainer portrait WebP build script is missing.")
 if '<picture class="trainer-picture"><source type="image/webp" srcset="./assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.webp">' not in trainer_homepage_source:
@@ -1066,9 +1093,20 @@ if 'src="./assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.png"' not in trainer_home
     fail("Trainer portrait must retain the original PNG fallback.")
 for workflow_path in (".github/workflows/site-quality.yml", ".github/workflows/pages.yml"):
     workflow_file = ROOT / workflow_path
-    if not workflow_file.is_file() or "python scripts/optimize_images.py" not in workflow_file.read_text(encoding="utf-8"):
+    workflow_source = workflow_file.read_text(encoding="utf-8") if workflow_file.is_file() else ""
+    if "python scripts/optimize_images.py" not in workflow_source:
         fail(f"{workflow_path} must generate the trainer WebP before checking or deploying the site.")
+    if "node scripts/minify_home_css.mjs" not in workflow_source:
+        fail(f"{workflow_path} must generate the minified homepage stylesheet before checking or deploying the site.")
 
+# Prevent a stray escaped newline from closing the HTML head and rendering CSS text.
+homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
+if r'\n<style id="conversion-polish-dec14">' in homepage_source:
+    fail("Homepage contains a literal escaped newline before an inline stylesheet.")
+diary_declaration = homepage_source.find("<script>var diaryUserId=null;</script>")
+exercise_script = homepage_source.find("const exerciseCatalog")
+if diary_declaration < 0 or exercise_script < 0 or diary_declaration > exercise_script:
+    fail("Workout diary state must be declared in a classic global script before the homepage app script uses it.")
 # The homepage shell and hero artwork must follow the blue brand palette.
 homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
 if "<style>" not in homepage_source or "</style>" not in homepage_source:
@@ -1103,12 +1141,14 @@ for program_path in ("programs/fat/index.html", "programs/mass/index.html", "pro
         "programs/strength/index.html": "photo-1654906546323-ceb7ee0d699b",
     }
     expected_hero_image = expected_hero_images[program_path]
-    if program_source.count(expected_hero_image) != 4:
-        fail(f"{program_path} must use its own image for desktop, mobile, Open Graph, and Twitter previews.")
-    if f'property="og:image" content="https://images.unsplash.com/{expected_hero_image}?auto=format&fit=crop&w=1200&h=630&q=85"' not in program_source:
-        fail(f"{program_path} Open Graph preview must use its own verified hero image.")
-    if f'name="twitter:image" content="https://images.unsplash.com/{expected_hero_image}?auto=format&fit=crop&w=1200&h=630&q=85"' not in program_source:
-        fail(f"{program_path} Twitter preview must use its own verified hero image.")
+    program_visual_system = (ROOT / "program-visual-system.css").read_text(encoding="utf-8")
+    if expected_hero_image not in program_visual_system:
+        fail(f"{program_path} must use its own verified image in the consolidated desktop/mobile visual system.")
+    owner_social_image = "https://wwwsasharomanov2026-png.github.io/fitness-courses/IMG_0042.png"
+    if f'property="og:image" content="{owner_social_image}"' not in program_source:
+        fail(f"{program_path} Open Graph preview must use the authentic trainer portrait.")
+    if f'name="twitter:image" content="{owner_social_image}"' not in program_source:
+        fail(f"{program_path} Twitter preview must use the authentic trainer portrait.")
     for fragment, label in (
         ("--bg:#08111f", "deep-blue page background"),
         ("--panel:#101d2d", "blue-toned surface"),
@@ -1137,6 +1177,12 @@ else:
         fail("Deferred navigation animations must skip detached or hidden screens.")
     if "restartScreenEnter(el);" not in navigation_polish:
         fail("Screen changes must use the non-blocking animation restart helper.")
+    if 'home:["hero","quick-start","trainer-story"]' not in navigation_polish or 'about:["approach","my-path","outcomes","reviews","faq"]' not in navigation_polish:
+        fail("The homepage must stay focused while long story and review sections live in the About tab.")
+    if "const allById=id=>[...document.querySelectorAll(\"[id]\")].filter(element=>element.id===id);" not in navigation_polish:
+        fail("Navigation must hide all matching nodes when an ID is duplicated at runtime.")
+    if "elements.forEach(el=>" not in navigation_polish:
+        fail("Screen visibility must be applied to every matching ID node.")
 
 
 # Public program pages must explain their own four-week training progression.
@@ -1182,28 +1228,14 @@ else:
     if 'requestUrl.pathname.startsWith(APP_SCOPE.pathname)' not in service_worker:
         fail("Service worker must only intercept requests inside its app scope.")
     for offline_asset in (
+        '"./home-visual-system.min.css?v=1"',
+        '"./IMG_0042.webp"',
+        '"./IMG_0042.png"',
+        '"./exercise-visual-system.css?v=1"',
         '"./readability.css?v=3"',
-        '"./navigation-polish.css?v=1"',
         '"./navigation-polish.js?v=1"',
-        '"./visual-experience.css?v=1"',
-        '"./program-preview.css?v=1"',
-        '"./program-cards.css?v=2"',
-        '"./program-catalogue-polish.css?v=1"',
-        '"./exercise-library-polish.css?v=1"',
-        '"./brand-blue.css?v=1"',
-        '"./visual-polish.css?v=1"',
-        '"./dashboard-polish.css?v=2"',
-        '"./training-diary-polish.css?v=3"',
-        '"./home-experience-polish.css?v=1"',
-        '"./trainer-story-polish.css?v=1"',
-        '"./faq-contact-polish.css?v=1"',
-        '"./visual-signature.css?v=1"',
-        '"./exercise-nutrition-polish.css?v=1"',
-        '"./nutrition-calculator-polish.css?v=1"',
-        '"./program-detail-polish.css?v=1"',
-        '"./program-landing-polish.css?v=1"',
         '"./mentorship-polish.css?v=1"',
-        '"./program-visual-identity.css?v=1"',
+        '"./program-visual-system.css?v=1"',
     ):
         if offline_asset not in service_worker:
             fail(f"Service worker offline shell must precache {offline_asset}.")
@@ -1225,7 +1257,7 @@ node = shutil.which("node")
 if not node:
     fail("Node.js is required for JavaScript asset syntax checks.")
 else:
-    javascript_assets = sorted({*ROOT.rglob("*.js"), *ROOT.rglob("*.mjs")})
+    javascript_assets = sorted(path for path in ROOT.rglob("*") if path.is_file() and path.suffix in {".js", ".mjs"} and "node_modules" not in path.parts and ".git" not in path.parts)
     for path in javascript_assets:
         result = subprocess.run(
             [node, "--check", str(path)],
