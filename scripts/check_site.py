@@ -615,6 +615,7 @@ def check_customer_journey_flow() -> None:
         ('id="customerOrdersPanel"', "customer order area"),
         ('id="goToAccount"', "program preview account action"),
         ('window.__FORM_NAVIGATE_TO?.("profile","account")', "program preview account navigation"),
+        ('profileSections=new Set(["client-area","account","adminPanel"])', "checkout fallback for the account screen"),
         ('history.replaceState({screen:"profile",anchor:"account"},"","#account")', "preserve the account destination after the tab switch"),
         ('account.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"})', "scroll to the account form after switching tabs"),
         ("function rememberPendingProgram(id)", "remember selected program before authentication"),
