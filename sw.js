@@ -5,7 +5,7 @@ const APP_SHELL = [
   "./IMG_0042.webp", "./IMG_0042.png",
   "./exercise-catalog.js", "./exercise.html", "./exercise-page.js",
   "./exercise-visual-system.css?v=1", "./manifest.webmanifest", "./icon.svg",
-  "./readability.css?v=3", "./navigation-polish.js?v=1",
+  "./readability.css?v=3", "./navigation-polish.js?v=2",
   "./program-effects.css", "./program-effects.js",
   "./mentorship/", "./mentorship-polish.css?v=1",
   "./program-visual-system.css?v=1"
