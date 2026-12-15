@@ -18,6 +18,11 @@
       });
     }, {threshold:.08, rootMargin:"0px 0px -28px 0px"});
     nodes.forEach(node => observer.observe(node));
+    // Keep every section readable even if a fast scroll skips its observer threshold.
+    window.setTimeout(() => {
+      nodes.forEach(node => node.classList.add("fx-visible"));
+      observer.disconnect();
+    }, 1600);
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once:true});
   else init();
