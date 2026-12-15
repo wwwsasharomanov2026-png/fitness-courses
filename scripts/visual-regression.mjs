@@ -119,6 +119,8 @@ try {
     const response = await page.goto(base + route.path, { waitUntil: "domcontentloaded", timeout: 45000 });
     await page.waitForTimeout(1000);
     if (route.name === "home") {
+      const cookieReject = page.locator("#formAnalyticsReject");
+      if (await cookieReject.isVisible().catch(() => false)) await cookieReject.click();
       const programsNavigation = page.locator(viewport.width < 600
         ? '.mobile-app-nav a[data-view="programs"]'
         : '#siteNav a[data-view="programs"]').first();
@@ -127,24 +129,38 @@ try {
       await firstProgram.waitFor({ state: "visible", timeout: 8000 });
       await firstProgram.scrollIntoViewIfNeeded();
       await firstProgram.click();
-      const orderPreview = page.locator("#previewOrder");
-      await orderPreview.waitFor({ state: "visible", timeout: 5000 });
+      const goToAccount = page.locator("#goToAccount");
+      await goToAccount.waitFor({ state: "visible", timeout: 5000 });
       const modal = page.locator("#modalContent");
       const modalBox = await modal.boundingBox();
       const modalText = await modal.innerText();
       if (!modalBox || modalBox.x < -1 || modalBox.x + modalBox.width > viewport.width + 2) {
         pageErrors.push(new Error("Checkout preview modal exceeds the viewport width."));
       }
-      if (!modalText.includes("149 BYN") || !(await orderPreview.isVisible())) {
-        pageErrors.push(new Error("Checkout preview is missing the current program price or order action."));
+      if (!modalText.includes("149 BYN") || !modalText.includes("банковские реквизиты") || !(await goToAccount.isVisible())) {
+        pageErrors.push(new Error("Checkout preview is missing the current price, manual-payment instructions, or account action."));
       }
       await page.screenshot({
         path: "artifacts/visual/checkout-preview-" + viewport.name + ".png",
         fullPage: false,
         animations: "disabled"
       });
-      // Stop before submitting: this verifies the order preview without creating a real order.
-      await page.locator("#modalCloseButton").click();
+      // Follow the account handoff, but stop before authentication or payment.
+      await goToAccount.click();
+      await page.locator("#authEmail").waitFor({ state: "visible", timeout: 5000 });
+      const orderEntry = await page.evaluate(() => ({
+        emailVisible: !!document.querySelector("#authEmail") && document.querySelector("#authEmail").getClientRects().length > 0,
+        passwordVisible: !!document.querySelector("#authPassword") && document.querySelector("#authPassword").getClientRects().length > 0,
+        signInVisible: !!document.querySelector("#signInBtn") && document.querySelector("#signInBtn").getClientRects().length > 0,
+        signUpVisible: !!document.querySelector("#signUpBtn") && document.querySelector("#signUpBtn").getClientRects().length > 0,
+        manualPaymentCopy: /после подтверждения оплаты/i.test(document.querySelector("#account")?.innerText || "")
+      }));
+      if (!orderEntry.emailVisible || !orderEntry.passwordVisible || !orderEntry.signInVisible || !orderEntry.signUpVisible || !orderEntry.manualPaymentCopy) {
+        localFailures.push("Program order entry is missing its account or manual-payment steps: " + JSON.stringify(orderEntry));
+      }
+      await page.screenshot({ path: "artifacts/visual/order-entry-" + viewport.name + ".png", fullPage: true, animations: "disabled" });
+      await page.goto(base + route.path, { waitUntil: "domcontentloaded", timeout: 45000 });
+      await page.waitForTimeout(700);
     }
     // Trigger scroll-reveal effects and lazy images before capturing a full-page screenshot.
     await page.evaluate(async () => {
@@ -297,27 +313,6 @@ try {
         return { navTop: Math.round(nr.top), footerTop: Math.round(fr.top), footerBottom: Math.round(fr.bottom), overlap: fr.bottom > nr.top + 2 && fr.top < nr.bottom };
       });
       if (bottomLayout?.overlap) localFailures.push("homepage bottom navigation overlaps footer content");
-    }
-
-    if (route.name === "home") {
-      const cookieReject = page.locator("#formAnalyticsReject");
-      if (await cookieReject.isVisible().catch(() => false)) await cookieReject.click();
-      const profileNavigation = page.locator(viewport.width < 600
-        ? '.mobile-app-nav a[data-view="profile"]'
-        : '#siteNav a[data-view="profile"]').first();
-      await profileNavigation.click();
-      await page.locator("#account").waitFor({ state: "visible", timeout: 5000 });
-      const orderEntry = await page.evaluate(() => ({
-        emailVisible: !!document.querySelector("#authEmail") && document.querySelector("#authEmail").getClientRects().length > 0,
-        passwordVisible: !!document.querySelector("#authPassword") && document.querySelector("#authPassword").getClientRects().length > 0,
-        signInVisible: !!document.querySelector("#signInBtn") && document.querySelector("#signInBtn").getClientRects().length > 0,
-        signUpVisible: !!document.querySelector("#signUpBtn") && document.querySelector("#signUpBtn").getClientRects().length > 0,
-        manualPaymentCopy: /после подтверждения оплаты/i.test(document.querySelector("#account")?.innerText || "")
-      }));
-      if (!orderEntry.emailVisible || !orderEntry.passwordVisible || !orderEntry.signInVisible || !orderEntry.signUpVisible || !orderEntry.manualPaymentCopy) {
-        localFailures.push("Program order entry is missing its account or manual-payment steps: " + JSON.stringify(orderEntry));
-      }
-      await page.screenshot({ path: "artifacts/visual/order-entry-" + viewport.name + ".png", fullPage: true, animations: "disabled" });
     }
 
     results.push({ route: route.path, viewport: viewport.name, status: response?.status() ?? null, screenshot, ...metrics, pageErrors, failedLocalRequests, failures: localFailures });
