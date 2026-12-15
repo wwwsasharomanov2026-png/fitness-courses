@@ -1143,10 +1143,11 @@ for program_path in ("programs/fat/index.html", "programs/mass/index.html", "pro
     program_visual_system = (ROOT / "program-visual-system.css").read_text(encoding="utf-8")
     if expected_hero_image not in program_visual_system:
         fail(f"{program_path} must use its own verified image in the consolidated desktop/mobile visual system.")
-    if f'property="og:image" content="https://images.unsplash.com/{expected_hero_image}?auto=format&fit=crop&w=1200&h=630&q=85"' not in program_source:
-        fail(f"{program_path} Open Graph preview must use its own verified hero image.")
-    if f'name="twitter:image" content="https://images.unsplash.com/{expected_hero_image}?auto=format&fit=crop&w=1200&h=630&q=85"' not in program_source:
-        fail(f"{program_path} Twitter preview must use its own verified hero image.")
+    owner_social_image = "https://wwwsasharomanov2026-png.github.io/fitness-courses/IMG_0042.png"
+    if f'property="og:image" content="{owner_social_image}"' not in program_source:
+        fail(f"{program_path} Open Graph preview must use the authentic trainer portrait.")
+    if f'name="twitter:image" content="{owner_social_image}"' not in program_source:
+        fail(f"{program_path} Twitter preview must use the authentic trainer portrait.")
     for fragment, label in (
         ("--bg:#08111f", "deep-blue page background"),
         ("--panel:#101d2d", "blue-toned surface"),
