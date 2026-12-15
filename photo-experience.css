@@ -30,3 +30,22 @@
   from{opacity:0}
   to{opacity:.82}
 }
+
+
+/* Conversion-focused hero: one message, one primary action */
+.wrap.hero{gap:clamp(28px,4vw,52px);padding-top:clamp(48px,6vw,76px);padding-bottom:clamp(42px,5vw,62px)}
+.hero-copy{max-width:620px}
+.hero-copy h1{max-width:680px;text-wrap:balance}
+.hero-copy>p{max-width:510px;font-size:clamp(16px,1.5vw,18px);line-height:1.65}
+.hero-primary-cta{min-height:56px;padding:15px 26px;font-size:15px;box-shadow:0 10px 30px rgba(56,189,248,.16)}
+.hero-primary-cta:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.form-hero-preview{min-height:clamp(340px,40vw,460px)}
+@media(max-width:750px){
+ .wrap.hero{grid-template-columns:1fr;gap:26px;padding-top:38px;padding-bottom:38px}
+ .hero-copy h1{font-size:clamp(38px,10vw,58px);letter-spacing:-2px;line-height:1.02}
+ .hero-copy>p{font-size:16px;max-width:36em}
+ .hero-copy .actions{margin-top:22px}
+ .hero-primary-cta{width:100%;min-height:56px}
+ .form-hero-preview{min-height:clamp(300px,92vw,420px);border-radius:22px}
+}
+@media(prefers-reduced-motion:reduce){.hero-primary-cta{transition:none}}
