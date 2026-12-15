@@ -3394,8 +3394,7 @@ async function showProgram(id,ownedOrderId=null){
   if(sessionResult.error)throw sessionResult.error;
   const session=sessionResult.data?.session;
   if(session?.user){
-   const result=await formSupabase.auth.getUser();
-   userResult=result.data;errorUser=result.error;
+   const result=await formSupabase.auth.getUser();userResult=result.data;errorUser=result.error;
   }
  }catch(error){
   if(authVersion!==adminCheckVersion)return;
