@@ -1156,3 +1156,24 @@ footer{border-color:rgba(133,187,226,.13)}
 .after-cycle p{color:#c1d0df;line-height:1.6}
 .after-cycle ul{margin:8px 0 0;padding-left:19px}
 .after-cycle li{margin:7px 0;color:#c1d0df;line-height:1.55}
+
+/* Small-screen stat values wrap instead of disappearing behind ellipses. */
+.stat strong{
+  font-size:clamp(15px,5vw,23px);
+  line-height:1.15;
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
+  overflow-wrap:anywhere;
+}
+@media(max-width:360px){
+  .stats-grid{gap:6px}
+  .stat{padding:11px 8px}
+  .stat strong{font-size:16px}
+}
+
+/* Reserve a safe scroll tail so the fixed navigation never hides the last card controls. */
+@media(max-width:649px){
+  .app-shell{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .app-shell main{padding-bottom:calc(124px + env(safe-area-inset-bottom))!important}
+}
