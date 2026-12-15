@@ -12,7 +12,7 @@ const routes = [
   { name: "program-mass", path: "/programs/mass/" },
   { name: "program-start", path: "/programs/start/" },
   { name: "program-strength", path: "/programs/strength/" },
-  { name: "exercise-library", path: "/exercise.html" },
+  { name: "exercise-library", path: "/#exercise-library" },
   { name: "miniapp", path: "/miniapp/" },
 ];
 const results = [];
@@ -58,6 +58,7 @@ try {
         nutritionAccordions: document.querySelectorAll("#nutrition details.nutrition-accordion").length,
         mobileNavVisible: nav ? getComputedStyle(nav).display !== "none" && navRect.height > 0 : false,
         mobileNavHeight: navRect ? Math.round(navRect.height) : 0,
+        visibleSections: [...document.querySelectorAll("main>section")].filter(section => !section.classList.contains("screen-hidden") && getComputedStyle(section).display !== "none").map(section => ({ id: section.id || section.className, height: Math.round(section.getBoundingClientRect().height), paddingTop: getComputedStyle(section).paddingTop, paddingBottom: getComputedStyle(section).paddingBottom, minHeight: getComputedStyle(section).minHeight })),
         brokenLocalImages: brokenImages,
       };
     });
@@ -72,6 +73,8 @@ try {
     await page.screenshot({ path: screenshot, fullPage: true, animations: "disabled" });
 
     if (route.home && viewport.width < 600) {
+      await page.locator('.mobile-app-nav a[data-view="nutrition"]').click();
+      await page.locator("#nutrition").waitFor({ state: "visible", timeout: 5000 });
       const summary = page.locator("#nutrition details.nutrition-accordion summary").first();
       if (await summary.count()) {
         await summary.click();
@@ -79,11 +82,13 @@ try {
         if (!opened) errors.push("nutrition accordion did not open on mobile");
         await page.screenshot({ path: `artifacts/visual/home-nutrition-open-${viewportName}.png`, fullPage: true, animations: "disabled" });
       }
+      await page.locator('.mobile-app-nav a[data-view="home"]').click();
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await page.waitForTimeout(150);
       const bottom = await page.evaluate(() => {
         const nav = document.querySelector(".mobile-app-nav");
-        const last = document.querySelector("main")?.lastElementChild;
+        const visible = [...(document.querySelector("main")?.children || [])].filter(element => !element.classList.contains("screen-hidden") && getComputedStyle(element).display !== "none");
+        const last = visible.at(-1);
         if (!nav || !last) return { navPresent: !!nav, overlap: false };
         const nr = nav.getBoundingClientRect(), lr = last.getBoundingClientRect();
         return { navPresent: true, navTop: nr.top, lastBottom: lr.bottom, overlap: lr.bottom > nr.top + 1 };
