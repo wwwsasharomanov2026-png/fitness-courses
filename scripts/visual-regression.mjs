@@ -7,6 +7,7 @@ const base = "http://127.0.0.1:4173";
 const server = spawn("python3", ["-m", "http.server", "4173", "--bind", "127.0.0.1"], { stdio: "ignore" });
 const routes = [
   { name: "home", path: "/", desktop: true },
+  { name: "about", path: "/#approach" },
   { name: "mentorship", path: "/mentorship/" },
   { name: "program-fat", path: "/programs/fat/" },
   { name: "program-mass", path: "/programs/mass/" },
@@ -48,14 +49,15 @@ try {
     });
 
     if (route.name === "miniapp") {
-      await page.route("https://telegram.org/js/telegram-web-app.js", async intercepted => {
+      await page.addInitScript(() => { window.Telegram = { WebApp: { initData: "playwright-mock-init-data", initDataUnsafe: { user: { id: 10001, first_name: "Саша" } }, platform: "android", version: "8.0", colorScheme: "dark", isExpanded: true, ready() {}, expand() {}, setHeaderColor() {}, setBackgroundColor() {}, HapticFeedback: { impactOccurred() {}, notificationOccurred() {} }, onEvent() {}, offEvent() {} } }; });
+      await page.route("**/telegram-web-app.js*", async intercepted => {
         await intercepted.fulfill({
           status: 200,
           contentType: "application/javascript",
           body: 'window.Telegram = { WebApp: { initData: "playwright-mock-init-data", ready() {}, expand() {}, setHeaderColor() {}, setBackgroundColor() {}, HapticFeedback: { impactOccurred() {}, notificationOccurred() {} } } };'
         });
       });
-      await page.route("**/functions/v1/sasha-up-miniapp-api", async intercepted => {
+      await page.route("**/sasha-up-miniapp-api*", async intercepted => {
         const request = intercepted.request();
         const headers = {
           "access-control-allow-origin": "*",
@@ -145,8 +147,9 @@ try {
         nutritionAccordions: document.querySelectorAll("#nutrition details.nutrition-accordion").length,
         nutritionOpenByDefault: [...document.querySelectorAll("#nutrition details.nutrition-accordion")].filter(item => item.open).length,
         activeScreen: document.documentElement.dataset.activeScreen || null,
+        removedDuplicateSectionsAbsent: !document.querySelector("#my-path, #trainer-story"),
         visibleSections: [...document.querySelectorAll("main>section")].filter(section => !section.classList.contains("screen-hidden") && getComputedStyle(section).display !== "none").map(section => ({ id: section.id || section.className, height: Math.round(section.getBoundingClientRect().height), paddingTop: getComputedStyle(section).paddingTop, paddingBottom: getComputedStyle(section).paddingBottom, minHeight: getComputedStyle(section).minHeight })),
-        screenStates: ["hero","quick-start","approach","my-path","outcomes","reviews","faq","progress","exercise-library","nutrition","client-area","account","adminPanel"].map(id => {
+        screenStates: ["hero","quick-start","approach","outcomes","reviews","faq","progress","exercise-library","nutrition","client-area","account","adminPanel"].map(id => {
           const elements = [...document.querySelectorAll('[id="' + id + '"]')];
           return { id, count: elements.length, elements: elements.map(element => ({ tag: element.tagName, className: String(element.className || ""), display: getComputedStyle(element).display, hiddenClass: element.classList.contains("screen-hidden"), height: Math.round(element.getBoundingClientRect().height) })) };
         }),
@@ -173,19 +176,28 @@ try {
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await page.waitForTimeout(150);
       const bottomLayout = await page.evaluate(() => {
-        const shell = document.querySelector(".app-shell");
+        const main = document.querySelector(".app-shell main");
         const nav = document.querySelector("#bottomNav");
-        if (!shell || !nav) return null;
-        return {
-          shellBottom: Math.round(shell.getBoundingClientRect().bottom),
-          navTop: Math.round(nav.getBoundingClientRect().top),
-          overlap: Math.round(shell.getBoundingClientRect().bottom - nav.getBoundingClientRect().top)
-        };
+        if (!main || !nav || getComputedStyle(nav).display === "none" || nav.getBoundingClientRect().height === 0) return { skipped: true, reason: "Telegram authenticated UI did not render in browser preview" };
+        const mainBottom = main.getBoundingClientRect().bottom;
+        const navTop = nav.getBoundingClientRect().top;
+        return { skipped: false, mainBottom: Math.round(mainBottom), navTop: Math.round(navTop), overlap: Math.round(mainBottom - navTop) };
       });
-      if (bottomLayout && bottomLayout.overlap > 2) localFailures.push("Mini App bottom navigation overlaps the app content by " + bottomLayout.overlap + "px");
+      if (bottomLayout && !bottomLayout.skipped && bottomLayout.overlap > 2) localFailures.push("Mini App bottom navigation overlaps the app content by " + bottomLayout.overlap + "px");
       await page.screenshot({ path: "artifacts/visual/miniapp-bottom-mobile.png", fullPage: true, animations: "disabled" });
     }
 
+
+    if (route.name === "about" && viewport.width <= 390) {
+      const summary = page.locator("#reviews .review-accordion summary").first();
+      await summary.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }));
+      await page.waitForTimeout(300);
+      const reviewAccordion = page.locator("#reviews .review-accordion").first();
+      if (!(await reviewAccordion.evaluate(element => element.open))) await summary.click({ timeout: 5000 });
+      const open = await reviewAccordion.evaluate(element => element.open);
+      if (!open) localFailures.push("about screen review form accordion did not open on mobile");
+      await page.screenshot({ path: "artifacts/visual/about-review-open-mobile.png", fullPage: true, animations: "disabled" });
+    }
 
     if (route.name === "home" && viewport.width <= 390) {
       await page.locator('.mobile-app-nav a[data-view="nutrition"]').click();
