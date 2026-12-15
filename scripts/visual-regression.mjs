@@ -47,6 +47,32 @@ try {
       if (request.url().startsWith(base)) failedLocalRequests.push(request.url());
     });
 
+    if (route.name === "home") {
+      await page.route("**/rest/v1/programs*", async intercepted => {
+        const headers = {
+          "access-control-allow-origin": "*",
+          "access-control-allow-headers": "apikey,authorization,content-type,x-client-info,prefer",
+          "access-control-allow-methods": "GET,OPTIONS",
+          "content-type": "application/json",
+          "content-range": "0-3/4"
+        };
+        if (intercepted.request().method() === "OPTIONS") {
+          await intercepted.fulfill({ status: 204, headers });
+          return;
+        }
+        await intercepted.fulfill({
+          status: 200,
+          headers,
+          body: JSON.stringify([
+            { id: "00000000-0000-4000-8000-000000000001", slug: "fat", title: "Похудение за 4 недели", description: "План тренировок и постепенное развитие привычки.", price: 149, currency: "BYN", is_published: true, created_at: "2026-01-01T00:00:00Z" },
+            { id: "00000000-0000-4000-8000-000000000002", slug: "mass", title: "Набор мышечной массы", description: "Силовая программа с плановой прогрессией.", price: 169, currency: "BYN", is_published: true, created_at: "2026-01-02T00:00:00Z" },
+            { id: "00000000-0000-4000-8000-000000000003", slug: "start", title: "Тело с нуля", description: "Понятный старт для начинающих.", price: 129, currency: "BYN", is_published: true, created_at: "2026-01-03T00:00:00Z" },
+            { id: "00000000-0000-4000-8000-000000000004", slug: "strength", title: "Сила и выносливость", description: "Силовая база и общая физическая форма.", price: 149, currency: "BYN", is_published: true, created_at: "2026-01-04T00:00:00Z" }
+          ])
+        });
+      });
+    }
+
     if (route.name === "miniapp") {
       await page.route("https://telegram.org/js/telegram-web-app.js", async intercepted => {
         await intercepted.fulfill({
@@ -93,24 +119,61 @@ try {
     const response = await page.goto(base + route.path, { waitUntil: "domcontentloaded", timeout: 45000 });
     await page.waitForTimeout(1000);
     if (route.name === "home") {
+      const cookieReject = page.locator("#formAnalyticsReject");
+      if (await cookieReject.isVisible().catch(() => false)) await cookieReject.click();
+      const programsNavigation = page.locator(viewport.width < 600
+        ? '.mobile-app-nav a[data-view="programs"]'
+        : '#siteNav a[data-view="programs"]').first();
+      await programsNavigation.click();
       const firstProgram = page.locator("#cards [data-program]").first();
-      await firstProgram.waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
-      if (await firstProgram.isVisible().catch(() => false)) {
-        await firstProgram.scrollIntoViewIfNeeded();
-        await firstProgram.click();
-        const orderPreview = page.locator("#previewOrder");
-        await orderPreview.waitFor({ state: "visible", timeout: 5000 });
-        const modalBox = await page.locator("#modalContent").boundingBox();
-        if (!modalBox || modalBox.x < -1 || modalBox.x + modalBox.width > viewport.width + 2) {
-          pageErrors.push(new Error("Checkout preview modal exceeds the viewport width."));
-        }
-        await page.screenshot({
-          path: "artifacts/visual/checkout-preview-" + viewport.name + ".png",
-          fullPage: false,
-          animations: "disabled"
-        });
-        await page.locator("#modalCloseButton").click();
+      await firstProgram.waitFor({ state: "visible", timeout: 8000 });
+      await firstProgram.scrollIntoViewIfNeeded();
+      await firstProgram.click();
+      const goToAccount = page.locator("#goToAccount");
+      await goToAccount.waitFor({ state: "visible", timeout: 5000 });
+      const modal = page.locator("#modalContent");
+      const modalBox = await modal.boundingBox();
+      const modalText = await modal.innerText();
+      if (!modalBox || modalBox.x < -1 || modalBox.x + modalBox.width > viewport.width + 2) {
+        pageErrors.push(new Error("Checkout preview modal exceeds the viewport width."));
       }
+      if (!modalText.includes("149 BYN") || !modalText.includes("банковские реквизиты") || !(await goToAccount.isVisible())) {
+        pageErrors.push(new Error("Checkout preview is missing the current price, manual-payment instructions, or account action."));
+      }
+      await page.screenshot({
+        path: "artifacts/visual/checkout-preview-" + viewport.name + ".png",
+        fullPage: false,
+        animations: "disabled"
+      });
+      // Follow the account handoff, but stop before authentication or payment.
+      await goToAccount.click();
+      await page.waitForTimeout(500);
+      const orderEntry = await page.evaluate(() => {
+        const email = document.querySelector("#authEmail");
+        const account = document.querySelector("#account");
+        const profileLinks = [...document.querySelectorAll('#siteNav [data-view="profile"],#mobileAppNav [data-view="profile"]')];
+        return {
+          emailVisible: !!email && email.getClientRects().length > 0 && getComputedStyle(email).display !== "none",
+          passwordVisible: !!document.querySelector("#authPassword") && document.querySelector("#authPassword").getClientRects().length > 0,
+          signInVisible: !!document.querySelector("#signInBtn") && document.querySelector("#signInBtn").getClientRects().length > 0,
+          signUpVisible: !!document.querySelector("#signUpBtn") && document.querySelector("#signUpBtn").getClientRects().length > 0,
+          manualPaymentCopy: /после подтверждения оплаты/i.test(account?.innerText || ""),
+          activeScreen: document.documentElement.dataset.activeScreen || null,
+          hash: location.hash,
+          navigateHelper: typeof window.__FORM_NAVIGATE_TO,
+          accountClass: account?.className || null,
+          accountHidden: account?.hidden ?? null,
+          accountDisplay: account ? getComputedStyle(account).display : null,
+          profileLinks: profileLinks.map(link => ({ visible: link.getClientRects().length > 0, href: link.getAttribute("href") }))
+        };
+      });
+      console.log("account-handoff-debug", JSON.stringify(orderEntry));
+      if (orderEntry.activeScreen !== "profile" || orderEntry.hash !== "#account" || !orderEntry.emailVisible || !orderEntry.passwordVisible || !orderEntry.signInVisible || !orderEntry.signUpVisible || !orderEntry.manualPaymentCopy) {
+        localFailures.push("Program order entry is missing its active account destination, form, or manual-payment steps: " + JSON.stringify(orderEntry));
+      }
+      await page.screenshot({ path: "artifacts/visual/order-entry-" + viewport.name + ".png", fullPage: true, animations: "disabled" });
+      await page.goto(base + route.path, { waitUntil: "domcontentloaded", timeout: 45000 });
+      await page.waitForTimeout(700);
     }
     // Trigger scroll-reveal effects and lazy images before capturing a full-page screenshot.
     await page.evaluate(async () => {
@@ -120,9 +183,8 @@ try {
         await new Promise(resolve => setTimeout(resolve, 90));
       }
       window.scrollTo(0, 0);
-      document.querySelectorAll("[data-fx-reveal]").forEach(element => element.classList.add("fx-visible"));
     });
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(500);
 
     const metrics = await page.evaluate(() => {
       const hero = document.querySelector(".hero-photo");
@@ -157,8 +219,15 @@ try {
         diaryGlobalType: typeof window.diaryUserId,
         miniappAppVisible: document.querySelector("#app") ? !document.querySelector("#app").hidden : null,
         miniappErrorText: document.querySelector("#errorText")?.textContent || "",
-        miniappGoalOverflow: (() => { const goal = document.querySelector("#statGoal"); return goal ? goal.scrollWidth > goal.clientWidth + 1 : null; })(),
-        miniappGoalText: document.querySelector("#statGoal")?.textContent || "",
+        goalLabel: (() => {
+          const element = document.querySelector("#statGoal");
+          return element ? {
+            text: element.textContent.trim(),
+            clientWidth: element.clientWidth,
+            scrollWidth: element.scrollWidth,
+            truncated: element.scrollWidth > element.clientWidth + 1
+          } : null;
+        })(),
         viewportWidth: window.innerWidth,
         documentWidth: document.documentElement.scrollWidth,
         documentHeight: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight),
@@ -175,9 +244,6 @@ try {
         }),
         mobileNav: navRect ? { visible: getComputedStyle(nav).display !== "none", top: Math.round(navRect.top), bottom: Math.round(navRect.bottom), height: Math.round(navRect.height) } : null,
         mutedContrast,
-        statValueOverflow: [...document.querySelectorAll(".stat strong")]
-          .filter(element => element.scrollWidth > element.clientWidth + 1)
-          .map(element => element.textContent.trim()),
         cookieToast: cookieRect ? { visible: getComputedStyle(cookie).display !== "none", height: Math.round(cookieRect.height), position: getComputedStyle(cookie).position, bottom: Math.round(cookieRect.bottom), viewportGap: Math.round(window.innerHeight - cookieRect.bottom) } : null,
         brokenLocalImages,
       };
@@ -190,7 +256,7 @@ try {
     if (route.name === "home" && viewport.width < 650 && metrics.cookieToast?.visible && metrics.mobileNav?.visible && metrics.cookieToast.bottom > metrics.mobileNav.top) localFailures.push("Cookie toast overlaps the mobile navigation");
     if (route.name === "miniapp" && metrics.mutedContrast !== null && metrics.mutedContrast < 4.5) localFailures.push("Mini App muted text contrast below 4.5:1");
     if (route.name === "miniapp" && metrics.miniappAppVisible !== true) localFailures.push("Mini App mock did not initialize: " + metrics.miniappErrorText);
-    if (route.name === "miniapp" && metrics.miniappAppVisible === true && metrics.miniappGoalOverflow) localFailures.push("Mini App goal label is clipped on this viewport: " + metrics.miniappGoalText);
+    if (route.name === "miniapp" && metrics.goalLabel?.truncated) localFailures.push("Mini App goal label is truncated on this viewport: " + metrics.goalLabel.text);
     if (metrics.brokenLocalImages.length) localFailures.push("broken local images: " + metrics.brokenLocalImages.join(", "));
     if (route.name === "home" && !metrics.heroImage?.loaded) localFailures.push("homepage hero image failed to load");
     if (pageErrors.length) localFailures.push(...pageErrors.map(error => "page error: " + error.message + " | " + (error.stack || "").split("\n")[1]));
@@ -200,23 +266,20 @@ try {
     await page.screenshot({ path: screenshot, fullPage: true, animations: "disabled" });
     if (route.name === "miniapp" && viewport.width < 650) {
       await page.evaluate(() => {
-        // CSS smooth scrolling is enabled globally; force an immediate bottom
-        // position so the geometry check measures the final layout, not an
-        // animation still in progress.
         document.documentElement.style.scrollBehavior = "auto";
         document.body.style.scrollBehavior = "auto";
-        window.scrollTo(0, Math.max(document.documentElement.scrollHeight, document.body.scrollHeight));
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
       });
-      await page.waitForTimeout(100);
+      await page.waitForFunction(() => window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 2, null, { timeout: 3000 });
       const bottomLayout = await page.evaluate(() => {
         const footer = document.querySelector(".app-shell footer");
         const nav = document.querySelector("#bottomNav");
-        if (!footer || !nav || getComputedStyle(nav).display === "none" || nav.getBoundingClientRect().height === 0) return { skipped: true };
-        const footerBottom = footer.getBoundingClientRect().bottom;
-        const navTop = nav.getBoundingClientRect().top;
-        return { skipped: false, footerBottom: Math.round(footerBottom), navTop: Math.round(navTop), overlap: Math.round(footerBottom - navTop) };
+        if (!footer || !nav) return null;
+        const footerBottom = Math.round(footer.getBoundingClientRect().bottom);
+        const navTop = Math.round(nav.getBoundingClientRect().top);
+        return { footerBottom, navTop, overlap: Math.round(footerBottom - navTop) };
       });
-      if (bottomLayout && !bottomLayout.skipped && bottomLayout.overlap > 2) localFailures.push("Mini App bottom navigation overlaps the footer by " + bottomLayout.overlap + "px");
+      if (bottomLayout && bottomLayout.overlap > 2) localFailures.push("Mini App bottom navigation overlaps the final content by " + bottomLayout.overlap + "px");
       await page.screenshot({ path: "artifacts/visual/miniapp-bottom-mobile.png", fullPage: true, animations: "disabled" });
     }
 
@@ -249,8 +312,12 @@ try {
         await page.screenshot({ path: "artifacts/visual/home-nutrition-expanded-mobile.png", fullPage: false, animations: "disabled" });
       }
       await page.locator('.mobile-app-nav a[data-view="home"]').click();
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await page.waitForTimeout(150);
+      await page.evaluate(() => {
+        document.documentElement.style.scrollBehavior = "auto";
+        document.body.style.scrollBehavior = "auto";
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+      });
+      await page.waitForFunction(() => window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 2, null, { timeout: 3000 });
       const bottomLayout = await page.evaluate(() => {
         const nav = document.querySelector(".mobile-app-nav");
         const footer = document.querySelector("footer");
