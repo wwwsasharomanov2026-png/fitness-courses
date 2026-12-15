@@ -503,6 +503,7 @@ async function openProgram(slug){
       if(content.nutrition)html += '<section class="history-item"><strong>' + escapeHtml(content.nutrition.title || "Питание") + '</strong>' + renderStructuredValue(content.nutrition.intro || "") + renderStructuredValue(content.nutrition.items || []) + '</section>';
       if(content.meal_examples)html += '<section class="history-item"><strong>Примеры приёмов пищи</strong>' + renderStructuredValue(content.meal_examples) + '</section>';
       if(content.recovery)html += '<section class="history-item"><strong>' + escapeHtml(content.recovery.title || "Восстановление") + '</strong>' + renderStructuredValue(content.recovery.intro || "") + renderStructuredValue(content.recovery.items || []) + '</section>';
+      if(content.afterCycle)html += '<section class="history-item after-cycle"><strong>' + escapeHtml(content.afterCycle.title || "После четырёх недель") + '</strong>' + renderStructuredValue(content.afterCycle.intro || "") + renderStructuredValue(content.afterCycle.items || []) + '</section>';
       if(Array.isArray(content.bullets) && content.bullets.length)html += '<section class="history-item"><strong>Важно помнить</strong><ul>' + content.bullets.map(x=>'<li>'+escapeHtml(x)+'</li>').join("") + '</ul></section>';
     }
     target.innerHTML=html+'</article>';
