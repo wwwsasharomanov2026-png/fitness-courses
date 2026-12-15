@@ -77,8 +77,10 @@ try {
       await page.locator("#nutrition").waitFor({ state: "visible", timeout: 5000 });
       const summary = page.locator("#nutrition details.nutrition-accordion summary").first();
       if (await summary.count()) {
-        await summary.click();
-        const opened = await page.locator("#nutrition details.nutrition-accordion").first().evaluate(element => element.open);
+        const firstAccordion = page.locator("#nutrition details.nutrition-accordion").first();
+        const alreadyOpen = await firstAccordion.evaluate(element => element.open);
+        if (!alreadyOpen) await summary.click();
+        const opened = await firstAccordion.evaluate(element => element.open);
         if (!opened) errors.push("nutrition accordion did not open on mobile");
         await page.screenshot({ path: `artifacts/visual/home-nutrition-open-${viewportName}.png`, fullPage: true, animations: "disabled" });
       }
