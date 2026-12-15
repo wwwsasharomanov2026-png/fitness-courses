@@ -614,8 +614,7 @@ def check_customer_journey_flow() -> None:
         ('id="authForm"', "account form"),
         ('id="customerOrdersPanel"', "customer order area"),
         ('id="goToAccount"', "program preview account action"),
-        ('profileLink?.click()', "program preview account navigation"),
-        ('find(link=>link.getClientRects().length>0)', "choose the visible account tab on the current viewport"),
+        ('window.__FORM_NAVIGATE_TO?.("profile","account")', "program preview account navigation"),
         ('history.replaceState({screen:"profile",anchor:"account"},"","#account")', "preserve the account destination after the tab switch"),
         ('account.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"})', "scroll to the account form after switching tabs"),
         ("function rememberPendingProgram(id)", "remember selected program before authentication"),
@@ -1188,6 +1187,8 @@ else:
         fail("Screen changes must use the non-blocking animation restart helper.")
     if 'window.addEventListener("hashchange",restoreLocation);' not in navigation_polish:
         fail("Programmatic hash changes must activate the matching application tab.")
+    if 'window.__FORM_NAVIGATE_TO=(screen,anchor=null)=>showScreen(screen,true,anchor);' not in navigation_polish:
+        fail("Checkout must be able to switch to the account screen through the shared navigation controller.")
     if 'home:["hero","quick-start","trainer-story"]' not in navigation_polish or 'about:["approach","my-path","outcomes","reviews","faq"]' not in navigation_polish:
         fail("The homepage must stay focused while long story and review sections live in the About tab.")
     if "const allById=id=>[...document.querySelectorAll(\"[id]\")].filter(element=>element.id===id);" not in navigation_polish:
