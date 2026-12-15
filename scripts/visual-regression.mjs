@@ -199,7 +199,7 @@ try {
         if (!debug.visible) localFailures.push("nutrition accordion summary is not visible: " + JSON.stringify(debug));
         const opened = await firstAccordion.evaluate(element => element.open);
         if (!opened) localFailures.push("nutrition accordion did not open on mobile");
-        await page.screenshot({ path: "artifacts/visual/home-nutrition-expanded-mobile.png", fullPage: true, animations: "disabled" });
+        await page.screenshot({ path: "artifacts/visual/home-nutrition-expanded-mobile.png", fullPage: false, animations: "disabled" });
       }
       await page.locator('.mobile-app-nav a[data-view="home"]').click();
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
