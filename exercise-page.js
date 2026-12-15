@@ -21,6 +21,7 @@ const videos={
   benchOrMachine:"JY2PW3LhHtQ",
   cardioChoice:"z3l-nIMIbPk",
   cableFly:"XNf6TBErGys",barbellRow:"rqTOAM8WoeM",militaryPress:"1zsDHslcVJM",treadmillRun:"vo8kocLRJ8M",rowingMachine:"JFHr-MB_L10",
+ pullup:"MhokcbRLP5w",elliptical:"JuIVGB2IBL0",stairClimber:"3em7OSwezhI",
 };
 const videoOptions={
  squatOrHack:[{label:"Присед со штангой",id:"3PRwtVpyslo"},{label:"Гакк-присед",id:"IMsh3zskks8"}],
