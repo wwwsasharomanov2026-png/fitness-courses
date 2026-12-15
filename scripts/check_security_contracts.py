@@ -487,7 +487,9 @@ require(purchased_access_sql, "is_published = true", "published programs remain 
 
 # Archived test orders are separated from live purchases and admin queue.
 require(app, "archived_at", "order archive field is used by the client")
-require(app, "archivedOrdersList", "admin test-order history panel")
+if "archivedOrdersList" in app or "История тестовых заказов" in app:
+    fail("Archived test-order history must not be rendered in the site UI.")
+require(app, '<section id="adminPanel" hidden>', "admin order panel remains hidden by default")
 require(purchased_access_sql, "archived_at is null", "archived orders do not grant program access")
 
 # Training PDF report must fetch the complete owner-scoped diary, not only the UI's first 100 rows.
