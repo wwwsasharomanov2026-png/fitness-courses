@@ -546,8 +546,9 @@ def check_program_seo() -> None:
         description = description_match.group(1).strip()
         if expected_frequency[slug] not in page.lower():
             fail(f"Program content: {relative} must clearly state its weekly training frequency.")
-        if "Стоимость программы — 150 BYN." not in page:
-            fail(f"Program content: {relative} must clearly display the current 150 BYN price.")
+        expected_price = {"fat": "149", "mass": "169", "start": "129", "strength": "149"}[slug]
+        if f"Стоимость программы — {expected_price} BYN." not in page:
+            fail(f"Program content: {relative} must clearly display the published {expected_price} BYN price.")
         canonical = canonical_match.group(1).strip()
         if not title or not description:
             fail(f"SEO: {relative} must have a non-empty title and description.")
