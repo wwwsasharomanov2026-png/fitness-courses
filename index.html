@@ -972,7 +972,63 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
 @media(max-width:380px){.hero .actions{grid-template-columns:1fr}.hero .stat{padding:12px 8px}.hero .stat small{font-size:10px}}
 @media(prefers-reduced-motion:reduce){#programs .program-card,.hero .btn{transition:none}}
 
-</style><link rel="stylesheet" href="./visual-refresh.css?v=57"><link rel="stylesheet" href="./motion.css?v=5">
+
+/* SASHA UP visual refresh — navigation and hero */
+.top{padding:12px 0;background:rgba(7,13,22,.88);border-bottom:1px solid rgba(125,190,239,.16);box-shadow:0 10px 34px rgba(0,0,0,.18)}
+.nav{gap:clamp(10px,1.6vw,22px)}
+.logo{font-size:clamp(16px,1.55vw,21px);letter-spacing:1.15px;display:inline-flex;align-items:center;gap:7px}
+.logo span{font-size:.72em;letter-spacing:.13em;padding:5px 8px;border:1px solid rgba(56,189,248,.25);border-radius:8px;background:rgba(56,189,248,.08)}
+.navlinks{align-items:center;gap:clamp(10px,1.35vw,19px);padding:9px 13px;border:1px solid rgba(255,255,255,.07);border-radius:999px;background:rgba(255,255,255,.035);font-size:12px}
+.navlinks a{position:relative;padding:4px 0}
+.navlinks a:after{content:"";position:absolute;left:0;right:100%;bottom:-5px;height:2px;border-radius:2px;background:var(--lime);transition:right .22s ease}
+.navlinks a:hover:after,.navlinks a:focus-visible:after{right:0}
+.nav>.btn:not(.menu-toggle){min-height:43px;padding:10px 17px;white-space:nowrap;box-shadow:0 8px 26px rgba(56,189,248,.16)}
+.header-socials{gap:11px;font-size:11px}
+.hero{padding-top:clamp(54px,7vw,86px);padding-bottom:clamp(48px,6vw,72px);gap:clamp(24px,4vw,48px)}
+.hero-copy{animation:heroCopyIn .75s cubic-bezier(.2,.7,.2,1) both}
+.hero-kicker{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid rgba(56,189,248,.2);border-radius:999px;background:rgba(56,189,248,.07)}
+.hero h1{max-width:760px;font-size:clamp(38px,5.2vw,68px);line-height:1.02;letter-spacing:-.055em;margin:20px 0 16px;text-wrap:balance}
+.hero h1 em{background:linear-gradient(100deg,#38bdf8 0%,#b4e5ff 48%,#55b6f0 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:540px;font-size:clamp(16px,1.45vw,18px);line-height:1.65}
+.hero-primary-cta{box-shadow:0 12px 32px rgba(56,189,248,.2)}
+.art.form-hero-preview{overflow:hidden;transform:translateZ(0);animation:heroArtIn .9s .08s cubic-bezier(.2,.7,.2,1) both}
+.art.form-hero-preview:after{background:linear-gradient(180deg,rgba(4,10,17,.03) 0%,rgba(4,10,17,.02) 34%,rgba(4,10,17,.86) 100%),linear-gradient(115deg,rgba(6,16,27,.28),transparent 62%);transition:opacity .4s}
+.hero-photo{animation:heroPhotoDrift 24s ease-in-out infinite alternate;transform:scale(1.035);will-change:transform}
+.art.form-hero-preview:before{animation:heroOrbit 18s linear infinite}
+.hero-image-caption{max-width:56%;animation:heroCaptionIn .8s .4s both}
+.hero-image-caption>span{padding:7px 10px;border:1px solid rgba(169,216,255,.25);border-radius:999px;background:rgba(7,18,30,.46);backdrop-filter:blur(8px)}
+.hero-image-caption .hero-banner-title{font-size:clamp(24px,3.2vw,39px);line-height:1.08;letter-spacing:-.055em}
+.form-phone{animation:phoneFloat 7s ease-in-out infinite;transform-origin:50% 50%}
+.hero-float-label,.hero-float-progress{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 34px rgba(0,0,0,.24)}
+.stat{background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.015));transition:transform .22s,border-color .22s,background .22s}
+.stat:hover{transform:translateY(-3px);border-color:rgba(56,189,248,.38);background:rgba(56,189,248,.055)}
+@keyframes heroCopyIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes heroArtIn{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes heroCaptionIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes heroPhotoDrift{from{transform:scale(1.035) translate3d(-.5%,0,0)}to{transform:scale(1.12) translate3d(.7%,-.4%,0)}}
+@keyframes heroOrbit{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes phoneFloat{0%,100%{translate:0 0;rotate:2.2deg}50%{translate:0 -8px;rotate:1.2deg}}
+@media(max-width:1100px){.nav{gap:10px}.navlinks{gap:11px;padding:8px 10px}.header-socials{display:none}}
+@media(max-width:900px){.navlinks{border-radius:18px}.hero{gap:28px}.hero h1{font-size:clamp(40px,7vw,60px)}}
+@media(max-width:600px){
+ .top{padding:9px 0}.nav{gap:8px}.logo{font-size:15px;letter-spacing:.7px}.logo span{font-size:.68em;padding:4px 6px}
+ .menu-toggle{min-height:40px;padding:8px 14px;border-color:rgba(56,189,248,.3);background:rgba(56,189,248,.09);color:#dff5ff;font-size:13px}
+ .navlinks{top:calc(100% + 10px);padding:8px 14px;border:1px solid rgba(107,184,235,.24);border-radius:18px;background:rgba(9,17,29,.97);box-shadow:0 22px 48px rgba(0,0,0,.48);backdrop-filter:blur(18px)}
+ .navlinks a{padding:13px 5px;font-size:14px}.navlinks a:after{display:none}
+ .hero{padding-top:34px;gap:20px}.hero-kicker{font-size:10px;letter-spacing:1.3px}
+ .hero h1{font-size:clamp(34px,9vw,48px);line-height:1.04;letter-spacing:-.06em;margin:15px 0 12px}
+ .hero p{font-size:15px;line-height:1.6}.hero .actions{gap:9px;margin-top:20px}.hero .actions .btn{width:100%;min-height:48px}
+ .stats{gap:7px;margin-top:20px}.stat{padding:10px 8px}.stat b{font-size:18px}.stat small{font-size:10px}
+ .art.form-hero-preview{min-height:clamp(300px,88vw,390px);padding:18px;border-radius:23px}
+ .hero-photo{object-position:center 38%}.hero-image-caption{max-width:62%}
+ .hero-image-caption .hero-banner-title{font-size:clamp(20px,6vw,28px)}
+ .form-phone{top:6%;right:5%;width:min(47%,190px);min-height:77%;padding:9px;gap:8px;border-radius:21px}
+ .phone-welcome{padding:10px 9px}.phone-plan{padding:9px}
+ .hero-float-label{top:10px;left:10px}.hero-float-progress{right:10px;bottom:10px;max-width:62%}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero-copy,.art.form-hero-preview,.hero-image-caption,.hero-photo,.art.form-hero-preview:before,.form-phone{animation:none!important;transition:none!important;transform:none!important;translate:none!important;rotate:none!important}
+}</style><link rel="stylesheet" href="./visual-refresh.css?v=57"><link rel="stylesheet" href="./motion.css?v=5">
 <link rel="stylesheet" href="./visual-finish.css?v=4"><script src="./motion.js?v=4" defer></script><link rel="stylesheet" href="./readability.css?v=3">
 <link rel="stylesheet" href="./navigation-polish.css?v=2">
 <link rel="stylesheet" href="./visual-experience.css?v=1"><link rel="stylesheet" href="./premium-depth.css?v=1"><link rel="stylesheet" href="./program-preview.css?v=1">
@@ -1853,7 +1909,7 @@ main>section{padding-block:36px}
 <main id="main-content"><div class="wrap hero">
  <div class="hero-copy">
   <div class="eyebrow hero-kicker"><span aria-hidden="true">⚡</span> TELEGRAM MINI APP · SASHA UP</div>
-  <h1>ПРОГРАММЫ ДЛЯ ЗАЛА.<br><em>ПЛАН НА 4 НЕДЕЛИ.</em></h1>
+  <h1>ТРЕНИРУЙСЯ С ПЛАНОМ.<br><em>ВИДЬ СВОЙ ПРОГРЕСС.</em></h1>
   <p>Начни с готового плана тренировок, понятной техники и дневника прогресса. Даже если ты новичок и занимаешься самостоятельно.</p>
   <div class="actions">
    <a class="btn hero-primary-cta" href="#programFinder">Подобрать программу за 30 секунд <span aria-hidden="true">↗</span></a>
