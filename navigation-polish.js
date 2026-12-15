@@ -7,19 +7,16 @@
     window.__FORM_NAV_POLISH__ = true;
     const hero=document.querySelector("main>.hero");
     if(hero)hero.id="hero";
-    const sections=[...document.querySelectorAll("main>section")];
-    const faq=sections.find(section=>!section.id);
-    if(faq)faq.id="faq";
     const groups = {
-      home:["hero","quick-start","trainer-story"],
-      about:["approach","my-path","outcomes","reviews","faq"],
+      home:["hero","quick-start"],
+      about:["approach","outcomes","reviews","faq"],
       programs:["programs"],
       training:["exercise-library","progress"],
       nutrition:["nutrition"],
       profile:["client-area","account","adminPanel"],
       contact:["how-to-start","equipment","consult","online-support","contact"]
     };
-    const allIds=["hero","quick-start","client-area","account","adminPanel","programs","exercise-library","nutrition","approach","my-path","outcomes","how-to-start","equipment","consult","online-support","progress","reviews","trainer-story","faq","contact"];
+    const allIds=["hero","quick-start","client-area","account","adminPanel","programs","exercise-library","nutrition","approach" ,"outcomes","how-to-start","equipment","consult","online-support","progress","reviews" ,"faq","contact"];
     const byId=id=>document.getElementById(id);
     const allById=id=>[...document.querySelectorAll("[id]")].filter(element=>element.id===id);
     const screenForHash=hash=>{
