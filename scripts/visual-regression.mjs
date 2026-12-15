@@ -235,8 +235,12 @@ try {
     const screenshot = "artifacts/visual/" + route.name + "-" + viewport.name + ".png";
     await page.screenshot({ path: screenshot, fullPage: true, animations: "disabled" });
     if (route.name === "miniapp" && viewport.width < 650) {
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await page.waitForTimeout(150);
+      await page.evaluate(() => {
+        document.documentElement.style.scrollBehavior = "auto";
+        document.body.style.scrollBehavior = "auto";
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+      });
+      await page.waitForTimeout(180);
       const bottomLayout = await page.evaluate(() => {
         const app = document.querySelector("#app");
         const nav = document.querySelector("#bottomNav");
