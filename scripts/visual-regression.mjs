@@ -85,6 +85,22 @@ try {
             { slug: "start", title: "Тело с нуля", owned: true },
             { slug: "strength", title: "Сила и выносливость", owned: true }
           ] };
+        } else if (action === "program_detail") {
+          const slug = request.postDataJSON()?.slug || "fat";
+          const titles = { fat: "Похудение за 4 недели", mass: "Набор мышечной массы", start: "Тело с нуля", strength: "Сила и выносливость" };
+          payload = {
+            owned: true,
+            program: { slug, title: titles[slug] || "Программа", description: "План на четыре недели" },
+            content: {
+              tag: "План тренировок",
+              weeks: [],
+              afterCycle: {
+                title: "После цикла",
+                intro: "Оцени прогресс и подготовь следующий этап.",
+                items: ["Сверь технику и рабочие веса.", "Планируй следующий цикл постепенно."]
+              }
+            }
+          };
         }
         await intercepted.fulfill({ status: 200, headers, body: JSON.stringify(payload) });
       });
@@ -92,6 +108,21 @@ try {
 
     const response = await page.goto(base + route.path, { waitUntil: "domcontentloaded", timeout: 45000 });
     await page.waitForTimeout(1000);
+    if (route.name === "miniapp") {
+      const firstOwnedProgram = page.locator("[data-open-program]").first();
+      await firstOwnedProgram.waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
+      if (await firstOwnedProgram.isVisible().catch(() => false)) {
+        await firstOwnedProgram.click();
+        const afterCycle = page.locator(".after-cycle");
+        await afterCycle.waitFor({ state: "visible", timeout: 5000 });
+        if (!(await afterCycle.isVisible())) pageErrors.push(new Error("Post-cycle guidance did not render in mini-app program details."));
+        await page.screenshot({
+          path: "artifacts/visual/miniapp-after-cycle-" + viewport.name + ".png",
+          fullPage: true,
+          animations: "disabled"
+        });
+      }
+    }
     if (route.name === "home") {
       const firstProgram = page.locator("#cards [data-program]").first();
       await firstProgram.waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
