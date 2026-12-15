@@ -195,16 +195,14 @@ try {
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await page.waitForTimeout(150);
       const bottomLayout = await page.evaluate(() => {
-        const shell = document.querySelector(".app-shell");
+        const footer = document.querySelector(".app-shell footer");
         const nav = document.querySelector("#bottomNav");
-        if (!shell || !nav) return null;
-        return {
-          shellBottom: Math.round(shell.getBoundingClientRect().bottom),
-          navTop: Math.round(nav.getBoundingClientRect().top),
-          overlap: Math.round(shell.getBoundingClientRect().bottom - nav.getBoundingClientRect().top)
-        };
+        if (!footer || !nav) return null;
+        const footerBottom = Math.round(footer.getBoundingClientRect().bottom);
+        const navTop = Math.round(nav.getBoundingClientRect().top);
+        return { footerBottom, navTop, overlap: Math.round(footerBottom - navTop) };
       });
-      if (bottomLayout && bottomLayout.overlap > 2) localFailures.push("Mini App bottom navigation overlaps the app content by " + bottomLayout.overlap + "px");
+      if (bottomLayout && bottomLayout.overlap > 2) localFailures.push("Mini App bottom navigation overlaps the final content by " + bottomLayout.overlap + "px");
       await page.screenshot({ path: "artifacts/visual/miniapp-bottom-mobile.png", fullPage: true, animations: "disabled" });
     }
 
