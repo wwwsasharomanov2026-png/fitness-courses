@@ -172,6 +172,9 @@ try {
         }),
         mobileNav: navRect ? { visible: getComputedStyle(nav).display !== "none", top: Math.round(navRect.top), bottom: Math.round(navRect.bottom), height: Math.round(navRect.height) } : null,
         mutedContrast,
+        statValueOverflow: [...document.querySelectorAll(".stat strong")]
+          .filter(element => element.scrollWidth > element.clientWidth + 1)
+          .map(element => element.textContent.trim()),
         cookieToast: cookieRect ? { visible: getComputedStyle(cookie).display !== "none", height: Math.round(cookieRect.height), position: getComputedStyle(cookie).position, bottom: Math.round(cookieRect.bottom), viewportGap: Math.round(window.innerHeight - cookieRect.bottom) } : null,
         brokenLocalImages,
       };
@@ -195,14 +198,20 @@ try {
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await page.waitForTimeout(150);
       const bottomLayout = await page.evaluate(() => {
-        const footer = document.querySelector(".app-shell footer");
+        const app = document.querySelector("#app");
         const nav = document.querySelector("#bottomNav");
-        if (!footer || !nav) return null;
-        const footerBottom = Math.round(footer.getBoundingClientRect().bottom);
-        const navTop = Math.round(nav.getBoundingClientRect().top);
-        return { footerBottom, navTop, overlap: Math.round(footerBottom - navTop) };
+        if (!app || app.hidden || !nav) return { skipped: true };
+        const blocks = [...app.querySelectorAll("section, .workout-card, .quick-grid")]
+          .filter(element => !element.closest("#bottomNav") && !element.hidden && element.getBoundingClientRect().height > 0);
+        const lastBlock = blocks.at(-1);
+        if (!lastBlock) return { skipped: true };
+        const navTop = nav.getBoundingClientRect().top;
+        const contentBottom = lastBlock.getBoundingClientRect().bottom;
+        return { navTop: Math.round(navTop), contentBottom: Math.round(contentBottom), overlap: Math.round(contentBottom - navTop) };
       });
-      if (bottomLayout && bottomLayout.overlap > 2) localFailures.push("Mini App bottom navigation overlaps the final content by " + bottomLayout.overlap + "px");
+      if (bottomLayout && !bottomLayout.skipped && bottomLayout.overlap > 2) {
+        localFailures.push("Mini App bottom navigation overlaps the last content block by " + bottomLayout.overlap + "px");
+      }
       await page.screenshot({ path: "artifacts/visual/miniapp-bottom-mobile.png", fullPage: true, animations: "disabled" });
     }
 
