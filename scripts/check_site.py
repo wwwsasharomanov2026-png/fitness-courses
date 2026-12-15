@@ -1041,7 +1041,15 @@ for page_path in (
     "terms.html", "privacy.html",
 ):
     page_source = (ROOT / page_path).read_text(encoding="utf-8")
-    required_style = r"home-visual-system\.css\?v=\d+" if page_path == "index.html" else r"readability\.css\?v=\d+"
+    required_styles = {
+        "index.html": r"home-visual-system\\?v=\\d+",
+        "exercise.html": r"exercise-visual-system\\?v=\\d+",
+        "programs/fat/index.html": r"program-visual-system\\?v=\\d+",
+        "programs/mass/index.html": r"program-visual-system\\?v=\\d+",
+        "programs/start/index.html": r"program-visual-system\\?v=\\d+",
+        "programs/strength/index.html": r"program-visual-system\\?v=\\d+",
+    }
+    required_style = required_styles.get(page_path, r"readability\\.css\\?v=\\d+")
     if not re.search(required_style, page_source):
         fail(f"{page_path} must load its shared responsive stylesheet with a cache-busted version.")
 
