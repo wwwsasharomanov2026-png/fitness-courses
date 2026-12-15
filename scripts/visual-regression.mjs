@@ -85,10 +85,10 @@ try {
           };
         } else if (action === "programs") {
           payload = { programs: [
-            { slug: "fat", title: "Похудение за 4 недели", owned: true },
-            { slug: "mass", title: "Набор мышечной массы", owned: true },
-            { slug: "start", title: "Тело с нуля", owned: true },
-            { slug: "strength", title: "Сила и выносливость", owned: true }
+            { slug: "fat", title: "Похудение за 4 недели", description: "План на четыре недели", price: "150", currency: "BYN", owned: true },
+            { slug: "mass", title: "Набор мышечной массы", description: "План на четыре недели", price: "150", currency: "BYN", owned: true },
+            { slug: "start", title: "Тело с нуля", description: "План на четыре недели", price: "150", currency: "BYN", owned: true },
+            { slug: "strength", title: "Сила и выносливость", description: "План на четыре недели", price: "150", currency: "BYN", owned: true }
           ] };
         } else if (action === "program_detail") {
           payload = {
