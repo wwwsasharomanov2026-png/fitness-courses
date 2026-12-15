@@ -109,7 +109,7 @@ try {
       const hero = document.querySelector(".hero-photo");
       const nav = document.querySelector("#bottomNav, .mobile-app-nav, .mobile-nav, [data-mobile-nav]");
       const navRect = nav?.getBoundingClientRect();
-      const cookie = document.querySelector(".cookie-toast, [data-cookie-toast], #cookieConsent, .cookie-consent");
+      const cookie = document.querySelector(".cookie-toast, [data-cookie-toast], #cookieConsent, #formAnalyticsConsent, .cookie-consent");
       const cookieRect = cookie?.getBoundingClientRect();
       const parseColor = value => {
         const hex = value.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
@@ -155,7 +155,7 @@ try {
         }),
         mobileNav: navRect ? { visible: getComputedStyle(nav).display !== "none", top: Math.round(navRect.top), bottom: Math.round(navRect.bottom), height: Math.round(navRect.height) } : null,
         mutedContrast,
-        cookieToast: cookieRect ? { visible: getComputedStyle(cookie).display !== "none", height: Math.round(cookieRect.height), position: getComputedStyle(cookie).position } : null,
+        cookieToast: cookieRect ? { visible: getComputedStyle(cookie).display !== "none", height: Math.round(cookieRect.height), position: getComputedStyle(cookie).position, bottom: Math.round(cookieRect.bottom) } : null,
         brokenLocalImages,
       };
     });
@@ -163,6 +163,8 @@ try {
     const localFailures = [];
     if (!response || response.status() >= 400) localFailures.push("HTTP " + (response?.status() ?? "no response"));
     if (metrics.horizontalOverflow) localFailures.push("horizontal overflow");
+    if (route.name === "home" && metrics.cookieToast?.visible && metrics.cookieToast.height > 360) localFailures.push("Cookie consent toast is too tall: " + metrics.cookieToast.height + "px");
+    if (route.name === "home" && viewport.width < 650 && metrics.cookieToast?.visible && metrics.mobileNav?.visible && metrics.cookieToast.bottom > metrics.mobileNav.top) localFailures.push("Cookie toast overlaps the mobile navigation");
     if (route.name === "miniapp" && metrics.mutedContrast !== null && metrics.mutedContrast < 4.5) localFailures.push("Mini App muted text contrast below 4.5:1");
     if (route.name === "miniapp" && metrics.miniappAppVisible !== true) localFailures.push("Mini App mock did not initialize: " + metrics.miniappErrorText);
     if (metrics.brokenLocalImages.length) localFailures.push("broken local images: " + metrics.brokenLocalImages.join(", "));
