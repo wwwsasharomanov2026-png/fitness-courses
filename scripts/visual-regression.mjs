@@ -92,6 +92,16 @@ try {
 
     const response = await page.goto(base + route.path, { waitUntil: "domcontentloaded", timeout: 45000 });
     await page.waitForTimeout(1000);
+    // Trigger scroll-reveal effects and lazy images before capturing a full-page screenshot.
+    await page.evaluate(async () => {
+      const step = Math.max(320, window.innerHeight * 0.75);
+      for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+        window.scrollTo(0, y);
+        await new Promise(resolve => setTimeout(resolve, 90));
+      }
+      window.scrollTo(0, 0);
+    });
+    await page.waitForTimeout(500);
 
     const metrics = await page.evaluate(() => {
       const hero = document.querySelector(".hero-photo");
