@@ -299,6 +299,27 @@ try {
       if (bottomLayout?.overlap) localFailures.push("homepage bottom navigation overlaps footer content");
     }
 
+    if (route.name === "home") {
+      const firstProgramCta = page.locator(".program-cta").first();
+      if (await firstProgramCta.count()) {
+        await firstProgramCta.click();
+        await page.locator("#account").waitFor({ state: "visible", timeout: 5000 });
+        const orderEntry = await page.evaluate(() => ({
+          emailVisible: !!document.querySelector("#authEmail") && document.querySelector("#authEmail").getClientRects().length > 0,
+          passwordVisible: !!document.querySelector("#authPassword") && document.querySelector("#authPassword").getClientRects().length > 0,
+          signInVisible: !!document.querySelector("#signInBtn") && document.querySelector("#signInBtn").getClientRects().length > 0,
+          signUpVisible: !!document.querySelector("#signUpBtn") && document.querySelector("#signUpBtn").getClientRects().length > 0,
+          manualPaymentCopy: /после подтверждения оплаты/i.test(document.querySelector("#account")?.innerText || "")
+        }));
+        if (!orderEntry.emailVisible || !orderEntry.passwordVisible || !orderEntry.signInVisible || !orderEntry.signUpVisible || !orderEntry.manualPaymentCopy) {
+          localFailures.push("Program order entry is missing its account or manual-payment steps: " + JSON.stringify(orderEntry));
+        }
+        await page.screenshot({ path: "artifacts/visual/order-entry-" + viewport.name + ".png", fullPage: true, animations: "disabled" });
+      } else {
+        localFailures.push("Homepage has no program CTA to begin the order flow.");
+      }
+    }
+
     results.push({ route: route.path, viewport: viewport.name, status: response?.status() ?? null, screenshot, ...metrics, pageErrors, failedLocalRequests, failures: localFailures });
     failures.push(...localFailures.map(message => route.name + "/" + viewport.name + ": " + message));
     await context.close();
