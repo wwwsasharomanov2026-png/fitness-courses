@@ -92,6 +92,26 @@ try {
 
     const response = await page.goto(base + route.path, { waitUntil: "domcontentloaded", timeout: 45000 });
     await page.waitForTimeout(1000);
+    if (route.name === "home") {
+      const firstProgram = page.locator("#cards [data-program]").first();
+      await firstProgram.waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
+      if (await firstProgram.count()) {
+        await firstProgram.scrollIntoViewIfNeeded();
+        await firstProgram.click();
+        const orderPreview = page.locator("#previewOrder");
+        await orderPreview.waitFor({ state: "visible", timeout: 5000 });
+        const modalBox = await page.locator("#modalContent").boundingBox();
+        if (!modalBox || modalBox.x < -1 || modalBox.x + modalBox.width > viewport.width + 2) {
+          pageErrors.push(new Error("Checkout preview modal exceeds the viewport width."));
+        }
+        await page.screenshot({
+          path: "artifacts/visual/checkout-preview-" + viewport.name + ".png",
+          fullPage: false,
+          animations: "disabled"
+        });
+        await page.locator("#modalCloseButton").click();
+      }
+    }
     // Trigger scroll-reveal effects and lazy images before capturing a full-page screenshot.
     await page.evaluate(async () => {
       const step = Math.max(320, window.innerHeight * 0.75);
