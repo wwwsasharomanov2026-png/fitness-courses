@@ -1039,7 +1039,13 @@ for page_path in (
     "terms.html", "privacy.html",
 ):
     page_source = (ROOT / page_path).read_text(encoding="utf-8")
-    if not re.search(r"readability\.css\?v=\d+", page_source):
+    if page_path == "index.html":
+        bundled_stylesheet = ROOT / "home-visual.bundle.css"
+        if 'home-visual.bundle.css?v=1' not in page_source or not bundled_stylesheet.is_file():
+            fail("Homepage must load its consolidated visual stylesheet.")
+        elif "===== readability.css =====" not in bundled_stylesheet.read_text(encoding="utf-8"):
+            fail("Homepage visual bundle must retain the shared readability layer.")
+    elif not re.search(r"readability\.css\?v=\d+", page_source):
         fail(f"{page_path} must load the shared readability layer with a cache-busted version.")
 
 # Payment copy must match the currently supported Belarus-only manual flow.
