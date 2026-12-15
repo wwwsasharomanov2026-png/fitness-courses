@@ -12889,3 +12889,52 @@ body{
 .art.form-hero-preview .hero-photo{z-index:0!important}
 .art.form-hero-preview:after{z-index:1!important}
 .art.form-hero-preview .hero-image-caption{z-index:2!important}
+
+/* Accessible compact accordions for the long nutrition library */
+.nutrition-accordion{
+  margin-top:18px;
+  padding:0 18px 18px;
+  border:1px solid rgba(120,189,255,.16);
+  border-radius:20px;
+  background:linear-gradient(145deg,rgba(20,36,58,.72),rgba(15,23,34,.88));
+  box-shadow:0 14px 34px -20px rgba(0,0,0,.7);
+}
+.nutrition-accordion>.nutrition-heading{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  margin:0 -18px 18px;
+  padding:19px 20px;
+  border-bottom:1px solid transparent;
+  cursor:pointer;
+  list-style:none;
+}
+.nutrition-accordion>.nutrition-heading::-webkit-details-marker{display:none}
+.nutrition-accordion>.nutrition-heading::after{
+  content:"+";
+  display:grid;
+  place-items:center;
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+  margin-left:auto;
+  border:1px solid rgba(120,189,255,.35);
+  border-radius:50%;
+  color:#b9ddff;
+  font-size:22px;
+  line-height:1;
+  background:rgba(56,189,248,.08);
+}
+.nutrition-accordion[open]>.nutrition-heading{
+  border-bottom-color:rgba(255,255,255,.08);
+}
+.nutrition-accordion[open]>.nutrition-heading::after{content:"−"}
+.nutrition-accordion>.nutrition-heading h3{margin:4px 0;font-size:clamp(20px,3vw,27px)}
+.nutrition-accordion>.nutrition-heading>p{margin:0;max-width:460px}
+.nutrition-accordion>:not(summary){min-width:0}
+@media(max-width:600px){
+  .nutrition-accordion{padding:0 13px 15px;border-radius:16px}
+  .nutrition-accordion>.nutrition-heading{margin:0 -13px 14px;padding:16px 14px;gap:10px}
+  .nutrition-accordion>.nutrition-heading>p{display:none}
+  .nutrition-accordion>.nutrition-heading::after{flex-basis:30px;width:30px;height:30px}
+}
