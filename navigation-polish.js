@@ -112,6 +112,7 @@
         window.setTimeout(()=>byId(id)?.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"start"}),100);
       }
     };
+    window.addEventListener("hashchange",restoreLocation);
     window.addEventListener("popstate",()=>{
       if(window.__FORM_MODAL_SKIP_POPSTATE__){
         window.__FORM_MODAL_SKIP_POPSTATE__=false;
