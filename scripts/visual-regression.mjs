@@ -1,0 +1,117 @@
+import { chromium } from "playwright";
+import { mkdir, writeFile } from "node:fs/promises";
+import { spawn } from "node:child_process";
+import { setTimeout as delay } from "node:timers/promises";
+
+const base = "http://127.0.0.1:4173";
+const server = spawn("python3", ["-m", "http.server", "4173", "--bind", "127.0.0.1"], { stdio: "ignore" });
+const routes = [
+  { name: "home", path: "/", desktop: true },
+  { name: "mentorship", path: "/mentorship/" },
+  { name: "program-fat", path: "/programs/fat/" },
+  { name: "program-mass", path: "/programs/mass/" },
+  { name: "program-start", path: "/programs/start/" },
+  { name: "program-strength", path: "/programs/strength/" },
+  { name: "exercise-library", path: "/exercise.html" },
+  { name: "miniapp", path: "/miniapp/" },
+];
+const results = [];
+const failures = [];
+let browser;
+
+try {
+  let ready = false;
+  for (let attempt = 0; attempt < 30; attempt++) {
+    try {
+      const response = await fetch(base);
+      if (response.ok) { ready = true; break; }
+    } catch {}
+    await delay(500);
+  }
+  if (!ready) throw new Error("Local static server did not start.");
+
+  await mkdir("artifacts/visual", { recursive: true });
+  browser = await chromium.launch({ headless: true });
+
+  async function capture(route, viewport) {
+    const context = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      deviceScaleFactor: 1,
+      isMobile: viewport.width < 600,
+    });
+    const page = await context.newPage();
+    const pageErrors = [];
+    const failedLocalRequests = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    page.on("requestfailed", request => {
+      if (request.url().startsWith(base)) failedLocalRequests.push(request.url());
+    });
+
+    const response = await page.goto(base + route.path, { waitUntil: "domcontentloaded", timeout: 45000 });
+    await page.waitForTimeout(1000);
+
+    const metrics = await page.evaluate(() => {
+      const hero = document.querySelector(".hero-photo");
+      const nav = document.querySelector(".mobile-app-nav, .mobile-nav, [data-mobile-nav]");
+      const navRect = nav?.getBoundingClientRect();
+      const cookie = document.querySelector(".cookie-toast, [data-cookie-toast], #cookieConsent, .cookie-consent");
+      const cookieRect = cookie?.getBoundingClientRect();
+      const brokenLocalImages = [...document.images]
+        .filter(image => /^(?:\.\/|\.\.\/)/.test(image.getAttribute("src") || ""))
+        .filter(image => image.complete && image.naturalWidth === 0)
+        .map(image => image.getAttribute("src"));
+      return {
+        title: document.title,
+        viewportWidth: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        documentHeight: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight),
+        horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 2,
+        stylesheetCount: document.querySelectorAll('link[rel="stylesheet"]').length,
+        heroImage: hero ? { src: hero.currentSrc || hero.src, loaded: hero.complete && hero.naturalWidth > 0 } : null,
+        nutritionAccordions: document.querySelectorAll("#nutrition details.nutrition-accordion").length,
+        nutritionOpenByDefault: [...document.querySelectorAll("#nutrition details.nutrition-accordion")].filter(item => item.open).length,
+        mobileNav: navRect ? { visible: getComputedStyle(nav).display !== "none", top: Math.round(navRect.top), bottom: Math.round(navRect.bottom), height: Math.round(navRect.height) } : null,
+        cookieToast: cookieRect ? { visible: getComputedStyle(cookie).display !== "none", height: Math.round(cookieRect.height), position: getComputedStyle(cookie).position } : null,
+        brokenLocalImages,
+      };
+    });
+
+    const localFailures = [];
+    if (!response || response.status() >= 400) localFailures.push("HTTP " + (response?.status() ?? "no response"));
+    if (metrics.horizontalOverflow) localFailures.push("horizontal overflow");
+    if (metrics.brokenLocalImages.length) localFailures.push("broken local images: " + metrics.brokenLocalImages.join(", "));
+    if (route.name === "home" && !metrics.heroImage?.loaded) localFailures.push("homepage hero image failed to load");
+    if (pageErrors.length) localFailures.push(...pageErrors.map(error => "page error: " + error));
+    if (failedLocalRequests.length) localFailures.push(...failedLocalRequests.map(url => "local request failed: " + url));
+
+    const screenshot = "artifacts/visual/" + route.name + "-" + viewport.name + ".png";
+    await page.screenshot({ path: screenshot, fullPage: true, animations: "disabled" });
+
+    if (route.name === "home" && viewport.width <= 390) {
+      const summary = page.locator("#nutrition details.nutrition-accordion summary").first();
+      if (await summary.count()) {
+        await summary.click();
+        const opened = await page.locator("#nutrition details.nutrition-accordion").first().evaluate(element => element.open);
+        if (!opened) localFailures.push("nutrition accordion did not open on mobile");
+        await page.screenshot({ path: "artifacts/visual/home-nutrition-expanded-mobile.png", fullPage: true, animations: "disabled" });
+      }
+    }
+
+    results.push({ route: route.path, viewport: viewport.name, status: response?.status() ?? null, screenshot, ...metrics, pageErrors, failedLocalRequests, failures: localFailures });
+    failures.push(...localFailures.map(message => route.name + "/" + viewport.name + ": " + message));
+    await context.close();
+  }
+
+  for (const route of routes) {
+    await capture(route, { name: "mobile", width: 390, height: 844 });
+    if (route.desktop) await capture(route, { name: "desktop", width: 1440, height: 1000 });
+  }
+  await capture(routes[0], { name: "small-mobile", width: 320, height: 780 });
+
+  await writeFile("artifacts/visual/report.json", JSON.stringify({ results, failures }, null, 2));
+  console.log(JSON.stringify({ total: results.length, failures, results }, null, 2));
+  if (failures.length) process.exitCode = 1;
+} finally {
+  if (browser) await browser.close();
+  server.kill("SIGTERM");
+}
