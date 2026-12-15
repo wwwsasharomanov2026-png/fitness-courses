@@ -12933,3 +12933,50 @@ body{
 
 
 
+
+/* Compact review form: keep the honest launch note visible and expand the form on demand. */
+.review-accordion{
+  margin-top:16px;
+  overflow:hidden;
+  border:1px solid rgba(112,177,231,.2);
+  border-radius:18px;
+  background:linear-gradient(145deg,rgba(23,43,65,.72),rgba(15,24,36,.9));
+}
+.review-accordion>summary{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:17px 19px;
+  color:#eaf4ff;
+  font-weight:800;
+  cursor:pointer;
+  list-style:none;
+}
+.review-accordion>summary::-webkit-details-marker{display:none}
+.review-accordion>summary::after{
+  content:"+";
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  margin-left:auto;
+  border:1px solid rgba(112,177,231,.35);
+  border-radius:50%;
+  color:#b9ddff;
+  font-size:20px;
+}
+.review-accordion[open]>summary::after{content:"−"}
+.review-accordion[open]>.review-box{
+  margin:0;
+  border:0;
+  border-top:1px solid rgba(255,255,255,.08);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+@media(max-width:700px){
+  #quick-start,#approach,#outcomes,#reviews,#faq{
+    padding-top:30px!important;
+    padding-bottom:30px!important;
+  }
+}
