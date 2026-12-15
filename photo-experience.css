@@ -49,3 +49,35 @@
  .form-hero-preview{min-height:clamp(300px,92vw,420px);border-radius:22px}
 }
 @media(prefers-reduced-motion:reduce){.hero-primary-cta{transition:none}}
+
+
+/* Program cards: clearer hierarchy and a strong next step */
+#programs .head{margin-bottom:22px}
+#programs .head h2{max-width:620px}
+#programs .head>p{max-width:500px;line-height:1.7}
+#programs .program-assurance{margin:0 0 20px;gap:8px}
+#programs .program-assurance span{padding:9px 13px}
+#cards{gap:16px;align-items:stretch}
+#cards .program-card{min-height:100%;padding:clamp(18px,2vw,24px);border-radius:20px}
+#cards .program-card h3{min-height:2.4em;margin-top:15px}
+#cards .program-card>p{min-height:4.7em;font-size:13px}
+#cards .program-card .program-includes{margin-top:5px}
+#cards .program-card .program-includes summary{font-size:13px}
+#cards .program-card .program-card-bottom{padding-top:12px}
+#cards .program-card .program-purchase-meta{min-height:0;margin:6px 0 13px;font-size:11px;line-height:1.5}
+#cards .program-card .program-cta{min-height:50px;font-size:13px}
+.programs-next-step{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-top:18px;padding:clamp(18px,3vw,26px);border:1px solid rgba(95,174,235,.28);border-radius:20px;background:linear-gradient(115deg,rgba(23,54,82,.88),rgba(15,26,40,.96))}
+.programs-next-step>div{min-width:0}
+.programs-next-step strong{display:block;margin:6px 0;font-family:var(--font-display);font-size:clamp(17px,2vw,22px);line-height:1.25}
+.programs-next-step p{margin:0;color:#b9c9d9;font-size:13px}
+.programs-next-step .btn{flex:0 0 auto;min-height:50px}
+@media(max-width:850px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ #programs .head{display:block}
+ #programs .head>p{margin-top:12px;font-size:14px}
+ #cards{grid-template-columns:1fr;gap:12px}
+ #cards .program-card{padding:20px}
+ #cards .program-card h3,#cards .program-card>p{min-height:0}
+ .programs-next-step{display:block;margin-top:14px}
+ .programs-next-step .btn{width:100%;margin-top:16px}
+}
