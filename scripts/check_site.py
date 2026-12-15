@@ -1232,7 +1232,7 @@ else:
         '"./IMG_0042.png"',
         '"./exercise-visual-system.css?v=1"',
         '"./readability.css?v=3"',
-        '"./navigation-polish.js?v=1"',
+        '"./navigation-polish.js?v=2"',
         '"./mentorship-polish.css?v=1"',
         '"./program-visual-system.css?v=1"',
     ):
