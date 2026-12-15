@@ -1,10 +1,10 @@
 -- Adds concise, goal-specific next-cycle guidance to the four published programs.
--- Safe to re-run: this only replaces the afterCycle JSONB key and preserves all other content.
+-- Safe to re-run: normalizes the legacy after_cycle key to afterCycle and preserves all other content.
 
 UPDATE public.program_content AS pc
 SET
   content = jsonb_set(
-    COALESCE(pc.content, '{}'::jsonb),
+    COALESCE(pc.content, '{}'::jsonb) - 'after_cycle',
     '{afterCycle}',
     guidance.payload,
     true
