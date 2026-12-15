@@ -1075,6 +1075,15 @@ for workflow_path in (".github/workflows/site-quality.yml", ".github/workflows/p
     if not workflow_file.is_file() or "python scripts/optimize_images.py" not in workflow_file.read_text(encoding="utf-8"):
         fail(f"{workflow_path} must generate the trainer WebP before checking or deploying the site.")
 
+# Prevent a stray escaped newline from closing the HTML head and rendering CSS text.
+homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
+if r'\\n<style id="conversion-polish-dec14">' in homepage_source:
+    fail("Homepage contains a literal escaped newline before an inline stylesheet.")
+if "var diaryUserId=null" not in homepage_source:
+    fail("Workout diary state must be shared across the homepage script blocks.")
+if homepage_source.count('<details class="nutrition-block nutrition-accordion"') != 5:
+    fail("Nutrition library must keep all five compact accessible accordion sections.")
+
 # The homepage shell and hero artwork must follow the blue brand palette.
 homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
 if "<style>" not in homepage_source or "</style>" not in homepage_source:
