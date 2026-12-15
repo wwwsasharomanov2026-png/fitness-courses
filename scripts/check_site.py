@@ -1042,7 +1042,7 @@ for page_path in (
 ):
     page_source = (ROOT / page_path).read_text(encoding="utf-8")
     required_styles = {
-        "index.html": "home-visual-system.css?v=",
+        "index.html": "home-visual-system.min.css?v=",
         "exercise.html": "exercise-visual-system.css?v=",
         "programs/fat/index.html": "program-visual-system.css?v=",
         "programs/mass/index.html": "program-visual-system.css?v=",
