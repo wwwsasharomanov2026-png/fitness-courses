@@ -134,6 +134,10 @@ try {
         nutritionOpenByDefault: [...document.querySelectorAll("#nutrition details.nutrition-accordion")].filter(item => item.open).length,
         activeScreen: document.documentElement.dataset.activeScreen || null,
         visibleSections: [...document.querySelectorAll("main>section")].filter(section => !section.classList.contains("screen-hidden") && getComputedStyle(section).display !== "none").map(section => ({ id: section.id || section.className, height: Math.round(section.getBoundingClientRect().height), paddingTop: getComputedStyle(section).paddingTop, paddingBottom: getComputedStyle(section).paddingBottom, minHeight: getComputedStyle(section).minHeight })),
+        screenStates: ["hero","quick-start","approach","my-path","outcomes","reviews","faq","progress","exercise-library","nutrition","client-area","account","adminPanel"].map(id => {
+          const elements = [...document.querySelectorAll('[id="' + id + '"]')];
+          return { id, count: elements.length, elements: elements.map(element => ({ tag: element.tagName, className: String(element.className || ""), display: getComputedStyle(element).display, hiddenClass: element.classList.contains("screen-hidden"), height: Math.round(element.getBoundingClientRect().height) })) };
+        }),
         mobileNav: navRect ? { visible: getComputedStyle(nav).display !== "none", top: Math.round(navRect.top), bottom: Math.round(navRect.bottom), height: Math.round(navRect.height) } : null,
         mutedContrast,
         cookieToast: cookieRect ? { visible: getComputedStyle(cookie).display !== "none", height: Math.round(cookieRect.height), position: getComputedStyle(cookie).position } : null,
@@ -197,6 +201,17 @@ try {
         if (!opened) localFailures.push("nutrition accordion did not open on mobile");
         await page.screenshot({ path: "artifacts/visual/home-nutrition-expanded-mobile.png", fullPage: true, animations: "disabled" });
       }
+      await page.locator('.mobile-app-nav a[data-view="home"]').click();
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(150);
+      const bottomLayout = await page.evaluate(() => {
+        const nav = document.querySelector(".mobile-app-nav");
+        const footer = document.querySelector("footer");
+        if (!nav || !footer) return null;
+        const nr = nav.getBoundingClientRect(), fr = footer.getBoundingClientRect();
+        return { navTop: Math.round(nr.top), footerTop: Math.round(fr.top), footerBottom: Math.round(fr.bottom), overlap: fr.bottom > nr.top + 2 && fr.top < nr.bottom };
+      });
+      if (bottomLayout?.overlap) localFailures.push("homepage bottom navigation overlaps footer content");
     }
 
     results.push({ route: route.path, viewport: viewport.name, status: response?.status() ?? null, screenshot, ...metrics, pageErrors, failedLocalRequests, failures: localFailures });
