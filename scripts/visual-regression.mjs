@@ -140,6 +140,8 @@ try {
         diaryGlobalType: typeof window.diaryUserId,
         miniappAppVisible: document.querySelector("#app") ? !document.querySelector("#app").hidden : null,
         miniappErrorText: document.querySelector("#errorText")?.textContent || "",
+        miniappGoalOverflow: (() => { const goal = document.querySelector("#statGoal"); return goal ? goal.scrollWidth > goal.clientWidth + 1 : null; })(),
+        miniappGoalText: document.querySelector("#statGoal")?.textContent || "",
         viewportWidth: window.innerWidth,
         documentWidth: document.documentElement.scrollWidth,
         documentHeight: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight),
@@ -169,6 +171,7 @@ try {
     if (route.name === "home" && viewport.width < 650 && metrics.cookieToast?.visible && metrics.mobileNav?.visible && metrics.cookieToast.bottom > metrics.mobileNav.top) localFailures.push("Cookie toast overlaps the mobile navigation");
     if (route.name === "miniapp" && metrics.mutedContrast !== null && metrics.mutedContrast < 4.5) localFailures.push("Mini App muted text contrast below 4.5:1");
     if (route.name === "miniapp" && metrics.miniappAppVisible !== true) localFailures.push("Mini App mock did not initialize: " + metrics.miniappErrorText);
+    if (route.name === "miniapp" && metrics.miniappAppVisible === true && metrics.miniappGoalOverflow) localFailures.push("Mini App goal label is clipped on this viewport: " + metrics.miniappGoalText);
     if (metrics.brokenLocalImages.length) localFailures.push("broken local images: " + metrics.brokenLocalImages.join(", "));
     if (route.name === "home" && !metrics.heroImage?.loaded) localFailures.push("homepage hero image failed to load");
     if (pageErrors.length) localFailures.push(...pageErrors.map(error => "page error: " + error.message + " | " + (error.stack || "").split("\n")[1]));
