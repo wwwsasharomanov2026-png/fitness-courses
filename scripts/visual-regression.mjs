@@ -199,8 +199,15 @@ try {
     const screenshot = "artifacts/visual/" + route.name + "-" + viewport.name + ".png";
     await page.screenshot({ path: screenshot, fullPage: true, animations: "disabled" });
     if (route.name === "miniapp" && viewport.width < 650) {
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await page.waitForTimeout(150);
+      await page.evaluate(() => {
+        // CSS smooth scrolling is enabled globally; force an immediate bottom
+        // position so the geometry check measures the final layout, not an
+        // animation still in progress.
+        document.documentElement.style.scrollBehavior = "auto";
+        document.body.style.scrollBehavior = "auto";
+        window.scrollTo(0, Math.max(document.documentElement.scrollHeight, document.body.scrollHeight));
+      });
+      await page.waitForTimeout(100);
       const bottomLayout = await page.evaluate(() => {
         const footer = document.querySelector(".app-shell footer");
         const nav = document.querySelector("#bottomNav");
