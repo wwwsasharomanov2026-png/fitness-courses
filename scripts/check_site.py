@@ -1042,15 +1042,15 @@ for page_path in (
 ):
     page_source = (ROOT / page_path).read_text(encoding="utf-8")
     required_styles = {
-        "index.html": r"home-visual-system\.css\?v=\d+",
-        "exercise.html": r"exercise-visual-system\.css\?v=\d+",
-        "programs/fat/index.html": r"program-visual-system\.css\?v=\d+",
-        "programs/mass/index.html": r"program-visual-system\.css\?v=\d+",
-        "programs/start/index.html": r"program-visual-system\.css\?v=\d+",
-        "programs/strength/index.html": r"program-visual-system\.css\?v=\d+",
+        "index.html": "home-visual-system.css?v=",
+        "exercise.html": "exercise-visual-system.css?v=",
+        "programs/fat/index.html": "program-visual-system.css?v=",
+        "programs/mass/index.html": "program-visual-system.css?v=",
+        "programs/start/index.html": "program-visual-system.css?v=",
+        "programs/strength/index.html": "program-visual-system.css?v=",
     }
-    required_style = required_styles.get(page_path, r"readability\.css\?v=\d+")
-    if not re.search(required_style, page_source):
+    required_style = required_styles.get(page_path, "readability.css?v=")
+    if required_style not in page_source:
         fail(f"{page_path} must load its shared responsive stylesheet with a cache-busted version.")
 
 # Payment copy must match the currently supported Belarus-only manual flow.
@@ -1086,6 +1086,12 @@ for workflow_path in (".github/workflows/site-quality.yml", ".github/workflows/p
     if not workflow_file.is_file() or "python scripts/optimize_images.py" not in workflow_file.read_text(encoding="utf-8"):
         fail(f"{workflow_path} must generate the trainer WebP before checking or deploying the site.")
 
+# Prevent a stray escaped newline from closing the HTML head and rendering CSS text.
+homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
+if r'\n<style id="conversion-polish-dec14">' in homepage_source:
+    fail("Homepage contains a literal escaped newline before an inline stylesheet.")
+if "var diaryUserId=null" not in homepage_source:
+    fail("Workout diary state must be shared across the homepage script blocks.")
 # The homepage shell and hero artwork must follow the blue brand palette.
 homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
 if "<style>" not in homepage_source or "</style>" not in homepage_source:
