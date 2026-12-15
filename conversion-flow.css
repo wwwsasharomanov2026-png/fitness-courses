@@ -46,3 +46,10 @@
 @media(prefers-reduced-motion:reduce){
  .hero-primary-cta,.finder-entry-card{scroll-behavior:auto;transition:none}
 }
+
+.review-launch-note{position:relative;overflow:hidden;margin:22px 0;padding:clamp(22px,3vw,32px);border:1px solid rgba(112,177,226,.28);border-radius:22px;background:radial-gradient(circle at 90% 8%,rgba(54,133,194,.17),transparent 42%),linear-gradient(145deg,rgba(23,43,65,.94),rgba(12,22,35,.98));box-shadow:0 18px 42px rgba(0,0,0,.18)}
+.review-launch-note:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(191,224,255,.35),transparent)}
+.review-launch-note>.eyebrow{color:#8bcaff}
+.review-launch-note h3{margin:10px 0 8px;font-size:clamp(21px,3vw,28px)}
+.review-launch-note p{max-width:760px;margin:0 0 18px;color:#b8c9da;font-size:14px;line-height:1.75}
+.review-launch-note .btn{min-height:48px}
