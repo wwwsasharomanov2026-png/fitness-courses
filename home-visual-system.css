@@ -12965,3 +12965,18 @@ body{
 @media(max-width:600px){
   .hero-image-caption{padding:10px 11px 11px;border-radius:13px}
 }
+
+
+/* Keyboard skip link: available on focus without occupying the visual layout. */
+.skip-link{
+  position:fixed;z-index:10000;top:12px;left:12px;
+  transform:translateY(calc(-100% - 18px));
+  padding:11px 15px;border:2px solid #38bdf8;border-radius:12px;
+  background:#e6f5ff;color:#071321;font-weight:800;text-decoration:none;
+  box-shadow:0 12px 30px rgba(0,0,0,.32);
+  transition:transform .18s ease;
+}
+.skip-link:focus,.skip-link:focus-visible{
+  transform:translateY(0);outline:3px solid rgba(56,189,248,.65);outline-offset:3px;
+}
+@media(prefers-reduced-motion:reduce){.skip-link{transition:none}}
