@@ -1,16 +1,14 @@
 /* FORM offline shell: bounded network requests and resilient cache installation. */
-const CACHE_NAME = "sasha-form-shell-v177";
+const CACHE_NAME = "sasha-form-shell-v178";
 const APP_SHELL = [
-  "./", "./index.html", "./exercise-catalog.js", "./exercise.html",
-  "./exercise-page.js", "./exercise-page-visual.css?v=1", "./manifest.webmanifest", "./icon.svg",
-  "./visual-refresh.css?v=57", "./visual-refresh.css?v=56", "./readability.css?v=2", "./motion.css?v=3", "./motion.js?v=3",
-  "./visual-finish.css?v=4", "./visual-finish-december.css?v=3", "./readability.css?v=3",
-  "./navigation-polish.css?v=1", "./navigation-polish.js?v=1",
-  "./visual-experience.css?v=1", "./program-preview.css?v=1",
-  "./program-cards.css?v=2", "./program-catalogue-polish.css?v=1", "./exercise-library-polish.css?v=1", "./brand-blue.css?v=1", "./visual-polish.css?v=1",
-  "./dashboard-polish.css?v=2", "./training-diary-polish.css?v=3", "./home-experience-polish.css?v=1", "./trainer-story-polish.css?v=1", "./faq-contact-polish.css?v=1", "./visual-signature.css?v=1", "./exercise-nutrition-polish.css?v=1", "./nutrition-calculator-polish.css?v=1",
-  "./program-detail-polish.css?v=1", "./responsive-finish.css?v=2", "./program-landing-polish.css?v=1", "./program-effects.css",
-  "./program-effects.js", "./mentorship/", "./mentorship-polish.css?v=1", "./program-visual-identity.css?v=1"
+  "./", "./index.html", "./home-visual-system.css?v=1",
+  "./IMG_0042.webp", "./IMG_0042.png",
+  "./exercise-catalog.js", "./exercise.html", "./exercise-page.js",
+  "./exercise-page-visual.css?v=1", "./manifest.webmanifest", "./icon.svg",
+  "./readability.css?v=3", "./navigation-polish.js?v=1",
+  "./program-effects.css", "./program-effects.js",
+  "./mentorship/", "./mentorship-polish.css?v=1",
+  "./program-visual-system.css?v=1"
 ];
 const APP_SCOPE = new URL("./", self.location.href);
 const APP_SHELL_URLS = new Set(APP_SHELL.map(path => new URL(path, self.location.href).href));
