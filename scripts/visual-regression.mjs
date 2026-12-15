@@ -300,6 +300,8 @@ try {
     }
 
     if (route.name === "home") {
+      const cookieReject = page.locator("#formAnalyticsReject");
+      if (await cookieReject.isVisible().catch(() => false)) await cookieReject.click();
       const firstProgramCta = page.locator(".program-cta").first();
       if (await firstProgramCta.count()) {
         await firstProgramCta.click();
