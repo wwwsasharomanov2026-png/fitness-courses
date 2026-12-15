@@ -47,6 +47,49 @@ try {
       if (request.url().startsWith(base)) failedLocalRequests.push(request.url());
     });
 
+    if (route.name === "miniapp") {
+      await page.addInitScript(() => {
+        window.Telegram = { WebApp: {
+          initData: "playwright-mock-init-data",
+          ready() {}, expand() {}, setHeaderColor() {}, setBackgroundColor() {},
+          HapticFeedback: { impactOccurred() {}, notificationOccurred() {} }
+        }};
+      });
+      await page.route("**/functions/v1/sasha-up-miniapp-api", async intercepted => {
+        const request = intercepted.request();
+        const headers = {
+          "access-control-allow-origin": "*",
+          "access-control-allow-headers": "authorization,content-type",
+          "access-control-allow-methods": "POST,OPTIONS",
+          "content-type": "application/json"
+        };
+        if (request.method() === "OPTIONS") {
+          await intercepted.fulfill({ status: 204, headers });
+          return;
+        }
+        const action = request.postDataJSON()?.action;
+        let payload = {};
+        if (action === "bootstrap") {
+          payload = {
+            profile: { goal: "Набор мышечной массы", experience: "Средний" },
+            stats: { sessions: 8, sets: 64, week_sessions: 3, week_volume_kg: 4820 },
+            telegram_user: { first_name: "Саша" },
+            measurements: [],
+            active_session: null,
+            active_sets: []
+          };
+        } else if (action === "programs") {
+          payload = { programs: [
+            { slug: "fat", title: "Похудение за 4 недели", owned: true },
+            { slug: "mass", title: "Набор мышечной массы", owned: true },
+            { slug: "start", title: "Тело с нуля", owned: true },
+            { slug: "strength", title: "Сила и выносливость", owned: true }
+          ] };
+        }
+        await intercepted.fulfill({ status: 200, headers, body: JSON.stringify(payload) });
+      });
+    }
+
     const response = await page.goto(base + route.path, { waitUntil: "domcontentloaded", timeout: 45000 });
     await page.waitForTimeout(1000);
 
