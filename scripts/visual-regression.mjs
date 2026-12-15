@@ -202,20 +202,14 @@ try {
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await page.waitForTimeout(150);
       const bottomLayout = await page.evaluate(() => {
-        const app = document.querySelector("#app");
+        const footer = document.querySelector(".app-shell footer");
         const nav = document.querySelector("#bottomNav");
-        if (!app || app.hidden || !nav) return { skipped: true };
-        const blocks = [...app.querySelectorAll("section, .workout-card, .quick-grid")]
-          .filter(element => !element.closest("#bottomNav") && !element.hidden && element.getBoundingClientRect().height > 0);
-        const lastBlock = blocks.at(-1);
-        if (!lastBlock) return { skipped: true };
+        if (!footer || !nav || getComputedStyle(nav).display === "none" || nav.getBoundingClientRect().height === 0) return { skipped: true };
+        const footerBottom = footer.getBoundingClientRect().bottom;
         const navTop = nav.getBoundingClientRect().top;
-        const contentBottom = lastBlock.getBoundingClientRect().bottom;
-        return { navTop: Math.round(navTop), contentBottom: Math.round(contentBottom), overlap: Math.round(contentBottom - navTop) };
+        return { skipped: false, footerBottom: Math.round(footerBottom), navTop: Math.round(navTop), overlap: Math.round(footerBottom - navTop) };
       });
-      if (bottomLayout && !bottomLayout.skipped && bottomLayout.overlap > 2) {
-        localFailures.push("Mini App bottom navigation overlaps the last content block by " + bottomLayout.overlap + "px");
-      }
+      if (bottomLayout && !bottomLayout.skipped && bottomLayout.overlap > 2) localFailures.push("Mini App bottom navigation overlaps the footer by " + bottomLayout.overlap + "px");
       await page.screenshot({ path: "artifacts/visual/miniapp-bottom-mobile.png", fullPage: true, animations: "disabled" });
     }
 
