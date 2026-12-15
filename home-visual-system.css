@@ -12933,3 +12933,35 @@ body{
 
 
 
+
+
+/* Compact first-visit analytics consent toast; keep clear controls above mobile navigation. */
+#formAnalyticsConsent{padding:12px}
+#formAnalyticsConsent .fac-title{margin-bottom:4px;font-size:14px}
+#formAnalyticsConsent .fac-copy{font-size:12px;line-height:1.4}
+#formAnalyticsConsent .fac-actions{margin-top:9px;gap:7px}
+#formAnalyticsConsent button{min-height:38px;padding:8px 12px}
+@media(max-width:390px){
+  #formAnalyticsConsent{padding:10px;max-height:44vh;border-radius:14px}
+  #formAnalyticsConsent .fac-copy{font-size:11px;line-height:1.35}
+  #formAnalyticsConsent button{min-height:36px;padding:7px 8px;font-size:10px}
+}
+
+
+/* Keep the trainer caption readable over every part of the real portrait. */
+.hero-image-caption{
+  padding:14px 16px 15px;
+  border:1px solid rgba(190,220,247,.22);
+  border-radius:16px;
+  background:linear-gradient(145deg,rgba(4,12,22,.84),rgba(4,12,22,.64));
+  box-shadow:0 14px 34px rgba(0,0,0,.28);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+}
+.hero-image-caption .hero-banner-title{
+  color:#fff;
+  text-shadow:0 3px 14px rgba(0,0,0,.86);
+}
+@media(max-width:600px){
+  .hero-image-caption{padding:10px 11px 11px;border-radius:13px}
+}

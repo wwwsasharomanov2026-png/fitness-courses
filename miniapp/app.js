@@ -119,14 +119,7 @@ async function bootstrap() {
   $("avatar").textContent = (user.first_name || "S").slice(0,1).toUpperCase();
   $("statSessions").textContent = data.stats?.sessions ?? "0";
   $("statSets").textContent = data.stats?.sets ?? savedSets.length;
-  const goalLabels = {
-    fat: "Похудение", mass: "Набор массы", start: "Старт", strength: "Сила",
-    "Снижение жировой массы": "Похудение",
-    "Набор мышечной массы": "Набор массы",
-    "Сила и выносливость": "Сила",
-    "Тело с нуля": "Старт"
-  };
-  $("statGoal").textContent = goalLabels[profile.goal] || profile.goal || "Не задана";
+  $("statGoal").textContent = profile.goal || "Не задана";
   $("weekSessions").textContent = data.stats?.week_sessions ?? "—";
   $("weekVolume").textContent = data.stats?.week_volume_kg !== undefined ? Number(data.stats.week_volume_kg).toLocaleString("ru-RU") + " кг" : "—";
   setConnection("Подключено");

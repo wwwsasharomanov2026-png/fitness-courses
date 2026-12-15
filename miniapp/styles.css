@@ -1157,28 +1157,16 @@ footer{border-color:rgba(133,187,226,.13)}
 .after-cycle ul{margin:8px 0 0;padding-left:19px}
 .after-cycle li{margin:7px 0;color:#c1d0df;line-height:1.55}
 
-/* Small-screen stat values wrap instead of disappearing behind ellipses. */
-.stat strong{
-  font-size:clamp(15px,5vw,23px);
-  line-height:1.15;
-  white-space:normal;
-  overflow:visible;
-  text-overflow:clip;
-  overflow-wrap:anywhere;
-}
-@media(max-width:360px){
-  .stats-grid{gap:6px}
-  .stat{padding:11px 8px}
-  .stat strong{font-size:16px}
-}
 
-/* Reserve a safe scroll tail so the fixed navigation never hides the last card controls. */
-@media(max-width:649px){
-  .app-shell{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-  .app-shell main{padding-bottom:calc(124px + env(safe-area-inset-bottom))!important}
+/* Keep longer goal labels readable in the compact three-column stats row. */
+@media(max-width:520px){
+  .stats-grid .stat:nth-child(3) #statGoal{
+    min-height:2.3em;
+    font-size:clamp(12px,3.5vw,16px);
+    line-height:1.15;
+    white-space:normal;
+    overflow:visible;
+    overflow-wrap:anywhere;
+    text-overflow:clip;
+  }
 }
-
-
-/* Compact goal labels remain readable on narrow Telegram screens. */
-#statGoal{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:16px;line-height:1.15}
-@media(max-width:340px){#statGoal{font-size:14px}}
