@@ -3431,7 +3431,22 @@ async function showProgram(id,ownedOrderId=null){
   rememberPendingProgram(id);
   document.getElementById("modalContent").innerHTML='<div class="eyebrow">'+escapeAdminText(p.tag||"Программа на 4 недели")+'</div><h2 id="modalTitle">'+escapeAdminText(p.name)+'</h2><p>'+escapeAdminText(p.desc)+'</p><div class="week"><h4>Что входит в программу</h4><ul>'+(p.bullets||[]).map(x=>'<li>'+escapeAdminText(x)+'</li>').join("")+'</ul><p class="price">'+escapeAdminText(p.price)+' '+escapeAdminText(p.currency)+'</p><p class="note">Стоимость фиксируется в заказе до оплаты. Переводить деньги заранее не нужно.</p></div><div class="checkout-preview" aria-label="Как оформить заказ"><strong>Как оформить и получить доступ</strong><ol><li><b>Войти или создать аккаунт</b> — он нужен, чтобы сохранить заказ и программу.</li><li><b>Нажать «Оформить заказ»</b> — появятся номер заказа и сумма к оплате.</li><li><b>Написать мне в Telegram или WhatsApp</b> — я лично отправлю актуальные банковские реквизиты до перевода.</li><li><b>Отправить подтверждение перевода</b> — после проверки доступ обычно открывается за 15–30 минут.</li></ol><p>Реквизиты не размещаю открыто на сайте: их отправляю лично после оформления заказа.</p></div>'+renderProgramSample(id)+'<div class="actions"><button class="btn" type="button" id="goToAccount">Войти и перейти к оформлению</button><a class="btn alt" href="https://t.me/sanya_up" target="_blank" rel="noopener">Задать вопрос</a></div><p class="note">После входа выбранная программа откроется автоматически — повторно искать её не придётся.</p>';
   openFormModal();
-  document.getElementById("goToAccount").addEventListener("click",()=>{closeModal();location.hash="account"});
+  document.getElementById("goToAccount").addEventListener("click",()=>{
+   closeModal();
+   window.__FORM_NAVIGATE_TO?.("profile","account");
+   window.setTimeout(()=>{
+    const account=document.getElementById("account");
+    if(!account)return;
+    history.replaceState({screen:"profile",anchor:"account"},"","#account");
+    const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    account.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+    if(account.classList.contains("screen-hidden")||getComputedStyle(account).display==="none"){
+      const profileSections=new Set(["client-area","account","adminPanel"]);
+      document.querySelectorAll("main>section[id]").forEach(section=>{section.classList.toggle("screen-hidden",!profileSections.has(section.id));});
+      document.documentElement.dataset.activeScreen="profile";
+    }
+   },140);
+  });
   return;
  }
  const paidOrderQuery=formSupabase.from("orders").select("id,status,program_id").eq("user_id",userResult.user.id).is("archived_at",null);
@@ -4189,7 +4204,7 @@ if ("serviceWorker" in navigator) {
  });
 })();
 </script>
-<script src="./navigation-polish.js?v=1" defer></script>
+<script src="./navigation-polish.js?v=2" defer></script>
 
 <div class="exercise-video-modal" id="exerciseVideoModal" role="dialog" aria-modal="true" aria-labelledby="exerciseVideoTitle">
  <div class="exercise-video-box">
