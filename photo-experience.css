@@ -14,3 +14,19 @@
 @keyframes formPhotoGlow{from{opacity:.45;transform:scale(.92)}to{opacity:1;transform:scale(1.08)}}
 @media(max-width:700px){.form-hero-preview .hero-photo{object-position:center 34%}.form-hero-preview::after{background:linear-gradient(90deg,rgba(5,13,23,.54),rgba(5,13,23,.1)),linear-gradient(0deg,rgba(5,13,23,.52),transparent 62%)}.trainer-photo{min-height:320px}.trainer-photo img{object-position:center 30%}}
 @media(prefers-reduced-motion:reduce){.form-hero-preview .hero-photo,.form-hero-preview::before{animation:none!important;transform:none!important}.trainer-photo,.trainer-photo img{transition:none!important}.trainer-photo:hover{transform:none}}
+
+
+/* Hero: keep the new photo clean, without the two floating text panels or phone mockup */
+.form-hero-preview .hero-float-label,
+.form-hero-preview .hero-float-progress,
+.form-hero-preview .form-phone{display:none!important}
+.form-hero-preview .hero-photo{
+  animation:heroPhotoSimpleIn .9s ease-out both!important;
+  transform:scale(1.015)!important;
+  will-change:opacity;
+}
+.form-hero-preview .hero-image-caption{animation:none!important}
+@keyframes heroPhotoSimpleIn{
+  from{opacity:0}
+  to{opacity:.82}
+}
