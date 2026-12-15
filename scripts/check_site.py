@@ -1255,7 +1255,7 @@ node = shutil.which("node")
 if not node:
     fail("Node.js is required for JavaScript asset syntax checks.")
 else:
-    javascript_assets = sorted({*ROOT.rglob("*.js"), *ROOT.rglob("*.mjs")})
+    javascript_assets = sorted(path for path in ROOT.rglob("*") if path.is_file() and path.suffix in {".js", ".mjs"} and "node_modules" not in path.parts and ".git" not in path.parts)
     for path in javascript_assets:
         result = subprocess.run(
             [node, "--check", str(path)],
