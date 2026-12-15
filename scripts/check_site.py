@@ -1231,7 +1231,7 @@ else:
     if 'requestUrl.pathname.startsWith(APP_SCOPE.pathname)' not in service_worker:
         fail("Service worker must only intercept requests inside its app scope.")
     for offline_asset in (
-        '"./home-visual-system.min.css?v=1"',
+        '"./home-visual-system.min.css?v=2"',
         '"./IMG_0042.webp"',
         '"./IMG_0042.png"',
         '"./exercise-visual-system.css?v=1"',
