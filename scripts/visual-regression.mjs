@@ -208,6 +208,7 @@ try {
     await capture(route, { name: "mobile", width: 390, height: 844 });
   }
   await capture(routes[0], { name: "small-mobile", width: 320, height: 780 });
+  await capture(routes.find(route => route.name === "miniapp"), { name: "small-mobile", width: 320, height: 780 });
 
   await writeFile("artifacts/visual/report.json", JSON.stringify({ results, failures }, null, 2));
   console.log(JSON.stringify({ total: results.length, failures, results }, null, 2));
