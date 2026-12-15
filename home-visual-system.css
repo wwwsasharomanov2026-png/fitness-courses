@@ -12980,3 +12980,14 @@ body{
     padding-bottom:30px!important;
   }
 }
+
+/* Keep the real trainer portrait clean and the embedded banner readable on narrow phones. */
+@media(max-width:520px){
+  .hero-image-caption{max-width:62%;padding:11px 12px}
+  .hero-banner-title{font-size:clamp(16px,4.6vw,20px)!important;line-height:.98;letter-spacing:-.035em;overflow-wrap:normal}
+  .hero-float-progress,.form-phone{display:none!important}
+}
+@media(max-width:360px){
+  .hero-image-caption{max-width:58%;padding:9px 10px}
+  .hero-banner-title{font-size:16px!important}
+}
