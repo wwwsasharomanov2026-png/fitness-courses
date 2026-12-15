@@ -192,8 +192,12 @@ try {
     const screenshot = "artifacts/visual/" + route.name + "-" + viewport.name + ".png";
     await page.screenshot({ path: screenshot, fullPage: true, animations: "disabled" });
     if (route.name === "miniapp" && viewport.width < 650) {
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await page.waitForTimeout(150);
+      await page.evaluate(() => {
+        document.documentElement.style.scrollBehavior = "auto";
+        document.body.style.scrollBehavior = "auto";
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+      });
+      await page.waitForFunction(() => window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 2, null, { timeout: 3000 });
       const bottomLayout = await page.evaluate(() => {
         const footer = document.querySelector(".app-shell footer");
         const nav = document.querySelector("#bottomNav");
@@ -235,8 +239,12 @@ try {
         await page.screenshot({ path: "artifacts/visual/home-nutrition-expanded-mobile.png", fullPage: false, animations: "disabled" });
       }
       await page.locator('.mobile-app-nav a[data-view="home"]').click();
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await page.waitForTimeout(150);
+      await page.evaluate(() => {
+        document.documentElement.style.scrollBehavior = "auto";
+        document.body.style.scrollBehavior = "auto";
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+      });
+      await page.waitForFunction(() => window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 2, null, { timeout: 3000 });
       const bottomLayout = await page.evaluate(() => {
         const nav = document.querySelector(".mobile-app-nav");
         const footer = document.querySelector("footer");
