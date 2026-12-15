@@ -13,6 +13,7 @@ const routes = [
   { name: "program-start", path: "/programs/start/", check: "standard" },
   { name: "program-strength", path: "/programs/strength/", check: "standard" },
   { name: "exercise-library", path: "/exercise.html", check: "standard" },
+  { name: "miniapp", path: "/miniapp/", check: "standard" },
 ];
 
 const browser = await chromium.launch({ headless: true });
