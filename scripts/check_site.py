@@ -602,6 +602,9 @@ def check_account_sync_copy() -> None:
 
 def check_customer_journey_flow() -> None:
     html = (ROOT / "index.html").read_text(encoding="utf-8")
+    navigation = (ROOT / "navigation-polish.js").read_text(encoding="utf-8")
+    if 'window.addEventListener("hashchange",restoreLocation);' not in navigation:
+        fail("Program preview account navigation must handle programmatic hash changes.")
     required = (
         ('id="cards"', "program catalogue entry point"),
         ('id="account"', "account destination"),
