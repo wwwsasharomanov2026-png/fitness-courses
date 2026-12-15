@@ -2169,6 +2169,7 @@ main>section{padding-block:36px}
 <script src="./exercise-catalog.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script>
+var diaryUserId=null;
 const exerciseCatalog=window.FORM_EXERCISE_CATALOG;
 const exerciseKeys=window.FORM_EXERCISE_KEYS;
 const exerciseCatalogAliases=window.FORM_EXERCISE_ALIASES;
@@ -4325,7 +4326,7 @@ document.getElementById("diaryRestStart").addEventListener("click",()=>{
 document.getElementById("diaryRestReset").addEventListener("click",resetDiaryRest);
 
 /* Account-backed workout diary */
-var diaryUserId=null,workoutDiaryLoadVersion=0,diaryMutationVersion=0,activeWorkoutSession=null;
+var workoutDiaryLoadVersion=0,diaryMutationVersion=0,activeWorkoutSession=null;
 let activeWorkoutSessionLoadVersion=0;
 function renderWorkoutSessionPanel(){
  const panel=document.getElementById("diarySessionPanel"),title=document.getElementById("diarySessionTitle"),status=document.getElementById("diarySessionStatus");
