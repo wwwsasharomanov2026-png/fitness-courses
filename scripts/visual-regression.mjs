@@ -95,10 +95,28 @@ try {
 
     const metrics = await page.evaluate(() => {
       const hero = document.querySelector(".hero-photo");
-      const nav = document.querySelector(".mobile-app-nav, .mobile-nav, [data-mobile-nav]");
+      const nav = document.querySelector("#bottomNav, .mobile-app-nav, .mobile-nav, [data-mobile-nav]");
       const navRect = nav?.getBoundingClientRect();
       const cookie = document.querySelector(".cookie-toast, [data-cookie-toast], #cookieConsent, .cookie-consent");
       const cookieRect = cookie?.getBoundingClientRect();
+      const parseColor = value => {
+        const hex = value.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+        if (hex) {
+          const raw = hex[1].length === 3 ? hex[1].split("").map(x => x + x).join("") : hex[1];
+          return [0, 2, 4].map(index => parseInt(raw.slice(index, index + 2), 16));
+        }
+        const channels = value.match(/\d+(?:\.\d+)?/g);
+        return channels ? channels.slice(0, 3).map(Number) : null;
+      };
+      const luminance = color => {
+        const values = color.map(channel => channel / 255).map(channel => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
+        return .2126 * values[0] + .7152 * values[1] + .0722 * values[2];
+      };
+      const muted = parseColor(getComputedStyle(document.documentElement).getPropertyValue("--muted"));
+      const background = parseColor(getComputedStyle(document.documentElement).getPropertyValue("--bg"));
+      const mutedContrast = muted && background
+        ? (Math.max(luminance(muted), luminance(background)) + .05) / (Math.min(luminance(muted), luminance(background)) + .05)
+        : null;
       const brokenLocalImages = [...document.images]
         .filter(image => /^(?:\.\/|\.\.\/)/.test(image.getAttribute("src") || ""))
         .filter(image => image.complete && image.naturalWidth === 0)
@@ -116,6 +134,7 @@ try {
         activeScreen: document.documentElement.dataset.activeScreen || null,
         visibleSections: [...document.querySelectorAll("main>section")].filter(section => !section.classList.contains("screen-hidden") && getComputedStyle(section).display !== "none").map(section => ({ id: section.id || section.className, height: Math.round(section.getBoundingClientRect().height), paddingTop: getComputedStyle(section).paddingTop, paddingBottom: getComputedStyle(section).paddingBottom, minHeight: getComputedStyle(section).minHeight })),
         mobileNav: navRect ? { visible: getComputedStyle(nav).display !== "none", top: Math.round(navRect.top), bottom: Math.round(navRect.bottom), height: Math.round(navRect.height) } : null,
+        mutedContrast,
         cookieToast: cookieRect ? { visible: getComputedStyle(cookie).display !== "none", height: Math.round(cookieRect.height), position: getComputedStyle(cookie).position } : null,
         brokenLocalImages,
       };
@@ -124,6 +143,7 @@ try {
     const localFailures = [];
     if (!response || response.status() >= 400) localFailures.push("HTTP " + (response?.status() ?? "no response"));
     if (metrics.horizontalOverflow) localFailures.push("horizontal overflow");
+    if (route.name === "miniapp" && metrics.mutedContrast !== null && metrics.mutedContrast < 4.5) localFailures.push("Mini App muted text contrast below 4.5:1");
     if (metrics.brokenLocalImages.length) localFailures.push("broken local images: " + metrics.brokenLocalImages.join(", "));
     if (route.name === "home" && !metrics.heroImage?.loaded) localFailures.push("homepage hero image failed to load");
     if (pageErrors.length) localFailures.push(...pageErrors.map(error => "page error: " + error));
@@ -131,6 +151,23 @@ try {
 
     const screenshot = "artifacts/visual/" + route.name + "-" + viewport.name + ".png";
     await page.screenshot({ path: screenshot, fullPage: true, animations: "disabled" });
+    if (route.name === "miniapp" && viewport.width < 650) {
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(150);
+      const bottomLayout = await page.evaluate(() => {
+        const shell = document.querySelector(".app-shell");
+        const nav = document.querySelector("#bottomNav");
+        if (!shell || !nav) return null;
+        return {
+          shellBottom: Math.round(shell.getBoundingClientRect().bottom),
+          navTop: Math.round(nav.getBoundingClientRect().top),
+          overlap: Math.round(shell.getBoundingClientRect().bottom - nav.getBoundingClientRect().top)
+        };
+      });
+      if (bottomLayout && bottomLayout.overlap > 2) localFailures.push("Mini App bottom navigation overlaps the app content by " + bottomLayout.overlap + "px");
+      await page.screenshot({ path: "artifacts/visual/miniapp-bottom-mobile.png", fullPage: true, animations: "disabled" });
+    }
+
 
     if (route.name === "home" && viewport.width <= 390) {
       await page.locator('.mobile-app-nav a[data-view="nutrition"]').click();
