@@ -3415,8 +3415,7 @@ async function showProgram(id,ownedOrderId=null){
   openFormModal();
   document.getElementById("goToAccount").addEventListener("click",()=>{
    closeModal();
-   const profileLink=[...document.querySelectorAll('#siteNav [data-view="profile"], #mobileAppNav [data-view="profile"]')].find(link=>link.getClientRects().length>0);
-   profileLink?.click();
+   window.__FORM_NAVIGATE_TO?.("profile","account");
    window.setTimeout(()=>{
     const account=document.getElementById("account");
     if(!account)return;
