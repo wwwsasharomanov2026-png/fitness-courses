@@ -98,12 +98,14 @@ try {
     await page.waitForTimeout(1000);
     // Trigger scroll-reveal effects and lazy images before capturing a full-page screenshot.
     await page.evaluate(async () => {
-      const step = Math.max(320, window.innerHeight * 0.75);
+      document.documentElement.style.scrollBehavior = "auto";
+      document.body.style.scrollBehavior = "auto";
+      const step = Math.max(320, window.innerHeight * 0.65);
       for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
-        window.scrollTo(0, y);
-        await new Promise(resolve => setTimeout(resolve, 90));
+        window.scrollTo({ top: y, behavior: "instant" });
+        await new Promise(resolve => setTimeout(resolve, 180));
       }
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, behavior: "instant" });
     });
     await page.waitForTimeout(500);
 
@@ -139,7 +141,7 @@ try {
         title: document.title,
         diaryGlobalType: typeof window.diaryUserId,
         miniappAppVisible: document.querySelector("#app") ? !document.querySelector("#app").hidden : null,
-        miniappErrorText: document.querySelector("#errorText")?.textContent || "",
+        miniappErrorText: (() => { const error = document.querySelector("#error"); return error && !error.hidden && getComputedStyle(error).display !== "none" ? error.querySelector("#errorText")?.textContent?.trim() || null : null; })(),
         miniappGoalOverflow: (() => { const goal = document.querySelector("#statGoal"); return goal ? goal.scrollWidth > goal.clientWidth + 1 : null; })(),
         miniappGoalText: document.querySelector("#statGoal")?.textContent || "",
         viewportWidth: window.innerWidth,
@@ -180,8 +182,12 @@ try {
     const screenshot = "artifacts/visual/" + route.name + "-" + viewport.name + ".png";
     await page.screenshot({ path: screenshot, fullPage: true, animations: "disabled" });
     if (route.name === "miniapp" && viewport.width < 650) {
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await page.waitForTimeout(150);
+      await page.evaluate(() => {
+        document.documentElement.style.scrollBehavior = "auto";
+        document.body.style.scrollBehavior = "auto";
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+      });
+      await page.waitForTimeout(400);
       const bottomLayout = await page.evaluate(() => {
         const footer = document.querySelector(".app-shell footer");
         const nav = document.querySelector("#bottomNav");
