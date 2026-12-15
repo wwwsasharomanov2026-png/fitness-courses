@@ -12938,3 +12938,31 @@ body{
   .nutrition-accordion>.nutrition-heading>p{display:none}
   .nutrition-accordion>.nutrition-heading::after{flex-basis:30px;width:30px;height:30px}
 }
+
+/* Hero asset already contains its own title and device composition; remove duplicate mock overlays. */
+.hero>.art.form-hero-preview .hero-image-caption,
+.hero>.art.form-hero-preview .hero-float-label,
+.hero>.art.form-hero-preview .hero-float-progress,
+.hero>.art.form-hero-preview .form-phone{display:none!important}
+.hero>.art.form-hero-preview .hero-photo{
+  object-position:center 50%;
+  filter:saturate(.9) contrast(1.06) brightness(.92);
+}
+.hero>.art.form-hero-preview:after{
+  background:
+    linear-gradient(90deg,rgba(4,15,27,.56) 0%,rgba(5,18,31,.18) 58%,rgba(5,18,31,.04) 100%),
+    linear-gradient(0deg,rgba(3,12,22,.34) 0%,rgba(3,12,22,0) 58%);
+}
+/* Remove decorative stock imagery from goal cards; keep the visual system in the blue brand palette. */
+#programs .program-photo-fat{
+  background-image:radial-gradient(ellipse at 76% 18%,rgba(73,169,235,.42),transparent 54%),linear-gradient(145deg,#173b5b,#0b1726 76%);
+}
+#programs .program-photo-mass{
+  background-image:radial-gradient(ellipse at 72% 28%,rgba(66,128,203,.42),transparent 56%),linear-gradient(145deg,#1a3150,#0b1726 76%);
+}
+#programs .program-photo-start{
+  background-image:radial-gradient(ellipse at 30% 20%,rgba(76,186,202,.3),transparent 56%),linear-gradient(145deg,#163d4b,#0b1726 76%);
+}
+#programs .program-photo-strength{
+  background-image:radial-gradient(ellipse at 76% 16%,rgba(122,166,224,.36),transparent 56%),linear-gradient(145deg,#263a57,#0b1726 76%);
+}
