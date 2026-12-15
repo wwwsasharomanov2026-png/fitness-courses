@@ -12,7 +12,7 @@ const routes = [
   { name: "program-mass", path: "/programs/mass/" },
   { name: "program-start", path: "/programs/start/" },
   { name: "program-strength", path: "/programs/strength/" },
-  { name: "exercise-library", path: "/exercise.html" },
+  { name: "exercise-library", path: "/#exercise-library" },
   { name: "miniapp", path: "/miniapp/" },
 ];
 const results = [];
@@ -70,6 +70,8 @@ try {
         heroImage: hero ? { src: hero.currentSrc || hero.src, loaded: hero.complete && hero.naturalWidth > 0 } : null,
         nutritionAccordions: document.querySelectorAll("#nutrition details.nutrition-accordion").length,
         nutritionOpenByDefault: [...document.querySelectorAll("#nutrition details.nutrition-accordion")].filter(item => item.open).length,
+        activeScreen: document.documentElement.dataset.activeScreen || null,
+        visibleSections: [...document.querySelectorAll("main>section")].filter(section => !section.classList.contains("screen-hidden") && getComputedStyle(section).display !== "none").map(section => ({ id: section.id || section.className, height: Math.round(section.getBoundingClientRect().height), paddingTop: getComputedStyle(section).paddingTop, paddingBottom: getComputedStyle(section).paddingBottom, minHeight: getComputedStyle(section).minHeight })),
         mobileNav: navRect ? { visible: getComputedStyle(nav).display !== "none", top: Math.round(navRect.top), bottom: Math.round(navRect.bottom), height: Math.round(navRect.height) } : null,
         cookieToast: cookieRect ? { visible: getComputedStyle(cookie).display !== "none", height: Math.round(cookieRect.height), position: getComputedStyle(cookie).position } : null,
         brokenLocalImages,
@@ -88,10 +90,26 @@ try {
     await page.screenshot({ path: screenshot, fullPage: true, animations: "disabled" });
 
     if (route.name === "home" && viewport.width <= 390) {
+      await page.locator('.mobile-app-nav a[data-view="nutrition"]').click();
+      await page.locator("#nutrition").waitFor({ state: "visible", timeout: 5000 });
       const summary = page.locator("#nutrition details.nutrition-accordion summary").first();
       if (await summary.count()) {
-        await summary.click();
-        const opened = await page.locator("#nutrition details.nutrition-accordion").first().evaluate(element => element.open);
+        await summary.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }));
+        await page.waitForTimeout(700);
+        const debug = await summary.evaluate(element => {
+          const ancestors = [];
+          for (let node = element; node && ancestors.length < 6; node = node.parentElement) {
+            const style = getComputedStyle(node), rect = node.getBoundingClientRect();
+            ancestors.push({ tag: node.tagName, id: node.id, className: String(node.className || ""), display: style.display, visibility: style.visibility, opacity: style.opacity, height: Math.round(rect.height) });
+          }
+          return { visible: !!(element.offsetWidth || element.offsetHeight || element.getClientRects().length), display: getComputedStyle(element).display, visibility: getComputedStyle(element).visibility, opacity: getComputedStyle(element).opacity, ancestors, activeScreen: document.documentElement.dataset.activeScreen };
+        });
+        console.log("nutrition-summary-debug", JSON.stringify(debug));
+        const firstAccordion = page.locator("#nutrition details.nutrition-accordion").first();
+        const alreadyOpen = await firstAccordion.evaluate(element => element.open);
+        if (debug.visible && !alreadyOpen) await summary.click();
+        if (!debug.visible) localFailures.push("nutrition accordion summary is not visible: " + JSON.stringify(debug));
+        const opened = await firstAccordion.evaluate(element => element.open);
         if (!opened) localFailures.push("nutrition accordion did not open on mobile");
         await page.screenshot({ path: "artifacts/visual/home-nutrition-expanded-mobile.png", fullPage: true, animations: "disabled" });
       }
