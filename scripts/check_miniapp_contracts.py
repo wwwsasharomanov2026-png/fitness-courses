@@ -82,7 +82,7 @@ require("touch-action:manipulation" in CSS,
 
 require("content.afterCycle || content.after_cycle" in APP,
         "Program continuation guidance must support both camelCase and database snake_case keys.")
-require(APP.count('class="history-item after-cycle"') == 1,
+require(APP.count('history-item after-cycle') == 1,
         "Program continuation guidance must render once, not duplicate.")
 
 for column in ("program_slug", "program_week", "program_day"):
