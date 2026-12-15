@@ -168,8 +168,8 @@ try {
         };
       });
       console.log("account-handoff-debug", JSON.stringify(orderEntry));
-      if (!orderEntry.emailVisible || !orderEntry.passwordVisible || !orderEntry.signInVisible || !orderEntry.signUpVisible || !orderEntry.manualPaymentCopy) {
-        localFailures.push("Program order entry is missing its account or manual-payment steps: " + JSON.stringify(orderEntry));
+      if (orderEntry.activeScreen !== "profile" || orderEntry.hash !== "#account" || !orderEntry.emailVisible || !orderEntry.passwordVisible || !orderEntry.signInVisible || !orderEntry.signUpVisible || !orderEntry.manualPaymentCopy) {
+        localFailures.push("Program order entry is missing its active account destination, form, or manual-payment steps: " + JSON.stringify(orderEntry));
       }
       await page.screenshot({ path: "artifacts/visual/order-entry-" + viewport.name + ".png", fullPage: true, animations: "disabled" });
       await page.goto(base + route.path, { waitUntil: "domcontentloaded", timeout: 45000 });
