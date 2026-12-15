@@ -47,6 +47,32 @@ try {
       if (request.url().startsWith(base)) failedLocalRequests.push(request.url());
     });
 
+    if (route.name === "home") {
+      await page.route("**/rest/v1/programs*", async intercepted => {
+        const headers = {
+          "access-control-allow-origin": "*",
+          "access-control-allow-headers": "apikey,authorization,content-type,x-client-info,prefer",
+          "access-control-allow-methods": "GET,OPTIONS",
+          "content-type": "application/json",
+          "content-range": "0-3/4"
+        };
+        if (intercepted.request().method() === "OPTIONS") {
+          await intercepted.fulfill({ status: 204, headers });
+          return;
+        }
+        await intercepted.fulfill({
+          status: 200,
+          headers,
+          body: JSON.stringify([
+            { id: "00000000-0000-4000-8000-000000000001", slug: "fat", title: "Похудение за 4 недели", description: "План тренировок и постепенное развитие привычки.", price: 149, currency: "BYN", is_published: true, created_at: "2026-01-01T00:00:00Z" },
+            { id: "00000000-0000-4000-8000-000000000002", slug: "mass", title: "Набор мышечной массы", description: "Силовая программа с плановой прогрессией.", price: 169, currency: "BYN", is_published: true, created_at: "2026-01-02T00:00:00Z" },
+            { id: "00000000-0000-4000-8000-000000000003", slug: "start", title: "Тело с нуля", description: "Понятный старт для начинающих.", price: 129, currency: "BYN", is_published: true, created_at: "2026-01-03T00:00:00Z" },
+            { id: "00000000-0000-4000-8000-000000000004", slug: "strength", title: "Сила и выносливость", description: "Силовая база и общая физическая форма.", price: 149, currency: "BYN", is_published: true, created_at: "2026-01-04T00:00:00Z" }
+          ])
+        });
+      });
+    }
+
     if (route.name === "miniapp") {
       await page.route("https://telegram.org/js/telegram-web-app.js", async intercepted => {
         await intercepted.fulfill({
@@ -93,24 +119,32 @@ try {
     const response = await page.goto(base + route.path, { waitUntil: "domcontentloaded", timeout: 45000 });
     await page.waitForTimeout(1000);
     if (route.name === "home") {
+      const programsNavigation = page.locator(viewport.width < 600
+        ? '.mobile-app-nav a[data-view="programs"]'
+        : '#siteNav a[data-view="programs"]').first();
+      await programsNavigation.click();
       const firstProgram = page.locator("#cards [data-program]").first();
-      await firstProgram.waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
-      if (await firstProgram.isVisible().catch(() => false)) {
-        await firstProgram.scrollIntoViewIfNeeded();
-        await firstProgram.click();
-        const orderPreview = page.locator("#previewOrder");
-        await orderPreview.waitFor({ state: "visible", timeout: 5000 });
-        const modalBox = await page.locator("#modalContent").boundingBox();
-        if (!modalBox || modalBox.x < -1 || modalBox.x + modalBox.width > viewport.width + 2) {
-          pageErrors.push(new Error("Checkout preview modal exceeds the viewport width."));
-        }
-        await page.screenshot({
-          path: "artifacts/visual/checkout-preview-" + viewport.name + ".png",
-          fullPage: false,
-          animations: "disabled"
-        });
-        await page.locator("#modalCloseButton").click();
+      await firstProgram.waitFor({ state: "visible", timeout: 8000 });
+      await firstProgram.scrollIntoViewIfNeeded();
+      await firstProgram.click();
+      const orderPreview = page.locator("#previewOrder");
+      await orderPreview.waitFor({ state: "visible", timeout: 5000 });
+      const modal = page.locator("#modalContent");
+      const modalBox = await modal.boundingBox();
+      const modalText = await modal.innerText();
+      if (!modalBox || modalBox.x < -1 || modalBox.x + modalBox.width > viewport.width + 2) {
+        pageErrors.push(new Error("Checkout preview modal exceeds the viewport width."));
       }
+      if (!modalText.includes("149 BYN") || !(await orderPreview.isVisible())) {
+        pageErrors.push(new Error("Checkout preview is missing the current program price or order action."));
+      }
+      await page.screenshot({
+        path: "artifacts/visual/checkout-preview-" + viewport.name + ".png",
+        fullPage: false,
+        animations: "disabled"
+      });
+      // Stop before submitting: this verifies the order preview without creating a real order.
+      await page.locator("#modalCloseButton").click();
     }
     // Trigger scroll-reveal effects and lazy images before capturing a full-page screenshot.
     await page.evaluate(async () => {
