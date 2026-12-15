@@ -43,6 +43,9 @@ jobs:
       - name: Build minified homepage stylesheet
         run: node scripts/minify_home_css.mjs
 
+      - name: Remove build-only CSS optimizer dependencies
+        run: rm -rf node_modules
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
