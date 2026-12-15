@@ -48,12 +48,12 @@ try {
     });
 
     if (route.name === "miniapp") {
-      await page.addInitScript(() => {
-        window.Telegram = { WebApp: {
-          initData: "playwright-mock-init-data",
-          ready() {}, expand() {}, setHeaderColor() {}, setBackgroundColor() {},
-          HapticFeedback: { impactOccurred() {}, notificationOccurred() {} }
-        }};
+      await page.route("https://telegram.org/js/telegram-web-app.js", async intercepted => {
+        await intercepted.fulfill({
+          status: 200,
+          contentType: "application/javascript",
+          body: 'window.Telegram = { WebApp: { initData: "playwright-mock-init-data", ready() {}, expand() {}, setHeaderColor() {}, setBackgroundColor() {}, HapticFeedback: { impactOccurred() {}, notificationOccurred() {} } } };'
+        });
       });
       await page.route("**/functions/v1/sasha-up-miniapp-api", async intercepted => {
         const request = intercepted.request();
@@ -134,6 +134,8 @@ try {
       return {
         title: document.title,
         diaryGlobalType: typeof window.diaryUserId,
+        miniappAppVisible: document.querySelector("#app") ? !document.querySelector("#app").hidden : null,
+        miniappErrorText: document.querySelector("#errorText")?.textContent || "",
         viewportWidth: window.innerWidth,
         documentWidth: document.documentElement.scrollWidth,
         documentHeight: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight),
@@ -159,6 +161,7 @@ try {
     if (!response || response.status() >= 400) localFailures.push("HTTP " + (response?.status() ?? "no response"));
     if (metrics.horizontalOverflow) localFailures.push("horizontal overflow");
     if (route.name === "miniapp" && metrics.mutedContrast !== null && metrics.mutedContrast < 4.5) localFailures.push("Mini App muted text contrast below 4.5:1");
+    if (route.name === "miniapp" && metrics.miniappAppVisible !== true) localFailures.push("Mini App mock did not initialize: " + metrics.miniappErrorText);
     if (metrics.brokenLocalImages.length) localFailures.push("broken local images: " + metrics.brokenLocalImages.join(", "));
     if (route.name === "home" && !metrics.heroImage?.loaded) localFailures.push("homepage hero image failed to load");
     if (pageErrors.length) localFailures.push(...pageErrors.map(error => "page error: " + error.message + " | " + (error.stack || "").split("\n")[1]));
