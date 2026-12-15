@@ -488,6 +488,12 @@ def check_program_seo() -> None:
         "start": "3 тренировки всего тела в неделю",
         "strength": "три занятия в неделю",
     }
+    expected_price = {
+        "fat": "149 BYN",
+        "mass": "169 BYN",
+        "start": "129 BYN",
+        "strength": "149 BYN",
+    }
     sitemap_path = ROOT / "sitemap.xml"
     robots_path = ROOT / "robots.txt"
     if not sitemap_path.is_file() or not robots_path.is_file():
@@ -546,9 +552,9 @@ def check_program_seo() -> None:
         description = description_match.group(1).strip()
         if expected_frequency[slug] not in page.lower():
             fail(f"Program content: {relative} must clearly state its weekly training frequency.")
-        expected_price = {"fat": "149", "mass": "169", "start": "129", "strength": "149"}[slug]
-        if f"Стоимость программы — {expected_price} BYN." not in page:
-            fail(f"Program content: {relative} must clearly display the published {expected_price} BYN price.")
+        expected_price_text = f"Стоимость программы — {expected_price[slug]}."
+        if expected_price_text not in page:
+            fail(f"Program content: {relative} must clearly display its current {expected_price[slug]} price.")
         canonical = canonical_match.group(1).strip()
         if not title or not description:
             fail(f"SEO: {relative} must have a non-empty title and description.")
@@ -608,7 +614,10 @@ def check_customer_journey_flow() -> None:
         ('id="authForm"', "account form"),
         ('id="customerOrdersPanel"', "customer order area"),
         ('id="goToAccount"', "program preview account action"),
-        ('location.hash="account"', "program preview account navigation"),
+        ('window.__FORM_NAVIGATE_TO?.("profile","account")', "program preview account navigation"),
+        ('profileSections=new Set(["client-area","account","adminPanel"])', "checkout fallback for the account screen"),
+        ('history.replaceState({screen:"profile",anchor:"account"},"","#account")', "preserve the account destination after the tab switch"),
+        ('account.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"})', "scroll to the account form after switching tabs"),
         ("function rememberPendingProgram(id)", "remember selected program before authentication"),
         ('sessionStorage.setItem("sashaPendingProgramAfterAuth",id)', "persist selected program for the session"),
         ("async function resumePendingProgramAfterAuth()", "resume selected program after authentication"),
@@ -1177,6 +1186,10 @@ else:
         fail("Deferred navigation animations must skip detached or hidden screens.")
     if "restartScreenEnter(el);" not in navigation_polish:
         fail("Screen changes must use the non-blocking animation restart helper.")
+    if 'window.addEventListener("hashchange",restoreLocation);' not in navigation_polish:
+        fail("Programmatic hash changes must activate the matching application tab.")
+    if 'window.__FORM_NAVIGATE_TO=(screen,anchor=null)=>showScreen(screen,true,anchor);' not in navigation_polish:
+        fail("Checkout must be able to switch to the account screen through the shared navigation controller.")
     if 'home:["hero","quick-start","trainer-story"]' not in navigation_polish or 'about:["approach","my-path","outcomes","reviews","faq"]' not in navigation_polish:
         fail("The homepage must stay focused while long story and review sections live in the About tab.")
     if "const allById=id=>[...document.querySelectorAll(\"[id]\")].filter(element=>element.id===id);" not in navigation_polish:
@@ -1228,12 +1241,12 @@ else:
     if 'requestUrl.pathname.startsWith(APP_SCOPE.pathname)' not in service_worker:
         fail("Service worker must only intercept requests inside its app scope.")
     for offline_asset in (
-        '"./home-visual-system.min.css?v=1"',
+        '"./home-visual-system.min.css?v=2"',
         '"./IMG_0042.webp"',
         '"./IMG_0042.png"',
         '"./exercise-visual-system.css?v=1"',
         '"./readability.css?v=3"',
-        '"./navigation-polish.js?v=1"',
+        '"./navigation-polish.js?v=3"',
         '"./mentorship-polish.css?v=1"',
         '"./program-visual-system.css?v=1"',
     ):
