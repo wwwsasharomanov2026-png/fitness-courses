@@ -82,6 +82,7 @@
       if(toggle)toggle.setAttribute("aria-expanded","false");
       window.dispatchEvent(new CustomEvent("form:screen-change",{detail:{screen}}));
     };
+    window.__FORM_NAVIGATE_TO=(screen,anchor=null)=>showScreen(screen,true,anchor);
     try{if("scrollRestoration" in history)history.scrollRestoration="manual"}catch(_){}
     document.querySelectorAll("[data-view]").forEach(link=>{
       link.addEventListener("click",event=>{
