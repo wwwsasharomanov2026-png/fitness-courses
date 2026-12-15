@@ -13417,3 +13417,51 @@ body{
 .art.form-hero-preview:after{z-index:1!important}
 .art.form-hero-preview .hero-image-caption{z-index:2!important}
 
+
+
+/* Readable hero caption over the owner's real portrait. */
+.form-hero-preview .hero-picture{display:contents}
+.art.form-hero-preview::after{
+  background:linear-gradient(90deg,rgba(4,10,18,.84) 0%,rgba(4,10,18,.52) 54%,rgba(4,10,18,.12) 100%),linear-gradient(0deg,rgba(4,10,18,.72),transparent 74%) !important;
+  pointer-events:none;
+}
+.art.form-hero-preview .hero-photo{filter:brightness(.88) contrast(1.07) saturate(.9)}
+.art.form-hero-preview .hero-image-caption{
+  text-shadow:0 2px 8px rgba(0,0,0,.96),0 10px 26px rgba(0,0,0,.65);
+  background:linear-gradient(90deg,rgba(3,10,18,.58),rgba(3,10,18,0));
+  border-radius:14px;padding:16px 18px;
+}
+.art.form-hero-preview .hero-banner-title{color:#fff!important;text-shadow:0 2px 6px rgba(0,0,0,.95),0 10px 24px rgba(0,0,0,.72)}
+
+/* Native, keyboard-accessible accordions shorten the nutrition section without hiding its tools. */
+#nutrition .nutrition-accordion{
+  margin-top:18px!important;padding:0 18px 16px;
+  border:1px solid rgba(127,185,235,.2);border-radius:18px;
+  border-top:1px solid rgba(127,185,235,.2)!important;
+  background:linear-gradient(145deg,rgba(19,31,46,.78),rgba(11,19,30,.56));
+  box-shadow:0 12px 30px rgba(0,0,0,.16)
+}
+#nutrition .nutrition-accordion>summary.nutrition-heading{
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  align-items:center;gap:16px;position:relative;margin:0!important;
+  padding:18px 42px 18px 0;cursor:pointer;list-style:none;border:0
+}
+#nutrition .nutrition-accordion>summary.nutrition-heading::-webkit-details-marker{display:none}
+#nutrition .nutrition-accordion>summary.nutrition-heading::marker{content:""}
+#nutrition .nutrition-accordion>summary.nutrition-heading::after{
+  content:"+";position:absolute;right:2px;top:50%;transform:translateY(-50%);
+  display:grid;place-items:center;width:30px;height:30px;
+  border:1px solid rgba(127,185,235,.34);border-radius:50%;
+  color:#d7efff;font-size:22px;line-height:1;background:rgba(56,189,248,.09)
+}
+#nutrition .nutrition-accordion[open]>summary.nutrition-heading{margin-bottom:16px!important;border-bottom:1px solid rgba(127,185,235,.16)}
+#nutrition .nutrition-accordion[open]>summary.nutrition-heading::after{content:"−"}
+#nutrition .nutrition-accordion>summary.nutrition-heading h3{margin:5px 0 0}
+#nutrition .nutrition-accordion>summary.nutrition-heading>p{margin:0;color:#aab8c9;font-size:13px;line-height:1.55}
+#nutrition .nutrition-accordion>summary.nutrition-heading:focus-visible{outline:3px solid #38bdf8;outline-offset:3px;border-radius:12px}
+@media(max-width:750px){
+  #nutrition .nutrition-accordion{padding:0 14px 14px}
+  #nutrition .nutrition-accordion>summary.nutrition-heading{display:block;padding:16px 42px 16px 0}
+  #nutrition .nutrition-accordion>summary.nutrition-heading>p{margin-top:7px;padding-right:2px}
+}
+@media(prefers-reduced-motion:reduce){#nutrition .nutrition-accordion,#nutrition .nutrition-accordion>summary{transition:none!important}}
