@@ -1190,3 +1190,23 @@ footer{border-color:rgba(133,187,226,.13)}
 @media(max-width:520px){
   .stats-grid .stat:nth-child(3) #statGoal{font-size:clamp(12px,3.5vw,14px)}
 }
+
+
+/* Final override: the goal is a phrase and must never be ellipsized. */
+.stats-grid .stat:nth-child(3){min-width:0}
+.stats-grid .stat:nth-child(3) strong#statGoal{
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  min-height:2.3em;
+  font-size:clamp(11px,1.2vw,15px);
+  line-height:1.15;
+  white-space:normal!important;
+  overflow:visible!important;
+  overflow-wrap:anywhere!important;
+  text-overflow:clip!important;
+}
+@media(max-width:520px){
+  .stats-grid .stat:nth-child(3) strong#statGoal{font-size:clamp(11px,3.3vw,13px)}
+}
