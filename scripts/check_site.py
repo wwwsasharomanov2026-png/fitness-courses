@@ -1175,13 +1175,21 @@ else:
         fail("Deferred navigation animations must skip detached or hidden screens.")
     if "restartScreenEnter(el);" not in navigation_polish:
         fail("Screen changes must use the non-blocking animation restart helper.")
-    if 'home:["hero","quick-start","approach","my-path","outcomes","reviews","trainer-story","faq"]' not in navigation_polish:
-        fail("The trainer story must belong to the home screen rather than extending every tab.")
+    if 'home:["hero","quick-start"]' not in navigation_polish or 'about:["approach","outcomes","reviews","faq"]' not in navigation_polish:
+        fail("Homepage and about content must be split into compact, navigable screens.")
+    if '"my-path"' in navigation_polish or '"trainer-story"' in navigation_polish:
+        fail("Redundant personal-story sections must not extend the about screen.")
     if "const allById=id=>[...document.querySelectorAll(\"[id]\")].filter(element=>element.id===id);" not in navigation_polish:
         fail("Navigation must hide all matching nodes when an ID is duplicated at runtime.")
     if "elements.forEach(el=>" not in navigation_polish:
         fail("Screen visibility must be applied to every matching ID node.")
 
+
+homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
+if 'id="my-path"' in homepage_source or 'id="trainer-story"' in homepage_source:
+    fail("The homepage must not repeat the trainer story in multiple sections.")
+if '<details class="review-accordion">' not in homepage_source:
+    fail("The review form must be collapsible to keep the about screen compact.")
 
 # Public program pages must explain their own four-week training progression.
 program_cycle_expectations = {
