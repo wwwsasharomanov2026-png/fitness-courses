@@ -1120,8 +1120,9 @@ for program_path in ("programs/fat/index.html", "programs/mass/index.html", "pro
         "programs/strength/index.html": "photo-1654906546323-ceb7ee0d699b",
     }
     expected_hero_image = expected_hero_images[program_path]
-    if program_source.count(expected_hero_image) != 4:
-        fail(f"{program_path} must use its own image for desktop, mobile, Open Graph, and Twitter previews.")
+    program_visual_system = (ROOT / "program-visual-system.css").read_text(encoding="utf-8")
+    if expected_hero_image not in program_visual_system:
+        fail(f"{program_path} must use its own verified image in the consolidated desktop/mobile visual system.")
     if f'property="og:image" content="https://images.unsplash.com/{expected_hero_image}?auto=format&fit=crop&w=1200&h=630&q=85"' not in program_source:
         fail(f"{program_path} Open Graph preview must use its own verified hero image.")
     if f'name="twitter:image" content="https://images.unsplash.com/{expected_hero_image}?auto=format&fit=crop&w=1200&h=630&q=85"' not in program_source:
