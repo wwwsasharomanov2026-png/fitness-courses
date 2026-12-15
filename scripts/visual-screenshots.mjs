@@ -5,7 +5,7 @@ const base = process.env.SITE_URL || "http://127.0.0.1:4173";
 const routes = [
   ["/", "home"],
   ["/mentorship/", "mentorship"],
-  ["/exercise.html", "exercise"],
+  ["/#exercise-library", "exercise-library"],
   ["/programs/fat/", "program-fat"],
   ["/programs/mass/", "program-mass"],
   ["/programs/start/", "program-start"],
@@ -25,7 +25,8 @@ for (const [route, name] of routes) {
     const pageErrors = [];
     page.on("pageerror", error => pageErrors.push(error.message));
     await page.goto(new URL(route, base).toString(), { waitUntil: "domcontentloaded", timeout: 45000 });
-    await page.waitForTimeout(1200);
+    if (route.includes("#")) await page.locator("#" + route.split("#")[1]).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(700);
     const state = await page.evaluate(() => ({
       title: document.title,
       width: document.documentElement.scrollWidth,
@@ -33,6 +34,7 @@ for (const [route, name] of routes) {
       height: document.documentElement.scrollHeight,
       h1: document.querySelector("h1")?.innerText || "",
       brokenImages: [...document.images].filter(img => img.complete && img.naturalWidth === 0).map(img => img.currentSrc || img.src),
+      tallSections: [...document.querySelectorAll("main section")].map(section => ({ id: section.id || section.className, height: Math.round(section.getBoundingClientRect().height), top: Math.round(section.getBoundingClientRect().top + window.scrollY) })).filter(section => section.height > 800),
     }));
     if (state.width > state.viewport + 1) failures.push(`${route} ${viewport.label}: horizontal overflow ${state.width}/${state.viewport}`);
     if (pageErrors.length) failures.push(`${route} ${viewport.label}: JS errors: ${pageErrors.join("; ")}`);
@@ -40,7 +42,7 @@ for (const [route, name] of routes) {
     if (state.brokenImages.length) failures.push(`${route} ${viewport.label}: broken images: ${state.brokenImages.join(", ")}`);
     await page.screenshot({
       path: `artifacts/visual/${name}-${viewport.label}.png`,
-      fullPage: viewport.label === "mobile",
+      fullPage: viewport.label === "mobile" && !route.includes("#"),
       animations: "disabled",
     });
     console.log(JSON.stringify({ route, viewport: viewport.label, ...state, pageErrors }));
