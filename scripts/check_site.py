@@ -1176,6 +1176,8 @@ else:
         fail("Deferred navigation animations must skip detached or hidden screens.")
     if "restartScreenEnter(el);" not in navigation_polish:
         fail("Screen changes must use the non-blocking animation restart helper.")
+    if 'window.addEventListener("hashchange",restoreLocation);' not in navigation_polish:
+        fail("Programmatic hash changes must activate the matching application tab.")
     if 'home:["hero","quick-start","trainer-story"]' not in navigation_polish or 'about:["approach","my-path","outcomes","reviews","faq"]' not in navigation_polish:
         fail("The homepage must stay focused while long story and review sections live in the About tab.")
     if "const allById=id=>[...document.querySelectorAll(\"[id]\")].filter(element=>element.id===id);" not in navigation_polish:
