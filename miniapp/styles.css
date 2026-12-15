@@ -1145,3 +1145,19 @@ footer{border-color:rgba(133,187,226,.13)}
 @keyframes suEmblemFloat{0%,100%{transform:translate3d(0,0,0) rotate(-2deg)}50%{transform:translate3d(0,-7px,0) rotate(3deg)}}
 @media(max-width:390px){.hero-emblem{right:-22px;width:145px;height:145px;opacity:.78}.welcome-copy{max-width:79%}.welcome{min-height:174px}.workout-art{right:-22px;opacity:.13}}
 @media(prefers-reduced-motion:reduce){.hero-emblem svg,.workout-art svg{animation:none}}
+
+/* Clear next-step panel at the end of each four-week program cycle. */
+.after-cycle{
+  border-color:rgba(93,190,255,.38);
+  background:linear-gradient(145deg,rgba(18,49,76,.82),rgba(10,25,40,.96));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 12px 28px rgba(0,0,0,.16);
+}
+.after-cycle>strong{color:#c3e9ff;margin-bottom:7px}
+.after-cycle p{color:#c1d0df;line-height:1.6}
+.after-cycle ul{margin:8px 0 0;padding-left:19px}
+.after-cycle li{margin:7px 0;color:#c1d0df;line-height:1.55}
+
+
+/* Keep the compact goal statistic readable on narrow Telegram screens. */
+#statGoal{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:16px;line-height:1.15}
+@media(max-width:340px){#statGoal{font-size:14px}}

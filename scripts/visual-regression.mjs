@@ -1,0 +1,295 @@
+import { chromium } from "playwright";
+import { mkdir, writeFile } from "node:fs/promises";
+import { spawn } from "node:child_process";
+import { setTimeout as delay } from "node:timers/promises";
+
+const base = "http://127.0.0.1:4173";
+const server = spawn("python3", ["-m", "http.server", "4173", "--bind", "127.0.0.1"], { stdio: "ignore" });
+const routes = [
+  { name: "home", path: "/", desktop: true },
+  { name: "about", path: "/#approach" },
+  { name: "mentorship", path: "/mentorship/" },
+  { name: "program-fat", path: "/programs/fat/" },
+  { name: "program-mass", path: "/programs/mass/" },
+  { name: "program-start", path: "/programs/start/" },
+  { name: "program-strength", path: "/programs/strength/" },
+  { name: "terms", path: "/terms.html" },
+  { name: "privacy", path: "/privacy.html" },
+  { name: "exercise-library", path: "/#exercise-library" },
+  { name: "miniapp", path: "/miniapp/" },
+];
+const results = [];
+const failures = [];
+let browser;
+
+try {
+  let ready = false;
+  for (let attempt = 0; attempt < 30; attempt++) {
+    try {
+      const response = await fetch(base);
+      if (response.ok) { ready = true; break; }
+    } catch {}
+    await delay(500);
+  }
+  if (!ready) throw new Error("Local static server did not start.");
+
+  await mkdir("artifacts/visual", { recursive: true });
+  browser = await chromium.launch({ headless: true });
+
+  async function capture(route, viewport) {
+    const context = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      deviceScaleFactor: 1,
+      isMobile: viewport.width < 600,
+    });
+    const page = await context.newPage();
+    const pageErrors = [];
+    const failedLocalRequests = [];
+    page.on("pageerror", error => pageErrors.push({ message: error.message, stack: error.stack }));
+    page.on("requestfailed", request => {
+      if (request.url().startsWith(base)) failedLocalRequests.push(request.url());
+    });
+
+    if (route.name === "miniapp") {
+      await page.addInitScript(() => { window.Telegram = { WebApp: { initData: "playwright-mock-init-data", initDataUnsafe: { user: { id: 10001, first_name: "Саша" } }, platform: "android", version: "8.0", colorScheme: "dark", isExpanded: true, ready() {}, expand() {}, setHeaderColor() {}, setBackgroundColor() {}, HapticFeedback: { impactOccurred() {}, notificationOccurred() {} }, onEvent() {}, offEvent() {} } }; });
+      await page.route("**/telegram-web-app.js*", async intercepted => {
+        await intercepted.fulfill({
+          status: 200,
+          contentType: "application/javascript",
+          body: 'window.Telegram = { WebApp: { initData: "playwright-mock-init-data", ready() {}, expand() {}, setHeaderColor() {}, setBackgroundColor() {}, HapticFeedback: { impactOccurred() {}, notificationOccurred() {} } } };'
+        });
+      });
+      await page.route("**/sasha-up-miniapp-api*", async intercepted => {
+        const request = intercepted.request();
+        const headers = {
+          "access-control-allow-origin": "*",
+          "access-control-allow-headers": "authorization,content-type",
+          "access-control-allow-methods": "POST,OPTIONS",
+          "content-type": "application/json"
+        };
+        if (request.method() === "OPTIONS") {
+          await intercepted.fulfill({ status: 204, headers });
+          return;
+        }
+        const requestBody = request.postDataJSON() || {};
+        const action = requestBody.action;
+        let payload = {};
+        if (action === "bootstrap") {
+          payload = {
+            profile: { goal: "Набор мышечной массы", experience: "Средний" },
+            stats: { sessions: 8, sets: 64, week_sessions: 3, week_volume_kg: 4820 },
+            telegram_user: { first_name: "Саша" },
+            measurements: [],
+            active_session: null,
+            active_sets: []
+          };
+        } else if (action === "programs") {
+          payload = { programs: [
+            { slug: "fat", title: "Похудение за 4 недели", description: "План на четыре недели", price: "150", currency: "BYN", owned: true },
+            { slug: "mass", title: "Набор мышечной массы", description: "План на четыре недели", price: "150", currency: "BYN", owned: true },
+            { slug: "start", title: "Тело с нуля", description: "План на четыре недели", price: "150", currency: "BYN", owned: true },
+            { slug: "strength", title: "Сила и выносливость", description: "План на четыре недели", price: "150", currency: "BYN", owned: true }
+          ] };
+        } else if (action === "program_detail") {
+          payload = {
+            owned: true,
+            program: { slug: requestBody.slug || "mass", title: "Набор мышечной массы", description: "Проверка отображения следующего цикла." },
+            content: {
+              tag: "СЛЕДУЮЩИЙ ЭТАП",
+              weeks: [],
+              afterCycle: {
+                title: "Что делать после 4 недель",
+                intro: "Оцени динамику, технику и восстановление перед следующим циклом.",
+                items: ["Сравни рабочие веса и самочувствие.", "Повышай нагрузку небольшими шагами.", "Если накопилась усталость, начни с меньшего объёма."]
+              }
+            }
+          };
+        }
+        await intercepted.fulfill({ status: 200, headers, body: JSON.stringify(payload) });
+      });
+    }
+
+    const response = await page.goto(base + route.path, { waitUntil: "domcontentloaded", timeout: 45000 });
+    await page.waitForTimeout(1000);
+    // Trigger scroll-reveal effects and lazy images before capturing a full-page screenshot.
+    await page.evaluate(async () => {
+      document.documentElement.style.scrollBehavior = "auto";
+      document.body.style.scrollBehavior = "auto";
+      const step = Math.max(320, window.innerHeight * 0.65);
+      for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+        window.scrollTo({ top: y, behavior: "instant" });
+        await new Promise(resolve => setTimeout(resolve, 180));
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
+    await page.waitForTimeout(500);
+
+    const metrics = await page.evaluate(() => {
+      const hero = document.querySelector(".hero-photo");
+      const nav = document.querySelector("#bottomNav, .mobile-app-nav, .mobile-nav, [data-mobile-nav]");
+      const navRect = nav?.getBoundingClientRect();
+      const cookie = document.querySelector(".cookie-toast, [data-cookie-toast], #cookieConsent, #formAnalyticsConsent, .cookie-consent");
+      const cookieRect = cookie?.getBoundingClientRect();
+      const parseColor = value => {
+        const hex = value.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+        if (hex) {
+          const raw = hex[1].length === 3 ? hex[1].split("").map(x => x + x).join("") : hex[1];
+          return [0, 2, 4].map(index => parseInt(raw.slice(index, index + 2), 16));
+        }
+        const channels = value.match(/\d+(?:\.\d+)?/g);
+        return channels ? channels.slice(0, 3).map(Number) : null;
+      };
+      const luminance = color => {
+        const values = color.map(channel => channel / 255).map(channel => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
+        return .2126 * values[0] + .7152 * values[1] + .0722 * values[2];
+      };
+      const muted = parseColor(getComputedStyle(document.documentElement).getPropertyValue("--muted"));
+      const background = parseColor(getComputedStyle(document.documentElement).getPropertyValue("--bg"));
+      const mutedContrast = muted && background
+        ? (Math.max(luminance(muted), luminance(background)) + .05) / (Math.min(luminance(muted), luminance(background)) + .05)
+        : null;
+      const brokenLocalImages = [...document.images]
+        .filter(image => /^(?:\.\/|\.\.\/)/.test(image.getAttribute("src") || ""))
+        .filter(image => image.complete && image.naturalWidth === 0)
+        .map(image => image.getAttribute("src"));
+      return {
+        title: document.title,
+        diaryGlobalType: typeof window.diaryUserId,
+        miniappAppVisible: document.querySelector("#app") ? !document.querySelector("#app").hidden : null,
+        miniappErrorText: (() => { const error = document.querySelector("#error"); return error && !error.hidden && getComputedStyle(error).display !== "none" ? error.querySelector("#errorText")?.textContent?.trim() || null : null; })(),
+        miniappGoalOverflow: (() => { const goal = document.querySelector("#statGoal"); return goal ? goal.scrollWidth > goal.clientWidth + 1 : null; })(),
+        miniappGoalText: document.querySelector("#statGoal")?.textContent || "",
+        viewportWidth: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        documentHeight: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight),
+        horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 2,
+        stylesheetCount: document.querySelectorAll('link[rel="stylesheet"]').length,
+        heroImage: hero ? { src: hero.currentSrc || hero.src, loaded: hero.complete && hero.naturalWidth > 0 } : null,
+        nutritionAccordions: document.querySelectorAll("#nutrition details.nutrition-accordion").length,
+        nutritionOpenByDefault: [...document.querySelectorAll("#nutrition details.nutrition-accordion")].filter(item => item.open).length,
+        activeScreen: document.documentElement.dataset.activeScreen || null,
+        removedDuplicateSectionsAbsent: !document.querySelector("#my-path, #trainer-story"),
+        visibleSections: [...document.querySelectorAll("main>section")].filter(section => !section.classList.contains("screen-hidden") && getComputedStyle(section).display !== "none").map(section => ({ id: section.id || section.className, height: Math.round(section.getBoundingClientRect().height), paddingTop: getComputedStyle(section).paddingTop, paddingBottom: getComputedStyle(section).paddingBottom, minHeight: getComputedStyle(section).minHeight })),
+        screenStates: ["hero","quick-start","approach","outcomes","reviews","faq","progress","exercise-library","nutrition","client-area","account","adminPanel"].map(id => {
+          const elements = [...document.querySelectorAll('[id="' + id + '"]')];
+          return { id, count: elements.length, elements: elements.map(element => ({ tag: element.tagName, className: String(element.className || ""), display: getComputedStyle(element).display, hiddenClass: element.classList.contains("screen-hidden"), height: Math.round(element.getBoundingClientRect().height) })) };
+        }),
+        mobileNav: navRect ? { visible: getComputedStyle(nav).display !== "none", top: Math.round(navRect.top), bottom: Math.round(navRect.bottom), height: Math.round(navRect.height) } : null,
+        mutedContrast,
+        cookieToast: cookieRect ? { visible: getComputedStyle(cookie).display !== "none", height: Math.round(cookieRect.height), position: getComputedStyle(cookie).position, bottom: Math.round(cookieRect.bottom) } : null,
+        brokenLocalImages,
+      };
+    });
+
+    const localFailures = [];
+    if (!response || response.status() >= 400) localFailures.push("HTTP " + (response?.status() ?? "no response"));
+    if (metrics.horizontalOverflow) localFailures.push("horizontal overflow");
+    if (route.name === "home" && metrics.cookieToast?.visible && metrics.cookieToast.height > 360) localFailures.push("Cookie consent toast is too tall: " + metrics.cookieToast.height + "px");
+    if (route.name === "home" && viewport.width < 650 && metrics.cookieToast?.visible && metrics.mobileNav?.visible && metrics.cookieToast.bottom > metrics.mobileNav.top) localFailures.push("Cookie toast overlaps the mobile navigation");
+    if (route.name === "miniapp" && metrics.mutedContrast !== null && metrics.mutedContrast < 4.5) localFailures.push("Mini App muted text contrast below 4.5:1");
+    if (route.name === "miniapp" && metrics.miniappAppVisible !== true) localFailures.push("Mini App mock did not initialize: " + metrics.miniappErrorText);
+    if (route.name === "miniapp" && metrics.miniappAppVisible === true && metrics.miniappGoalOverflow) localFailures.push("Mini App goal label is clipped on this viewport: " + metrics.miniappGoalText);
+    if (metrics.brokenLocalImages.length) localFailures.push("broken local images: " + metrics.brokenLocalImages.join(", "));
+    if (route.name === "home" && !metrics.heroImage?.loaded) localFailures.push("homepage hero image failed to load");
+    if (pageErrors.length) localFailures.push(...pageErrors.map(error => "page error: " + error.message + " | " + (error.stack || "").split("\n")[1]));
+    if (failedLocalRequests.length) localFailures.push(...failedLocalRequests.map(url => "local request failed: " + url));
+
+    const screenshot = "artifacts/visual/" + route.name + "-" + viewport.name + ".png";
+    await page.screenshot({ path: screenshot, fullPage: true, animations: "disabled" });
+    if (route.name === "miniapp" && viewport.width < 650) {
+      await page.locator('button[data-tab="programs"]').click();
+      await page.locator("#programRows").waitFor({ state: "visible", timeout: 5000 });
+      await page.locator('[data-open-program="mass"]').click();
+      await page.locator(".after-cycle").waitFor({ state: "visible", timeout: 5000 });
+      const continuation = await page.locator(".after-cycle").innerText();
+      if (!continuation.includes("Что делать после 4 недель")) localFailures.push("Mini App did not render the next-cycle guidance.");
+      await page.screenshot({ path: "artifacts/visual/miniapp-program-detail-mobile.png", fullPage: true, animations: "disabled" });
+      await page.evaluate(() => {
+        document.documentElement.style.scrollBehavior = "auto";
+        document.body.style.scrollBehavior = "auto";
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+      });
+      await page.waitForTimeout(400);
+      const bottomLayout = await page.evaluate(() => {
+        const footer = document.querySelector(".app-shell footer");
+        const nav = document.querySelector("#bottomNav");
+        if (!footer || !nav || getComputedStyle(nav).display === "none" || nav.getBoundingClientRect().height === 0) return { skipped: true, reason: "Telegram authenticated UI did not render in browser preview" };
+        const footerBottom = footer.getBoundingClientRect().bottom;
+        const navTop = nav.getBoundingClientRect().top;
+        return { skipped: false, footerBottom: Math.round(footerBottom), navTop: Math.round(navTop), overlap: Math.round(footerBottom - navTop) };
+      });
+      if (bottomLayout && !bottomLayout.skipped && bottomLayout.overlap > 2) localFailures.push("Mini App bottom navigation overlaps the app content by " + bottomLayout.overlap + "px");
+      await page.screenshot({ path: "artifacts/visual/miniapp-bottom-mobile.png", fullPage: true, animations: "disabled" });
+    }
+
+
+    if (route.name === "about" && viewport.width <= 390) {
+      const summary = page.locator("#reviews .review-accordion summary").first();
+      await summary.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }));
+      await page.waitForTimeout(300);
+      const reviewAccordion = page.locator("#reviews .review-accordion").first();
+      if (!(await reviewAccordion.evaluate(element => element.open))) await summary.click({ timeout: 5000 });
+      const open = await reviewAccordion.evaluate(element => element.open);
+      if (!open) localFailures.push("about screen review form accordion did not open on mobile");
+      await page.screenshot({ path: "artifacts/visual/about-review-open-mobile.png", fullPage: true, animations: "disabled" });
+    }
+
+    if (route.name === "home" && viewport.width <= 390) {
+      await page.locator('.mobile-app-nav a[data-view="nutrition"]').click();
+      await page.locator("#nutrition").waitFor({ state: "visible", timeout: 5000 });
+      const summary = page.locator("#nutrition details.nutrition-accordion summary").first();
+      if (await summary.count()) {
+        await summary.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }));
+        await page.waitForTimeout(700);
+        const debug = await summary.evaluate(element => {
+          const ancestors = [];
+          for (let node = element; node && ancestors.length < 6; node = node.parentElement) {
+            const style = getComputedStyle(node), rect = node.getBoundingClientRect();
+            ancestors.push({ tag: node.tagName, id: node.id, className: String(node.className || ""), display: style.display, visibility: style.visibility, opacity: style.opacity, height: Math.round(rect.height) });
+          }
+          return { visible: element.getClientRects().length > 0 && element.getBoundingClientRect().width > 0 && element.getBoundingClientRect().height > 0 && getComputedStyle(element).display !== "none" && getComputedStyle(element).visibility !== "hidden" && Number(getComputedStyle(element).opacity) > 0 && ancestors.every(item => item.display !== "none" && item.visibility !== "hidden" && Number(item.opacity) > 0), display: getComputedStyle(element).display, visibility: getComputedStyle(element).visibility, opacity: getComputedStyle(element).opacity, ancestors, activeScreen: document.documentElement.dataset.activeScreen };
+        });
+        console.log("nutrition-summary-debug", JSON.stringify(debug));
+        const firstAccordion = page.locator("#nutrition details.nutrition-accordion").first();
+        const alreadyOpen = await firstAccordion.evaluate(element => element.open);
+        if (debug.visible && !alreadyOpen) {
+          try { await summary.click({ timeout: 5000 }); }
+          catch (error) { localFailures.push("nutrition accordion click failed: " + error.message + " " + JSON.stringify(debug)); }
+        }
+        if (!debug.visible) localFailures.push("nutrition accordion summary is not visible: " + JSON.stringify(debug));
+        const opened = await firstAccordion.evaluate(element => element.open);
+        if (!opened) localFailures.push("nutrition accordion did not open on mobile");
+        await page.screenshot({ path: "artifacts/visual/home-nutrition-expanded-mobile.png", fullPage: false, animations: "disabled" });
+      }
+      await page.locator('.mobile-app-nav a[data-view="home"]').click();
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(150);
+      const bottomLayout = await page.evaluate(() => {
+        const nav = document.querySelector(".mobile-app-nav");
+        const footer = document.querySelector("footer");
+        if (!nav || !footer) return null;
+        const nr = nav.getBoundingClientRect(), fr = footer.getBoundingClientRect();
+        return { navTop: Math.round(nr.top), footerTop: Math.round(fr.top), footerBottom: Math.round(fr.bottom), overlap: fr.bottom > nr.top + 2 && fr.top < nr.bottom };
+      });
+      if (bottomLayout?.overlap) localFailures.push("homepage bottom navigation overlaps footer content");
+    }
+
+    results.push({ route: route.path, viewport: viewport.name, status: response?.status() ?? null, screenshot, ...metrics, pageErrors, failedLocalRequests, failures: localFailures });
+    failures.push(...localFailures.map(message => route.name + "/" + viewport.name + ": " + message));
+    await context.close();
+  }
+
+  for (const route of routes) {
+    await capture(route, { name: "desktop", width: 1440, height: 1000 });
+    await capture(route, { name: "mobile", width: 390, height: 844 });
+  }
+  await capture(routes[0], { name: "small-mobile", width: 320, height: 780 });
+  await capture(routes.find(route => route.name === "miniapp"), { name: "small-mobile", width: 320, height: 780 });
+
+  await writeFile("artifacts/visual/report.json", JSON.stringify({ results, failures }, null, 2));
+  console.log(JSON.stringify({ total: results.length, failures, results }, null, 2));
+  if (failures.length) process.exitCode = 1;
+} finally {
+  if (browser) await browser.close();
+  server.kill("SIGTERM");
+}

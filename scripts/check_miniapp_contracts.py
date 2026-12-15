@@ -80,6 +80,11 @@ require("prefers-reduced-motion:reduce" in CSS or "prefers-reduced-motion: reduc
 require("touch-action:manipulation" in CSS,
         "Touch interaction optimization is missing.")
 
+require("content.afterCycle || content.after_cycle" in APP,
+        "Program continuation guidance must support both camelCase and database snake_case keys.")
+require(APP.count('history-item after-cycle') == 1,
+        "Program continuation guidance must render once, not duplicate.")
+
 for column in ("program_slug", "program_week", "program_day"):
     require(bool(re.search(r"add\s+column\s+if\s+not\s+exists\s+" + column, MIGRATION, re.I)),
             "Draft migration is missing column " + column + ".")
@@ -106,6 +111,11 @@ for function_signature in (
             "Missing explicit privilege restrictions for " + function_signature + ".")
 require("to service_role" in MIGRATION and "from public, anon, authenticated" in MIGRATION,
         "Mini App RPCs must be restricted to the server role.")
+
+require("const afterCycle = content.afterCycle || content.after_cycle;" in APP
+        and 'class="history-item after-cycle"' in APP
+        and "renderStructuredValue(afterCycle.items" in APP,
+        "Post-cycle continuation guidance must be rendered from the program JSON data.")
 
 if errors:
     print("SASHA UP Mini App checks: FAIL")
