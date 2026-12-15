@@ -30,8 +30,10 @@ jobs:
           python scripts/optimize_images.py
       - name: Install Playwright and Chromium
         run: |
-          npm install --no-save --no-package-lock playwright@1.58.2
+          npm install --no-save --no-package-lock playwright@1.58.2 lightningcss@1.30.1
           npx playwright install --with-deps chromium
+      - name: Build minified homepage stylesheet
+        run: node scripts/minify_home_css.mjs
       - name: Capture responsive screenshots and test layout
         run: node scripts/visual-regression.mjs
       - name: Upload screenshots and report
