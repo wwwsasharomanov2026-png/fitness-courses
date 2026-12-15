@@ -13,6 +13,8 @@ const routes = [
   { name: "program-mass", path: "/programs/mass/" },
   { name: "program-start", path: "/programs/start/" },
   { name: "program-strength", path: "/programs/strength/" },
+  { name: "terms", path: "/terms.html" },
+  { name: "privacy", path: "/privacy.html" },
   { name: "exercise-library", path: "/#exercise-library" },
   { name: "miniapp", path: "/miniapp/" },
 ];
