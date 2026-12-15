@@ -800,13 +800,17 @@ for consent_fragment, label in (
 # Workout diary analytics must distinguish estimated strength from a tested one-rep max.
 diary_homepage = (ROOT / "index.html").read_text(encoding="utf-8")
 
-# Archived orders are historical records, not automatically classified as test orders.
-for archive_fragment, label in (
-    ("Перенесён в архив ", "neutral archive timestamp label"),
-    ("Статус на момент архивации:", "preserved order status in archive"),
+# Archived orders remain in the database, but the public site no longer renders
+# a test/archive history panel or requests archived rows for the admin listing.
+for archive_ui_fragment, label in (
+    ("История тестовых заказов", "archived test-order heading"),
+    ('id="archivedOrdersList"', "archived order list container"),
+    ('not("archived_at","is",null)', "archived-order listing query"),
 ):
-    if archive_fragment not in diary_homepage:
-        fail(f"Order archive history is missing {label}: {archive_fragment!r}.")
+    if archive_ui_fragment in diary_homepage:
+        fail(f"Archived order UI should be hidden: {label}.")
+if '<section id="adminPanel" hidden>' not in diary_homepage:
+    fail("Admin order tools must remain hidden by default.")
 if "Тестовая запись · перенесена в историю" in diary_homepage:
     fail("Order archive must not label every archived order as a test record.")
 
