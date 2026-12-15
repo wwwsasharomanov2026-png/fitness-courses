@@ -24,7 +24,7 @@ for (const [route, name] of routes) {
     const page = await browser.newPage({ viewport });
     const pageErrors = [];
     page.on("pageerror", error => pageErrors.push(error.message));
-    await page.goto(new URL(route, base), { waitUntil: "domcontentloaded", timeout: 45000 });
+    await page.goto(new URL(route, base).toString(), { waitUntil: "domcontentloaded", timeout: 45000 });
     await page.waitForTimeout(1200);
     const state = await page.evaluate(() => ({
       title: document.title,
