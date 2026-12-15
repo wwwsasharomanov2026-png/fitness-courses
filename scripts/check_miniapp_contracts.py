@@ -107,6 +107,9 @@ for function_signature in (
 require("to service_role" in MIGRATION and "from public, anon, authenticated" in MIGRATION,
         "Mini App RPCs must be restricted to the server role.")
 
+require("content.afterCycle" in APP and "class=\\"history-item after-cycle\\"" in APP and "renderStructuredValue(after.items" in APP,
+        "Post-cycle continuation guidance must be rendered from the program JSON data.")
+
 if errors:
     print("SASHA UP Mini App checks: FAIL")
     for error in errors:
