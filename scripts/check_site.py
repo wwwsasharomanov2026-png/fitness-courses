@@ -1163,6 +1163,12 @@ else:
         fail("Deferred navigation animations must skip detached or hidden screens.")
     if "restartScreenEnter(el);" not in navigation_polish:
         fail("Screen changes must use the non-blocking animation restart helper.")
+    if 'home:["hero","quick-start","approach","my-path","outcomes","reviews","trainer-story","faq"]' not in navigation_polish:
+        fail("The trainer story must belong to the home screen rather than extending every tab.")
+    if "const allById=id=>[...document.querySelectorAll(\"[id]\")].filter(element=>element.id===id);" not in navigation_polish:
+        fail("Navigation must hide all matching nodes when an ID is duplicated at runtime.")
+    if "elements.forEach(el=>" not in navigation_polish:
+        fail("Screen visibility must be applied to every matching ID node.")
 
 
 # Public program pages must explain their own four-week training progression.
