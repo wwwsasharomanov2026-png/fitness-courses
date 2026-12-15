@@ -3385,9 +3385,18 @@ function renderProgramSample(id){
 async function showProgram(id,ownedOrderId=null){
  const p=data.find(x=>x.id===id);if(!p)return;
  const authVersion=adminCheckVersion;
- let userResult,errorUser;
+ let userResult={user:null},errorUser=null;
  try{
-  const result=await formSupabase.auth.getUser();userResult=result.data;errorUser=result.error;
+  // A visitor without a saved session should be able to read the public program preview.
+  // getUser() alone returns an auth-session error for signed-out visitors, so check the
+  // locally stored session first and contact Auth only when a session actually exists.
+  const sessionResult=await formSupabase.auth.getSession();
+  if(sessionResult.error)throw sessionResult.error;
+  const session=sessionResult.data?.session;
+  if(session?.user){
+   const result=await formSupabase.auth.getUser();
+   userResult=result.data;errorUser=result.error;
+  }
  }catch(error){
   if(authVersion!==adminCheckVersion)return;
   document.getElementById("modalContent").innerHTML='<h2>Не удалось проверить вход</h2><p>Проверь соединение и попробуй открыть программу ещё раз.</p>';
