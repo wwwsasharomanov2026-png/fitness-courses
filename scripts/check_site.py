@@ -1198,12 +1198,16 @@ program_cycle_expectations = {
     "start": ("Первые четыре недели — спокойно и последовательно", "запаса 3–4 повтора", "Пропущенную тренировку не компенсируй двойной"),
     "strength": ("Четыре недели силовой работы и восстановления", "отдыхай 2–3,5 минуты", "без тестирования максимума"),
 }
+program_prices = {"fat": "149", "mass": "169", "start": "129", "strength": "149"}
 for slug, expected_texts in program_cycle_expectations.items():
     page_path = ROOT / "programs" / slug / "index.html"
     if not page_path.is_file():
         fail(f"Program cycle page is missing: {slug}.")
         continue
     page = page_path.read_text(encoding="utf-8")
+    expected_price = program_prices[slug]
+    if f"<strong>Стоимость программы — {expected_price} BYN.</strong>" not in page:
+        fail(f"Public price for {slug} must match the published Supabase price: {expected_price} BYN.")
     cycle_start = page.find('<div class="cycle-track"')
     cycle_end = page.find("</div>" + chr(10) + ' <div class="cycle-foot">', cycle_start)
     if cycle_start < 0 or cycle_end < 0:
