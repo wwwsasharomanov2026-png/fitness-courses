@@ -1203,6 +1203,7 @@ else:
         '"./home-visual-system.css?v=1"',
         '"./IMG_0042.webp"',
         '"./IMG_0042.png"',
+        '"./exercise-visual-system.css?v=1"',
         '"./readability.css?v=3"',
         '"./navigation-polish.js?v=1"',
         '"./mentorship-polish.css?v=1"',
