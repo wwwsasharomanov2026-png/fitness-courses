@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a lightweight WebP delivery copy of the trainer portrait.
+"""Generate a lightweight WebP delivery copy of the current trainer portrait.
 
 The original PNG is intentionally retained as the fallback and source of truth.
 """
@@ -8,8 +8,8 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "IMG_0042.png"
-OUTPUT = ROOT / "IMG_0042.webp"
+SOURCE = ROOT / "assets" / "3F1897C3-EDB1-4762-A595-9F7E46CA180E.png"
+OUTPUT = ROOT / "assets" / "3F1897C3-EDB1-4762-A595-9F7E46CA180E.webp"
 
 
 def main() -> None:
