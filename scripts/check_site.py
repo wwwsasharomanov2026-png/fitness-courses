@@ -980,24 +980,19 @@ for visible_label, accessible_name in (
     if visible_label not in homepage or accessible_name not in homepage:
         fail(f"Accessibility: mobile navigation label {visible_label} must be included in its accessible name.")
 
-# Homepage hero must use one stable responsive image for preload and rendering.
-hero_image_id = "photo-1549476464-37392f717541"
-hero_srcset_widths = (480, 768, 1100)
+# Homepage hero uses the owner's current local photo, preloaded and rendered consistently.
 hero_preload = re.search(r'<link rel="preload" as="image"[^>]+>', homepage)
 hero_image = re.search(r'<img class="hero-photo"[^>]+>', homepage)
+hero_asset = "./assets/IMG_0993.jpeg"
 if not hero_preload or not hero_image:
     fail("Homepage hero must preload and render its lead image.")
 else:
-    for width in hero_srcset_widths:
-        candidate = f"https://images.unsplash.com/{hero_image_id}?auto=format&fit=crop&w={width}&q=70"
-        if candidate not in hero_preload.group(0) or candidate not in hero_image.group(0):
-            fail(f"Homepage hero image candidate {width}w must match between preload and img srcset.")
-    if "elevenlabsusercontent.com/database/workspace/" in homepage:
-        fail("Homepage must not depend on expiring signed image URLs.")
+    if f'href="{hero_asset}"' not in hero_preload.group(0) or f'src="{hero_asset}"' not in hero_image.group(0):
+        fail("Homepage hero preload and rendered image must use the same local photo.")
     if 'fetchpriority="high"' not in hero_preload.group(0) or 'fetchpriority="high"' not in hero_image.group(0):
         fail("Homepage hero preload and image must both use high fetch priority.")
-    if 'auto=format' not in hero_image.group(0):
-        fail("Homepage hero must request an automatically optimized image format.")
+    if "elevenlabsusercontent.com/database/workspace/" in homepage:
+        fail("Homepage must not depend on expiring signed image URLs.")
 
 # Homepage structured data must identify the actual trainer and link the website creator.
 if '"@type":"Person"' not in homepage or '"name":"Саша Романов"' not in homepage or '"creator":{"@id":"https://wwwsasharomanov2026-png.github.io/fitness-courses/#person"}' not in homepage:
@@ -1054,20 +1049,20 @@ if "Белорусские рубли (BYN)" not in homepage_payment_source:
 if "российские рубли (RUB)" in homepage_payment_source:
     fail("Homepage must not advertise RUB payment before that option is enabled.")
 
-# The trainer portrait must keep its original PNG fallback and use a generated, smaller WebP copy.
+# The current trainer portrait keeps its PNG fallback and gets a smaller generated WebP copy.
 trainer_homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
-trainer_png = ROOT / "IMG_0042.png"
-trainer_webp = ROOT / "IMG_0042.webp"
+trainer_png = ROOT / "assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.png"
+trainer_webp = ROOT / "assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.webp"
 optimizer_script = ROOT / "scripts/optimize_images.py"
 if not trainer_png.is_file() or not trainer_webp.is_file():
-    fail("Trainer portrait source PNG and generated WebP must both be present in the site build.")
+    fail("Current trainer portrait PNG and generated WebP must both be present in the site build.")
 elif trainer_webp.stat().st_size >= trainer_png.stat().st_size:
-    fail("Trainer portrait WebP must be smaller than its original PNG.")
+    fail("Current trainer portrait WebP must be smaller than its original PNG.")
 if not optimizer_script.is_file():
     fail("Trainer portrait WebP build script is missing.")
-if '<picture class="trainer-picture"><source type="image/webp" srcset="./IMG_0042.webp">' not in trainer_homepage_source:
+if '<picture class="trainer-picture"><source type="image/webp" srcset="./assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.webp">' not in trainer_homepage_source:
     fail("Trainer portrait must prefer the generated WebP image.")
-if 'src="./IMG_0042.png"' not in trainer_homepage_source:
+if 'src="./assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.png"' not in trainer_homepage_source:
     fail("Trainer portrait must retain the original PNG fallback.")
 for workflow_path in (".github/workflows/site-quality.yml", ".github/workflows/pages.yml"):
     workflow_file = ROOT / workflow_path
