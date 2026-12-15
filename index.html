@@ -3419,6 +3419,17 @@ async function showProgram(id,ownedOrderId=null){
    window.setTimeout(()=>{
     const account=document.getElementById("account");
     if(!account)return;
+    if(account.classList.contains("screen-hidden")||getComputedStyle(account).display==="none"){
+     const profileSections=new Set(["client-area","account","adminPanel"]);
+     document.querySelectorAll("main>section[id]").forEach(section=>section.classList.toggle("screen-hidden",!profileSections.has(section.id)));
+     document.querySelectorAll("[data-view]").forEach(link=>{
+      const current=link.dataset.view==="profile";
+      link.classList.toggle("active",current);
+      if(current)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
+     });
+     document.documentElement.dataset.activeScreen="profile";
+     window.dispatchEvent(new CustomEvent("form:screen-change",{detail:{screen:"profile"}}));
+    }
     history.replaceState({screen:"profile",anchor:"account"},"","#account");
     const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     account.scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
