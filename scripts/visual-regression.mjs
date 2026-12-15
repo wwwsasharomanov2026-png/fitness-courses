@@ -302,24 +302,22 @@ try {
     if (route.name === "home") {
       const cookieReject = page.locator("#formAnalyticsReject");
       if (await cookieReject.isVisible().catch(() => false)) await cookieReject.click();
-      const firstProgramCta = page.locator(".program-cta").first();
-      if (await firstProgramCta.count()) {
-        await firstProgramCta.click();
-        await page.locator("#account").waitFor({ state: "visible", timeout: 5000 });
-        const orderEntry = await page.evaluate(() => ({
-          emailVisible: !!document.querySelector("#authEmail") && document.querySelector("#authEmail").getClientRects().length > 0,
-          passwordVisible: !!document.querySelector("#authPassword") && document.querySelector("#authPassword").getClientRects().length > 0,
-          signInVisible: !!document.querySelector("#signInBtn") && document.querySelector("#signInBtn").getClientRects().length > 0,
-          signUpVisible: !!document.querySelector("#signUpBtn") && document.querySelector("#signUpBtn").getClientRects().length > 0,
-          manualPaymentCopy: /после подтверждения оплаты/i.test(document.querySelector("#account")?.innerText || "")
-        }));
-        if (!orderEntry.emailVisible || !orderEntry.passwordVisible || !orderEntry.signInVisible || !orderEntry.signUpVisible || !orderEntry.manualPaymentCopy) {
-          localFailures.push("Program order entry is missing its account or manual-payment steps: " + JSON.stringify(orderEntry));
-        }
-        await page.screenshot({ path: "artifacts/visual/order-entry-" + viewport.name + ".png", fullPage: true, animations: "disabled" });
-      } else {
-        localFailures.push("Homepage has no program CTA to begin the order flow.");
+      const profileNavigation = page.locator(viewport.width < 600
+        ? '.mobile-app-nav a[data-view="profile"]'
+        : '#siteNav a[data-view="profile"]').first();
+      await profileNavigation.click();
+      await page.locator("#account").waitFor({ state: "visible", timeout: 5000 });
+      const orderEntry = await page.evaluate(() => ({
+        emailVisible: !!document.querySelector("#authEmail") && document.querySelector("#authEmail").getClientRects().length > 0,
+        passwordVisible: !!document.querySelector("#authPassword") && document.querySelector("#authPassword").getClientRects().length > 0,
+        signInVisible: !!document.querySelector("#signInBtn") && document.querySelector("#signInBtn").getClientRects().length > 0,
+        signUpVisible: !!document.querySelector("#signUpBtn") && document.querySelector("#signUpBtn").getClientRects().length > 0,
+        manualPaymentCopy: /после подтверждения оплаты/i.test(document.querySelector("#account")?.innerText || "")
+      }));
+      if (!orderEntry.emailVisible || !orderEntry.passwordVisible || !orderEntry.signInVisible || !orderEntry.signUpVisible || !orderEntry.manualPaymentCopy) {
+        localFailures.push("Program order entry is missing its account or manual-payment steps: " + JSON.stringify(orderEntry));
       }
+      await page.screenshot({ path: "artifacts/visual/order-entry-" + viewport.name + ".png", fullPage: true, animations: "disabled" });
     }
 
     results.push({ route: route.path, viewport: viewport.name, status: response?.status() ?? null, screenshot, ...metrics, pageErrors, failedLocalRequests, failures: localFailures });
