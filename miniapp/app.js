@@ -119,7 +119,14 @@ async function bootstrap() {
   $("avatar").textContent = (user.first_name || "S").slice(0,1).toUpperCase();
   $("statSessions").textContent = data.stats?.sessions ?? "0";
   $("statSets").textContent = data.stats?.sets ?? savedSets.length;
-  $("statGoal").textContent = profile.goal || "Не задана";
+  const goalLabels = {
+    fat: "Похудение", mass: "Набор массы", start: "Старт", strength: "Сила",
+    "Снижение жировой массы": "Похудение",
+    "Набор мышечной массы": "Набор массы",
+    "Сила и выносливость": "Сила",
+    "Тело с нуля": "Старт"
+  };
+  $("statGoal").textContent = goalLabels[profile.goal] || profile.goal || "Не задана";
   $("weekSessions").textContent = data.stats?.week_sessions ?? "—";
   $("weekVolume").textContent = data.stats?.week_volume_kg !== undefined ? Number(data.stats.week_volume_kg).toLocaleString("ru-RU") + " кг" : "—";
   setConnection("Подключено");
@@ -503,6 +510,10 @@ async function openProgram(slug){
       if(content.nutrition)html += '<section class="history-item"><strong>' + escapeHtml(content.nutrition.title || "Питание") + '</strong>' + renderStructuredValue(content.nutrition.intro || "") + renderStructuredValue(content.nutrition.items || []) + '</section>';
       if(content.meal_examples)html += '<section class="history-item"><strong>Примеры приёмов пищи</strong>' + renderStructuredValue(content.meal_examples) + '</section>';
       if(content.recovery)html += '<section class="history-item"><strong>' + escapeHtml(content.recovery.title || "Восстановление") + '</strong>' + renderStructuredValue(content.recovery.intro || "") + renderStructuredValue(content.recovery.items || []) + '</section>';
+      const afterCycle = content.afterCycle || content.after_cycle;
+      if(afterCycle){
+        html += '<section class="history-item after-cycle"><strong>' + escapeHtml(afterCycle.title || "После цикла") + '</strong>' + renderStructuredValue(afterCycle.intro || "") + renderStructuredValue(afterCycle.items || []) + '</section>';
+      }
       if(Array.isArray(content.bullets) && content.bullets.length)html += '<section class="history-item"><strong>Важно помнить</strong><ul>' + content.bullets.map(x=>'<li>'+escapeHtml(x)+'</li>').join("") + '</ul></section>';
     }
     target.innerHTML=html+'</article>';

@@ -11,15 +11,17 @@
     const faq=sections.find(section=>!section.id);
     if(faq)faq.id="faq";
     const groups = {
-      home:["hero","quick-start","approach","my-path","outcomes","reviews","faq"],
+      home:["hero","quick-start","trainer-story"],
+      about:["approach","my-path","outcomes","reviews","faq"],
       programs:["programs"],
       training:["exercise-library","progress"],
       nutrition:["nutrition"],
       profile:["client-area","account","adminPanel"],
       contact:["how-to-start","equipment","consult","online-support","contact"]
     };
-    const allIds=["hero","quick-start","client-area","account","adminPanel","programs","exercise-library","nutrition","approach","my-path","outcomes","how-to-start","equipment","consult","online-support","progress","reviews","faq","contact"];
+    const allIds=["hero","quick-start","client-area","account","adminPanel","programs","exercise-library","nutrition","approach","my-path","outcomes","how-to-start","equipment","consult","online-support","progress","reviews","trainer-story","faq","contact"];
     const byId=id=>document.getElementById(id);
+    const allById=id=>[...document.querySelectorAll("[id]")].filter(element=>element.id===id);
     const screenForHash=hash=>{
       const id=(hash||"").replace(/^#/,"");
       if(!id||id==="top")return "home";
@@ -53,13 +55,15 @@
       const ids=groups[screen];
       const changed=activeScreen!==screen;
       allIds.forEach(id=>{
-        const el=byId(id);
-        if(!el)return;
+        const elements=allById(id);
+        if(!elements.length)return;
         const visible=ids.includes(id);
-        el.classList.toggle("screen-hidden",!visible);
-        if(visible&&changed&&!reduceMotion()){
-          restartScreenEnter(el);
-        }else if(!visible){el.classList.remove("screen-enter")}
+        elements.forEach(el=>{
+          el.classList.toggle("screen-hidden",!visible);
+          if(visible&&changed&&!reduceMotion()){
+            restartScreenEnter(el);
+          }else if(!visible){el.classList.remove("screen-enter")}
+        });
       });
       document.querySelectorAll("[data-view]").forEach(link=>{
         const current=link.dataset.view===screen;
