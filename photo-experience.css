@@ -81,3 +81,29 @@
  .programs-next-step{display:block;margin-top:14px}
  .programs-next-step .btn{width:100%;margin-top:16px}
 }
+
+
+/* Program finder: focused one-question-at-a-time flow */
+.finder-step[hidden],.finder-footer[hidden],.finder-navigation[hidden]{display:none!important}
+.finder-progress span{width:33.333%;transition:width .28s ease}
+.finder-step{min-height:112px;animation:finderStepIn .24s ease both}
+.finder-step legend{font-size:clamp(16px,2vw,19px);line-height:1.4;margin-bottom:14px}
+.finder-navigation{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+.finder-navigation .btn{min-width:112px;min-height:48px}
+.finder-navigation .btn[hidden]{display:none!important}
+.finder-step-count{color:#a9c2da;font-size:12px;font-weight:700;letter-spacing:.5px}
+.finder-option:focus-visible,.finder-navigation .btn:focus-visible{outline:3px solid #d8efff;outline-offset:3px}
+.finder-result{scroll-margin-top:100px}
+@keyframes finderStepIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){
+ .finder-step{min-height:145px;margin-top:20px}
+ .finder-options{display:grid;grid-template-columns:1fr 1fr}
+ .finder-option{width:100%;min-height:48px;padding:11px 9px}
+ .finder-navigation{gap:8px}
+ .finder-navigation .btn{min-width:0;flex:1;padding-inline:12px}
+ .finder-step-count{white-space:nowrap;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .finder-step{animation:none}
+ .finder-progress span{transition:none}
+}
