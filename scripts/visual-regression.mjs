@@ -95,7 +95,7 @@ try {
     if (route.name === "home") {
       const firstProgram = page.locator("#cards [data-program]").first();
       await firstProgram.waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
-      if (await firstProgram.count()) {
+      if (await firstProgram.isVisible().catch(() => false)) {
         await firstProgram.scrollIntoViewIfNeeded();
         await firstProgram.click();
         const orderPreview = page.locator("#previewOrder");
