@@ -121,8 +121,8 @@ try {
   }
 
   for (const route of routes) {
+    await capture(route, { name: "desktop", width: 1440, height: 1000 });
     await capture(route, { name: "mobile", width: 390, height: 844 });
-    if (route.desktop) await capture(route, { name: "desktop", width: 1440, height: 1000 });
   }
   await capture(routes[0], { name: "small-mobile", width: 320, height: 780 });
 
