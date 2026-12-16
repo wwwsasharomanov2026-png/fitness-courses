@@ -131,6 +131,7 @@ async function bootstrap() {
   $("weekSessions").textContent = data.stats?.week_sessions ?? "—";
   $("weekVolume").textContent = data.stats?.week_volume_kg !== undefined ? Number(data.stats.week_volume_kg).toLocaleString("ru-RU") + " кг" : "—";
   loadRecentWorkoutPreview();
+  renderWeightProgress();
   setConnection("Подключено");
   $("loading").hidden = true; $("error").hidden = true; $("app").hidden = false;
   renderSession();
@@ -359,6 +360,22 @@ function loadExerciseLibrary(){
   search.addEventListener("input",render);render();
 }
 
+function renderWeightProgress(){
+  const target=$("weightProgressContent");
+  if(!target)return;
+  const valid=measurements.filter(item=>Number.isFinite(Number(item.weight_kg))&&Number(item.weight_kg)>0);
+  if(!valid.length){
+    target.innerHTML='<div class="weight-progress-empty"><strong>Пока нет записей о весе</strong><p>Добавь первое измерение, чтобы отслеживать изменения со временем. Вес — только один из показателей прогресса.</p><button type="button" class="secondary" id="addFirstMeasurement">Добавить измерение</button></div>';
+    $("addFirstMeasurement")?.addEventListener("click",()=>openTab("profile"));
+    return;
+  }
+  const latest=valid[valid.length-1],previous=valid.length>1?valid[valid.length-2]:null;
+  const current=Number(latest.weight_kg);
+  const delta=previous?current-Number(previous.weight_kg):null;
+  const deltaText=delta===null?"Первая запись":(delta>0?"+":"")+delta.toLocaleString("ru-RU",{maximumFractionDigits:1})+" кг";
+  const deltaClass=delta===null?"neutral":delta>0?"up":delta<0?"down":"neutral";
+  target.innerHTML='<div class="weight-progress-main"><div><small>Последнее измерение</small><strong>'+current.toLocaleString("ru-RU",{maximumFractionDigits:1})+' <span>кг</span></strong><small>'+formatHistoryDate(latest.date)+'</small></div><div class="weight-progress-change '+deltaClass+'"><small>К предыдущей записи</small><b>'+escapeHtml(deltaText)+'</b></div></div><p class="weight-progress-note">'+(previous?"Изменение между двумя последними измерениями. Направление изменения само по себе не оценивает результат.":"Добавь следующее измерение позже — появится сравнение.")+'</p>';
+}
 function renderMeasurements(){
   const target=$("measurementHistory");if(!target)return;
   if(!measurements.length){target.innerHTML='<div class="empty-state"><strong>Измерений пока нет</strong><p>Добавь первое значение — здесь появится история изменений.</p></div>';return;}
@@ -381,7 +398,7 @@ async function loadProfile(){
   });
   $("saveMeasurement").addEventListener("click",async()=>{
     const button=$("saveMeasurement");button.disabled=true;
-    try{const data=await api("save_measurement",{weight_kg:$("measureWeight").value,height_cm:$("measureHeight").value});measurements=data.measurements||measurements;renderMeasurements();$("measurementStatus").textContent="Измерение сохранено.";}
+    try{const data=await api("save_measurement",{weight_kg:$("measureWeight").value,height_cm:$("measureHeight").value});measurements=data.measurements||measurements;renderMeasurements();renderWeightProgress();$("measurementStatus").textContent="Измерение сохранено.";}
     catch(e){$("measurementStatus").textContent=e.message;}finally{button.disabled=false;}
   });
 }
