@@ -127,6 +127,7 @@ async function bootstrap() {
     "Тело с нуля": "Старт"
   };
   $("statGoal").textContent = goalLabels[profile.goal] || profile.goal || "Не задана";
+  $("starterGuide").hidden = Number(data.stats?.sessions ?? 0) > 0;
   $("weekSessions").textContent = data.stats?.week_sessions ?? "—";
   $("weekVolume").textContent = data.stats?.week_volume_kg !== undefined ? Number(data.stats.week_volume_kg).toLocaleString("ru-RU") + " кг" : "—";
   setConnection("Подключено");
@@ -535,6 +536,10 @@ async function loadNotificationSettings(){
   });
 }
 $("retry").addEventListener("click",()=>{ $("error").hidden=true;$("loading").hidden=false;bootstrap().catch(e=>showError(e.message));});
+$("starterWorkoutLink").addEventListener("click",()=>{
+  $("todayWorkoutSection").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+  $("startWorkout")?.focus({preventScroll:true});
+});
 $("saveSet").addEventListener("click",saveSet);
 $("exercise").addEventListener("change",loadExerciseHistory);
 $("plannedExerciseNav").addEventListener("click",()=>loadPlannedExercise(plannedExerciseIndex+1));
