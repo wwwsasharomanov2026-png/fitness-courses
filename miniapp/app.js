@@ -419,6 +419,8 @@ async function loadRecentWorkoutPreview(){
     }
   }catch(error){
     target.innerHTML='<p class="muted">История тренировок появится здесь после обновления данных.</p>';
+    const achievements=$("achievementContent");
+    if(achievements)achievements.innerHTML='<p class="muted">Не удалось загрузить достижения. Проверь подключение и открой приложение позже.</p>';
   }
   $("openFullHistory")?.addEventListener("click",()=>openTab("history"),{once:true});
 }
