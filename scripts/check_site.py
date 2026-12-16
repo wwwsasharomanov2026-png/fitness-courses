@@ -977,7 +977,7 @@ for fragment, label in [
 for visible_label, accessible_name in (
     ("<small>Главная</small>", 'aria-label="Главная"'),
     ("<small>Планы</small>", 'aria-label="Планы"'),
-    ("<small>Техника</small>", 'aria-label="Техника"'),
+    ("<small>Тренировки</small>", 'aria-label="Тренировки"'),
     ("<small>Питание</small>", 'aria-label="Питание"'),
     ("<small>Отзывы</small>", 'aria-label="Отзывы"'),
     ("<small>Кабинет</small>", 'aria-label="Кабинет"'),
