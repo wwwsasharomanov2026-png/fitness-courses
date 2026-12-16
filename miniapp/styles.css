@@ -1190,3 +1190,20 @@ footer{border-color:rgba(133,187,226,.13)}
 #tabTitle{border-radius:5px}
 #tabTitle:focus{outline:2px solid #79c7ff55;outline-offset:5px}
 @media(max-width:649px){.tab-panel{scroll-margin-top:10px}}
+
+
+/* First-session onboarding: three clear actions without cluttering returning users. */
+.starter-guide{padding:18px;border:1px solid rgba(112,190,244,.28);border-radius:20px;background:linear-gradient(145deg,rgba(18,48,74,.86),rgba(10,25,41,.96));box-shadow:0 12px 30px rgba(0,0,0,.14)}
+.starter-guide-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.starter-guide-heading h2{margin:2px 0 5px;font-size:21px}
+.starter-guide-heading .muted{margin:0;line-height:1.45}
+.starter-guide-mark{display:grid;place-items:center;width:42px;height:42px;flex:none;border:1px solid #6ab9ed55;border-radius:14px;background:#1a3b58;color:#a8ddff;font-size:13px;font-weight:900}
+.starter-steps{display:grid;gap:8px}
+.starter-step{display:flex;align-items:center;gap:11px;width:100%;min-height:64px;padding:11px 12px;border:1px solid #29445f;border-radius:14px;background:rgba(7,19,32,.58);color:var(--text);text-align:left;font:inherit;cursor:pointer;transition:border-color .2s ease,background .2s ease,transform .2s ease}
+.starter-step:hover{border-color:#5caee8;background:rgba(26,57,83,.72);transform:translateY(-1px)}
+.starter-step-number{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:10px;background:#1b4568;color:#c4e8ff;font-size:13px;font-weight:900}
+.starter-step>span:nth-child(2){display:grid;gap:3px;min-width:0}
+.starter-step b{font-size:13px}
+.starter-step small{color:var(--muted);font-size:11px;line-height:1.35}
+.starter-step-arrow{margin-left:auto;color:#8fd1ff;font-size:20px}
+@media(max-width:360px){.starter-guide{padding:14px}.starter-step{padding:10px;gap:8px}.starter-step small{font-size:10px}}
