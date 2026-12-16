@@ -1909,7 +1909,7 @@ main>section{padding-block:36px}
 </style>
 
 <style id="telegram-3d-hero-phone">
-.art.form-hero-preview{perspective:1500px;perspective-origin:68% 46%;overflow:hidden}
+.art.form-hero-preview{height:clamp(500px,48vw,560px);min-height:0;perspective:1500px;perspective-origin:68% 46%;overflow:hidden}
 .art.form-hero-preview .hero-photo{object-position:52% 42%;filter:saturate(.9) contrast(1.1) brightness(.78)}
 .form-phone.phone-3d{
  position:absolute;z-index:4;top:5%;right:7%;width:clamp(220px,23vw,276px);height:88%;min-height:0;
@@ -1948,7 +1948,7 @@ main>section{padding-block:36px}
 .phone-real-nav span{text-align:center;color:#8da8c2}.phone-real-nav b{display:block;font-size:13px;line-height:1.2}.phone-real-nav small{display:block;margin-top:2px;font-size:5px}
 @keyframes phoneHeroFloat{0%,100%{transform:perspective(1100px) rotateY(-12deg) rotateX(4deg) rotateZ(1.4deg) translateY(0)}50%{transform:perspective(1100px) rotateY(-9deg) rotateX(2deg) rotateZ(.5deg) translateY(-9px)}}
 @media(max-width:700px){
- .art.form-hero-preview{perspective:1100px}
+ .art.form-hero-preview{height:clamp(410px,112vw,470px);min-height:0;perspective:1100px}
  .form-phone.phone-3d{top:5%;right:5%;width:51%;height:88%;padding:7px;border-radius:31px;transform:perspective(900px) rotateY(-9deg) rotateX(3deg) rotateZ(1deg)}
  .phone-screen{padding:16px 8px 8px;border-radius:24px;gap:6px}
  .phone-real-welcome{padding:9px}.phone-real-welcome>b{font-size:clamp(14px,4.2vw,17px)}
@@ -2008,8 +2008,8 @@ main>section{padding-block:36px}
     <div class="phone-real-appbar"><span class="phone-real-avatar">SU</span><span><b>SASHA <i>UP</i></b><small>Тренировки и прогресс</small></span><span class="phone-online-dot"></span></div>
     <div class="phone-real-welcome"><small>ТВОЁ ПРОСТРАНСТВО</small><b>Привет,<br>спортсмен</b><span>Двигайся в своём темпе. Главное — регулярность.</span><span class="phone-welcome-mark">↗</span></div>
     <div class="phone-real-stats">
-     <div><small>Тренировок</small><b>0</b><span>всего занятий</span></div>
-     <div><small>Подходов</small><b>0</b><span>сохранено</span></div>
+     <div><small>Тренировок</small><b>—</b><span>всего занятий</span></div>
+     <div><small>Подходов</small><b>—</b><span>сохранено</span></div>
      <div><small>Цель</small><b>—</b><span>твой ориентир</span></div>
     </div>
     <div class="phone-real-workout"><div class="phone-real-workout-top"><small>СЕГОДНЯ</small><span>● ОНЛАЙН</span></div><b>Твоя тренировка</b><strong>Готов начать?</strong><p>Запусти занятие и сохраняй каждый подход.</p><span class="phone-real-cta">Начать тренировку <i>→</i></span></div>
