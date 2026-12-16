@@ -1245,3 +1245,25 @@ footer{border-color:rgba(133,187,226,.13)}
 .weight-progress-empty strong{font-size:13px}
 .weight-progress-empty p{margin:5px 0 12px;color:var(--muted);font-size:11px;line-height:1.5}
 @media(max-width:360px){.weight-progress{padding:13px}.weight-progress-main{padding:12px;gap:8px}.weight-progress-main strong{font-size:25px}.weight-progress-change b{font-size:12px}}
+
+/* Achievement milestones based only on completed sessions returned by workout history. */
+.achievement-content{display:grid;gap:12px}
+.achievement-summary{display:flex;align-items:baseline;gap:9px;padding:13px 15px;border:1px solid rgba(112,190,244,.22);border-radius:15px;background:rgba(5,16,28,.48)}
+.achievement-summary strong{font-size:27px;color:#d9f3ff}
+.achievement-summary span{font-size:12px;color:var(--muted)}
+.achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.achievement-card{display:flex;align-items:center;gap:9px;min-width:0;padding:11px;border:1px solid #2b4963;border-radius:14px;background:linear-gradient(145deg,#142c44,#0b1a2c)}
+.achievement-card.earned{border-color:rgba(106,202,255,.42);background:linear-gradient(145deg,rgba(25,65,91,.9),rgba(10,27,43,.98))}
+.achievement-icon{display:grid;place-items:center;width:29px;height:29px;flex:none;border-radius:10px;background:#1a3b59;color:#9bdfff;font-weight:900}
+.achievement-card.locked .achievement-icon{color:#71879a;background:#17283a}
+.achievement-copy{display:grid;gap:3px;min-width:0}
+.achievement-copy b{font-size:11px;overflow-wrap:anywhere}
+.achievement-copy small{font-size:9px;line-height:1.35;color:var(--muted)}
+.achievement-status{margin-left:auto;flex:none;font-size:9px;color:#a9dfff}
+.achievement-card.locked .achievement-status{color:var(--muted)}
+.achievement-progress{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+.achievement-progress b{color:#c8edff}
+.achievement-empty{padding:15px;border:1px dashed #35506b;border-radius:14px}
+.achievement-empty strong{font-size:13px}
+.achievement-empty p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+@media(max-width:350px){.achievement-grid{grid-template-columns:1fr}}
