@@ -1224,3 +1224,24 @@ footer{border-color:rgba(133,187,226,.13)}
 .recent-workouts .section-heading{align-items:center}
 .recent-workouts .section-heading h2{margin-bottom:0}
 @media(max-width:360px){.recent-workout-item{padding:10px;gap:8px}.recent-workout-icon{width:30px;height:30px}}
+
+
+/* Home body-weight trend: neutral comparison, no judgement or target assumptions. */
+.weight-progress{padding:17px;border:1px solid rgba(112,190,244,.2);border-radius:19px;background:linear-gradient(145deg,rgba(16,39,61,.86),rgba(8,21,35,.96))}
+.weight-progress .section-heading{align-items:center}
+.weight-progress .section-heading h2{margin-bottom:0}
+.weight-progress-main{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px;border:1px solid #2a4964;border-radius:15px;background:rgba(5,16,28,.55)}
+.weight-progress-main>div:first-child{display:grid;gap:4px;min-width:0}
+.weight-progress-main small,.weight-progress-change small{color:var(--muted);font-size:10px}
+.weight-progress-main strong{font-size:29px;line-height:1.1;letter-spacing:-.8px;color:#e4f4ff}
+.weight-progress-main strong span{font-size:14px;color:#a8c6dc;letter-spacing:0}
+.weight-progress-change{display:grid;gap:5px;text-align:right;max-width:48%}
+.weight-progress-change b{font-size:14px;overflow-wrap:anywhere}
+.weight-progress-change.up b{color:#8fd1ff}
+.weight-progress-change.down b{color:#9edfc2}
+.weight-progress-change.neutral b{color:#d2e0eb}
+.weight-progress-note{margin:10px 2px 0;color:var(--muted);font-size:11px;line-height:1.5}
+.weight-progress-empty{padding:15px;border:1px dashed #35506b;border-radius:14px}
+.weight-progress-empty strong{font-size:13px}
+.weight-progress-empty p{margin:5px 0 12px;color:var(--muted);font-size:11px;line-height:1.5}
+@media(max-width:360px){.weight-progress{padding:13px}.weight-progress-main{padding:12px;gap:8px}.weight-progress-main strong{font-size:25px}.weight-progress-change b{font-size:12px}}
