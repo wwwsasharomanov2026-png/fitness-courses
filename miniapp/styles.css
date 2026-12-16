@@ -1207,3 +1207,20 @@ footer{border-color:rgba(133,187,226,.13)}
 .starter-step small{color:var(--muted);font-size:11px;line-height:1.35}
 .starter-step-arrow{margin-left:auto;color:#8fd1ff;font-size:20px}
 @media(max-width:360px){.starter-guide{padding:14px}.starter-step{padding:10px;gap:8px}.starter-step small{font-size:10px}}
+
+
+/* Home dashboard: compact recent workout preview */
+.recent-workout-list{display:grid;gap:8px}
+.recent-workout-item{display:flex;align-items:center;gap:11px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(120deg,#102238,#0b1928)}
+.recent-workout-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;background:#1a3b59;color:#9bd7ff;font-size:19px;font-weight:800}
+.recent-workout-copy{display:grid;gap:3px;min-width:0;flex:1}
+.recent-workout-copy b{font-size:12px;overflow-wrap:anywhere}
+.recent-workout-copy small,.recent-workout-meta small{color:var(--muted);font-size:10px}
+.recent-workout-meta{text-align:right;display:grid;gap:2px;flex:none}
+.recent-workout-meta b{font-size:14px;color:#c5e8ff}
+.recent-workout-empty{padding:17px;border:1px dashed #35506b;border-radius:14px}
+.recent-workout-empty strong{font-size:13px}
+.recent-workout-empty p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+.recent-workouts .section-heading{align-items:center}
+.recent-workouts .section-heading h2{margin-bottom:0}
+@media(max-width:360px){.recent-workout-item{padding:10px;gap:8px}.recent-workout-icon{width:30px;height:30px}}
