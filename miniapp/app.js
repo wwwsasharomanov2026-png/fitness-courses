@@ -409,6 +409,8 @@ async function loadRecentWorkoutPreview(){
   try{
     const data=await api("history");
     const sessions=Array.isArray(data.sessions)?data.sessions:[];
+    historyCache=sessions;
+    renderAchievements();
     const latest=sessions.slice(0,3);
     if(!latest.length){
       target.innerHTML='<div class="recent-workout-empty"><strong>Здесь появится твой прогресс</strong><p>Заверши первую тренировку — и последние занятия будут собраны в одном месте.</p></div>';
@@ -421,6 +423,26 @@ async function loadRecentWorkoutPreview(){
   $("openFullHistory")?.addEventListener("click",()=>openTab("history"),{once:true});
 }
 
+function renderAchievements(){
+  const target=$("achievementContent");
+  if(!target)return;
+  const count=historyCache.length;
+  const milestones=[
+    {value:1,title:"Первый шаг",description:"Первая завершённая тренировка"},
+    {value:5,title:"Вошёл в ритм",description:"Пять завершённых тренировок"},
+    {value:10,title:"Стабильность",description:"Десять завершённых тренировок"},
+    {value:25,title:"Сильная привычка",description:"Двадцать пять завершённых тренировок"}
+  ];
+  const next=milestones.find(item=>count<item.value);
+  const cards=milestones.map(item=>{
+    const earned=count>=item.value;
+    return '<article class="achievement-card '+(earned?'earned':'locked')+'"><span class="achievement-icon" aria-hidden="true">'+(earned?'✓':'·')+'</span><span class="achievement-copy"><b>'+item.title+'</b><small>'+item.description+'</small></span><span class="achievement-status">'+(earned?'Получено':item.value+' трен.')+'</span></article>';
+  }).join("");
+  const remaining=next?next.value-count:0;
+  const word=remaining===1?"тренировка":(remaining>=2&&remaining<=4?"тренировки":"тренировок");
+  const progress=next?'<p class="achievement-progress">До следующего достижения: <b>'+remaining+'</b> '+word+'.</p>':'<p class="achievement-progress">Все текущие отметки получены. Продолжай в своём темпе.</p>';
+  target.innerHTML=count?'<div class="achievement-summary"><strong>'+count+'</strong><span>завершённых тренировок</span></div><div class="achievement-grid">'+cards+'</div>'+progress:'<div class="achievement-empty"><strong>Первое достижение уже рядом</strong><p>Заверши первую тренировку — и она появится здесь. Отмечаем только занятия, которые действительно попали в дневник.</p></div>';
+}
 function formatHistoryDate(value){
   if(!value)return "Дата не указана";
   const date=new Date(value+"T12:00:00");
