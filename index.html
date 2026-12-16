@@ -1046,6 +1046,11 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
   #formAnalyticsConsent .fac-actions{display:grid;grid-template-columns:1fr 1fr}
   #formAnalyticsConsent button{min-height:36px;padding:8px 8px;font-size:11px}
 }
+
+.phone-real-week{display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;gap:7px;padding:8px 9px;border:1px solid rgba(151,192,226,.17);border-radius:11px;background:linear-gradient(115deg,rgba(26,53,79,.94),rgba(35,39,73,.88))}
+.phone-real-week>div{min-width:0}.phone-real-week small,.phone-real-week span{display:block;color:#9eb5cb;font-size:5.5px;line-height:1.3}.phone-real-week b{display:block;margin:3px 0;color:#f5f9ff;font-size:14px;line-height:1}.phone-real-week>i{height:28px;background:rgba(173,205,233,.2)}
+@media(max-width:700px){.phone-real-week{gap:5px;padding:7px}.phone-real-week small,.phone-real-week span{font-size:clamp(4.5px,1.35vw,5.5px)}.phone-real-week b{font-size:13px}}
+
 </style><link rel="stylesheet" href="./home-visual-system.min.css?v=2">
 <script src="./motion.js?v=4" defer></script>
 
@@ -1907,6 +1912,66 @@ main>section{padding-block:36px}
 @media(max-width:850px){#reviews .review-examples{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){main>section{padding-block:28px}#reviews .review-examples{grid-template-columns:1fr;gap:11px}#reviews .review-example{min-height:0;padding:17px}#reviews .review-example blockquote{font-size:13px}#programs .program-cta{min-height:56px}}
 </style>
+
+<style id="telegram-3d-hero-phone">
+.art.form-hero-preview{height:clamp(500px,48vw,560px);min-height:0;perspective:1500px;perspective-origin:68% 46%;overflow:hidden}
+.art.form-hero-preview .hero-photo{object-position:52% 42%;filter:saturate(.9) contrast(1.1) brightness(.78)}
+.form-phone.phone-3d{
+ position:absolute;z-index:4;top:5%;right:7%;width:clamp(220px,23vw,276px);height:88%;min-height:0;
+ display:block;padding:8px;border:1px solid rgba(218,239,255,.82);border-radius:39px;
+ background:linear-gradient(112deg,#eff8ff 0%,#8ca8c1 2.5%,#1a2c3d 5%,#091522 48%,#6e8aa3 96%,#e4f2ff 100%);
+ box-shadow:0 38px 80px rgba(0,0,0,.62),0 12px 26px rgba(30,111,177,.2),inset 0 1px 2px rgba(255,255,255,.9),inset 0 -2px 5px rgba(0,0,0,.8);
+ transform:perspective(1100px) rotateY(-12deg) rotateX(4deg) rotateZ(1.4deg);
+ transform-style:preserve-3d;backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible;
+ animation:phoneHeroFloat 6.5s ease-in-out infinite;
+}
+.form-phone.phone-3d:before{content:"";position:absolute;z-index:-1;top:13px;right:-8px;bottom:13px;width:10px;border-radius:0 13px 13px 0;background:linear-gradient(90deg,#314a60,#91a8bc 45%,#1a2d40);transform:translateZ(-4px) skewY(-1deg);box-shadow:5px 8px 18px rgba(0,0,0,.3)}
+.form-phone.phone-3d:after{content:"";position:absolute;z-index:5;inset:1px;border-radius:37px;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.24),transparent 18%,transparent 65%,rgba(180,221,255,.1));mix-blend-mode:screen}
+.phone-side-key{position:absolute;left:-4px;width:3px;border-radius:4px;background:linear-gradient(90deg,#829bb0,#e0efff,#4c667d);box-shadow:0 1px 3px #0008}
+.phone-side-key-top{top:92px;height:38px}.phone-side-key-bottom{top:143px;height:56px}
+.phone-screen{position:relative;width:100%;height:100%;overflow:hidden;display:flex;flex-direction:column;gap:7px;padding:17px 10px 9px;border-radius:31px;background:radial-gradient(ellipse at 92% 0,rgba(51,120,176,.25),transparent 35%),linear-gradient(165deg,#0b1929,#07111e 70%);color:#f4f8ff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
+.phone-dynamic-island{position:absolute;top:6px;left:50%;width:65px;height:15px;transform:translateX(-50%);border-radius:20px;background:#02060b;box-shadow:inset 0 1px 2px #000}
+.phone-dynamic-island i{position:absolute;right:9px;top:5px;width:4px;height:4px;border-radius:50%;background:#172b43;box-shadow:0 0 4px #376ca5}
+.phone-real-status{display:flex;justify-content:space-between;padding:0 7px;margin-top:3px;color:#e5f1fc;font-size:8px;font-weight:800;line-height:1}
+.phone-telegram-chrome{display:flex;align-items:center;justify-content:space-between;min-height:23px;padding:2px 4px 5px;border-bottom:1px solid rgba(255,255,255,.08);font-size:10px;color:#d9eaff}
+.phone-telegram-chrome>span:first-child{font-size:20px;line-height:12px;color:#75bfff}.phone-telegram-chrome>span:last-child{letter-spacing:1px}
+.phone-real-appbar{display:flex;align-items:center;gap:7px;padding:7px;border:1px solid rgba(146,195,235,.16);border-radius:11px;background:linear-gradient(135deg,rgba(27,52,77,.9),rgba(12,28,44,.88))}
+.phone-real-avatar{display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:9px;background:linear-gradient(145deg,#b3e4ff,#438dca);color:#061727;font-size:8px;font-weight:950}
+.phone-real-appbar b,.phone-real-appbar small{display:block}.phone-real-appbar b{font-size:9px;letter-spacing:.08em}.phone-real-appbar b i{font-style:normal;color:#82c9ff}.phone-real-appbar small{margin-top:1px;color:#9eb4c9;font-size:7px}
+.phone-online-dot{width:6px;height:6px;margin-left:auto;border-radius:50%;background:#65d7ad;box-shadow:0 0 9px #65d7ad}
+.phone-real-welcome{position:relative;overflow:hidden;padding:10px 10px 11px;border:1px solid rgba(106,183,241,.27);border-radius:13px;background:radial-gradient(circle at 100% 0,rgba(79,158,222,.3),transparent 52%),linear-gradient(145deg,#1b3c5a,#102238);box-shadow:inset 0 1px rgba(255,255,255,.09),0 8px 18px rgba(0,0,0,.18)}
+.phone-real-welcome>small{display:block;color:#9bd4ff;font-size:6px;font-weight:900;letter-spacing:.15em}.phone-real-welcome>b{display:block;margin:5px 0 4px;font-size:17px;line-height:1.04;letter-spacing:-.04em}.phone-real-welcome>span:not(.phone-welcome-mark){display:block;max-width:83%;color:#c3d5e6;font-size:7px;line-height:1.4}
+.phone-welcome-mark{position:absolute;right:9px;bottom:9px;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:linear-gradient(145deg,#a4dcff,#4b9cde);color:#082039;font-size:14px;font-weight:900}
+.phone-real-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.phone-real-stats>div{min-width:0;padding:7px 5px;border:1px solid rgba(151,192,226,.14);border-radius:10px;background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.025))}
+.phone-real-stats small,.phone-real-stats span{display:block;color:#a6bad0;font-size:6px;line-height:1.25;white-space:nowrap}.phone-real-stats b{display:block;margin:4px 0 2px;color:#f5f9ff;font-size:17px;line-height:1}
+.phone-real-workout{padding:9px;border:1px solid rgba(151,192,226,.16);border-radius:12px;background:linear-gradient(145deg,#142b42,#0d1d2e);box-shadow:0 8px 18px rgba(0,0,0,.16)}
+.phone-real-workout-top{display:flex;justify-content:space-between;align-items:center;gap:4px}.phone-real-workout-top small{color:#8fcaff;font-size:6px;font-weight:900;letter-spacing:.12em}.phone-real-workout-top span{color:#70dcb4;font-size:5px;font-weight:900}
+.phone-real-workout>b{display:block;margin:5px 0 7px;font-size:10px}.phone-real-workout>strong{display:block;font-size:14px;line-height:1.15}.phone-real-workout>p{margin:4px 0 8px;color:#a9bbce;font-size:7px;line-height:1.35}
+.phone-real-cta{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:7px 8px;border-radius:8px;background:linear-gradient(100deg,#a6dcff,#5ca6e3);color:#071a2a;font-size:7px;font-weight:900}.phone-real-cta i{font-style:normal;font-size:12px}
+.phone-real-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:auto;padding:7px 1px 1px;border-top:1px solid rgba(151,192,226,.14)}
+.phone-real-nav span{text-align:center;color:#8da8c2}.phone-real-nav b{display:block;font-size:13px;line-height:1.2}.phone-real-nav small{display:block;margin-top:2px;font-size:5px}
+@keyframes phoneHeroFloat{0%,100%{transform:perspective(1100px) rotateY(-12deg) rotateX(4deg) rotateZ(1.4deg) translateY(0)}50%{transform:perspective(1100px) rotateY(-9deg) rotateX(2deg) rotateZ(.5deg) translateY(-9px)}}
+@media(max-width:700px){
+ .art.form-hero-preview{height:clamp(410px,112vw,470px);min-height:0;perspective:1100px}
+ .form-phone.phone-3d{top:5%;right:5%;width:51%;height:88%;padding:7px;border-radius:31px;transform:perspective(900px) rotateY(-9deg) rotateX(3deg) rotateZ(1deg)}
+ .phone-screen{padding:16px 8px 8px;border-radius:24px;gap:6px}
+ .phone-real-welcome{padding:9px}.phone-real-welcome>b{font-size:clamp(14px,4.2vw,17px)}
+ .phone-real-stats{gap:4px}.phone-real-stats>div{padding:6px 3px}.phone-real-stats small,.phone-real-stats span{font-size:clamp(5px,1.55vw,6px)}
+ .phone-real-workout{padding:8px}.phone-real-workout>strong{font-size:clamp(11px,3.4vw,14px)}
+ .phone-real-cta{padding:6px;font-size:clamp(6px,1.8vw,7px)}
+ .phone-real-nav{padding-top:6px}.phone-real-nav b{font-size:12px}
+}
+@media(max-width:390px){
+ .form-phone.phone-3d{right:4%;width:52%;height:88%;padding:6px}
+ .phone-screen{padding:15px 7px 7px;gap:5px}
+ .phone-real-appbar{padding:6px}.phone-real-welcome{padding:8px}
+ .phone-real-stats>div{padding:5px 2px}
+ .phone-real-workout{padding:7px}
+}
+@media(prefers-reduced-motion:reduce){.form-phone.phone-3d{animation:none!important}}
+</style>
+
 </head><body>
 <section id="formAnalyticsConsent" role="dialog" aria-modal="false" aria-labelledby="formAnalyticsTitle" aria-describedby="formAnalyticsDescription" hidden>
   <h2 class="fac-title" id="formAnalyticsTitle">Настройки аналитики</h2>
@@ -1939,13 +2004,23 @@ main>section{padding-block:36px}
   <div class="hero-image-caption" aria-hidden="true"><span>SASHA ROMANOV × FORM</span><strong class="hero-banner-title">ТВОЙ ПЛАН.<br>ТВОЙ ПРОГРЕСС.</strong></div>
   <div class="hero-float-label" aria-hidden="true"><span class="hero-float-dot"></span><span><b>ТВОЯ СИСТЕМА</b><small>План · техника · результат</small></span></div>
   <div class="hero-float-progress" aria-hidden="true"><span class="hero-float-icon">↗</span><span><b>КАЖДЫЙ ШАГ ИМЕЕТ ЗНАЧЕНИЕ</b><small>Фиксируй прогресс и двигайся дальше</small></span></div>
-  <div class="form-phone" aria-hidden="true">
-   <div class="phone-status"><span>9:41</span><span>● ▰ ▴</span></div>
-   <div class="phone-appbar"><span class="phone-avatar">F</span><span><b>SASHA UP</b><small>Fitness Assistant</small></span><i>•••</i></div>
-   <div class="phone-welcome"><small>ТВОЁ ПРОСТРАНСТВО</small><b>Привет!</b><span>Твой путь к сильной форме начинается здесь.</span><div class="phone-pulse">↗</div></div>
-   <div class="phone-metrics"><div><small>Тренировки</small><b>12</b><span>в плане</span></div><div><small>Цикл</small><b>4 нед.</b><span>структура</span></div></div>
-   <div class="phone-plan"><small>ТВОЯ ПРОГРАММА</small><b>Сила и выносливость</b><span>План · техника · прогресс</span><div class="phone-progress"><i></i></div></div>
-   <div class="phone-bottom"><span>⌂<small>Главная</small></span><span>▦<small>План</small></span><span>◉<small>Прогресс</small></span><span>♙<small>Профиль</small></span></div>
+  <div class="form-phone phone-3d" aria-hidden="true">
+   <span class="phone-side-key phone-side-key-top"></span><span class="phone-side-key phone-side-key-bottom"></span>
+   <div class="phone-screen">
+    <div class="phone-dynamic-island"><i></i></div>
+    <div class="phone-real-status"><span>9:41</span><span>● ◖ ▰</span></div>
+    <div class="phone-telegram-chrome"><span>‹</span><b>SASHA UP</b><span>•••</span></div>
+    <div class="phone-real-appbar"><span class="phone-real-avatar">SU</span><span><b>SASHA <i>UP</i></b><small>Тренировки и прогресс</small></span><span class="phone-online-dot"></span></div>
+    <div class="phone-real-welcome"><small>ТВОЁ ПРОСТРАНСТВО</small><b>Привет,<br>спортсмен</b><span>Двигайся в своём темпе. Главное — регулярность.</span><span class="phone-welcome-mark">↗</span></div>
+    <div class="phone-real-stats">
+     <div><small>Тренировок</small><b>—</b><span>всего занятий</span></div>
+     <div><small>Подходов</small><b>—</b><span>сохранено</span></div>
+     <div><small>Цель</small><b>—</b><span>твой ориентир</span></div>
+    </div>
+    <div class="phone-real-week"><div><small>ПОСЛЕДНИЕ 7 ДНЕЙ</small><b>—</b><span>тренировок</span></div><i></i><div><small>ОБЪЁМ РАБОТЫ</small><b>—</b><span>вес × повторения</span></div></div>
+    <div class="phone-real-workout"><div class="phone-real-workout-top"><small>ТВОЯ ДИНАМИКА</small><span>● В ПРИЛОЖЕНИИ</span></div><b>Последние тренировки</b><strong>Твоя тренировка</strong><p>История занятий, рабочие веса и прогресс — в одном месте.</p><span class="phone-real-cta">Открыть дневник <i>→</i></span></div>
+    <div class="phone-real-nav"><span><b>⌂</b><small>Главная</small></span><span><b>＋</b><small>Тренировка</small></span><span><b>▤</b><small>Дневник</small></span><span><b>◎</b><small>Профиль</small></span></div>
+   </div>
   </div>
  </div>
 </div>
