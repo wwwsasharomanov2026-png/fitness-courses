@@ -1182,3 +1182,11 @@ footer{border-color:rgba(133,187,226,.13)}
 /* Compact goal labels remain readable on narrow Telegram screens. */
 #statGoal{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:16px;line-height:1.15}
 @media(max-width:340px){#statGoal{font-size:14px}}
+
+
+/* Clear keyboard focus and predictable section navigation */
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.tab-panel{scroll-margin-top:16px}
+#tabTitle{border-radius:5px}
+#tabTitle:focus{outline:2px solid #79c7ff55;outline-offset:5px}
+@media(max-width:649px){.tab-panel{scroll-margin-top:10px}}
