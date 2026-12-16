@@ -249,6 +249,9 @@ function openTab(tab){
   if(tab==="profile")loadProfile();
   if(tab==="programs")loadPrograms();
   if(tab==="notifications")loadNotificationSettings();
+  const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  panel.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});
+  title.focus({preventScroll:true});
 }
 
 
@@ -539,12 +542,18 @@ $("finishWorkout").addEventListener("click",finishWorkout);
 $("restStart").addEventListener("click",startRest);
 $("restReset").addEventListener("click",()=>{stopRest();$("restDisplay").textContent="01:30";});
 document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>openTab(button.dataset.tab)));
-$("closeTab").addEventListener("click",()=>{$("tabPanel").hidden=true;document.querySelectorAll(".bottom-nav-item").forEach(item=>{item.classList.remove("is-active");item.removeAttribute("aria-current");});document.querySelector("[data-bottom-home]")?.classList.add("is-active");document.querySelector("[data-bottom-home]")?.setAttribute("aria-current","page");});
+$("closeTab").addEventListener("click",()=>{
+  $("tabPanel").hidden=true;
+  document.querySelectorAll(".bottom-nav-item").forEach(item=>{item.classList.remove("is-active");item.removeAttribute("aria-current");});
+  const home=document.querySelector("[data-bottom-home]");
+  home?.classList.add("is-active");home?.setAttribute("aria-current","page");
+  window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+  home?.focus({preventScroll:true});
+});
 document.querySelectorAll("[data-bottom-tab]").forEach(button=>button.addEventListener("click",()=>{
   document.querySelectorAll(".bottom-nav-item").forEach(item=>{item.classList.remove("is-active");item.removeAttribute("aria-current");});
   button.classList.add("is-active");button.setAttribute("aria-current","page");
   openTab(button.dataset.bottomTab);
-  $("tabPanel").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
 }));
 document.querySelector("[data-bottom-home]")?.addEventListener("click",()=>{
   document.querySelectorAll(".bottom-nav-item").forEach(item=>{item.classList.remove("is-active");item.removeAttribute("aria-current");});
