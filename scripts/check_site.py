@@ -611,7 +611,8 @@ def check_customer_journey_flow() -> None:
         ('id="authForm"', "account form"),
         ('id="customerOrdersPanel"', "customer order area"),
         ('id="goToAccount"', "program preview account action"),
-        ('location.hash="account"', "program preview account navigation"),
+        ('window.__FORM_NAVIGATE_TO?.("profile","account")', "program preview switches to the account screen"),
+        ('history.replaceState({screen:"profile",anchor:"account"},"","#account")', "program preview preserves the account route in browser history"),
         ("function rememberPendingProgram(id)", "remember selected program before authentication"),
         ('sessionStorage.setItem("sashaPendingProgramAfterAuth",id)', "persist selected program for the session"),
         ("async function resumePendingProgramAfterAuth()", "resume selected program after authentication"),
@@ -1231,12 +1232,12 @@ else:
     if 'requestUrl.pathname.startsWith(APP_SCOPE.pathname)' not in service_worker:
         fail("Service worker must only intercept requests inside its app scope.")
     for offline_asset in (
-        '"./home-visual-system.min.css?v=1"',
+        '"./home-visual-system.min.css?v=2"',
         '"./IMG_0042.webp"',
         '"./IMG_0042.png"',
         '"./exercise-visual-system.css?v=1"',
         '"./readability.css?v=3"',
-        '"./navigation-polish.js?v=1"',
+        '"./navigation-polish.js?v=2"',
         '"./mentorship-polish.css?v=1"',
         '"./program-visual-system.css?v=1"',
     ):
