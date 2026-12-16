@@ -130,6 +130,7 @@ async function bootstrap() {
   $("starterGuide").hidden = Number(data.stats?.sessions ?? 0) > 0;
   $("weekSessions").textContent = data.stats?.week_sessions ?? "—";
   $("weekVolume").textContent = data.stats?.week_volume_kg !== undefined ? Number(data.stats.week_volume_kg).toLocaleString("ru-RU") + " кг" : "—";
+  loadRecentWorkoutPreview();
   setConnection("Подключено");
   $("loading").hidden = true; $("error").hidden = true; $("app").hidden = false;
   renderSession();
@@ -383,6 +384,24 @@ async function loadProfile(){
     try{const data=await api("save_measurement",{weight_kg:$("measureWeight").value,height_cm:$("measureHeight").value});measurements=data.measurements||measurements;renderMeasurements();$("measurementStatus").textContent="Измерение сохранено.";}
     catch(e){$("measurementStatus").textContent=e.message;}finally{button.disabled=false;}
   });
+}
+
+async function loadRecentWorkoutPreview(){
+  const target=$("recentWorkoutRows");
+  if(!target)return;
+  try{
+    const data=await api("history");
+    const sessions=Array.isArray(data.sessions)?data.sessions:[];
+    const latest=sessions.slice(0,3);
+    if(!latest.length){
+      target.innerHTML='<div class="recent-workout-empty"><strong>Здесь появится твой прогресс</strong><p>Заверши первую тренировку — и последние занятия будут собраны в одном месте.</p></div>';
+    }else{
+      target.innerHTML=latest.map(x=>'<article class="recent-workout-item"><span class="recent-workout-icon" aria-hidden="true">↗</span><span class="recent-workout-copy"><b>'+escapeHtml(x.program_name||"Тренировка")+'</b><small>'+formatHistoryDate(x.workout_date)+'</small></span><span class="recent-workout-meta"><b>'+Number(x.set_count||0)+'</b><small>подходов</small></span></article>').join("");
+    }
+  }catch(error){
+    target.innerHTML='<p class="muted">История тренировок появится здесь после обновления данных.</p>';
+  }
+  $("openFullHistory")?.addEventListener("click",()=>openTab("history"),{once:true});
 }
 
 function formatHistoryDate(value){
