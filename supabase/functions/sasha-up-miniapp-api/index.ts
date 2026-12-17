@@ -1,12 +1,12 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "https://kkxfgdjzwtfcnkzdbawt.supabase.co";
+const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") || "").replace(/\/+$/, "");
 function getServiceKey() {
   const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
   if (legacy) return legacy;
   try {
     const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
-    return keys.default || Object.values(keys)[0] || "";
+    return typeof keys.default === "string" ? keys.default : "";
   } catch { return ""; }
 }
 const SERVICE_KEY = getServiceKey();
@@ -38,6 +38,7 @@ async function validateInitData(raw: string) {
   return user;
 }
 async function db(path:string,method="GET",body?:unknown,prefer?:string){
+  if(!SUPABASE_URL)throw new Error("Supabase project URL is not configured");
   if(!SERVICE_KEY)throw new Error("Server database key is not configured");
   const headers:Record<string,string>={apikey:SERVICE_KEY,Authorization:"Bearer "+SERVICE_KEY};
   if(body!==undefined)headers["Content-Type"]="application/json";if(prefer)headers.Prefer=prefer;
