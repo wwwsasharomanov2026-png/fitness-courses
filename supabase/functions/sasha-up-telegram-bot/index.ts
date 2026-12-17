@@ -324,10 +324,8 @@ async function dbRequest(path: string, method = "GET", body?: unknown, prefer?: 
 
 
 async function getLinkedAccount(chatId: number) {
-  try {
-    const rows = await dbRequest("sasha_up_telegram_accounts?chat_id=eq." + chatId + "&select=user_id,telegram_user_id,chat_id");
-    return Array.isArray(rows) ? rows[0] ?? null : null;
-  } catch (e) { console.error("Telegram account lookup failed:", e); return null; }
+  const rows = await dbRequest("sasha_up_telegram_accounts?chat_id=eq." + chatId + "&select=user_id,telegram_user_id,chat_id");
+  return Array.isArray(rows) ? rows[0] ?? null : null;
 }
 async function hashLinkCode(code: string) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code));
