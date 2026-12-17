@@ -107,6 +107,15 @@ for function_signature in (
 require("to service_role" in MIGRATION and "from public, anon, authenticated" in MIGRATION,
         "Mini App RPCs must be restricted to the server role.")
 
+require("function persistPendingSet()" in APP and "function restorePendingSet(sessionId)" in APP,
+        "Pending set idempotency key must survive page reloads.")
+require("pendingSetStorageKey(activeSession?.id)" not in APP,
+        "Pending set storage must be scoped through the session restore helper.")
+require("restorePendingSet(activeSession?.id)" in APP and "clearPendingSet();" in APP,
+        "Pending set recovery and cleanup hooks are missing.")
+require("already_finished:true" in API and "confirmed?.[0]?.finished_at" in API,
+        "Workout completion retries must be idempotent after a lost response.")
+
 require("Workout finished, but dashboard refresh failed" in APP and "Тренировка завершена и сохранена" in APP,
         "Workout completion must remain successful when dashboard refresh fails.")
 require("history-volume-track" in APP and "maxVolume" in APP,
