@@ -149,7 +149,7 @@ Deno.serve(async(req)=>{
     }
     if(action==="save_set"){
       const sessionId=String(input.session_id||""),exercise=String(input.exercise||"").trim(),setNo=Number(input.set_number),reps=Number(input.reps),weight=input.weight_kg===null?null:Number(input.weight_kg),clientId=String(input.client_set_id||"");
-      if(!/^[0-9a-f-]{36}$/i.test(sessionId)||!/^[0-9a-f-]{36}$/i.test(clientId)||!exercise||exercise.length>120||!Number.isInteger(setNo)||setNo<1||setNo>30||!Number.isInteger(reps)||reps<1||reps>100||(weight!==null&&(!Number.isFinite(weight)||weight<0||weight>2000)))throw new Error("Проверь данные подхода.");
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sessionId)||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clientId)||!exercise||exercise.length>120||!Number.isInteger(setNo)||setNo<1||setNo>30||!Number.isInteger(reps)||reps<1||reps>100||(weight!==null&&(!Number.isFinite(weight)||weight<0||weight>2000)))throw new Error("Проверь данные подхода.");
       const sessions=await db("workout_sessions?id=eq."+sessionId+"&user_id=eq."+userId+"&finished_at=is.null&select=id");
       if(!sessions?.length)throw new Error("Активная тренировка не найдена.");
       const saved=await rpc("sasha_up_miniapp_save_set",{p_user_id:userId,p_client_set_id:clientId,p_workout_session_id:sessionId,p_exercise:exercise,p_set_number:setNo,p_reps:reps,p_weight_kg:weight});
@@ -158,7 +158,7 @@ Deno.serve(async(req)=>{
     }
     if(action==="finish_workout"){
       const sessionId=String(input.session_id||"");
-      if(!/^[0-9a-f-]{36}$/i.test(sessionId))throw new Error("Некорректный идентификатор тренировки.");
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sessionId))throw new Error("Некорректный идентификатор тренировки.");
       const rows=await db("workout_sessions?id=eq."+encodeURIComponent(sessionId)+"&user_id=eq."+encodeURIComponent(userId)+"&finished_at=is.null&select=id,started_at");
       if(!rows?.length)throw new Error("Тренировка уже завершена или не найдена.");
       const updated=await db("workout_sessions?id=eq."+encodeURIComponent(sessionId)+"&user_id=eq."+encodeURIComponent(userId)+"&finished_at=is.null","PATCH",{finished_at:new Date().toISOString()},"return=representation");
