@@ -234,6 +234,32 @@ try {
         horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 2,
         stylesheetCount: document.querySelectorAll('link[rel="stylesheet"]').length,
         heroImage: hero ? { src: hero.currentSrc || hero.src, loaded: hero.complete && hero.naturalWidth > 0 } : null,
+        heroPhone: (() => {
+          const phone = document.querySelector(".form-phone.phone-3d");
+          const art = phone?.closest(".art.form-hero-preview");
+          if (!phone) return { exists: false };
+          const rect = phone.getBoundingClientRect();
+          const style = getComputedStyle(phone);
+          const screen = phone.querySelector(".phone-screen");
+          const screenRect = screen?.getBoundingClientRect();
+          return {
+            exists: true,
+            display: style.display,
+            visibility: style.visibility,
+            opacity: style.opacity,
+            position: style.position,
+            zIndex: style.zIndex,
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+            top: Math.round(rect.top + window.scrollY),
+            left: Math.round(rect.left),
+            parentClass: art?.className || phone.parentElement?.className || null,
+            parentDisplay: art ? getComputedStyle(art).display : null,
+            screenWidth: screenRect ? Math.round(screenRect.width) : 0,
+            screenHeight: screenRect ? Math.round(screenRect.height) : 0,
+            screenChildren: screen?.children.length || 0
+          };
+        })(),
         nutritionAccordions: document.querySelectorAll("#nutrition details.nutrition-accordion").length,
         nutritionOpenByDefault: [...document.querySelectorAll("#nutrition details.nutrition-accordion")].filter(item => item.open).length,
         activeScreen: document.documentElement.dataset.activeScreen || null,
@@ -259,6 +285,9 @@ try {
     if (route.name === "miniapp" && metrics.goalLabel?.truncated) localFailures.push("Mini App goal label is truncated on this viewport: " + metrics.goalLabel.text);
     if (metrics.brokenLocalImages.length) localFailures.push("broken local images: " + metrics.brokenLocalImages.join(", "));
     if (route.name === "home" && !metrics.heroImage?.loaded) localFailures.push("homepage hero image failed to load");
+    if (route.name === "home" && (!metrics.heroPhone?.exists || metrics.heroPhone.display === "none" || metrics.heroPhone.visibility !== "visible" || Number(metrics.heroPhone.opacity) < 0.1 || metrics.heroPhone.width < 100 || metrics.heroPhone.height < 200 || metrics.heroPhone.screenHeight < 150)) {
+      localFailures.push("3D hero phone is not visibly rendered: " + JSON.stringify(metrics.heroPhone));
+    }
     if (pageErrors.length) localFailures.push(...pageErrors.map(error => "page error: " + error.message + " | " + (error.stack || "").split("\n")[1]));
     if (failedLocalRequests.length) localFailures.push(...failedLocalRequests.map(url => "local request failed: " + url));
 
