@@ -266,3 +266,12 @@ This section supersedes earlier version numbers and deployment-status statements
 - After the source commit above, the updated `sasha-up-telegram-bot` Edge Function was deployed to the isolated test project `awsqqzdeadhdbesalbjm` only.
 - Supabase function-list read-back confirms `sasha-up-telegram-bot` ACTIVE version 9. A subsequent `get_edge_function` read-back confirmed the deployed source includes the session-based `/progress` count.
 - No test credentials were configured. No Telegram API call, bot message, webhook registration, or production resource change was performed. Deployment ACTIVE confirms source deployment only; runtime behavior still needs an authenticated Telegram test.
+
+
+### Authoritative follow-up: count actual workout_sessions rows
+
+The initial progress-count patch used distinct diary-link IDs as a proxy for sessions. A follow-up review showed that legacy `session_id` values can represent an exercise batch rather than a full workout, so that proxy could overcount. The linked-account implementation is now corrected to count actual rows in `workout_sessions` for the same seven-day date window; the exercise log remains a separate list. Unlinked legacy bot entries continue to show distinct calendar days because they have no linked workout_sessions records.
+
+- Follow-up source commit: `da3d935cd5e3eea8d410e116d947c4cdaa5176eb`.
+- Deployed only to isolated test project `awsqqzdeadhdbesalbjm`; function-list read-back confirms Telegram bot ACTIVE version 10. Mini App API remains ACTIVE version 4.
+- No test credentials, Telegram API calls, messages, webhook registration, or production changes. Runtime behavior still awaits authenticated Telegram testing.
