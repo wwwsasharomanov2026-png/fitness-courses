@@ -213,8 +213,17 @@ async function finishWorkout() {
     hapticFeedback("success");activeSession=null;savedSets=[];plannedExercises=[];plannedExerciseIndex=0;plannedDayTitle="";$("plannedExerciseNav").hidden=true;stopRest();renderSession();
     $("sessionDescription").textContent="Занятие завершено. Отличная работа — прогресс сохранён.";
     $("activeWorkout").hidden=true;
-    const data=await api("bootstrap");$("statSessions").textContent=data.stats?.sessions??"—";$("statSets").textContent=data.stats?.sets??"—";
-  }catch(error){alert("Не удалось завершить тренировку: "+error.message);}
+    try{
+      const data=await api("bootstrap");
+      $("statSessions").textContent=data.stats?.sessions??"—";
+      $("statSets").textContent=data.stats?.sets??"—";
+      $("weekSessions").textContent=data.stats?.week_sessions??"—";
+      $("weekVolume").textContent=data.stats?.week_volume_kg!==undefined?Number(data.stats.week_volume_kg).toLocaleString("ru-RU")+" кг":"—";
+    }catch(refreshError){
+      $("sessionDescription").textContent="Тренировка завершена и сохранена. Статистика обновится при следующем открытии приложения.";
+      console.warn("Workout finished, but dashboard refresh failed:",refreshError);
+    }
+  }catch(error){alert("Не удалось подтвердить завершение тренировки: "+error.message);}
   finally{button.disabled=false;button.textContent="Завершить тренировку";}
 }
 function startRest(seconds=90){stopRest();restDeadline=Date.now()+Math.max(1,Number(seconds)||90)*1000;tickRest();restInterval=setInterval(tickRest,250);}
