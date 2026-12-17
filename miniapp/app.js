@@ -150,7 +150,7 @@ async function startWorkout(programSlugOverride = null, programWeek = null, prog
   try {
     const programSlug = programSlugOverride ?? ($("workoutProgram")?.value || "");
     const data = await api("start_workout", { program_slug: programSlug, program_week: programWeek, program_day: programDay });
-    activeSession = data.session; savedSets = []; hapticFeedback("light");
+    activeSession = data.session; savedSets = Array.isArray(data.active_sets) ? data.active_sets : []; hapticFeedback("light");
     renderSession();
     if (plannedExercises.length) loadPlannedExercise(0);
     $("activeWorkout").scrollIntoView({ behavior: "smooth" });
