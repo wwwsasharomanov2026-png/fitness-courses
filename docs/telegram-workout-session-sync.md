@@ -80,7 +80,7 @@ The /log persistence catch now throws a dedicated retryable webhook error. The o
 ## Isolated Supabase test environment
 A separate empty Supabase project was prepared with only the minimum workout-session, workout-log, Telegram-account, and legacy-workout schema needed to exercise this migration. No production user records, orders, or secrets were copied. The feature migration was applied there and the RPC was tested directly.
 
-The bot source now resolves its Supabase API URL from the platform-provided `SUPABASE_URL` environment variable, retaining the production URL only as a fallback. This prevents a future test deployment from accidentally writing to production. The Telegram bot function has since been deployed to the isolated test project; its webhook has not been registered or changed.
+The bot source resolves its Supabase API URL only from the platform-provided `SUPABASE_URL` environment variable. There is no production URL fallback: if the variable is missing, database operations and setup/status checks fail closed rather than targeting another project. The Telegram bot function has since been deployed to the isolated test project; its webhook has not been registered or changed.
 
 The test project uses synthetic fixture records only. These records are removed after the test run; the empty project retains the schema and migration for repeatable testing.
 
@@ -118,7 +118,7 @@ At that point, static read-back confirmed the changed API block and client assig
 
 Deployed the feature-branch source to the isolated Supabase project `awsqqzdeadhdbesalbjm` only:
 - `sasha-up-miniapp-api`: ACTIVE, version 2 (latest read-back), JWT verification disabled because the function validates Telegram Mini App initData itself.
-- `sasha-up-telegram-bot`: ACTIVE, version 2 (latest read-back), JWT verification disabled because the webhook validates the `x-telegram-bot-api-secret-token` header itself.
+- `sasha-up-telegram-bot`: ACTIVE, version 3 (latest read-back), JWT verification disabled because the webhook validates the `x-telegram-bot-api-secret-token` header itself.
 
 The deployment contains only each function's `index.ts`; neither source imports local files. The functions list was read back from the test project and confirmed both deployments ACTIVE. The test project previously had no Edge Functions.
 
@@ -158,3 +158,13 @@ The Mini App finish action now rejects malformed session IDs before constructing
 The Mini App client now distinguishes a confirmed workout completion from a subsequent stats-refresh failure. Once the finish API confirms the update, the UI keeps the completed state and logs a stats refresh error separately instead of showing a misleading finish failure. The pending-set state is also cleared on confirmed completion.
 
 The updated API was deployed to the isolated project as ACTIVE version 2 and the function list was read back. No secrets were added and no Telegram endpoint was called.
+
+
+## Additional webhook isolation hardening (2026-12-17)
+
+- Removed the Telegram bot's hardcoded production Supabase URL fallback. The bot now uses only the platform-provided `SUPABASE_URL`; missing configuration fails closed in database operations and setup/status endpoints.
+- Wrapped Telegram `setMyCommands` initialization in a local catch. A temporary failure to update the command menu is logged but no longer prevents the current webhook update from being processed.
+- Redeployed only `sasha-up-telegram-bot` to isolated test project `awsqqzdeadhdbesalbjm`; latest read-back confirms ACTIVE version 3. `sasha-up-miniapp-api` remains ACTIVE version 2.
+- Feature-branch bot source commit: `c57a7b5d7b1079d812a1fd2c90da6904163c96d3`.
+- No secrets were added, no Telegram setup/status endpoint was called, no Telegram API messages were sent, and no production database, function, bot, or webhook was changed.
+- TypeScript/Deno compilation and authenticated Telegram network tests remain outstanding.
