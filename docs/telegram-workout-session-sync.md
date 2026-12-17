@@ -302,3 +302,11 @@ The initial progress-count patch used distinct diary-link IDs as a proxy for ses
 - Added the `finished_at IS NOT NULL` filter to the linked Telegram count so the two interfaces use the same completion rule. Exercise rows remain displayed independently.
 - Source commit: `a65668c8718999a8ef373b704221bb8eaeee3641`. Deployed only to isolated test project `awsqqzdeadhdbesalbjm`; Telegram bot function is ACTIVE version 11.
 - No Telegram credentials, API calls, messages, webhook registration, or production changes were involved. Authenticated Telegram runtime verification remains outstanding.
+
+
+### Website workout completion retry safety (2026-12-17)
+
+- The website diary's `finishWorkoutSession()` previously treated an empty PATCH response as failure, even if the database had committed the finish and the response was lost, or Telegram/Mini App had finished the same session first.
+- It now performs an owner-scoped authoritative read after an error or empty PATCH result. The UI reports success only if that exact session is confirmed finished; otherwise it preserves the error and active state.
+- Feature-branch website source commit: `55856038855285298f6529809120ee359dc68c5c`. This is source-only; GitHub Pages was not published.
+- No production database, production Edge Function, Telegram bot, token, or webhook was changed. Browser/authenticated verification remains outstanding.
