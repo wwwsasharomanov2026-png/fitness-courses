@@ -12,7 +12,7 @@ as $body$
       where user_id = p_user_id and finished_at is not null
     ) + (
       select count(*) from (
-        select distinct l.workout_date, coalesce(l.program_name, '') as program_name
+        select distinct l.workout_date, coalesce(l.program_name, 'Личный дневник') as program_name
         from public.workout_logs l
         where l.user_id = p_user_id and l.workout_session_id is null
           and not exists (
@@ -31,7 +31,7 @@ as $body$
         and workout_date >= current_date - 6
     ) + (
       select count(*) from (
-        select distinct l.workout_date, coalesce(l.program_name, '') as program_name
+        select distinct l.workout_date, coalesce(l.program_name, 'Личный дневник') as program_name
         from public.workout_logs l
         where l.user_id = p_user_id and l.workout_session_id is null
           and l.workout_date >= current_date - 6
@@ -80,7 +80,7 @@ as $body$
     -- Without a canonical workout_session_id, the safest useful approximation
     -- is one legacy history block per calendar day and program.
     select
-      'legacy:' || l.workout_date::text || ':' || coalesce(l.program_name, ''),
+      'legacy:' || l.workout_date::text || ':' || coalesce(l.program_name, 'Личный дневник'),
       null::uuid, 'legacy_day'::text,
       coalesce(l.program_name, 'Личный дневник'), l.workout_date,
       min(l.created_at), max(l.created_at)
@@ -90,7 +90,7 @@ as $body$
         select 1 from public.workout_sessions s
         where s.id = l.session_id and s.user_id = l.user_id
       )
-    group by l.workout_date, coalesce(l.program_name, '')
+    group by l.workout_date, coalesce(l.program_name, 'Личный дневник')
   )
   select coalesce(jsonb_agg(jsonb_build_object(
     'id', h.id, 'program_name', h.program_name, 'workout_date', h.workout_date,
@@ -121,7 +121,7 @@ as $body$
         ))
         or (h.group_type = 'legacy_day' and l.workout_session_id is null
           and l.workout_date = h.workout_date
-          and coalesce(l.program_name, '') = coalesce(h.program_name, ''))
+          and coalesce(l.program_name, 'Личный дневник') = coalesce(h.program_name, ''))
       )
       group by l.exercise
     ) e
