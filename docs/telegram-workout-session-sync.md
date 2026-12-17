@@ -184,3 +184,19 @@ The updated API was deployed to the isolated project as ACTIVE version 2 and the
 - Applied the index migration only to isolated test project `awsqqzdeadhdbesalbjm`; migration returned success. The migration file is committed on this feature branch (`6812b4d356599ea9538ecc3b20b0b038052726a4`).
 - Re-ran project checks: the unindexed-foreign-key finding is gone. Remaining findings are informational: RLS enabled with no policies on service-role-only test tables, and unused indexes because the test project is intentionally empty after fixture cleanup.
 - No production schema or data was changed.
+
+
+## Latest security and API hardening — authoritative status (2026-12-17)
+
+This section supersedes earlier version numbers and deployment-status statements above.
+
+- Removed the hardcoded production Supabase URL fallback from **both** Edge Functions. Telegram bot and Mini App API now use only platform-provided `SUPABASE_URL`; missing configuration fails closed.
+- Tightened service-key selection in both functions: use the explicit legacy `SUPABASE_SERVICE_ROLE_KEY` when present, otherwise only the named `default` entry in `SUPABASE_SECRET_KEYS`. The previous arbitrary first-value fallback was removed.
+- Telegram account lookup errors now propagate instead of being silently interpreted as an unlinked account. This prevents a temporary database failure from routing linked users into legacy unlinked-profile storage.
+- Mini App API now validates canonical UUID structure for session IDs and client-set idempotency IDs before database filters are constructed.
+- Latest test-only deployments confirmed by function-list read-back:
+  - `sasha-up-telegram-bot`: ACTIVE version 6.
+  - `sasha-up-miniapp-api`: ACTIVE version 4.
+- The latest source commits for these changes are `f090212deb5602e54ee78933bc3552823ea172fb` (bot) and `d10e1958eca6b15e4eeda42a583b5702d6c29c8f` (Mini App API).
+- These changes were deployed only to isolated test project `awsqqzdeadhdbesalbjm`. No production function, database, bot token, webhook secret, webhook registration, or Telegram message was changed.
+- Deno/TypeScript compilation and authenticated end-to-end Telegram/Mini App tests remain outstanding. Deployment ACTIVE status confirms upload/deployment, not successful authenticated runtime behavior.
