@@ -176,3 +176,11 @@ The updated API was deployed to the isolated project as ACTIVE version 2 and the
 - The change is on the feature branch in commit `52a9a5585666d49f6c9bda361b8d3488b64044b4`.
 - Redeployed only to isolated test project `awsqqzdeadhdbesalbjm`; latest function-list read-back confirms Telegram bot ACTIVE version 4 and Mini App API ACTIVE version 2.
 - No test credentials were added, no Telegram webhook was registered, no Telegram API messages were sent, and production resources remain unchanged.
+
+
+## Test-schema index follow-up (2026-12-17)
+
+- The Supabase linter identified two unindexed foreign keys on `sasha_up_telegram_workout_events` (`user_id` and `workout_session_id`). Added partial B-tree indexes for both columns in migration `20261217150000_index_telegram_workout_event_fks.sql`.
+- Applied the index migration only to isolated test project `awsqqzdeadhdbesalbjm`; migration returned success. The migration file is committed on this feature branch (`6812b4d356599ea9538ecc3b20b0b038052726a4`).
+- Re-ran project checks: the unindexed-foreign-key finding is gone. Remaining findings are informational: RLS enabled with no policies on service-role-only test tables, and unused indexes because the test project is intentionally empty after fixture cleanup.
+- No production schema or data was changed.
