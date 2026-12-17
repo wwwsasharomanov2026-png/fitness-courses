@@ -1,0 +1,43 @@
+# Telegram workout/session sync — implementation contract
+
+Status: staged only; no Supabase migration or Edge Function deployment has been run.
+
+## Canonical data model
+- `workout_sessions`: one workout session.
+- `workout_logs`: one row per set, linked by `workout_session_id`.
+- `session_id`: retained as the per-message batch key for compatibility with the existing unique index on (user_id, session_id, set_number).
+- `sasha_up_bot_workouts`: retained for Telegram users without a linked SASHA UP account.
+- `sasha_up_telegram_workout_events`: unique (chat_id, telegram_update_id) key and stored result, making Telegram webhook retries idempotent.
+
+## Telegram command behavior
+- `/startworkout`: find the existing active session; if none, create one named “Личный дневник”. The existing partial unique index `workout_sessions_one_active_per_user_idx` remains the concurrency guard.
+- `/log exercise; sets; reps; weight; [notes]`: call `rpc/sasha_up_bot_log_workout` with Telegram `update_id`. If linked and an active session exists, append sets to it. If there is no active session, create a one-command session and finish it after writing. If unlinked, write to the legacy table.
+- `/finishworkout`: finish the active session belonging to the linked user.
+- `/progress`: read canonical `workout_logs` for linked accounts and legacy rows for unlinked accounts.
+
+## Important implementation details
+1. The Edge Function must pass the numeric Telegram `update.update_id` into the RPC. Do not generate a random idempotency key on retry.
+2. The RPC owns the whole /log transaction. Do not separately insert rows from TypeScript.
+3. For an active session started in Mini App, the bot reuses that session. Mini App then sees the bot's sets because every row has `workout_session_id`.
+4. The RPC keeps old unlinked data in `sasha_up_bot_workouts`; it does not migrate historical rows after account linking.
+5. The current Mini App RPC and event table remain unchanged. The new Telegram event table protects webhook delivery independently.
+6. The current UTC date behavior is retained for compatibility in this first pass. A per-user timezone preference should be introduced as a separate, tested change rather than silently changing historical date semantics.
+
+## Required Edge Function patch
+- Add `/startworkout` and `/finishworkout` to command registration and routing.
+- Replace the linked-account branch of `saveBotWorkout` with one RPC call to `sasha_up_bot_log_workout`, passing `chat_id`, `update_id`, and validated payload.
+- Route unlinked users through the same RPC too, so duplicate Telegram updates are protected in both storage paths.
+- Change `handleBotCommand` and its caller to pass `update.update_id` to `/log`.
+- Add helpers to fetch/create/finish the active session using the service-role REST client.
+- Handle unique-index conflict on concurrent `/startworkout` by fetching the active session and returning it, rather than creating another.
+- Keep webhook secret validation and existing Mini App HMAC validation untouched.
+
+## Verification before production
+- Apply migration in a non-production project first.
+- Test duplicate same update_id (must produce exactly one event and one batch of sets).
+- Test two concurrent /startworkout requests (one active session).
+- Start in Mini App, save a set, append a set from Telegram, then verify both appear in Mini App and website history.
+- Start in Telegram, append multiple /log messages, finish, then verify session summary and volume.
+- Test unlinked Telegram account remains in legacy storage.
+- Test an old legacy row is neither deleted nor auto-imported.
+- Test failure rollback: event claim and workout rows must roll back together.
