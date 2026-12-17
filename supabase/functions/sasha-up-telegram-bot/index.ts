@@ -861,6 +861,7 @@ Deno.serve(async (req: Request) => {
       await telegram("answerCallbackQuery", { callback_query_id: q.id });
       const chatId = q.message?.chat?.id;
       const data = String(q.data ?? "");
+      if (q.message?.chat?.type && q.message.chat.type !== "private") return Response.json({ ok: true });
       if (chatId) {
         const parts = data.split(":");
         if (parts[0] === "owned" && parts[1]) await showOwnedProgramWeek(chatId, parts[1], 1);
@@ -876,6 +877,10 @@ Deno.serve(async (req: Request) => {
     const message = update.message;
     const chatId = message?.chat?.id;
     if (!chatId) return Response.json({ ok: true });
+    if (message.chat?.type && message.chat.type !== "private") {
+      await answer(chatId, "Для личного дневника и синхронизации открой бота в личном чате 🙂");
+      return Response.json({ ok: true });
+    }
 
     let raw = String(message.text ?? "").trim();
     const voice = message.voice ?? message.audio ?? message.video_note;
