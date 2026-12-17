@@ -1,6 +1,6 @@
 # Telegram workout/session sync — implementation contract
 
-Status: feature is staged on this branch. The migration has been applied and the RPC tested in the isolated test project `awsqqzdeadhdbesalbjm`; it has NOT been applied to production. No Telegram bot or Mini App Edge Function has been deployed to the test or production project. The Edge Function source mirror is included at `supabase/functions/sasha-up-telegram-bot/index.ts` (based on deployed version 57).
+Status: feature is staged on this branch. The migration has been applied and the RPC tested in the isolated test project `awsqqzdeadhdbesalbjm`; it has NOT been applied to production. Both Mini App API and Telegram bot Edge Functions are deployed only to the isolated test project; no production function has been changed. Telegram credentials are not configured, and no webhook is registered. The bot source mirror is included at `supabase/functions/sasha-up-telegram-bot/index.ts`.
 
 ## Canonical data model
 - `workout_sessions`: one workout session.
@@ -80,7 +80,7 @@ The /log persistence catch now throws a dedicated retryable webhook error. The o
 ## Isolated Supabase test environment
 A separate empty Supabase project was prepared with only the minimum workout-session, workout-log, Telegram-account, and legacy-workout schema needed to exercise this migration. No production user records, orders, or secrets were copied. The feature migration was applied there and the RPC was tested directly.
 
-The bot source now resolves its Supabase API URL from the platform-provided `SUPABASE_URL` environment variable, retaining the production URL only as a fallback. This prevents a future test deployment from accidentally writing to production. The Telegram bot function itself has not been deployed to the test project, and its webhook has not been changed.
+The bot source now resolves its Supabase API URL from the platform-provided `SUPABASE_URL` environment variable, retaining the production URL only as a fallback. This prevents a future test deployment from accidentally writing to production. The Telegram bot function has since been deployed to the isolated test project; its webhook has not been registered or changed.
 
 The test project uses synthetic fixture records only. These records are removed after the test run; the empty project retains the schema and migration for repeatable testing.
 
@@ -97,7 +97,7 @@ Executed against the isolated project `awsqqzdeadhdbesalbjm` on 2026-12-17:
 - Supabase project checks reported no warning-level issues after the migration.
 - Removed all synthetic test users, Telegram mappings, sessions, workout logs, legacy rows, and idempotency events; post-cleanup counts are zero.
 
-Not yet tested: actual Telegram webhook redelivery over the network, bot command delivery in Telegram, or the Mini App/website UI against this isolated fixture. The bot Edge Function was deliberately not deployed to the test project, and the production webhook was not changed.
+Not yet tested: actual Telegram webhook redelivery over the network, bot command delivery in Telegram, or the Mini App/website UI against this isolated fixture. The bot Edge Function was deployed to the test project after this RPC test run; the production webhook was not changed.
 
 
 ## Cross-interface session review and Mini App race fix (2026-12-17)
@@ -127,3 +127,12 @@ No Telegram bot token, webhook secret, OpenAI key, or production secret was copi
 A log query after deployment returned no function invocation records in the inspected window; runtime request behavior remains to be exercised. The public endpoint probe through the available web reader was not accessible, so this is not counted as a successful HTTP health check.
 
 Next test prerequisite: configure a separate test Telegram bot token and a distinct random webhook secret for the test project, plus a test-only OpenAI key only if AI replies are included. Never reuse the production bot token or production webhook secret. After test secrets are configured, test Mini App initData validation, account linking with synthetic test records, session start/resume/save/finish, and Telegram webhook duplicate/retry behavior. Do not configure production credentials or touch the production webhook as part of this test.
+
+
+## Follow-up hardening and test redeployment (2026-12-17)
+
+A further source review found stale hardcoded fallback prices in the bot. If the public programs query is unavailable, the bot now shows “Уточнить у Саши” instead of potentially incorrect prices. The Telegram API helper now fails closed when `TELEGRAM_BOT_TOKEN` is missing, rather than attempting a request with an empty token.
+
+Webhook setup now uses `drop_pending_updates: false`, avoiding deletion of queued test updates during setup. This does not register a webhook by itself.
+
+The updated bot source was read back from the feature branch (blob SHA `e54baa7fe7b5e2076c028fba9b360b5e7bd5df53`) and redeployed to the isolated project only. Test deployment is now ACTIVE, version 2. No secrets were configured, no setup/status endpoint was called, and no Telegram webhook or production resource was changed.
