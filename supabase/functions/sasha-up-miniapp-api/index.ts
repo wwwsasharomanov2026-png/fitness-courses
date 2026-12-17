@@ -159,11 +159,17 @@ Deno.serve(async(req)=>{
     if(action==="finish_workout"){
       const sessionId=String(input.session_id||"");
       if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sessionId))throw new Error("Некорректный идентификатор тренировки.");
-      const rows=await db("workout_sessions?id=eq."+encodeURIComponent(sessionId)+"&user_id=eq."+encodeURIComponent(userId)+"&finished_at=is.null&select=id,started_at");
-      if(!rows?.length)throw new Error("Тренировка уже завершена или не найдена.");
-      const updated=await db("workout_sessions?id=eq."+encodeURIComponent(sessionId)+"&user_id=eq."+encodeURIComponent(userId)+"&finished_at=is.null","PATCH",{finished_at:new Date().toISOString()},"return=representation");
-      if(!updated?.length)throw new Error("Не удалось подтвердить завершение тренировки.");
-      return json({ok:true});
+      const sessionFilter="workout_sessions?id=eq."+encodeURIComponent(sessionId)+"&user_id=eq."+encodeURIComponent(userId);
+      const rows=await db(sessionFilter+"&select=id,finished_at");
+      if(!rows?.length)throw new Error("Тренировка не найдена.");
+      // Idempotent retry: the first request may have committed even if its response was lost.
+      if(rows[0].finished_at)return json({ok:true,already_finished:true});
+      const updated=await db(sessionFilter+"&finished_at=is.null","PATCH",{finished_at:new Date().toISOString()},"return=representation");
+      if(updated?.length)return json({ok:true,already_finished:false});
+      // Resolve a concurrent finish or a response-loss race with an authoritative read.
+      const confirmed=await db(sessionFilter+"&select=id,finished_at");
+      if(confirmed?.length&&confirmed[0].finished_at)return json({ok:true,already_finished:true});
+      throw new Error("Не удалось подтвердить завершение тренировки. Попробуй ещё раз.");
     }
     if(action==="exercise_history"){
       const exercise=String(input.exercise||"").trim();
