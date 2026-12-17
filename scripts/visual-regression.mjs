@@ -123,7 +123,7 @@ try {
       if (await cookieReject.isVisible().catch(() => false)) await cookieReject.click();
       if (viewport.width < 600) {
         // The mobile navigation intentionally stays hidden while the hero phone is in view.
-        await page.locator("main>.hero").evaluate(hero => {
+        await page.locator("#main-content>.wrap.hero").evaluate(hero => {
           window.scrollTo(0, Math.max(0, hero.getBoundingClientRect().bottom + window.scrollY + 32));
         });
         await page.waitForTimeout(300);
