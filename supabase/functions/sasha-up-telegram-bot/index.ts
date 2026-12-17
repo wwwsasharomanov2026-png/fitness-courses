@@ -495,12 +495,15 @@ async function showBotProgress(chatId: number) {
     await answer(chatId,"Пока в дневнике нет записей за последние 7 дней. После тренировки отправь:\n/log жим лёжа; 3; 10; 40\n\nТак начнём собирать твою историю."); return;
   }
   const sessions = linked
-    ? new Set(rows.map((x:any)=>x.workout_session_id||x.session_id||("entry:"+x.id)))
-    : new Set(rows.map((x:any)=>x.workout_date));
+    ? await dbRequest("workout_sessions?user_id=eq."+linked.user_id+"&workout_date=gte."+since+"&select=id&limit=1000")
+    : null;
+  const sessionCount = linked
+    ? (Array.isArray(sessions) ? sessions.length : 0)
+    : new Set(rows.map((x:any)=>x.workout_date)).size;
   const lines=rows.slice(0,15).map((x:any)=>
     "• "+x.workout_date+" — "+x.exercise+": "+(x.set_number ? "подход "+x.set_number : (x.sets??"—")+"×"+(x.reps??"—"))+
     (x.weight_kg!==null?", "+x.weight_kg+" кг":"")+(x.notes?" ("+x.notes+")":""));
-  await answer(chatId,"ТВОЙ ДНЕВНИК ЗА ПОСЛЕДНИЕ 7 ДНЕЙ\n\n"+(linked?"Тренировок":"Тренировочных дней")+": "+sessions.size+
+  await answer(chatId,"ТВОЙ ДНЕВНИК ЗА ПОСЛЕДНИЕ 7 ДНЕЙ\n\n"+(linked?"Тренировок":"Тренировочных дней")+": "+sessionCount+
     "\nЗаписей об упражнениях/подходах: "+rows.length+"\n\n"+lines.join("\n")+
     (rows.length>15?"\n…и ещё записи.":"")+"\n\nЗаписи синхронизируются с дневником сайта, если аккаунт привязан.");
 }
