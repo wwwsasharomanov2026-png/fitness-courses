@@ -243,3 +243,10 @@ This section supersedes earlier version numbers and deployment-status statements
 - Stats now include legacy blocks in the completed-session count and include their dated logged volume in the seven-day total; active canonical sessions remain excluded from completed-session volume until finished.
 - Applied only to isolated test project `awsqqzdeadhdbesalbjm`; Supabase recorded version `20261217110229` / `miniapp_history_legacy_batch_groups`. Both SQL functions executed successfully for an empty fixture user and returned the expected zero-valued stats and empty history. No test user rows were inserted.
 - Production remains untouched. A non-empty synthetic fixture test, TypeScript/Deno compilation, and authenticated Telegram/browser E2E verification are still outstanding.
+
+
+### Non-empty transactional fixture verification
+
+- Verified the corrected SQL functions with a temporary synthetic account, one finished canonical session containing two bench-press set rows, and two legacy rows with distinct exercise-batch `session_id` values and null `workout_session_id`.
+- Expected and observed result: 3 history blocks (one canonical 45-minute workout + two separate legacy exercise batches), 4 total sets, and weekly volume 2,060 kg. The canonical session aggregated two sets / 18 reps / 940 kg; legacy rows remained separate at 720 kg and 400 kg.
+- The entire fixture ran inside a transaction and was rolled back. A follow-up query confirmed zero fixture users, sessions, and logs remain in the test project.
