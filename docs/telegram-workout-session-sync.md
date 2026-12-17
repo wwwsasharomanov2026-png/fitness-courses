@@ -216,3 +216,5 @@ This section supersedes earlier version numbers and deployment-status statements
 - Feature-branch bot source commit: `9f3eedd0dbd7899abb5badecc0feeeca2058d91c`.
 - Redeployed only the Telegram bot to isolated test project `awsqqzdeadhdbesalbjm`. Deployment and read-back confirm ACTIVE version 7. The test project still has no Telegram bot credentials, and no webhook or Telegram API calls were made.
 - Production remains untouched. Full authenticated Telegram/Mini App end-to-end testing is still pending.
+
+- Follow-up: the same temporary-error handling is also applied to the persistent-menu profile action (commit `6f631dacc16374d77386be164dd99471cf8757e5`). The isolated test deployment is now ACTIVE version 8; production remains untouched.
