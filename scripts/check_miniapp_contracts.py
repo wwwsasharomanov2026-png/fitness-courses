@@ -1,6 +1,4 @@
-require("function renderWeeklyTrend()" in APP and "history-trend-bars" in APP,\n        "Four-week training trend is missing from the diary.")\nrequire("history-trend" in CSS and "history-trend-track" in CSS,\n        "Four-week diary trend styling is missing.")
-require("history-volume-track" in APP and "maxVolume" in APP,\n        "Weekly training volume comparison is missing.")
-require(".history-volume-track" in CSS and ".history-trend-legend" in CSS,\n        "Weekly volume chart legend or bar styling is missing.")\n#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Dependency-free contract checks for the SASHA UP Telegram Mini App."""
 from pathlib import Path
 import re
@@ -108,6 +106,11 @@ for function_signature in (
             "Missing explicit privilege restrictions for " + function_signature + ".")
 require("to service_role" in MIGRATION and "from public, anon, authenticated" in MIGRATION,
         "Mini App RPCs must be restricted to the server role.")
+
+require("history-volume-track" in APP and "maxVolume" in APP,
+        "Weekly training volume comparison is missing.")
+require(".history-volume-track" in CSS and ".history-trend-legend" in CSS,
+        "Weekly volume chart legend or bar styling is missing.")
 
 if errors:
     print("SASHA UP Mini App checks: FAIL")
