@@ -140,6 +140,10 @@ async function bootstrap() {
   activeSession = data.active_session || null;
   savedSets = data.active_sets || [];
   restorePendingSet(activeSession?.id);
+  if(pendingSet){
+    $("saveHint").textContent="Найден неподтверждённый подход. Нажми «Повторить сохранение» с прежними данными — повтор не создаст дубль.";
+    $("saveSet").textContent="Повторить сохранение";
+  }
   const user = data.telegram_user || {};
   $("firstName").textContent = user.first_name || "спортсмен";
   $("avatar").textContent = (user.first_name || "S").slice(0,1).toUpperCase();
