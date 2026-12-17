@@ -55,7 +55,7 @@ The live schema was inspected using SELECT-only catalog queries; no data or sche
 - Confirmed `workout_sessions` insert fields used by the bot (`user_id`, `program_name`, `workout_date`, `started_at`) are valid and other required timestamps have defaults.
 - Read-only check found no user with multiple unfinished workout sessions.
 
-This is schema compatibility evidence, not a production execution test. The migration and RPC were subsequently applied and tested in the isolated test project described below; neither has been applied to production. The Edge Function has not been deployed. Before production rollout, complete the remaining UI and Telegram network tests and inspect the RPC grants after applying the migration.
+This is schema compatibility evidence, not a production execution test. The migration and RPC were subsequently applied and tested in the isolated test project described below; neither has been applied to production. The Edge Functions were subsequently deployed only to the isolated test project. Before production rollout, complete the remaining UI and Telegram network tests and inspect the RPC grants after applying the migration.
 
 
 ## Edge Function static review (2026-12-17)
@@ -136,3 +136,8 @@ A further source review found stale hardcoded fallback prices in the bot. If the
 Webhook setup now uses `drop_pending_updates: false`, avoiding deletion of queued test updates during setup. This does not register a webhook by itself.
 
 The updated bot source was read back from the feature branch (blob SHA `e54baa7fe7b5e2076c028fba9b360b5e7bd5df53`) and redeployed to the isolated project only. Test deployment is now ACTIVE, version 2. No secrets were configured, no setup/status endpoint was called, and no Telegram webhook or production resource was changed.
+
+
+## Documentation consistency pass (2026-12-17)
+
+Corrected the migration header and an earlier status paragraph so they distinguish the isolated test project from production accurately. No runtime code, database schema, credentials, or webhook configuration changed in this documentation-only pass.
