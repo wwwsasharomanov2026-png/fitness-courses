@@ -2126,6 +2126,67 @@ main>section{padding-block:36px}
 }
 </style>
 
+
+<style id="hero-phone-final-mobile-and-screen-fit">
+/* Final responsive pass: keep the complete device visible on narrow screens
+   and fit the full Mini App preview inside the phone display. */
+.form-phone.phone-3d .phone-screen{
+  gap:4px;
+  padding:15px 8px 7px;
+}
+.form-phone.phone-3d .phone-real-welcome{padding:7px 8px 8px}
+.form-phone.phone-3d .phone-real-welcome>b{font-size:15px;margin:4px 0 3px}
+.form-phone.phone-3d .phone-real-stats>div{padding:5px 3px}
+.form-phone.phone-3d .phone-real-stats b{font-size:14px}
+.form-phone.phone-3d .phone-real-shortcuts{gap:4px}
+.form-phone.phone-3d .phone-shortcut{padding:4px 5px 4px}
+.form-phone.phone-3d .phone-real-workout{padding:6px 7px}
+.form-phone.phone-3d .phone-real-workout>b{margin:4px 0 5px}
+.form-phone.phone-3d .phone-real-workout>p{margin:3px 0 5px;font-size:6px}
+.form-phone.phone-3d .phone-real-cta{padding:5px 7px}
+.form-phone.phone-3d .phone-real-nav{padding-top:4px}
+@media(max-width:700px){
+  .art.form-hero-preview{
+    display:block!important;
+    height:clamp(420px,112vw,460px)!important;
+    min-height:420px!important;
+    max-height:none!important;
+    overflow:visible!important;
+    position:relative!important;
+  }
+  .art.form-hero-preview .hero-photo{
+    opacity:.28!important;
+    filter:brightness(.58) saturate(.72)!important;
+  }
+  .art.form-hero-preview .hero-image-caption,
+  .art.form-hero-preview .hero-float-label,
+  .art.form-hero-preview .hero-float-progress{display:none!important}
+  .form-phone.phone-3d{
+    display:block!important;visibility:visible!important;opacity:1!important;
+    position:absolute!important;z-index:20!important;
+    top:3%!important;right:7%!important;
+    width:56%!important;height:94%!important;max-height:none!important;
+    min-height:0!important;
+    padding:6px!important;border-radius:30px!important;
+    transform:perspective(1000px) rotateY(-9deg) rotateX(2deg) rotateZ(.5deg)!important;
+  }
+  .form-phone.phone-3d .phone-screen{
+    height:100%!important;min-height:0!important;
+    padding:14px 7px 6px;
+    gap:4px;
+  }
+}
+@media(max-width:390px){
+  .art.form-hero-preview{height:420px!important;min-height:420px!important}
+  .form-phone.phone-3d{right:6%!important;width:58%!important}
+  .form-phone.phone-3d .phone-real-welcome>b{font-size:14px}
+  .form-phone.phone-3d .phone-real-stats b{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  .form-phone.phone-3d{animation:none!important}
+}
+</style>
+
 </head><body>
 <section id="formAnalyticsConsent" role="dialog" aria-modal="false" aria-labelledby="formAnalyticsTitle" aria-describedby="formAnalyticsDescription" hidden>
   <h2 class="fac-title" id="formAnalyticsTitle">Настройки аналитики</h2>
