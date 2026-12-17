@@ -294,3 +294,11 @@ The initial progress-count patch used distinct diary-link IDs as a proxy for ses
 - Weekly session count and volume now use the same seven-calendar-day `workout_date` window for canonical and legacy records. Volume is counted only for completed canonical sessions; legacy rows are included because they have no session lifecycle metadata.
 - Applied only to isolated test project `awsqqzdeadhdbesalbjm`. Empty-user call returned zero-valued stats and empty history. A transaction-scoped synthetic fixture verified one canonical 45-minute session plus two legacy groups (same-day different programs), 5 total sets, and 1,830 kg weekly volume. The transaction was rolled back.
 - No production database, public website, production Edge Function, Telegram bot, token, or webhook was changed. Authenticated Mini App/browser verification and Deno compilation remain outstanding.
+
+
+### Telegram progress completion-count alignment (2026-12-17)
+
+- The linked Telegram `/progress` query previously counted all workout_sessions in the date window, including an active session that had not been completed. The Mini App statistics count completed sessions only.
+- Added the `finished_at IS NOT NULL` filter to the linked Telegram count so the two interfaces use the same completion rule. Exercise rows remain displayed independently.
+- Source commit: `a65668c8718999a8ef373b704221bb8eaeee3641`. Deployed only to isolated test project `awsqqzdeadhdbesalbjm`; Telegram bot function is ACTIVE version 11.
+- No Telegram credentials, API calls, messages, webhook registration, or production changes were involved. Authenticated Telegram runtime verification remains outstanding.
