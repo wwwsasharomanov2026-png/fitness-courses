@@ -118,7 +118,7 @@ At that point, static read-back confirmed the changed API block and client assig
 
 Deployed the feature-branch source to the isolated Supabase project `awsqqzdeadhdbesalbjm` only:
 - `sasha-up-miniapp-api`: ACTIVE, version 2 (latest read-back), JWT verification disabled because the function validates Telegram Mini App initData itself.
-- `sasha-up-telegram-bot`: ACTIVE, version 3 (latest read-back), JWT verification disabled because the webhook validates the `x-telegram-bot-api-secret-token` header itself.
+- `sasha-up-telegram-bot`: ACTIVE, version 4 (latest read-back), JWT verification disabled because the webhook validates the `x-telegram-bot-api-secret-token` header itself.
 
 The deployment contains only each function's `index.ts`; neither source imports local files. The functions list was read back from the test project and confirmed both deployments ACTIVE. The test project previously had no Edge Functions.
 
@@ -168,3 +168,11 @@ The updated API was deployed to the isolated project as ACTIVE version 2 and the
 - Feature-branch bot source commit: `c57a7b5d7b1079d812a1fd2c90da6904163c96d3`.
 - No secrets were added, no Telegram setup/status endpoint was called, no Telegram API messages were sent, and no production database, function, bot, or webhook was changed.
 - TypeScript/Deno compilation and authenticated Telegram network tests remain outstanding.
+
+
+## Private-chat boundary (2026-12-17)
+
+- The Telegram bot now refuses to process group-chat messages and ignores callback actions originating in group chats. Personal account data, linking, diary commands, AI conversation context, and workout synchronization are therefore restricted to a private chat with the bot.
+- The change is on the feature branch in commit `52a9a5585666d49f6c9bda361b8d3488b64044b4`.
+- Redeployed only to isolated test project `awsqqzdeadhdbesalbjm`; latest function-list read-back confirms Telegram bot ACTIVE version 4 and Mini App API ACTIVE version 2.
+- No test credentials were added, no Telegram webhook was registered, no Telegram API messages were sent, and production resources remain unchanged.
