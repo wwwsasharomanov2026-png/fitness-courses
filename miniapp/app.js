@@ -17,6 +17,35 @@ let plannedDayTitle = "";
 let historyCache = [];
 let measurements = [];
 let exerciseHistoryRequest = 0;
+const PENDING_SET_STORAGE_KEY = "sasha_up_pending_set_v1";
+function persistPendingSet(){
+  try{
+    if(pendingSet) localStorage.setItem(PENDING_SET_STORAGE_KEY,JSON.stringify(pendingSet));
+    else localStorage.removeItem(PENDING_SET_STORAGE_KEY);
+  }catch(error){console.warn("Pending set could not be persisted locally:",error);}
+}
+function restorePendingSet(){
+  try{
+    const raw=localStorage.getItem(PENDING_SET_STORAGE_KEY);
+    if(!raw)return;
+    const saved=JSON.parse(raw);
+    const payload=saved?.payload;
+    const validId=value=>typeof value==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+    const valid=activeSession&&validId(saved.client_set_id)&&payload&&payload.session_id===activeSession.id&&
+      typeof payload.exercise==="string"&&payload.exercise.length>0&&payload.exercise.length<=120&&
+      Number.isInteger(payload.set_number)&&payload.set_number>=1&&payload.set_number<=30&&
+      Number.isInteger(payload.reps)&&payload.reps>=1&&payload.reps<=100&&
+      (payload.weight_kg===null||(Number.isFinite(payload.weight_kg)&&payload.weight_kg>=0&&payload.weight_kg<=2000));
+    if(!valid){localStorage.removeItem(PENDING_SET_STORAGE_KEY);return;}
+    pendingSet=saved;
+    $("exercise").value=payload.exercise;
+    $("setNumber").value=payload.set_number;
+    $("reps").value=payload.reps;
+    $("weight").value=payload.weight_kg===null?"":payload.weight_kg;
+    $("saveSet").textContent="Повторить сохранение";
+    $("saveHint").textContent="Найден неподтверждённый подход. Повтори сохранение — используется прежний идентификатор, поэтому дубль не появится.";
+  }catch(error){console.warn("Pending set restore failed:",error);}
+}
 function createClientSetId(){
   if(window.crypto?.randomUUID)return window.crypto.randomUUID();
   const bytes=new Uint8Array(16);
@@ -114,6 +143,7 @@ async function bootstrap() {
   measurements = Array.isArray(data.measurements) ? data.measurements : [];
   activeSession = data.active_session || null;
   savedSets = data.active_sets || [];
+  restorePendingSet();
   const user = data.telegram_user || {};
   $("firstName").textContent = user.first_name || "спортсмен";
   $("avatar").textContent = (user.first_name || "S").slice(0,1).toUpperCase();
@@ -193,11 +223,15 @@ async function saveSet() {
     $("saveHint").textContent="Предыдущий подход ещё не подтверждён. Повтори его с теми же данными — тогда дубликат не создастся.";
     return;
   }
-  if(!pendingSet)pendingSet={client_set_id:createClientSetId(),payload:current};
+  if(!pendingSet){
+    pendingSet={client_set_id:createClientSetId(),payload:current};
+    persistPendingSet();
+  }
   button.disabled=true;button.textContent="Сохраняем…";
   try{
     const data=await api("save_set",{...pendingSet.payload,client_set_id:pendingSet.client_set_id});
     pendingSet=null;
+    persistPendingSet();
     savedSets=data.sets||[...savedSets,data.set]; hapticFeedback("success");
     renderSets(); $("saveHint").textContent="Подход сохранён. Можно переходить к следующему.";
     $("setNumber").value=Math.min(30,setNumber+1);
