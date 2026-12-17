@@ -20,13 +20,14 @@ function getAdminKey() {
 const SUPABASE_ADMIN_KEY = getAdminKey();
 
 const fallbackPrograms = [
-  { title: "Похудение за 4 недели", description: "Программа для работы над снижением веса. Актуальные детали доступны после выбора программы.", price: "149 BYN" },
-  { title: "Набор мышечной массы", description: "Программа для постепенного развития мышечной массы. Актуальные детали доступны после выбора программы.", price: "169 BYN" },
-  { title: "Тело с нуля", description: "Стартовая программа для знакомства с тренировками и базовыми принципами нагрузки.", price: "129 BYN" },
-  { title: "Сила и выносливость", description: "Программа для развития силовых качеств и общей физической формы.", price: "149 BYN" },
+  { title: "Похудение за 4 недели", description: "Программа для работы над снижением веса. Актуальные детали доступны после выбора программы.", price: "Уточнить у Саши" },
+  { title: "Набор мышечной массы", description: "Программа для постепенного развития мышечной массы. Актуальные детали доступны после выбора программы.", price: "Уточнить у Саши" },
+  { title: "Тело с нуля", description: "Стартовая программа для знакомства с тренировками и базовыми принципами нагрузки.", price: "Уточнить у Саши" },
+  { title: "Сила и выносливость", description: "Программа для развития силовых качеств и общей физической формы.", price: "Уточнить у Саши" },
 ];
 
 async function telegram(method: string, body: unknown) {
+  if (!BOT_TOKEN) throw new Error("Telegram bot token is not configured");
   const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -821,7 +822,7 @@ Deno.serve(async (req: Request) => {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         url: FUNCTION_URL, secret_token: WEBHOOK_SECRET,
-        allowed_updates: ["message", "callback_query"], drop_pending_updates: true,
+        allowed_updates: ["message", "callback_query"], drop_pending_updates: false,
       }),
     });
     const data = await result.json();
