@@ -284,3 +284,13 @@ The initial progress-count patch used distinct diary-link IDs as a proxy for ses
 - Feature source commit: `0700e2cb05445ea378462cbe691aefc802510fc7`.
 - Deployed only to isolated test project `awsqqzdeadhdbesalbjm`; function-list read-back confirms `sasha-up-miniapp-api` ACTIVE version 5 and Telegram bot ACTIVE version 10.
 - No production deployment, website publication, Telegram API call, webhook registration, or test-account credential use. Authenticated Mini App end-to-end testing remains outstanding.
+
+
+
+## Legacy history grouping refinement (2026-12-17)
+
+- A fixture review exposed an important semantic issue: old website `session_id` values are per-exercise idempotency keys. Counting each key as a separate workout inflated the Mini App's session count when a person saved several exercises on the same day.
+- Added migration `20261217180000_miniapp_legacy_day_grouping.sql`. Legacy rows without a canonical `workout_session_id` are now grouped by workout date and program in both history and session statistics. This is an explicit best-effort approximation: old rows do not contain enough information to reliably distinguish two separate workouts on the same day and program. Canonical `workout_sessions` remain exact and separate.
+- Weekly session count and volume now use the same seven-calendar-day `workout_date` window for canonical and legacy records. Volume is counted only for completed canonical sessions; legacy rows are included because they have no session lifecycle metadata.
+- Applied only to isolated test project `awsqqzdeadhdbesalbjm`. Empty-user call returned zero-valued stats and empty history. A transaction-scoped synthetic fixture verified one canonical 45-minute session plus two legacy groups (same-day different programs), 5 total sets, and 1,830 kg weekly volume. The transaction was rolled back.
+- No production database, public website, production Edge Function, Telegram bot, token, or webhook was changed. Authenticated Mini App/browser verification and Deno compilation remain outstanding.
