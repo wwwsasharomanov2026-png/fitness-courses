@@ -76,3 +76,10 @@ The Telegram event journal accepts any non-zero `chat_id`, including negative gr
 
 ## Retry behavior patch (2026-12-17)
 The /log persistence catch now throws a dedicated retryable webhook error. The outer webhook handler returns HTTP 503 only for this error class, asking Telegram to redeliver the same update. The database RPC deduplicates by the original (chat_id, update_id), covering the case where the database committed but the function lost the response. Other webhook failures retain HTTP 200 to avoid broadly replaying unrelated commands. This is a source-level implementation change; Telegram retry behavior still requires a controlled staging test.
+
+## Isolated Supabase test environment
+A separate empty Supabase project was prepared with only the minimum workout-session, workout-log, Telegram-account, and legacy-workout schema needed to exercise this migration. No production user records, orders, or secrets were copied. The feature migration was applied there and the RPC was tested directly.
+
+The bot source now resolves its Supabase API URL from the platform-provided `SUPABASE_URL` environment variable, retaining the production URL only as a fallback. This prevents a future test deployment from accidentally writing to production. The Telegram bot function itself has not been deployed to the test project, and its webhook has not been changed.
+
+The test project uses synthetic fixture records only. These records are removed after the test run; the empty project retains the schema and migration for repeatable testing.
