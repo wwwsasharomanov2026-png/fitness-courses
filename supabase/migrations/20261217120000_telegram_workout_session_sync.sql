@@ -1,5 +1,5 @@
 -- SASHA UP: make Telegram /log writes transactional and idempotent.
--- This migration is staged on a feature branch only; it has NOT been applied to Supabase.
+-- This migration is staged on a feature branch and has been applied only to the isolated test project; it has NOT been applied to production.
 
 create table if not exists public.sasha_up_telegram_workout_events (
   id uuid primary key default gen_random_uuid(),
