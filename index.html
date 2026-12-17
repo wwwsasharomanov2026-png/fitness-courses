@@ -2098,6 +2098,34 @@ main>section{padding-block:36px}
   .form-phone.phone-3d{width:60%!important;right:4%!important}
 }
 </style>
+
+<style id="hero-phone-desktop-composition-fix">
+/* Keep the complete 3D device in frame on desktop without changing the mobile layout. */
+@media(min-width:701px){
+  #main-content>.hero{align-items:center}
+  #main-content>.hero>.art.form-hero-preview{
+    height:clamp(540px,46vw,590px)!important;
+    min-height:540px!important;
+    overflow:hidden!important;
+  }
+  #main-content>.hero>.art.form-hero-preview>.form-phone.phone-3d{
+    top:4%!important;
+    right:6%!important;
+    width:clamp(224px,21vw,268px)!important;
+    height:92%!important;
+    max-height:92%!important;
+    transform:perspective(1200px) rotateY(-8deg) rotateX(2deg) rotateZ(.5deg)!important;
+  }
+}
+@media(min-width:701px) and (max-width:1050px){
+  #main-content>.hero>.art.form-hero-preview{height:520px!important;min-height:520px!important}
+  #main-content>.hero>.art.form-hero-preview>.form-phone.phone-3d{
+    width:clamp(210px,25vw,250px)!important;
+    height:91%!important;max-height:91%!important;right:4%!important;
+  }
+}
+</style>
+
 </head><body>
 <section id="formAnalyticsConsent" role="dialog" aria-modal="false" aria-labelledby="formAnalyticsTitle" aria-describedby="formAnalyticsDescription" hidden>
   <h2 class="fac-title" id="formAnalyticsTitle">Настройки аналитики</h2>
