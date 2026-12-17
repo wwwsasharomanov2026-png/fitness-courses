@@ -121,6 +121,13 @@ try {
     if (route.name === "home") {
       const cookieReject = page.locator("#formAnalyticsReject");
       if (await cookieReject.isVisible().catch(() => false)) await cookieReject.click();
+      if (viewport.width < 600) {
+        // The mobile navigation intentionally stays hidden while the hero phone is in view.
+        await page.locator("main>.hero").evaluate(hero => {
+          window.scrollTo(0, Math.max(0, hero.getBoundingClientRect().bottom + window.scrollY + 32));
+        });
+        await page.waitForTimeout(300);
+      }
       const programsNavigation = page.locator(viewport.width < 600
         ? '.mobile-app-nav a[data-view="programs"]'
         : '#siteNav a[data-view="programs"]').first();
