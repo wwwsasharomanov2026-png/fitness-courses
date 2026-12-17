@@ -604,7 +604,8 @@ async function showLatestProgramWeek(chatId: number, weekNumber: number) {
 }
 
 async function handleBotCommand(chatId: number, raw: string, updateId: number) {
-  const [command, ...rest] = raw.trim().split(/\s+/);
+  const [rawCommand, ...rest] = raw.trim().split(/\s+/);
+  const command = (rawCommand ?? "").split("@")[0].toLowerCase();
   const arg = rest.join(" ").trim();
   if (command === "/menu") return handleAction(chatId, "menu");
   if (command === "/diary") return showDiaryHelp(chatId);
