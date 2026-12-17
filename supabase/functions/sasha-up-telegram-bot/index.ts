@@ -237,7 +237,13 @@ async function handleAction(chatId: number, action: string) {
     try { return await showBotProgress(chatId); }
     catch (e) { console.error("Progress action failed:", e); return answer(chatId, "Не получилось загрузить прогресс. Попробуй ещё раз чуть позже.", keyboard); }
   }
-  if (action === "profile") return showBotProfile(chatId);
+  if (action === "profile") {
+    try { return await showBotProfile(chatId); }
+    catch (e) {
+      console.error("Profile action read failed:", e);
+      return answer(chatId, "Не получилось загрузить профиль. Данные не удалены — попробуй ещё раз немного позже.", keyboard);
+    }
+  }
   if (action === "pick") return startPicker(chatId);
   if (action === "coaching") return answer(chatId,
     "ОНЛАЙН-ВЕДЕНИЕ\n\nЭто работа не только по готовому плану. Сначала разбираем твою цель, опыт, график и текущие возможности. Затем выстраиваем тренировки и корректируем план по ходу работы.\n\nФормат и условия можно обсудить лично: @sanya_up", keyboard);
