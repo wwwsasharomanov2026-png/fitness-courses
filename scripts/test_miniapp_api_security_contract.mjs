@@ -24,6 +24,14 @@ assert.ok(api.includes("requireAccount(Number(telegramUser.id))"), "Telegram acc
 assert.ok(api.includes('status=eq.paid&archived_at=is.null'), "Program content must be gated by a paid, non-archived order");
 assert.ok(api.includes('user_id=eq."+userId'), "Database reads/writes must be scoped to the linked account");
 assert.ok(api.includes("32768"), "Request body size limit is missing");
+assert.ok(migration.includes("create unique index if not exists workout_sessions_one_active_per_user_idx")
+  && migration.includes("where finished_at is null"),
+  "A partial unique index must enforce one active workout per user.");
+assert.ok(api.includes("activeAfterConflict") && api.includes("У тебя уже есть активная тренировка."),
+  "Concurrent start conflicts must be translated into a clear active-workout message.");
+assert.ok(api.includes('finished_at=is.null&select=id&limit=1'),
+  "The API must check for an active session again after an insert conflict.");
+
 
 for (const fn of [
   "sasha_up_miniapp_save_set",
