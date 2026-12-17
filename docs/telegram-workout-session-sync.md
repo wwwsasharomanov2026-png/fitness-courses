@@ -66,3 +66,6 @@ The staged source mirror was fetched back from the feature branch after editing 
 - The migration contains no DROP, TRUNCATE, or DELETE statements.
 
 These are source-level checks only. No TypeScript/Deno compile, SQL execution, Telegram API call, staging test, or production deployment has been performed.
+
+
+The Telegram event journal accepts any non-zero `chat_id`, including negative group/supergroup IDs; Telegram `update_id` must remain positive.
