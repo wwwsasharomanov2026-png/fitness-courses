@@ -24,7 +24,7 @@ Status: staged only; no Supabase migration or Edge Function deployment has been 
 6. The current UTC date behavior is retained for compatibility in this first pass. A per-user timezone preference should be introduced as a separate, tested change rather than silently changing historical date semantics.
 
 ## Required Edge Function patch
-- Add `/startworkout` and `/finishworkout` to command registration and routing.
+- Add `/startworkout` and `/finishworkout` to command registration and routing. Normalize `/command@BotName` in the shared command handler so Telegram group-style mentions are handled consistently.
 - Replace the linked-account branch of `saveBotWorkout` with one RPC call to `sasha_up_bot_log_workout`, passing `chat_id`, `update_id`, and validated payload.
 - Route unlinked users through the same RPC too, so duplicate Telegram updates are protected in both storage paths.
 - Change `handleBotCommand` and its caller to pass `update.update_id` to `/log`.
@@ -53,3 +53,16 @@ The live schema was inspected using SELECT-only catalog queries; no data or sche
 - Read-only check found no user with multiple unfinished workout sessions.
 
 This is schema compatibility evidence, not an execution test. The migration and RPC have not been run against staging or production, and the Edge Function has not been deployed. Before production rollout, run the verification matrix above in a non-production Supabase project and inspect the RPC grants after applying the migration.
+
+
+## Edge Function static review (2026-12-17)
+The staged source mirror was fetched back from the feature branch after editing and checked for:
+- Telegram `update.update_id` passed unchanged (as a number) into the /log handler.
+- Shared command handler strips the optional `@BotName` suffix.
+- Both workout commands are present in Telegram's command menu and webhook dispatcher.
+- Existing `x-telegram-bot-api-secret-token` guard remains present.
+- The /log save path makes one RPC call and no longer writes directly to either workout table.
+- The migration grants RPC execution to `service_role` and revokes it from `public`, `anon`, and `authenticated`.
+- The migration contains no DROP, TRUNCATE, or DELETE statements.
+
+These are source-level checks only. No TypeScript/Deno compile, SQL execution, Telegram API call, staging test, or production deployment has been performed.
