@@ -157,9 +157,10 @@ Deno.serve(async(req)=>{
     }
     if(action==="finish_workout"){
       const sessionId=String(input.session_id||"");
-      const rows=await db("workout_sessions?id=eq."+sessionId+"&user_id=eq."+userId+"&finished_at=is.null&select=id,started_at");
+      if(!/^[0-9a-f-]{36}$/i.test(sessionId))throw new Error("Некорректный идентификатор тренировки.");
+      const rows=await db("workout_sessions?id=eq."+encodeURIComponent(sessionId)+"&user_id=eq."+encodeURIComponent(userId)+"&finished_at=is.null&select=id,started_at");
       if(!rows?.length)throw new Error("Тренировка уже завершена или не найдена.");
-      const updated=await db("workout_sessions?id=eq."+sessionId+"&user_id=eq."+userId+"&finished_at=is.null","PATCH",{finished_at:new Date().toISOString()},"return=representation");
+      const updated=await db("workout_sessions?id=eq."+encodeURIComponent(sessionId)+"&user_id=eq."+encodeURIComponent(userId)+"&finished_at=is.null","PATCH",{finished_at:new Date().toISOString()},"return=representation");
       if(!updated?.length)throw new Error("Не удалось подтвердить завершение тренировки.");
       return json({ok:true});
     }
