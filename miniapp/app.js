@@ -44,7 +44,10 @@ function restorePendingSet(){
     $("weight").value=payload.weight_kg===null?"":payload.weight_kg;
     $("saveSet").textContent="Повторить сохранение";
     $("saveHint").textContent="Найден неподтверждённый подход. Повтори сохранение — используется прежний идентификатор, поэтому дубль не появится.";
-  }catch(error){console.warn("Pending set restore failed:",error);}
+  }catch(error){
+    console.warn("Pending set restore failed:",error);
+    try{localStorage.removeItem(PENDING_SET_STORAGE_KEY);}catch{}
+  }
 }
 function createClientSetId(){
   if(window.crypto?.randomUUID)return window.crypto.randomUUID();
