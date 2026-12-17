@@ -129,7 +129,17 @@ Deno.serve(async(req)=>{
         }
         programName=program.title;
       } else if(weekNo||dayCode) throw new Error("Нельзя выбрать день без программы.");
-      const rows=await db("workout_sessions","POST",{user_id:userId,program_name:programName,program_slug:slug||null,program_week:weekNo||null,program_day:dayCode||null,workout_date:new Date().toISOString().slice(0,10)},"return=representation");
+      let rows;
+      try{
+        rows=await db("workout_sessions","POST",{user_id:userId,program_name:programName,program_slug:slug||null,program_week:weekNo||null,program_day:dayCode||null,workout_date:new Date().toISOString().slice(0,10)},"return=representation");
+      }catch(insertError){
+        // The partial unique index is the final guard against concurrent starts.
+        // Re-read after a conflict so the user gets a useful message, not a DB 500.
+        let activeAfterConflict=[];
+        try{activeAfterConflict=await db("workout_sessions?user_id=eq."+userId+"&finished_at=is.null&select=id&limit=1");}catch(_){}
+        if(activeAfterConflict?.length)throw new Error("У тебя уже есть активная тренировка.");
+        throw insertError;
+      }
       return json({session:rows[0]});
     }
     if(action==="save_set"){
