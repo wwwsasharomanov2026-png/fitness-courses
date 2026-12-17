@@ -208,3 +208,11 @@ This section supersedes earlier version numbers and deployment-status statements
 - Edge Function list confirms Telegram bot ACTIVE v6 and Mini App API ACTIVE v4.
 - Security, performance, and health linter checks completed. Remaining findings are informational: RLS is enabled without client policies on service-role-only fixture tables, and four indexes are unused because the test fixture has been cleaned of synthetic rows. No high-severity issue was returned.
 - No production resources or records were changed.
+
+
+## Profile-read failure handling (2026-12-17)
+
+- `getBotProfile()` no longer converts database errors into a `null` profile. The `/profile` command now returns a clear temporary-error message while preserving the stored data; AI replies treat profile context as optional and log lookup failures rather than pretending the profile lookup succeeded.
+- Feature-branch bot source commit: `9f3eedd0dbd7899abb5badecc0feeeca2058d91c`.
+- Redeployed only the Telegram bot to isolated test project `awsqqzdeadhdbesalbjm`. Deployment and read-back confirm ACTIVE version 7. The test project still has no Telegram bot credentials, and no webhook or Telegram API calls were made.
+- Production remains untouched. Full authenticated Telegram/Mini App end-to-end testing is still pending.
