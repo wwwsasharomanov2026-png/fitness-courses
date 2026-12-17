@@ -90,6 +90,7 @@ Executed against the isolated project `awsqqzdeadhdbesalbjm` on 2026-12-17:
 - Applied the minimal fixture schema and this feature migration successfully.
 - Linked-account standalone log: a 3-set entry produced exactly 3 rows, one shared batch `session_id`, set numbers 1–3, and one matching `workout_session_id`; the created session was completed.
 - Replayed the same `(chat_id, update_id)`: returned `duplicate: true`; no additional set rows were created.
+- Sent two identical RPC calls concurrently: one processed the update, the other returned `duplicate: true`; the database contained exactly one event and four set rows.
 - Existing active session: a new 2-set entry reused that session and returned `session_created: false`.
 - Unlinked group-style negative `chat_id`: legacy row was written; replay returned `duplicate: true`.
 - Executed the RPC under the `service_role` role successfully. Privilege checks: service_role=true, anon=false, authenticated=false.
