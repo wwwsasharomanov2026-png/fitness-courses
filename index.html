@@ -2187,6 +2187,31 @@ main>section{padding-block:36px}
 }
 </style>
 
+
+<style id="phone-miniapp-real-home-alignment">
+/* Match the real Mini App home screen: weekly summary and today's workout,
+   rather than invented shortcut tiles. */
+.phone-real-weekly{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);
+  align-items:center;
+  gap:7px;
+  padding:8px 9px;
+  border:1px solid rgba(151,192,226,.15);
+  border-radius:11px;
+  background:linear-gradient(145deg,rgba(28,55,81,.78),rgba(12,28,44,.92));
+}
+.phone-real-weekly>div{min-width:0}
+.phone-real-weekly small,.phone-real-weekly span{display:block;color:#9eb5ca;font-size:5px;line-height:1.25}
+.phone-real-weekly small{font-weight:900;letter-spacing:.07em;color:#8fcaff}
+.phone-real-weekly b{display:block;margin:4px 0 2px;color:#f5f9ff;font-size:16px;line-height:1}
+.phone-real-weekly>i{display:block;width:1px;height:30px;background:rgba(151,192,226,.2)}
+@media(max-width:700px){
+ .phone-real-weekly{gap:5px;padding:7px}
+ .phone-real-weekly b{font-size:15px}
+}
+</style>
+
 </head><body>
 <section id="formAnalyticsConsent" role="dialog" aria-modal="false" aria-labelledby="formAnalyticsTitle" aria-describedby="formAnalyticsDescription" hidden>
   <h2 class="fac-title" id="formAnalyticsTitle">Настройки аналитики</h2>
@@ -2232,11 +2257,10 @@ main>section{padding-block:36px}
      <div><small>Подходов</small><b>—</b><span>сохранено</span></div>
      <div><small>Цель</small><b>—</b><span>твой ориентир</span></div>
     </div>
-    <div class="phone-real-shortcuts" aria-label="Разделы SASHA UP">
-     <div class="phone-shortcut"><span>＋</span><b>Мои планы</b><small>Собери тренировку</small></div>
-     <div class="phone-shortcut"><span>▦</span><b>Шаблоны</b><small>Готовые планы</small></div>
-     <div class="phone-shortcut"><span>✦</span><b>Упражнения</b><small>Техника и мышцы</small></div>
-     <div class="phone-shortcut"><span>↗</span><b>Дневник</b><small>История и прогресс</small></div>
+    <div class="phone-real-weekly">
+     <div><small>ПОСЛЕДНИЕ 7 ДНЕЙ</small><b>—</b><span>тренировок</span></div>
+     <i></i>
+     <div><small>ОБЪЁМ РАБОТЫ</small><b>—</b><span>вес × повторения</span></div>
     </div>
     <div class="phone-real-workout"><div class="phone-real-workout-top"><small>СЕГОДНЯ</small><span>НЕ НАЧАТА</span></div><b>Твоя тренировка</b><strong>Готов начать?</strong><p>Запусти занятие, добавляй упражнения и сохраняй каждый подход.</p><span class="phone-real-cta">Начать тренировку <i>→</i></span></div>
     <div class="phone-real-nav"><span><b>⌂</b><small>Главная</small></span><span><b>＋</b><small>Тренировка</small></span><span><b>▤</b><small>Дневник</small></span><span><b>◎</b><small>Профиль</small></span></div>
