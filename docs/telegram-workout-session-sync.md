@@ -1,6 +1,6 @@
 # Telegram workout/session sync — implementation contract
 
-Status: staged only; no Supabase migration or Edge Function deployment has been run. The Edge Function source mirror is included at `supabase/functions/sasha-up-telegram-bot/index.ts` (based on deployed version 57).
+Status: feature is staged on this branch. The migration has been applied and the RPC tested in the isolated test project `awsqqzdeadhdbesalbjm`; it has NOT been applied to production. No Telegram bot or Mini App Edge Function has been deployed to the test or production project. The Edge Function source mirror is included at `supabase/functions/sasha-up-telegram-bot/index.ts` (based on deployed version 57).
 
 ## Canonical data model
 - `workout_sessions`: one workout session.
@@ -55,7 +55,7 @@ The live schema was inspected using SELECT-only catalog queries; no data or sche
 - Confirmed `workout_sessions` insert fields used by the bot (`user_id`, `program_name`, `workout_date`, `started_at`) are valid and other required timestamps have defaults.
 - Read-only check found no user with multiple unfinished workout sessions.
 
-This is schema compatibility evidence, not an execution test. The migration and RPC have not been run against staging or production, and the Edge Function has not been deployed. Before production rollout, run the verification matrix above in a non-production Supabase project and inspect the RPC grants after applying the migration.
+This is schema compatibility evidence, not a production execution test. The migration and RPC were subsequently applied and tested in the isolated test project described below; neither has been applied to production. The Edge Function has not been deployed. Before production rollout, complete the remaining UI and Telegram network tests and inspect the RPC grants after applying the migration.
 
 
 ## Edge Function static review (2026-12-17)
@@ -98,3 +98,17 @@ Executed against the isolated project `awsqqzdeadhdbesalbjm` on 2026-12-17:
 - Removed all synthetic test users, Telegram mappings, sessions, workout logs, legacy rows, and idempotency events; post-cleanup counts are zero.
 
 Not yet tested: actual Telegram webhook redelivery over the network, bot command delivery in Telegram, or the Mini App/website UI against this isolated fixture. The bot Edge Function was deliberately not deployed to the test project, and the production webhook was not changed.
+
+
+## Cross-interface session review and Mini App race fix (2026-12-17)
+
+Read-only source review confirmed that the website, Mini App API, and Telegram bot all use `workout_sessions` as the active-session source and `workout_logs.workout_session_id` as the canonical session link. The website writes both the legacy batch `session_id` and the canonical `workout_session_id`; Mini App reads active sets by `workout_session_id`; the Telegram RPC writes both fields. No production data was changed during this review.
+
+A race condition was found in the Mini App `start_workout` action: it previously returned an error if another client created the active session between the initial active-session check and the insert. It now:
+- returns the existing active session and its saved sets when one is already present;
+- if the insert response fails, re-reads the active session to handle a concurrent create or a committed insert whose response was lost;
+- returns the existing session's saved sets to the client when resuming.
+
+The Mini App client now restores those returned sets instead of clearing the visible set list when it resumes an existing session. This change is committed only to the feature branch.
+
+Static read-back confirmed the changed API block and client assignment. It has not been Deno-compiled or deployed, and no real Telegram/Mini App/website end-to-end UI test has been performed. Production database, production bot, and production webhook remain unchanged.
