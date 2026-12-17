@@ -1,6 +1,6 @@
 # Telegram workout/session sync — implementation contract
 
-Status: staged only; no Supabase migration or Edge Function deployment has been run.
+Status: staged only; no Supabase migration or Edge Function deployment has been run. The Edge Function source mirror is included at `supabase/functions/sasha-up-telegram-bot/index.ts` (based on deployed version 57).
 
 ## Canonical data model
 - `workout_sessions`: one workout session.
@@ -10,7 +10,7 @@ Status: staged only; no Supabase migration or Edge Function deployment has been 
 - `sasha_up_telegram_workout_events`: unique (chat_id, telegram_update_id) key and stored result, making Telegram webhook retries idempotent.
 
 ## Telegram command behavior
-- `/startworkout`: find the existing active session; if none, create one named “Личный дневник”. The existing partial unique index `workout_sessions_one_active_per_user_idx` remains the concurrency guard.
+- `/startworkout`: linked accounts only; find the existing active session; if none, create one named “Личный дневник”. The existing partial unique index `workout_sessions_one_active_per_user_idx` remains the concurrency guard. Concurrent create conflicts are handled by re-reading the active session.
 - `/log exercise; sets; reps; weight; [notes]`: call `rpc/sasha_up_bot_log_workout` with Telegram `update_id`. If linked and an active session exists, append sets to it. If there is no active session, create a one-command session and finish it after writing. If unlinked, write to the legacy table.
 - `/finishworkout`: finish the active session belonging to the linked user.
 - `/progress`: read canonical `workout_logs` for linked accounts and legacy rows for unlinked accounts.
@@ -41,3 +41,15 @@ Status: staged only; no Supabase migration or Edge Function deployment has been 
 - Test unlinked Telegram account remains in legacy storage.
 - Test an old legacy row is neither deleted nor auto-imported.
 - Test failure rollback: event claim and workout rows must roll back together.
+
+
+## Read-only production schema verification (2026-12-17)
+The live schema was inspected using SELECT-only catalog queries; no data or schema was changed:
+- Confirmed the active-session partial unique index: `workout_sessions_one_active_per_user_idx` on `(user_id) WHERE finished_at IS NULL`.
+- Confirmed `workout_logs_owner_session_set_unique_idx` on `(user_id, session_id, set_number)` with non-null predicates; `set_number` is `smallint`.
+- Confirmed `workout_logs.workout_session_id` is a UUID foreign key to `workout_sessions.id`.
+- Confirmed `sasha_up_telegram_accounts.chat_id`, `telegram_user_id`, and `user_id` each have uniqueness protection, so the RPC mapping lookup is deterministic.
+- Confirmed `workout_sessions` insert fields used by the bot (`user_id`, `program_name`, `workout_date`, `started_at`) are valid and other required timestamps have defaults.
+- Read-only check found no user with multiple unfinished workout sessions.
+
+This is schema compatibility evidence, not an execution test. The migration and RPC have not been run against staging or production, and the Edge Function has not been deployed. Before production rollout, run the verification matrix above in a non-production Supabase project and inspect the RPC grants after applying the migration.
