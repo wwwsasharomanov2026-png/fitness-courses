@@ -275,3 +275,12 @@ The initial progress-count patch used distinct diary-link IDs as a proxy for ses
 - Follow-up source commit: `da3d935cd5e3eea8d410e116d947c4cdaa5176eb`.
 - Deployed only to isolated test project `awsqqzdeadhdbesalbjm`; function-list read-back confirms Telegram bot ACTIVE version 10. Mini App API remains ACTIVE version 4.
 - No test credentials, Telegram API calls, messages, webhook registration, or production changes. Runtime behavior still awaits authenticated Telegram testing.
+
+
+### Idempotent Mini App workout completion (2026-12-17)
+
+- `finish_workout` now reads the requested session by both session ID and authenticated user ID. If it is already finished, the API returns a successful idempotent response instead of a misleading error.
+- If a concurrent completion wins between the initial read and guarded PATCH, the API performs an authoritative read and returns success only when the same owned session is confirmed finished. Unknown or foreign sessions remain errors.
+- Feature source commit: `0700e2cb05445ea378462cbe691aefc802510fc7`.
+- Deployed only to isolated test project `awsqqzdeadhdbesalbjm`; function-list read-back confirms `sasha-up-miniapp-api` ACTIVE version 5 and Telegram bot ACTIVE version 10.
+- No production deployment, website publication, Telegram API call, webhook registration, or test-account credential use. Authenticated Mini App end-to-end testing remains outstanding.
