@@ -489,16 +489,18 @@ async function showBotProgress(chatId: number) {
   const linked = await getLinkedAccount(chatId);
   const since = new Date(Date.now()-6*86400000).toISOString().slice(0,10);
   const rows = linked
-    ? await dbRequest("workout_logs?user_id=eq."+linked.user_id+"&workout_date=gte."+since+"&select=workout_date,exercise,sets,reps,weight_kg,notes,set_number,created_at&order=workout_date.desc,created_at.desc&limit=100")
-    : await dbRequest("sasha_up_bot_workouts?chat_id=eq."+chatId+"&workout_date=gte."+since+"&select=workout_date,exercise,sets,reps,weight_kg,notes,created_at&order=workout_date.desc,created_at.desc&limit=100");
+    ? await dbRequest("workout_logs?user_id=eq."+linked.user_id+"&workout_date=gte."+since+"&select=id,workout_date,exercise,sets,reps,weight_kg,notes,set_number,session_id,workout_session_id,created_at&order=workout_date.desc,created_at.desc&limit=100")
+    : await dbRequest("sasha_up_bot_workouts?chat_id=eq."+chatId+"&workout_date=gte."+since+"&select=id,workout_date,exercise,sets,reps,weight_kg,notes,created_at&order=workout_date.desc,created_at.desc&limit=100");
   if (!Array.isArray(rows) || rows.length===0) {
     await answer(chatId,"Пока в дневнике нет записей за последние 7 дней. После тренировки отправь:\n/log жим лёжа; 3; 10; 40\n\nТак начнём собирать твою историю."); return;
   }
-  const days=new Set(rows.map((x:any)=>x.workout_date));
+  const sessions = linked
+    ? new Set(rows.map((x:any)=>x.workout_session_id||x.session_id||("entry:"+x.id)))
+    : new Set(rows.map((x:any)=>x.workout_date));
   const lines=rows.slice(0,15).map((x:any)=>
     "• "+x.workout_date+" — "+x.exercise+": "+(x.set_number ? "подход "+x.set_number : (x.sets??"—")+"×"+(x.reps??"—"))+
     (x.weight_kg!==null?", "+x.weight_kg+" кг":"")+(x.notes?" ("+x.notes+")":""));
-  await answer(chatId,"ТВОЙ ДНЕВНИК ЗА ПОСЛЕДНИЕ 7 ДНЕЙ\n\nТренировочных дней: "+days.size+
+  await answer(chatId,"ТВОЙ ДНЕВНИК ЗА ПОСЛЕДНИЕ 7 ДНЕЙ\n\n"+(linked?"Тренировок":"Тренировочных дней")+": "+sessions.size+
     "\nЗаписей об упражнениях/подходах: "+rows.length+"\n\n"+lines.join("\n")+
     (rows.length>15?"\n…и ещё записи.":"")+"\n\nЗаписи синхронизируются с дневником сайта, если аккаунт привязан.");
 }
