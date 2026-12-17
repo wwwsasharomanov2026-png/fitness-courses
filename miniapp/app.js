@@ -141,7 +141,12 @@ async function bootstrap() {
   savedSets = data.active_sets || [];
   restorePendingSet(activeSession?.id);
   if(pendingSet){
-    $("saveHint").textContent="Найден неподтверждённый подход. Нажми «Повторить сохранение» с прежними данными — повтор не создаст дубль.";
+    const p=pendingSet.payload;
+    $("exercise").value=p.exercise;
+    $("setNumber").value=p.set_number;
+    $("reps").value=p.reps;
+    $("weight").value=p.weight_kg===null?"":p.weight_kg;
+    $("saveHint").textContent="Найден неподтверждённый подход. Данные восстановлены — нажми «Повторить сохранение».";
     $("saveSet").textContent="Повторить сохранение";
   }
   const user = data.telegram_user || {};
