@@ -13,7 +13,7 @@ create table if not exists public.sasha_up_telegram_workout_events (
   constraint sasha_up_telegram_workout_events_chat_update_key
     unique (chat_id, telegram_update_id),
   constraint sasha_up_telegram_workout_events_positive_ids_check
-    check (chat_id > 0 and telegram_update_id > 0)
+    check (chat_id <> 0 and telegram_update_id > 0)
 );
 
 alter table public.sasha_up_telegram_workout_events enable row level security;
@@ -44,7 +44,7 @@ declare
   v_created_session boolean := false;
   v_result jsonb;
 begin
-  if p_chat_id is null or p_chat_id <= 0
+  if p_chat_id is null or p_chat_id = 0
      or p_telegram_update_id is null or p_telegram_update_id <= 0 then
     raise exception 'Invalid Telegram event identifiers';
   end if;
