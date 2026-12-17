@@ -4073,49 +4073,7 @@ document.getElementById("sessionContent").innerHTML='<details class="session-wei
    return '<article class="week"><h2>'+escapeAdminText(w[0]||("Неделя "+(wi+1)))+'</h2>'+daysHtml+'</article>';
   }).join("");
   const doc='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escapeAdminText(p.name)+' — SASHA ROMANOV × FORM</title><style>body{font-family:Arial,sans-serif;color:#17243a;line-height:1.5;margin:32px auto;max-width:820px;padding:0 22px}header{border-bottom:3px solid #1769d2;padding-bottom:18px;margin-bottom:24px}.brand{color:#1769d2;font-weight:800;letter-spacing:1.5px;font-size:12px}h1{font-size:28px;margin:8px 0}h2{font-size:20px;color:#1769d2;border-bottom:1px solid #dce7f5;padding-bottom:8px}.week{break-inside:avoid;margin:26px 0}.day{break-inside:avoid;margin:16px 0;padding:12px 16px;background:#f4f8fd;border-radius:10px}.day h3{margin:0 0 8px;font-size:16px}.day ol{margin:0;padding-left:22px}.day li{padding:3px 0}.note{font-size:12px;color:#52627a;margin-top:24px}.print{background:#1769d2;color:white;border:0;border-radius:8px;padding:11px 18px;font-weight:700;cursor:pointer;margin-bottom:20px}@media print{body{margin:0 auto;padding:0 8mm}.print{display:none}.day{background:#f4f8fd!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.week{break-inside:auto}.day{break-inside:avoid}}</style></head><body><button class="print" onclick="window.print()">Печать / Сохранить PDF</button><header><div class="brand">SASHA ROMANOV × FORM</div><h1>'+escapeAdminText(p.name)+'</h1><p>'+escapeAdminText(p.desc)+'</p><p><strong>'+escapeAdminText(p.tag||"Программа на 4 недели")+'</strong></p></header><section class="day"><h2>Как читать план</h2><p><strong>3 × 10–12</strong> — 3 рабочих подхода по 10–12 повторений. После каждого подхода отдохни указанное время. Если написано «на сторону», повтори движение обеими сторонами. Подбирай вес так, чтобы в конце оставалось ещё 2–3 правильных повтора в запасе; не работай через боль и не доводи каждый подход до отказа.</p><p>Перед занятием разомнись 5–8 минут. Разминочные подходы не входят в рабочие. Если пропустил тренировку, продолжай по порядку — не объединяй два занятия в один день.</p></section>'+weeksHtml+nutritionGuidanceHtml+mealExamplesHtml+recoveryGuidanceHtml+'<p class="note">Общий базовый тренировочный план. Подбирай рабочий вес и варианты упражнений под свой уровень, оборудование и самочувствие. При резкой боли или необычном ухудшении самочувствия остановись.</p>
-<style id="mobile-nav-hero-clearance">
-@media(max-width:700px){
- #mobileAppNav{
-  opacity:0!important;
-  visibility:hidden!important;
-  pointer-events:none!important;
-  transform:translate3d(0,16px,0)!important;
-  transition:opacity .22s ease,transform .22s ease,visibility .22s ease!important;
- }
- #mobileAppNav.is-visible{
-  opacity:1!important;
-  visibility:visible!important;
-  pointer-events:auto!important;
-  transform:translate3d(0,0,0)!important;
- }
-}
-@media(prefers-reduced-motion:reduce){
- #mobileAppNav{transition:none!important}
-}
-</style>
-<script id="mobile-nav-hero-observer">
-(function(){
- const nav=document.getElementById("mobileAppNav");
- const hero=document.querySelector("main>.hero");
- if(!nav||!hero)return;
- const setVisible=visible=>{
-  nav.classList.toggle("is-visible",visible);
-  nav.setAttribute("aria-hidden",visible?"false":"true");
- };
- if("IntersectionObserver" in window){
-  const observer=new IntersectionObserver(entries=>{
-   const entry=entries[0];
-   setVisible(!entry.isIntersecting);
-  },{threshold:0.12});
-  observer.observe(hero);
- }else{
-  const update=()=>setVisible(hero.getBoundingClientRect().bottom<=24);
-  window.addEventListener("scroll",update,{passive:true});
-  window.addEventListener("resize",update);
-  update();
- }
-})();
-</script>
+
 </body></html>';
   printWindow.document.open();printWindow.document.write(doc);printWindow.document.close();
   document.getElementById("printProgramStatus").textContent="Готово. В открывшемся окне нажми «Печать / Сохранить PDF».";
@@ -5503,6 +5461,49 @@ document.getElementById("diaryEntries").addEventListener("click",async e=>{
  if(hero&&programs)hero.insertAdjacentElement("afterend",programs);
  if(reviews&&trainerStory)reviews.insertAdjacentElement("afterend",trainerStory);
  document.querySelectorAll("main img:not(.hero-photo)").forEach(img=>{img.loading="lazy";img.decoding="async";});
+})();
+</script>
+<style id="mobile-nav-hero-clearance">
+@media(max-width:700px){
+ #mobileAppNav{
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+  transform:translate3d(0,16px,0)!important;
+  transition:opacity .22s ease,transform .22s ease,visibility .22s ease!important;
+ }
+ #mobileAppNav.is-visible{
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  transform:translate3d(0,0,0)!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #mobileAppNav{transition:none!important}
+}
+</style>
+<script id="mobile-nav-hero-observer">
+(function(){
+ const nav=document.getElementById("mobileAppNav");
+ const hero=document.querySelector("main>.hero");
+ if(!nav||!hero)return;
+ const setVisible=visible=>{
+  nav.classList.toggle("is-visible",visible);
+  nav.setAttribute("aria-hidden",visible?"false":"true");
+ };
+ if("IntersectionObserver" in window){
+  const observer=new IntersectionObserver(entries=>{
+   const entry=entries[0];
+   setVisible(!entry.isIntersecting);
+  },{threshold:0.12});
+  observer.observe(hero);
+ }else{
+  const update=()=>setVisible(hero.getBoundingClientRect().bottom<=24);
+  window.addEventListener("scroll",update,{passive:true});
+  window.addEventListener("resize",update);
+  update();
+ }
 })();
 </script>
 </body></html>
