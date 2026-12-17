@@ -259,3 +259,10 @@ This section supersedes earlier version numbers and deployment-status statements
 - The displayed exercise/set rows and seven-day date window are unchanged.
 - Feature-branch bot source commit: `df36dee7e58152a066644e29822e9c867906441e`. Source was read back after commit. No function deployment, Telegram API call, webhook change, or production resource change was performed in this step.
 - Deno compilation and authenticated Telegram runtime verification remain outstanding.
+
+
+### Test deployment read-back for progress correction
+
+- After the source commit above, the updated `sasha-up-telegram-bot` Edge Function was deployed to the isolated test project `awsqqzdeadhdbesalbjm` only.
+- Supabase function-list read-back confirms `sasha-up-telegram-bot` ACTIVE version 9. A subsequent `get_edge_function` read-back confirmed the deployed source includes the session-based `/progress` count.
+- No test credentials were configured. No Telegram API call, bot message, webhook registration, or production resource change was performed. Deployment ACTIVE confirms source deployment only; runtime behavior still needs an authenticated Telegram test.
