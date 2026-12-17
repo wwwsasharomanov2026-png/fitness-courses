@@ -12,7 +12,7 @@ function getAdminKey() {
   if (legacy) return legacy;
   try {
     const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
-    return keys.default ?? Object.values(keys)[0] ?? "";
+    return typeof keys.default === "string" ? keys.default : "";
   } catch {
     return "";
   }
