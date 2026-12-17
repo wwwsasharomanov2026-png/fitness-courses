@@ -68,7 +68,7 @@ The staged source mirror was fetched back from the feature branch after editing 
 - The migration grants RPC execution to `service_role` and revokes it from `public`, `anon`, and `authenticated`.
 - The migration contains no DROP, TRUNCATE, or DELETE statements.
 
-These are source-level checks only. No TypeScript/Deno compile, SQL execution, Telegram API call, staging test, or production deployment has been performed.
+At the time of this source review, these were source-level checks only. Subsequent isolated-project SQL/RPC tests and Edge Function deployments are recorded below. A local TypeScript/Deno compile and real Telegram network test have still not been performed.
 
 
 The Telegram event journal accepts any non-zero `chat_id`, including negative group/supergroup IDs; Telegram `update_id` must remain positive.
@@ -111,20 +111,20 @@ A race condition was found in the Mini App `start_workout` action: it previously
 
 The Mini App client now restores those returned sets instead of clearing the visible set list when it resumes an existing session. This change is committed only to the feature branch.
 
-Static read-back confirmed the changed API block and client assignment. It has not been Deno-compiled or deployed, and no real Telegram/Mini App/website end-to-end UI test has been performed. Production database, production bot, and production webhook remain unchanged.
+At that point, static read-back confirmed the changed API block and client assignment; the function had not yet been Deno-compiled or deployed. Since then, the updated Mini App API was deployed to the isolated test project as version 2. A real Telegram/Mini App/website end-to-end UI test is still outstanding. Production database, production bot, and production webhook remain unchanged.
 
 
 ## Isolated Edge Function deployment (2026-12-17)
 
 Deployed the feature-branch source to the isolated Supabase project `awsqqzdeadhdbesalbjm` only:
-- `sasha-up-miniapp-api`: ACTIVE, version 1, JWT verification disabled because the function validates Telegram Mini App initData itself.
-- `sasha-up-telegram-bot`: ACTIVE, version 1, JWT verification disabled because the webhook validates the `x-telegram-bot-api-secret-token` header itself.
+- `sasha-up-miniapp-api`: ACTIVE, version 2 (latest read-back), JWT verification disabled because the function validates Telegram Mini App initData itself.
+- `sasha-up-telegram-bot`: ACTIVE, version 2 (latest read-back), JWT verification disabled because the webhook validates the `x-telegram-bot-api-secret-token` header itself.
 
 The deployment contains only each function's `index.ts`; neither source imports local files. The functions list was read back from the test project and confirmed both deployments ACTIVE. The test project previously had no Edge Functions.
 
 No Telegram bot token, webhook secret, OpenAI key, or production secret was copied or configured. Therefore the Mini App API cannot accept authenticated Telegram sessions and the bot webhook cannot accept Telegram updates yet. No call to the bot's `?setup=` endpoint was made; no Telegram webhook was registered or changed. No Telegram API message was sent. The test functions are isolated and do not replace production functions.
 
-A log query after deployment returned no function invocation records in the inspected window; runtime request behavior remains to be exercised. The public endpoint probe through the available web reader was not accessible, so this is not counted as a successful HTTP health check.
+A log query after the initial deployment returned no function invocation records in the inspected window; runtime request behavior remains to be exercised. The public endpoint probe through the available web reader was not accessible, so this is not counted as a successful HTTP health check. Version 2 redeployments are source deployment evidence only, not a successful authenticated runtime test.
 
 Next test prerequisite: configure a separate test Telegram bot token and a distinct random webhook secret for the test project, plus a test-only OpenAI key only if AI replies are included. Never reuse the production bot token or production webhook secret. After test secrets are configured, test Mini App initData validation, account linking with synthetic test records, session start/resume/save/finish, and Telegram webhook duplicate/retry behavior. Do not configure production credentials or touch the production webhook as part of this test.
 
@@ -149,3 +149,12 @@ Corrected the migration header and an earlier status paragraph so they distingui
 - Mini App client now treats workout completion as successful once the finish API confirms it. A later stats-refresh failure is logged separately and no longer shows a misleading "could not finish" alert. Pending-set state is cleared after confirmed completion.
 - Updated `sasha-up-miniapp-api` deployed to the isolated test project as ACTIVE version 2. Telegram bot remains ACTIVE version 2. Neither function has secrets configured; no Telegram API calls or webhook registration were performed.
 - Production remains untouched.
+
+
+## Follow-up API validation (2026-12-17)
+
+The Mini App finish action now rejects malformed session IDs before constructing database filters and URL-encodes the session and user identifiers in both the read and guarded update. This is input hardening; ownership checks and the active-session condition remain enforced.
+
+The Mini App client now distinguishes a confirmed workout completion from a subsequent stats-refresh failure. Once the finish API confirms the update, the UI keeps the completed state and logs a stats refresh error separately instead of showing a misleading finish failure. The pending-set state is also cleared on confirmed completion.
+
+The updated API was deployed to the isolated project as ACTIVE version 2 and the function list was read back. No secrets were added and no Telegram endpoint was called.
