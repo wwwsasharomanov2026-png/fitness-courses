@@ -321,6 +321,14 @@ try {
 
 
     if (route.name === "home" && viewport.width <= 390) {
+      // The mobile bar is hidden at the top by design; reveal it after the hero leaves view.
+      await page.locator("#main-content>.wrap.hero").evaluate(hero => {
+        window.scrollTo(0, Math.max(0, hero.getBoundingClientRect().bottom + window.scrollY + 32));
+      });
+      await page.waitForFunction(() => {
+        const nav = document.getElementById("mobileAppNav");
+        return !!nav && getComputedStyle(nav).visibility === "visible" && Number(getComputedStyle(nav).opacity) > 0.9;
+      }, null, { timeout: 5000 });
       await page.locator('.mobile-app-nav a[data-view="nutrition"]').click();
       await page.locator("#nutrition").waitFor({ state: "visible", timeout: 5000 });
       const summary = page.locator("#nutrition details.nutrition-accordion summary").first();
