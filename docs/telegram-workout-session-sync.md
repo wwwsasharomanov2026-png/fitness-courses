@@ -226,3 +226,11 @@ This section supersedes earlier version numbers and deployment-status statements
 - Retrying after a reload therefore reuses the original server idempotency key rather than generating a new one and risking a duplicate diary row. A successful confirmation clears the local pending record. Invalid or stale records are discarded; storage errors do not prevent normal in-memory operation.
 - Source commits: `0a7b30d02f90cc618507dad992a45645eb91396c` (recovery) and `9f4ec752ceafce33c59186d626ffac469d18a18b` (clear invalid recovery data).
 - This is feature-branch source only. The public GitHub Pages site and production Edge Functions have not been updated. Browser-based authenticated verification remains pending.
+
+
+## Mini App history compatibility fallback (2026-12-17)
+
+- Source review found that the Mini App history and weekly-volume SQL functions grouped diary rows only by `workout_logs.workout_session_id`. Older website diary rows can retain their workout link in `session_id` while the canonical column is null; those rows would be omitted from session details and weekly volume.
+- Added migration `20261217170000_miniapp_history_legacy_session_fallback.sql`. Both functions now resolve the session link with `coalesce(workout_session_id, session_id)`; the owner join remains constrained to the same `user_id`. New writes continue to use `workout_session_id` as canonical.
+- Migration committed on the feature branch as `a27fb03ef707ef305c80db7d6c69f3fc33d00b7f` and applied successfully only to isolated test project `awsqqzdeadhdbesalbjm`. Supabase records it as version `20261217110003` / `miniapp_history_legacy_session_fallback`.
+- No production database, public site, production Edge Function, Telegram bot, token, or webhook was changed. A targeted fixture test with a row linked only by `session_id` and full browser/authenticated UI verification remain outstanding.
