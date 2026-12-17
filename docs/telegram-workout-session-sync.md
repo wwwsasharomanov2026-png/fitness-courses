@@ -218,3 +218,11 @@ This section supersedes earlier version numbers and deployment-status statements
 - Production remains untouched. Full authenticated Telegram/Mini App end-to-end testing is still pending.
 
 - Follow-up: the same temporary-error handling is also applied to the persistent-menu profile action (commit `6f631dacc16374d77386be164dd99471cf8757e5`). The isolated test deployment is now ACTIVE version 8; production remains untouched.
+
+
+## Mini App pending-set recovery (2026-12-17)
+
+- The Mini App now persists an unconfirmed set payload and its original `client_set_id` in browser local storage before sending the write. If the webview reloads or loses its response, bootstrap restores the exact exercise, set number, reps, weight, and idempotency ID only when the same workout session is still active.
+- Retrying after a reload therefore reuses the original server idempotency key rather than generating a new one and risking a duplicate diary row. A successful confirmation clears the local pending record. Invalid or stale records are discarded; storage errors do not prevent normal in-memory operation.
+- Source commits: `0a7b30d02f90cc618507dad992a45645eb91396c` (recovery) and `9f4ec752ceafce33c59186d626ffac469d18a18b` (clear invalid recovery data).
+- This is feature-branch source only. The public GitHub Pages site and production Edge Functions have not been updated. Browser-based authenticated verification remains pending.
