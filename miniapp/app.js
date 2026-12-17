@@ -17,6 +17,31 @@ let plannedDayTitle = "";
 let historyCache = [];
 let measurements = [];
 let exerciseHistoryRequest = 0;
+const pendingSetStorageKey = (sessionId) => "sasha-up-pending-set:" + sessionId;
+function persistPendingSet(){
+  if(!pendingSet)return;
+  try{localStorage.setItem(pendingSetStorageKey(pendingSet.payload.session_id),JSON.stringify(pendingSet));}
+  catch(error){console.warn("Could not persist pending workout set:",error);}
+}
+function restorePendingSet(sessionId){
+  pendingSet=null;
+  if(!sessionId)return;
+  try{
+    const raw=localStorage.getItem(pendingSetStorageKey(sessionId));
+    if(!raw)return;
+    const candidate=JSON.parse(raw);
+    const p=candidate?.payload;
+    if(candidate?.client_set_id&&p?.session_id===sessionId&&typeof p.exercise==="string"&&Number.isInteger(p.set_number)&&Number.isInteger(p.reps)&&(p.weight_kg===null||Number.isFinite(p.weight_kg))){
+      pendingSet=candidate;
+    }else localStorage.removeItem(pendingSetStorageKey(sessionId));
+  }catch(error){console.warn("Could not restore pending workout set:",error);}
+}
+function clearPendingSet(){
+  if(pendingSet?.payload?.session_id){
+    try{localStorage.removeItem(pendingSetStorageKey(pendingSet.payload.session_id));}catch(error){console.warn("Could not clear pending workout set:",error);}
+  }
+  pendingSet=null;
+}
 function createClientSetId(){
   if(window.crypto?.randomUUID)return window.crypto.randomUUID();
   const bytes=new Uint8Array(16);
@@ -114,6 +139,7 @@ async function bootstrap() {
   measurements = Array.isArray(data.measurements) ? data.measurements : [];
   activeSession = data.active_session || null;
   savedSets = data.active_sets || [];
+  restorePendingSet(activeSession?.id);
   const user = data.telegram_user || {};
   $("firstName").textContent = user.first_name || "спортсмен";
   $("avatar").textContent = (user.first_name || "S").slice(0,1).toUpperCase();
@@ -140,7 +166,7 @@ async function startWorkout(programSlugOverride = null, programWeek = null, prog
   try {
     const programSlug = programSlugOverride ?? ($("workoutProgram")?.value || "");
     const data = await api("start_workout", { program_slug: programSlug, program_week: programWeek, program_day: programDay });
-    activeSession = data.session; savedSets = []; hapticFeedback("light");
+    clearPendingSet(); activeSession = data.session; savedSets = []; hapticFeedback("light");
     renderSession();
     if (plannedExercises.length) loadPlannedExercise(0);
     $("activeWorkout").scrollIntoView({ behavior: "smooth" });
@@ -183,11 +209,11 @@ async function saveSet() {
     $("saveHint").textContent="Предыдущий подход ещё не подтверждён. Повтори его с теми же данными — тогда дубликат не создастся.";
     return;
   }
-  if(!pendingSet)pendingSet={client_set_id:createClientSetId(),payload:current};
+  if(!pendingSet){pendingSet={client_set_id:createClientSetId(),payload:current};persistPendingSet();}
   button.disabled=true;button.textContent="Сохраняем…";
   try{
     const data=await api("save_set",{...pendingSet.payload,client_set_id:pendingSet.client_set_id});
-    pendingSet=null;
+    clearPendingSet();
     savedSets=data.sets||[...savedSets,data.set]; hapticFeedback("success");
     renderSets(); $("saveHint").textContent="Подход сохранён. Можно переходить к следующему.";
     $("setNumber").value=Math.min(30,setNumber+1);
