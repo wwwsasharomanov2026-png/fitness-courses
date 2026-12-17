@@ -1,4 +1,6 @@
-require("function renderWeeklyTrend()" in APP and "history-trend-bars" in APP,\n        "Four-week training trend is missing from the diary.")\nrequire("history-trend" in CSS and "history-trend-track" in CSS,\n        "Four-week diary trend styling is missing.")\n#!/usr/bin/env python3
+require("function renderWeeklyTrend()" in APP and "history-trend-bars" in APP,\n        "Four-week training trend is missing from the diary.")\nrequire("history-trend" in CSS and "history-trend-track" in CSS,\n        "Four-week diary trend styling is missing.")
+require("history-volume-track" in APP and "maxVolume" in APP,\n        "Weekly training volume comparison is missing.")
+require(".history-volume-track" in CSS and ".history-trend-legend" in CSS,\n        "Weekly volume chart legend or bar styling is missing.")\n#!/usr/bin/env python3
 """Dependency-free contract checks for the SASHA UP Telegram Mini App."""
 from pathlib import Path
 import re
