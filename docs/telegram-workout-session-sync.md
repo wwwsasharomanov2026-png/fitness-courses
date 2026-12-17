@@ -181,7 +181,7 @@ The updated API was deployed to the isolated project as ACTIVE version 2 and the
 ## Test-schema index follow-up (2026-12-17)
 
 - The Supabase linter identified two unindexed foreign keys on `sasha_up_telegram_workout_events` (`user_id` and `workout_session_id`). Added partial B-tree indexes for both columns in migration `20261217150000_index_telegram_workout_event_fks.sql`.
-- Applied the index migration only to isolated test project `awsqqzdeadhdbesalbjm`; migration returned success. The migration file is committed on this feature branch (`6812b4d356599ea9538ecc3b20b0b038052726a4`).
+- Applied the index migration only to isolated test project `awsqqzdeadhdbesalbjm`; migration returned success and the migration list read-back confirms `index_telegram_workout_event_fks` version `20261217103544`. The migration file is committed on this feature branch (`6812b4d356599ea9538ecc3b20b0b038052726a4`).
 - Re-ran project checks: the unindexed-foreign-key finding is gone. Remaining findings are informational: RLS enabled with no policies on service-role-only test tables, and unused indexes because the test project is intentionally empty after fixture cleanup.
 - No production schema or data was changed.
 
@@ -200,3 +200,11 @@ This section supersedes earlier version numbers and deployment-status statements
 - The latest source commits for these changes are `f090212deb5602e54ee78933bc3552823ea172fb` (bot) and `d10e1958eca6b15e4eeda42a583b5702d6c29c8f` (Mini App API).
 - These changes were deployed only to isolated test project `awsqqzdeadhdbesalbjm`. No production function, database, bot token, webhook secret, webhook registration, or Telegram message was changed.
 - Deno/TypeScript compilation and authenticated end-to-end Telegram/Mini App tests remain outstanding. Deployment ACTIVE status confirms upload/deployment, not successful authenticated runtime behavior.
+
+
+## Test environment read-back after latest deployments (2026-12-17)
+
+- Supabase migration list confirms the isolated test fixture, Telegram session-sync migration, and index migration are present. The index migration is recorded by Supabase as version `20261217103544` with name `index_telegram_workout_event_fks`.
+- Edge Function list confirms Telegram bot ACTIVE v6 and Mini App API ACTIVE v4.
+- Security, performance, and health linter checks completed. Remaining findings are informational: RLS is enabled without client policies on service-role-only fixture tables, and four indexes are unused because the test fixture has been cleaned of synthetic rows. No high-severity issue was returned.
+- No production resources or records were changed.
