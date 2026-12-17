@@ -3,7 +3,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const WEBHOOK_SECRET = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "";
 const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY") ?? "";
-const PROJECT_URL = "https://kkxfgdjzwtfcnkzdbawt.supabase.co";
+const PROJECT_URL = Deno.env.get("SUPABASE_URL") ?? "https://kkxfgdjzwtfcnkzdbawt.supabase.co";
 const FUNCTION_URL = PROJECT_URL + "/functions/v1/sasha-up-telegram-bot";
 const CONTACT = "Написать Саше: @sanya_up\nInstagram: https://instagram.com/sanya_up";
 
