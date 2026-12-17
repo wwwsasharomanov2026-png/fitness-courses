@@ -141,3 +141,11 @@ The updated bot source was read back from the feature branch (blob SHA `e54baa7f
 ## Documentation consistency pass (2026-12-17)
 
 Corrected the migration header and an earlier status paragraph so they distinguish the isolated test project from production accurately. No runtime code, database schema, credentials, or webhook configuration changed in this documentation-only pass.
+
+
+## Cross-interface recovery hardening (2026-12-17)
+
+- Mini App `finish_workout` now validates the session identifier as a UUID and URL-encodes both session and owner filters before issuing the guarded update.
+- Mini App client now treats workout completion as successful once the finish API confirms it. A later stats-refresh failure is logged separately and no longer shows a misleading "could not finish" alert. Pending-set state is cleared after confirmed completion.
+- Updated `sasha-up-miniapp-api` deployed to the isolated test project as ACTIVE version 2. Telegram bot remains ACTIVE version 2. Neither function has secrets configured; no Telegram API calls or webhook registration were performed.
+- Production remains untouched.
