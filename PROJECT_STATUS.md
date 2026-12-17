@@ -68,3 +68,12 @@ GitHub Actions для этого коммита:
 - Статус: подготовлено в feature branch, НЕ опубликовано. Production site, Supabase, Telegram bot и webhooks не менялись.
 - Проверки: SASHA UP Mini App quality — SUCCESS. Site quality — FAILURE на трёх проверках WebP preload/hero portrait; тот же отказ уже присутствует на исходном main-коммите `1518e9360840833f8c8faa42653a55e3654817d6`, поэтому он не вызван изменением телефона. Responsive visual regression — выполняется на момент записи. Не считать готовым к публикации до завершения визуального прогона и отдельной проверки базового WebP-несоответствия.
 - Следующий шаг: открыть preview/проверить адаптивность на desktop и mobile; затем отдельно получить согласие на перенос в `main` и публикацию.
+
+
+## 2026-12-17 — Hero phone mobile visibility and portrait optimization follow-up
+- На mobile hero phone принудительно показан поверх фонового портрета; увеличена площадь экрана и поднят stacking order, чтобы 3D-телефон не терялся на узких экранах.
+- В hero и блоке «Обо мне» добавлены WebP sources при сохранении PNG fallback; preload hero переключён на WebP.
+- Обновлены `scripts/check_site.py` и `scripts/optimize_images.py`: проверки и подписи оптимизации теперь соответствуют фактическому утверждённому размещению фото (hero = 3F...PNG, about = IMG_0042.png). Это устраняет ложные ошибки, оставшиеся после согласованной перестановки фото.
+- Site quality checks на коммите `4fe597c8b41ecfa822984cba5a1faf02f9576844` — SUCCESS; Mini App quality — SUCCESS.
+- Responsive visual regression для этого коммита ещё выполняется; прошлый визуальный прогон на коммите `93545749` был SUCCESS, без overflow, page errors или сломанных локальных изображений, но он был до mobile visibility fix.
+- Все изменения остаются в `feature/hero-phone-premium-refresh` и draft PR #274. Production не обновлялся; не тронуты Supabase, Telegram bot, webhooks и GitHub Pages.
