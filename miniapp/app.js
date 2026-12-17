@@ -395,12 +395,14 @@ function renderWeeklyTrend(){
     return {start,count:rows.length,volume:rows.reduce((sum,row)=>sum+Math.max(0,Number(row.volume_kg)||0),0)};
   });
   const maxCount=Math.max(1,...weeks.map(week=>week.count));
+  const maxVolume=Math.max(1,...weeks.map(week=>week.volume));
   const hasData=weeks.some(week=>week.count>0);
   target.innerHTML='<div class="history-trend-head"><div><b>Ритм тренировок</b><small>Последние 4 недели</small></div><span>'+weeks.reduce((sum,week)=>sum+week.count,0)+' занятий</span></div>'+
-    (hasData?'<div class="history-trend-bars">'+weeks.map(week=>{
-      const height=week.count?Math.max(12,Math.round(week.count/maxCount*64)):4;
+    (hasData?'<div class="history-trend-legend"><span><i class="legend-sessions"></i>Занятия</span><span><i class="legend-volume"></i>Объём работы</span></div><div class="history-trend-bars">'+weeks.map(week=>{
+      const height=week.count?Math.max(8,Math.round(week.count/maxCount*52)):3;
+      const volumeHeight=week.volume?Math.max(8,Math.round(week.volume/maxVolume*52)):3;
       const label=week.start.toLocaleDateString("ru-RU",{day:"numeric",month:"short"});
-      return '<div class="history-trend-week"><b>'+week.count+'</b><span class="history-trend-track"><i style="height:'+height+'px"></i></span><small>'+escapeHtml(label)+'</small></div>';
+      return '<div class="history-trend-week"><b>'+week.count+'</b><span class="history-trend-track" title="'+week.count+' тренировок"><i style="height:'+height+'px"></i></span><span class="history-volume-track" title="'+Math.round(week.volume).toLocaleString("ru-RU")+' кг объёма"><i style="height:'+volumeHeight+'px"></i></span><small>'+escapeHtml(label)+'</small></div>';
     }).join("")+'</div><div class="history-trend-foot">'+weeks.map(week=>'<span>'+Math.round(week.volume).toLocaleString("ru-RU")+' кг</span>').join("")+'</div>':'<div class="history-trend-empty">Заверши первую тренировку — здесь появится динамика по неделям.</div>');
 }
 function renderHistory(filter="all"){
