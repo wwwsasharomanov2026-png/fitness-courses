@@ -220,10 +220,18 @@ async function finishWorkout() {
   const button=$("finishWorkout");button.disabled=true;button.textContent="Завершаем…";
   try{
     await api("finish_workout",{session_id:activeSession.id});
-    hapticFeedback("success");activeSession=null;savedSets=[];plannedExercises=[];plannedExerciseIndex=0;plannedDayTitle="";$("plannedExerciseNav").hidden=true;stopRest();renderSession();
+    hapticFeedback("success");activeSession=null;savedSets=[];pendingSet=null;plannedExercises=[];plannedExerciseIndex=0;plannedDayTitle="";$("plannedExerciseNav").hidden=true;stopRest();renderSession();
     $("sessionDescription").textContent="Занятие завершено. Отличная работа — прогресс сохранён.";
     $("activeWorkout").hidden=true;
-    const data=await api("bootstrap");$("statSessions").textContent=data.stats?.sessions??"—";$("statSets").textContent=data.stats?.sets??"—";
+    // The workout is already finished. A stats refresh failure must not report
+    // the completed save as failed or invite the user to repeat the action.
+    try{
+      const data=await api("bootstrap");
+      $("statSessions").textContent=data.stats?.sessions??"—";
+      $("statSets").textContent=data.stats?.sets??"—";
+    }catch(refreshError){
+      console.warn("Workout finished; stats refresh failed:",refreshError);
+    }
   }catch(error){alert("Не удалось завершить тренировку: "+error.message);}
   finally{button.disabled=false;button.textContent="Завершить тренировку";}
 }
