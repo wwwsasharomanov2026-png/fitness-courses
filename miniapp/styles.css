@@ -519,3 +519,16 @@ button:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.55)}
 @media(prefers-reduced-motion:reduce){
  button,.exercise-library-card,.workout-template-card,.week-card,.saved-plan-card{animation:none!important;transition:none!important}
 }
+
+/* Weekly progress: separate workout frequency from total training volume. */
+.history-trend-legend{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 2px;color:#a9bfd2;font-size:10px}
+.history-trend-legend span{display:inline-flex;align-items:center;gap:6px}
+.history-trend-legend i{display:inline-block;width:8px;height:8px;border-radius:3px}
+.legend-sessions{background:#70c6ff}
+.legend-volume{background:#9c8bff}
+.history-trend-week{display:grid;grid-template-rows:auto 56px 56px auto;align-items:end;gap:4px}
+.history-trend-week .history-trend-track,.history-volume-track{height:56px;display:flex;align-items:flex-end;justify-content:center}
+.history-trend-week .history-trend-track i{display:block;width:18px;max-height:52px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#8bd5ff,#3189c5);box-shadow:0 3px 12px #42a8e933}
+.history-volume-track i{display:block;width:18px;max-height:52px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#c1b4ff,#7663cf);box-shadow:0 3px 12px #8f7be933}
+.history-trend-week small{align-self:start}
+@media(prefers-reduced-motion:no-preference){.history-trend-week i{transition:height .25s ease}}
