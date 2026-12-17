@@ -112,6 +112,8 @@ require("function persistPendingSet()" in APP and "function restorePendingSet(se
 require("pendingSetStorageKey(activeSession?.id)" not in APP,
         "Pending set storage must be scoped through the session restore helper.")
 require("restorePendingSet(activeSession?.id)" in APP and "clearPendingSet();" in APP,
+require("Найден неподтверждённый подход" in APP and "Повторить сохранение" in APP,
+        "Restored pending set must be clearly surfaced in the workout UI.")
         "Pending set recovery and cleanup hooks are missing.")
 require("already_finished:true" in API and "confirmed?.[0]?.finished_at" in API,
         "Workout completion retries must be idempotent after a lost response.")
