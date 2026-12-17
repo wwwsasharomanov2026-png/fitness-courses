@@ -143,7 +143,7 @@ begin
       v_user_id, v_session.program_name, trim(p_exercise), 1, p_reps, p_weight_kg,
       v_session.workout_date, case when n = 1 then p_notes else null end,
       v_batch_id, n, v_session_id
-    from generate_series(1, p_sets) as n;
+    from generate_series(1, p_sets) as gs(n);
 
     if v_created_session then
       update public.workout_sessions
