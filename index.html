@@ -4492,9 +4492,17 @@ async function finishWorkoutSession(){
   const finishedAt=new Date().toISOString();
   const result=await formSupabase.from("workout_sessions").update({finished_at:finishedAt}).eq("id",session.id).eq("user_id",owner).is("finished_at",null).select("id").maybeSingle();
   if(owner!==diaryUserId)return;
-  if(result.error)throw result.error;
-  if(!result.data)throw new Error("Статус занятия уже изменился. Обнови дневник.");
-  const minutes=Math.max(1,Math.round((Date.parse(finishedAt)-Date.parse(session.started_at))/60000));
+  let confirmedFinishedAt=finishedAt;
+  if(result.error||!result.data){
+   // The database may have committed the finish while the response was lost,
+   // or another interface may have finished the same workout first.
+   const check=await formSupabase.from("workout_sessions").select("id,finished_at").eq("id",session.id).eq("user_id",owner).maybeSingle();
+   if(owner!==diaryUserId)return;
+   if(check.error)throw result.error||check.error;
+   if(!check.data?.finished_at)throw result.error||new Error("Не удалось подтвердить завершение. Обнови дневник и попробуй ещё раз.");
+   confirmedFinishedAt=check.data.finished_at;
+  }
+  const minutes=Math.max(1,Math.round((Date.parse(confirmedFinishedAt)-Date.parse(session.started_at))/60000));
   activeWorkoutSession=null;renderWorkoutSessionPanel();
   document.getElementById("diaryAccessHint").textContent="Тренировка завершена. Продолжительность: "+minutes+" мин. Все сохранённые упражнения остались в истории.";
   await loadWorkoutDiary();
