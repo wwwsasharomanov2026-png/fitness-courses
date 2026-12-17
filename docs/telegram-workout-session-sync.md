@@ -234,3 +234,12 @@ This section supersedes earlier version numbers and deployment-status statements
 - Added migration `20261217170000_miniapp_history_legacy_session_fallback.sql`. Both functions now resolve the session link with `coalesce(workout_session_id, session_id)`; the owner join remains constrained to the same `user_id`. New writes continue to use `workout_session_id` as canonical.
 - Migration committed on the feature branch as `a27fb03ef707ef305c80db7d6c69f3fc33d00b7f` and applied successfully only to isolated test project `awsqqzdeadhdbesalbjm`. Supabase records it as version `20261217110003` / `miniapp_history_legacy_session_fallback`.
 - No production database, public site, production Edge Function, Telegram bot, token, or webhook was changed. A targeted fixture test with a row linked only by `session_id` and full browser/authenticated UI verification remain outstanding.
+
+
+## Legacy diary batch grouping correction (2026-12-17)
+
+- A second source review clarified that the website historically used `workout_logs.session_id` as a client-generated idempotency key for an exercise batch, not reliably as `workout_sessions.id`. Therefore using `coalesce(workout_session_id, session_id)` as a universal workout-session foreign key was insufficient for old standalone diary entries.
+- Added `20261217173000_miniapp_legacy_diary_history.sql`: Mini App history now returns canonical completed `workout_sessions` plus separate legacy exercise-batch/day blocks for rows without `workout_session_id`. It never merges separate legacy exercise batches into a fabricated workout. Legacy blocks show 0 minutes because no reliable session duration exists.
+- Stats now include legacy blocks in the completed-session count and include their dated logged volume in the seven-day total; active canonical sessions remain excluded from completed-session volume until finished.
+- Applied only to isolated test project `awsqqzdeadhdbesalbjm`; Supabase recorded version `20261217110229` / `miniapp_history_legacy_batch_groups`. Both SQL functions executed successfully for an empty fixture user and returned the expected zero-valued stats and empty history. No test user rows were inserted.
+- Production remains untouched. A non-empty synthetic fixture test, TypeScript/Deno compilation, and authenticated Telegram/browser E2E verification are still outstanding.
