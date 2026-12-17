@@ -109,6 +109,20 @@ require("to service_role" in MIGRATION and "from public, anon, authenticated" in
 
 require("function persistPendingSet()" in APP and "function restorePendingSet(sessionId)" in APP,
         "Pending set idempotency key must survive page reloads.")
+bootstrap_block = APP.split("async function bootstrap()", 1)[-1].split("function populateProgramPicker()", 1)[0]
+require("await restorePlannedWorkout()" in bootstrap_block and bootstrap_block.find("await restorePlannedWorkout()") < bootstrap_block.find("if(pendingSet)"),
+        "Pending set form values must be restored after the planned exercise queue.")
+save_block = APP.split("async function saveSet()", 1)[-1].split("async function finishWorkout()", 1)[0]
+require(save_block.find("persistPendingSet()") < save_block.find('api("save_set"') < save_block.find("clearPendingSet()"),
+        "Pending set retry key must be persisted before the request and cleared only after server acknowledgement.")
+rpc_block = MIGRATION.split("create or replace function public.sasha_up_miniapp_save_set(", 1)[-1].split("create or replace function public.sasha_up_miniapp_stats(", 1)[0]
+require("for update" in rpc_block and "on conflict (user_id, client_set_id) do nothing" in rpc_block,
+        "Set save must serialize against session completion and deduplicate retries.")
+require("if v_log_id is not null then" in rpc_block and "v_event_session_id <> p_workout_session_id" in rpc_block,
+        "Set save must return an existing diary row and reject idempotency keys from another workout.")
+require("v_session.workout_date, p_client_set_id, p_set_number, p_workout_session_id" in rpc_block,
+        "Each saved set must retain both its retry key and parent workout session.")
+
 require("pendingSetStorageKey(activeSession?.id)" not in APP,
         "Pending set storage must be scoped through the session restore helper.")
 require("restorePendingSet(activeSession?.id)" in APP and "clearPendingSet();" in APP,
