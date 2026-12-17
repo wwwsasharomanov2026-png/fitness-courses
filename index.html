@@ -2267,6 +2267,37 @@ main>section{padding-block:36px}
 }
 </style>
 
+
+<style id="hero-phone-hard-visibility-override">
+/* Last-resort visibility guard: the hero device must never inherit a hidden state. */
+#main-content .hero .art.form-hero-preview>.form-phone.phone-3d{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:none!important;
+}
+#main-content .hero .art.form-hero-preview>.form-phone.phone-3d .phone-screen{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+@media(min-width:701px){
+ #main-content .hero .art.form-hero-preview>.form-phone.phone-3d{
+  top:4%!important;right:6%!important;width:clamp(224px,21vw,268px)!important;
+  height:92%!important;min-height:0!important;
+ }
+}
+@media(max-width:700px){
+ #main-content .hero .art.form-hero-preview>.form-phone.phone-3d{
+  display:flex!important;position:absolute!important;z-index:30!important;
+  top:3%!important;right:6%!important;width:58%!important;height:94%!important;
+  min-height:0!important;max-height:none!important;padding:6px!important;
+  border-radius:30px!important;
+ }
+ #main-content .hero .art.form-hero-preview{display:block!important;position:relative!important;overflow:visible!important}
+}
+</style>
+
 </head><body>
 <section id="formAnalyticsConsent" role="dialog" aria-modal="false" aria-labelledby="formAnalyticsTitle" aria-describedby="formAnalyticsDescription" hidden>
   <h2 class="fac-title" id="formAnalyticsTitle">Настройки аналитики</h2>
