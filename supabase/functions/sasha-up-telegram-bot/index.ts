@@ -3,7 +3,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const WEBHOOK_SECRET = Deno.env.get("TELEGRAM_WEBHOOK_SECRET") ?? "";
 const OPENAI_API_KEY = Deno.env.get("OPENAI_API_KEY") ?? "";
-const PROJECT_URL = Deno.env.get("SUPABASE_URL") ?? "https://kkxfgdjzwtfcnkzdbawt.supabase.co";
+const PROJECT_URL = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
 const FUNCTION_URL = PROJECT_URL + "/functions/v1/sasha-up-telegram-bot";
 const CONTACT = "Написать Саше: @sanya_up\nInstagram: https://instagram.com/sanya_up";
 
@@ -305,6 +305,7 @@ async function saveChatHistory(chatId: number, messages: Array<{role: string; co
 }
 
 async function dbRequest(path: string, method = "GET", body?: unknown, prefer?: string) {
+  if (!PROJECT_URL) throw new Error("Supabase project URL is not configured");
   if (!SUPABASE_ADMIN_KEY) throw new Error("Supabase server key is not configured");
   const headers: Record<string, string> = {
     apikey: SUPABASE_ADMIN_KEY,
@@ -817,6 +818,7 @@ Deno.serve(async (req: Request) => {
     const supplied = url.searchParams.get("setup") ?? "";
     if (!WEBHOOK_SECRET || supplied !== WEBHOOK_SECRET) return new Response("Unauthorized", { status: 401 });
     if (!BOT_TOKEN) return new Response("Bot token secret is missing", { status: 500 });
+    if (!PROJECT_URL) return new Response("Supabase project URL is not configured", { status: 500 });
     const result = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/setWebhook`, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -833,6 +835,7 @@ Deno.serve(async (req: Request) => {
     const supplied = url.searchParams.get("status") ?? "";
     if (!WEBHOOK_SECRET || supplied !== WEBHOOK_SECRET) return new Response("Unauthorized", { status: 401 });
     if (!BOT_TOKEN) return Response.json({ ok: false, error: "Bot token secret is missing" }, { status: 500 });
+    if (!PROJECT_URL) return Response.json({ ok: false, error: "Supabase project URL is not configured" }, { status: 500 });
     const check = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getWebhookInfo`);
     const info = await check.json();
     const meResponse = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getMe`);
@@ -846,7 +849,12 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    await ensureBotCommands();
+    try {
+      await ensureBotCommands();
+    } catch (commandSetupError) {
+      // A transient Telegram command-menu failure must not discard the incoming update.
+      console.error("Bot command menu setup failed; continuing webhook:", commandSetupError);
+    }
     const update = await req.json();
     if (update.callback_query) {
       const q = update.callback_query;
