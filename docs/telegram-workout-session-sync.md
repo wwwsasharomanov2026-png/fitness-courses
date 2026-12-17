@@ -41,6 +41,9 @@ Status: staged only; no Supabase migration or Edge Function deployment has been 
 - Test unlinked Telegram account remains in legacy storage.
 - Test an old legacy row is neither deleted nor auto-imported.
 - Test failure rollback: event claim and workout rows must roll back together.
+- Simulate an RPC/network failure while handling /log: the webhook must return HTTP 503 so Telegram can redeliver the same update; after recovery, exactly one event and one set batch must exist.
+- Simulate a database commit followed by a lost RPC response: Telegram redelivery must return the stored result as a duplicate and must not add another batch.
+- Confirm non-persistence webhook errors retain the existing HTTP 200 behavior in this patch, so unrelated commands are not broadly replayed.
 
 
 ## Read-only production schema verification (2026-12-17)
@@ -69,3 +72,7 @@ These are source-level checks only. No TypeScript/Deno compile, SQL execution, T
 
 
 The Telegram event journal accepts any non-zero `chat_id`, including negative group/supergroup IDs; Telegram `update_id` must remain positive.
+
+
+## Retry behavior patch (2026-12-17)
+The /log persistence catch now throws a dedicated retryable webhook error. The outer webhook handler returns HTTP 503 only for this error class, asking Telegram to redeliver the same update. The database RPC deduplicates by the original (chat_id, update_id), covering the case where the database committed but the function lost the response. Other webhook failures retain HTTP 200 to avoid broadly replaying unrelated commands. This is a source-level implementation change; Telegram retry behavior still requires a controlled staging test.
