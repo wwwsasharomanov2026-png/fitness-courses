@@ -107,6 +107,8 @@ for function_signature in (
 require("to service_role" in MIGRATION and "from public, anon, authenticated" in MIGRATION,
         "Mini App RPCs must be restricted to the server role.")
 
+require("Workout finished, but dashboard refresh failed" in APP and "Тренировка завершена и сохранена" in APP,
+        "Workout completion must remain successful when dashboard refresh fails.")
 require("history-volume-track" in APP and "maxVolume" in APP,
         "Weekly training volume comparison is missing.")
 require(".history-volume-track" in CSS and ".history-trend-legend" in CSS,
