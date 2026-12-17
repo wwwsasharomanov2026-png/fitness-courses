@@ -603,6 +603,13 @@ async function showLatestProgramWeek(chatId: number, weekNumber: number) {
   return showOwnedProgramWeek(chatId, String(orders[0].program_id), weekNumber);
 }
 
+class RetryableWebhookError extends Error {
+  constructor(message: string, options?: { cause?: unknown }) {
+    super(message, options);
+    this.name = "RetryableWebhookError";
+  }
+}
+
 async function handleBotCommand(chatId: number, raw: string, updateId: number) {
   const [rawCommand, ...rest] = raw.trim().split(/\s+/);
   const command = (rawCommand ?? "").split("@")[0].toLowerCase();
@@ -666,8 +673,11 @@ async function handleBotCommand(chatId: number, raw: string, updateId: number) {
         (weight !== null ? ", " + weight + " кг" : "") +
         ".\n\nПосле следующей такой тренировки сможем сравнить нагрузку. Посмотреть дневник: /progress");
     } catch (e) {
-      console.error("Workout log save failed:", e);
-      return answer(chatId, "Не получилось сохранить запись. Попробуй ещё раз чуть позже.");
+      console.error("Workout log save failed; requesting Telegram retry:", e);
+      // Telegram retries non-2xx webhook responses. The RPC is idempotent by
+      // update_id, so a retry is safe even if the database committed before
+      // the connection failed.
+      throw new RetryableWebhookError("Workout log persistence failed", { cause: e });
     }
   }
   return null;
@@ -897,6 +907,11 @@ Deno.serve(async (req: Request) => {
     return Response.json({ ok: true });
   } catch (error) {
     console.error("Webhook processing failed:", error);
+    if (error instanceof RetryableWebhookError) {
+      // Non-2xx asks Telegram to redeliver the same update. The database RPC
+      // deduplicates it using the original Telegram update_id.
+      return Response.json({ ok: false, retry: true }, { status: 503 });
+    }
     return Response.json({ ok: false }, { status: 200 });
   }
 });
