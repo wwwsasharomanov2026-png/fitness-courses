@@ -140,15 +140,6 @@ async function bootstrap() {
   activeSession = data.active_session || null;
   savedSets = data.active_sets || [];
   restorePendingSet(activeSession?.id);
-  if(pendingSet){
-    const p=pendingSet.payload;
-    $("exercise").value=p.exercise;
-    $("setNumber").value=p.set_number;
-    $("reps").value=p.reps;
-    $("weight").value=p.weight_kg===null?"":p.weight_kg;
-    $("saveHint").textContent="Найден неподтверждённый подход. Данные восстановлены — нажми «Повторить сохранение».";
-    $("saveSet").textContent="Повторить сохранение";
-  }
   const user = data.telegram_user || {};
   $("firstName").textContent = user.first_name || "спортсмен";
   $("avatar").textContent = (user.first_name || "S").slice(0,1).toUpperCase();
@@ -161,6 +152,16 @@ async function bootstrap() {
   $("loading").hidden = true; $("error").hidden = true; $("app").hidden = false;
   renderSession();
   if(activeSession?.program_slug && activeSession?.program_week && activeSession?.program_day) await restorePlannedWorkout();
+  // Restore an unconfirmed set after the planned workout so its values are not overwritten.
+  if(pendingSet){
+    const p=pendingSet.payload;
+    $("exercise").value=p.exercise;
+    $("setNumber").value=p.set_number;
+    $("reps").value=p.reps;
+    $("weight").value=p.weight_kg===null?"":p.weight_kg;
+    $("saveHint").textContent="Найден неподтверждённый подход. Данные восстановлены — нажми «Повторить сохранение».";
+    $("saveSet").textContent="Повторить сохранение";
+  }
 }
 function populateProgramPicker(){
   const select=$("workoutProgram");if(!select)return;
