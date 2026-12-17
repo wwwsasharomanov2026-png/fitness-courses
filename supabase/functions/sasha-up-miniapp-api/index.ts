@@ -104,8 +104,12 @@ Deno.serve(async(req)=>{
       return json({telegram_user:{id:telegramUser.id,first_name:telegramUser.first_name},profile:profiles?.[0]||{},measurements,active_session:session,active_sets:sets||[],stats:stats||{}});
     }
     if(action==="start_workout"){
-      const active=await db("workout_sessions?user_id=eq."+userId+"&finished_at=is.null&select=id&limit=1");
-      if(active?.length)throw new Error("У тебя уже есть активная тренировка.");
+      const activeQuery="workout_sessions?user_id=eq."+userId+"&finished_at=is.null&select=id,user_id,program_name,program_slug,program_week,program_day,workout_date,started_at,finished_at&order=started_at.desc&limit=1";
+      const active=await db(activeQuery);
+      if(active?.length){
+        const activeSets=await db("workout_logs?user_id=eq."+userId+"&workout_session_id=eq."+active[0].id+"&select=id,exercise,set_number,reps,weight_kg&order=created_at.asc");
+        return json({session:active[0],active_sets:activeSets||[],resumed:true});
+      }
       const slug=String(input.program_slug||"");
       const weekNo=Number(input.program_week||0);
       const dayCode=String(input.program_day||"");
@@ -129,8 +133,18 @@ Deno.serve(async(req)=>{
         }
         programName=program.title;
       } else if(weekNo||dayCode) throw new Error("Нельзя выбрать день без программы.");
-      const rows=await db("workout_sessions","POST",{user_id:userId,program_name:programName,program_slug:slug||null,program_week:weekNo||null,program_day:dayCode||null,workout_date:new Date().toISOString().slice(0,10)},"return=representation");
-      return json({session:rows[0]});
+      let rows;
+      try{
+        rows=await db("workout_sessions","POST",{user_id:userId,program_name:programName,program_slug:slug||null,program_week:weekNo||null,program_day:dayCode||null,workout_date:new Date().toISOString().slice(0,10)},"return=representation");
+      }catch(error){
+        // Another client may have created the active session after the first read,
+        // or the insert may have committed while its response was lost. Reuse it.
+        const raced=await db(activeQuery);
+        if(!raced?.length)throw error;
+        const activeSets=await db("workout_logs?user_id=eq."+userId+"&workout_session_id=eq."+raced[0].id+"&select=id,exercise,set_number,reps,weight_kg&order=created_at.asc");
+        return json({session:raced[0],active_sets:activeSets||[],resumed:true});
+      }
+      return json({session:rows[0],active_sets:[],resumed:false});
     }
     if(action==="save_set"){
       const sessionId=String(input.session_id||""),exercise=String(input.exercise||"").trim(),setNo=Number(input.set_number),reps=Number(input.reps),weight=input.weight_kg===null?null:Number(input.weight_kg),clientId=String(input.client_set_id||"");
