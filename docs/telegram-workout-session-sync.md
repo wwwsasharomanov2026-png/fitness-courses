@@ -250,3 +250,12 @@ This section supersedes earlier version numbers and deployment-status statements
 - Verified the corrected SQL functions with a temporary synthetic account, one finished canonical session containing two bench-press set rows, and two legacy rows with distinct exercise-batch `session_id` values and null `workout_session_id`.
 - Expected and observed result: 3 history blocks (one canonical 45-minute workout + two separate legacy exercise batches), 4 total sets, and weekly volume 2,060 kg. The canonical session aggregated two sets / 18 reps / 940 kg; legacy rows remained separate at 720 kg and 400 kg.
 - The entire fixture ran inside a transaction and was rolled back. A follow-up query confirmed zero fixture users, sessions, and logs remain in the test project.
+
+
+## Telegram progress session-count correction (2026-12-17)
+
+- Corrected the linked-account `/progress` summary to count distinct workout sessions using `workout_session_id`, with `session_id` as a compatibility fallback and row ID as a final fallback. Two separate workouts on the same calendar date are now counted separately.
+- Unlinked legacy bot entries retain the prior calendar-day count because that table does not share the website session model.
+- The displayed exercise/set rows and seven-day date window are unchanged.
+- Feature-branch bot source commit: `df36dee7e58152a066644e29822e9c867906441e`. Source was read back after commit. No function deployment, Telegram API call, webhook change, or production resource change was performed in this step.
+- Deno compilation and authenticated Telegram runtime verification remain outstanding.
