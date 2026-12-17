@@ -112,3 +112,18 @@ A race condition was found in the Mini App `start_workout` action: it previously
 The Mini App client now restores those returned sets instead of clearing the visible set list when it resumes an existing session. This change is committed only to the feature branch.
 
 Static read-back confirmed the changed API block and client assignment. It has not been Deno-compiled or deployed, and no real Telegram/Mini App/website end-to-end UI test has been performed. Production database, production bot, and production webhook remain unchanged.
+
+
+## Isolated Edge Function deployment (2026-12-17)
+
+Deployed the feature-branch source to the isolated Supabase project `awsqqzdeadhdbesalbjm` only:
+- `sasha-up-miniapp-api`: ACTIVE, version 1, JWT verification disabled because the function validates Telegram Mini App initData itself.
+- `sasha-up-telegram-bot`: ACTIVE, version 1, JWT verification disabled because the webhook validates the `x-telegram-bot-api-secret-token` header itself.
+
+The deployment contains only each function's `index.ts`; neither source imports local files. The functions list was read back from the test project and confirmed both deployments ACTIVE. The test project previously had no Edge Functions.
+
+No Telegram bot token, webhook secret, OpenAI key, or production secret was copied or configured. Therefore the Mini App API cannot accept authenticated Telegram sessions and the bot webhook cannot accept Telegram updates yet. No call to the bot's `?setup=` endpoint was made; no Telegram webhook was registered or changed. No Telegram API message was sent. The test functions are isolated and do not replace production functions.
+
+A log query after deployment returned no function invocation records in the inspected window; runtime request behavior remains to be exercised. The public endpoint probe through the available web reader was not accessible, so this is not counted as a successful HTTP health check.
+
+Next test prerequisite: configure a separate test Telegram bot token and a distinct random webhook secret for the test project, plus a test-only OpenAI key only if AI replies are included. Never reuse the production bot token or production webhook secret. After test secrets are configured, test Mini App initData validation, account linking with synthetic test records, session start/resume/save/finish, and Telegram webhook duplicate/retry behavior. Do not configure production credentials or touch the production webhook as part of this test.
