@@ -312,6 +312,8 @@ def check_exercise_catalog() -> None:
         ]:
             if fragment not in modal_source:
                 fail(f"Exercise video modal: missing {label}.")
+        if "const videoOptionsForExercise=item.hasVerifiedVideo?" not in modal_source:
+            fail("Exercise video modal: unverified video mappings must not be shown as verified demonstrations.")
 
     node = shutil.which("node")
     if not node:
