@@ -52,7 +52,7 @@ const item=catalog[key];
 const group=groups[item.muscleGroup]||"Упражнения";
 const image=visual(key).replace('loading="lazy" decoding="async"','loading="eager" fetchpriority="high" decoding="async"');
 const related=keys.filter(other=>other!==key&&catalog[other].muscleGroup===item.muscleGroup).slice(0,3);
-const videoOptionsForExercise=videoOptions[key]||(videos[key]?[{label:"Смотреть видеодемонстрацию",id:videos[key]}]:[]);
+const videoOptionsForExercise=item.hasVerifiedVideo?(videoOptions[key]||(videos[key]?[{label:"Смотреть видеодемонстрацию",id:videos[key]}]:[])):[];
 const videoId=videoOptionsForExercise[0]?.id||"";
 const title=item.name+" — техника выполнения";
 document.title=title+" | SASHA ROMANOV × FORM";
