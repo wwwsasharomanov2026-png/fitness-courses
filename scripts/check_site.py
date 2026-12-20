@@ -988,13 +988,13 @@ for visible_label, accessible_name in (
 # Homepage hero uses the owner's current local photo, preloaded and rendered consistently.
 hero_preload = re.search(r'<link rel="preload" as="image"[^>]+>', homepage)
 hero_image = re.search(r'<img class="hero-photo"[^>]+>', homepage)
-hero_asset = "./IMG_0042.png"
+hero_asset = "./assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.png"
 if not hero_preload or not hero_image:
     fail("Homepage hero must preload and render its lead image.")
 else:
-    if 'href="./IMG_0042.webp"' not in hero_preload.group(0) or f'src="{hero_asset}"' not in hero_image.group(0):
+    if 'href="./assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.webp"' not in hero_preload.group(0) or f'src="{hero_asset}"' not in hero_image.group(0):
         fail("Homepage hero must preload its optimized WebP and retain the owner's PNG fallback.")
-    if 'srcset="./IMG_0042.webp"' not in homepage:
+    if 'srcset="./assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.webp"' not in homepage:
         fail("Homepage hero picture must prefer its optimized WebP copy.")
     if 'fetchpriority="high"' not in hero_preload.group(0) or 'fetchpriority="high"' not in hero_image.group(0):
         fail("Homepage hero preload and image must both use high fetch priority.")
@@ -1091,9 +1091,9 @@ elif hero_webp.stat().st_size >= hero_png.stat().st_size:
     fail("Homepage hero WebP must be smaller than its original PNG.")
 if not optimizer_script.is_file():
     fail("Trainer portrait WebP build script is missing.")
-if '<picture class="trainer-picture"><source type="image/webp" srcset="./assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.webp">' not in trainer_homepage_source:
+if '<picture class="trainer-picture"><source type="image/webp" srcset="./IMG_0042.webp">' not in trainer_homepage_source:
     fail("Trainer portrait must prefer the generated WebP image.")
-if 'src="./assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.png"' not in trainer_homepage_source:
+if 'src="./IMG_0042.png"' not in trainer_homepage_source:
     fail("Trainer portrait must retain the original PNG fallback.")
 for workflow_path in (".github/workflows/site-quality.yml", ".github/workflows/pages.yml"):
     workflow_file = ROOT / workflow_path
