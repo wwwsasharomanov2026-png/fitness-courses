@@ -1,5 +1,5 @@
 /* FORM offline shell: bounded network requests and resilient cache installation. */
-const CACHE_NAME = "sasha-form-shell-v184";
+const CACHE_NAME = "sasha-form-shell-v185";
 const APP_SHELL = [
   "./", "./index.html", "./home-visual-system.min.css?v=2",
   "./assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.webp", "./assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.png",
