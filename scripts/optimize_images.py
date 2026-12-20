@@ -7,12 +7,12 @@ from PIL import Image, ImageOps
 ROOT = Path(__file__).resolve().parents[1]
 IMAGES = (
     (
-        "Trainer portrait",
+        "Homepage hero portrait",
         ROOT / "assets" / "3F1897C3-EDB1-4762-A595-9F7E46CA180E.png",
         ROOT / "assets" / "3F1897C3-EDB1-4762-A595-9F7E46CA180E.webp",
     ),
     (
-        "Homepage hero portrait",
+        "Trainer portrait",
         ROOT / "IMG_0042.png",
         ROOT / "IMG_0042.webp",
     ),
