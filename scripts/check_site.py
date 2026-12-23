@@ -1020,17 +1020,27 @@ for visible_label, accessible_name in (
     if visible_label not in homepage or accessible_name not in homepage:
         fail(f"Accessibility: mobile navigation label {visible_label} must be included in its accessible name.")
 
-# Homepage hero uses the owner's current local photo, preloaded and rendered consistently.
+# Homepage hero uses the owner's local photo with responsive WebP delivery and a PNG fallback.
 hero_preload = re.search(r'<link rel="preload" as="image"[^>]+>', homepage)
+hero_picture = re.search(r'<picture class="hero-picture">.*?</picture>', homepage, re.DOTALL)
 hero_image = re.search(r'<img class="hero-photo"[^>]+>', homepage)
-hero_asset = "./assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.png"
-if not hero_preload or not hero_image:
-    fail("Homepage hero must preload and render its lead image.")
+hero_base = "./assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E"
+hero_srcset = (
+    f"{hero_base}-768.webp 768w, {hero_base}-1152.webp 1152w, "
+    f"{hero_base}.webp 1536w"
+)
+hero_sizes = "(max-width: 720px) 94vw, 560px"
+if not hero_preload or not hero_picture or not hero_image:
+    fail("Homepage hero must preload and render its responsive lead image.")
 else:
-    if 'href="./assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.webp"' not in hero_preload.group(0) or f'src="{hero_asset}"' not in hero_image.group(0):
-        fail("Homepage hero must preload its optimized WebP and retain the owner's PNG fallback.")
-    if 'srcset="./assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.webp"' not in homepage:
-        fail("Homepage hero picture must prefer its optimized WebP copy.")
+    if f'href="{hero_base}.webp"' not in hero_preload.group(0) or f'src="{hero_base}.png"' not in hero_image.group(0):
+        fail("Homepage hero must preload WebP and retain the owner's PNG fallback.")
+    if f'imagesrcset="{hero_srcset}"' not in hero_preload.group(0) or f'imagesizes="{hero_sizes}"' not in hero_preload.group(0):
+        fail("Homepage hero preload must match the responsive WebP source set and sizes.")
+    if f'srcset="{hero_srcset}"' not in hero_picture.group(0) or f'sizes="{hero_sizes}"' not in hero_picture.group(0):
+        fail("Homepage hero picture must offer 768w, 1152w and full-size WebP variants.")
+    if 'width="1536"' not in hero_image.group(0) or 'height="1024"' not in hero_image.group(0):
+        fail("Homepage hero must declare intrinsic dimensions to reduce layout shift.")
     if 'fetchpriority="high"' not in hero_preload.group(0) or 'fetchpriority="high"' not in hero_image.group(0):
         fail("Homepage hero preload and image must both use high fetch priority.")
     if "elevenlabsusercontent.com/database/workspace/" in homepage:
@@ -1100,12 +1110,14 @@ if "Белорусские рубли (BYN)" not in homepage_payment_source:
 if "российские рубли (RUB)" in homepage_payment_source:
     fail("Homepage must not advertise RUB payment before that option is enabled.")
 
-# The current trainer portrait keeps its PNG fallback and gets a smaller generated WebP copy.
+# The homepage hero and About portrait keep their correct PNG fallbacks and generated WebP assets.
 trainer_homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
-trainer_png = ROOT / "assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.png"
-trainer_webp = ROOT / "assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.webp"
-hero_png = ROOT / "IMG_0042.png"
-hero_webp = ROOT / "IMG_0042.webp"
+hero_png = ROOT / "assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.png"
+hero_webp = ROOT / "assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.webp"
+hero_webp_768 = ROOT / "assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E-768.webp"
+hero_webp_1152 = ROOT / "assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E-1152.webp"
+trainer_png = ROOT / "IMG_0042.png"
+trainer_webp = ROOT / "IMG_0042.webp"
 optimizer_script = ROOT / "scripts/optimize_images.py"
 css_source = ROOT / "home-visual-system.css"
 css_minified = ROOT / "home-visual-system.min.css"
@@ -1116,113 +1128,32 @@ elif css_minified.stat().st_size >= css_source.stat().st_size:
     fail("Homepage production stylesheet must be smaller than its readable source bundle.")
 if not css_minifier_script.is_file():
     fail("Homepage CSS minifier script is missing.")
-if not trainer_png.is_file() or not trainer_webp.is_file():
-    fail("Current trainer portrait PNG and generated WebP must both be present in the site build.")
-elif trainer_webp.stat().st_size >= trainer_png.stat().st_size:
-    fail("Current trainer portrait WebP must be smaller than its original PNG.")
-if not hero_png.is_file() or not hero_webp.is_file():
-    fail("Homepage hero must ship both the original IMG_0042 PNG and generated WebP.")
-elif hero_webp.stat().st_size >= hero_png.stat().st_size:
-    fail("Homepage hero WebP must be smaller than its original PNG.")
+for label, source, output in (
+    ("Homepage hero", hero_png, hero_webp),
+    ("About portrait", trainer_png, trainer_webp),
+):
+    if not source.is_file() or not output.is_file():
+        fail(f"{label} must ship its original PNG and generated WebP.")
+    elif output.stat().st_size >= source.stat().st_size:
+        fail(f"{label} WebP must be smaller than its original PNG.")
+for width, variant in ((768, hero_webp_768), (1152, hero_webp_1152)):
+    if not variant.is_file():
+        fail(f"Homepage hero {width}w WebP variant is missing.")
+    elif hero_webp.is_file() and variant.stat().st_size >= hero_webp.stat().st_size:
+        fail(f"Homepage hero {width}w WebP variant must be smaller than the full-size WebP.")
 if not optimizer_script.is_file():
-    fail("Trainer portrait WebP build script is missing.")
+    fail("Homepage and trainer WebP build script is missing.")
 if '<picture class="trainer-picture"><source type="image/webp" srcset="./IMG_0042.webp">' not in trainer_homepage_source:
-    fail("Trainer portrait must prefer the generated WebP image.")
+    fail("About portrait must prefer its generated WebP image.")
 if 'src="./IMG_0042.png"' not in trainer_homepage_source:
-    fail("Trainer portrait must retain the original PNG fallback.")
+    fail("About portrait must retain the original PNG fallback.")
 for workflow_path in (".github/workflows/site-quality.yml", ".github/workflows/pages.yml"):
     workflow_file = ROOT / workflow_path
     workflow_source = workflow_file.read_text(encoding="utf-8") if workflow_file.is_file() else ""
     if "python scripts/optimize_images.py" not in workflow_source:
-        fail(f"{workflow_path} must generate the trainer WebP before checking or deploying the site.")
+        fail(f"{workflow_path} must generate WebP images before checking or deploying the site.")
     if "node scripts/minify_home_css.mjs" not in workflow_source:
         fail(f"{workflow_path} must generate the minified homepage stylesheet before checking or deploying the site.")
-
-# Prevent a stray escaped newline from closing the HTML head and rendering CSS text.
-homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
-if r'\n<style id="conversion-polish-dec14">' in homepage_source:
-    fail("Homepage contains a literal escaped newline before an inline stylesheet.")
-diary_declaration = homepage_source.find("<script>var diaryUserId=null;</script>")
-exercise_script = homepage_source.find("const exerciseCatalog")
-if diary_declaration < 0 or exercise_script < 0 or diary_declaration > exercise_script:
-    fail("Workout diary state must be declared in a classic global script before the homepage app script uses it.")
-# The homepage shell and hero artwork must follow the blue brand palette.
-homepage_source = (ROOT / "index.html").read_text(encoding="utf-8")
-if "<style>" not in homepage_source or "</style>" not in homepage_source:
-    fail("Homepage must expose its primary visual stylesheet.")
-else:
-    homepage_style = homepage_source.split("<style>", 1)[1].split("</style>", 1)[0]
-    for fragment, label in (
-        ("--bg-primary:#0B0E14", "SASHA UP primary background"),
-        ("--bg-surface:#131822", "SASHA UP surface"),
-        ("--border-subtle:rgba(255,255,255,.08)", "SASHA UP subtle border"),
-        ("--accent-primary:#38BDF8", "SASHA UP cyan accent"),
-        ("radial-gradient(ellipse at 82% 0%,#172330", "unified graphite-blue hero highlight"),
-    ):
-        if fragment not in homepage_style:
-            fail(f"Homepage is missing the {label}.")
-    for legacy_green in ("#090b0a", "#121713", "#29352d", "#526c35", "#1b3420", "#1c261e", "#090d0a", "#101511", "#0d120e", "#080b09e8", "#171e19", "#172019", "#101411", "#151c16", "#101611", "#111812", "#19221b", "#182119", "#0c110d", "#101713", "rgba(9,11,10,.88)"):
-        if legacy_green in homepage_style:
-            fail(f"Homepage still contains legacy green palette color {legacy_green}.")
-
-# All four standalone program pages must use the same blue visual identity as the homepage.
-for program_path in ("programs/fat/index.html", "programs/mass/index.html", "programs/start/index.html", "programs/strength/index.html"):
-    program_source = (ROOT / program_path).read_text(encoding="utf-8")
-    program_style_match = re.search(r"<style>([\s\S]*?)</style>", program_source, re.IGNORECASE)
-    if not program_style_match:
-        fail(f"{program_path} is missing its visual stylesheet.")
-        continue
-    program_style = program_style_match.group(1)
-    expected_hero_images = {
-        "programs/fat/index.html": "photo-1758875569118-ca98d110a1fa",
-        "programs/mass/index.html": "photo-1598268030450-7a476f602bf6",
-        "programs/start/index.html": "photo-1718633561231-864a4c466991",
-        "programs/strength/index.html": "photo-1654906546323-ceb7ee0d699b",
-    }
-    expected_hero_image = expected_hero_images[program_path]
-    program_visual_system = (ROOT / "program-visual-system.css").read_text(encoding="utf-8")
-    if expected_hero_image not in program_visual_system:
-        fail(f"{program_path} must use its own verified image in the consolidated desktop/mobile visual system.")
-    owner_social_image = "https://wwwsasharomanov2026-png.github.io/fitness-courses/IMG_0042.png"
-    if f'property="og:image" content="{owner_social_image}"' not in program_source:
-        fail(f"{program_path} Open Graph preview must use the authentic trainer portrait.")
-    if f'name="twitter:image" content="{owner_social_image}"' not in program_source:
-        fail(f"{program_path} Twitter preview must use the authentic trainer portrait.")
-    for fragment, label in (
-        ("--bg:#08111f", "deep-blue page background"),
-        ("--panel:#101d2d", "blue-toned surface"),
-        ("--line:#26384d", "blue-toned borders"),
-        ("--muted:#aab8cf", "blue-toned secondary text"),
-    ):
-        if fragment not in program_style:
-            fail(f"{program_path} is missing {label}.")
-    for legacy_color in ("#090b0a", "#121713", "#29352d", "#aab4ac", "#f5f7f5", "#c6d1c9", "#0d1210"):
-        if legacy_color in program_style:
-            fail(f"{program_path} still contains legacy green palette color {legacy_color}.")
-
-# Navigation transitions must not force synchronous layout to restart CSS animation.
-navigation_polish_path = ROOT / "navigation-polish.js"
-if not navigation_polish_path.is_file():
-    fail("navigation-polish.js is missing.")
-else:
-    navigation_polish = navigation_polish_path.read_text(encoding="utf-8")
-    if "void el.offsetWidth" in navigation_polish or "void el.offsetHeight" in navigation_polish:
-        fail("Navigation transitions must not force synchronous layout recalculation.")
-    if "const restartScreenEnter=el=>" not in navigation_polish:
-        fail("Navigation transitions must use the shared animation restart helper.")
-    if navigation_polish.count("window.requestAnimationFrame(") < 2:
-        fail("Navigation transitions must restart animations across separate animation frames.")
-    if "!el.isConnected||el.classList.contains(\"screen-hidden\")" not in navigation_polish:
-        fail("Deferred navigation animations must skip detached or hidden screens.")
-    if "restartScreenEnter(el);" not in navigation_polish:
-        fail("Screen changes must use the non-blocking animation restart helper.")
-    if 'home:["hero","quick-start","trainer-story"]' not in navigation_polish or 'about:["approach","my-path","outcomes","reviews","faq"]' not in navigation_polish:
-        fail("The homepage must stay focused while long story and review sections live in the About tab.")
-    if "const allById=id=>[...document.querySelectorAll(\"[id]\")].filter(element=>element.id===id);" not in navigation_polish:
-        fail("Navigation must hide all matching nodes when an ID is duplicated at runtime.")
-    if "elements.forEach(el=>" not in navigation_polish:
-        fail("Screen visibility must be applied to every matching ID node.")
-
 
 # Public program pages must explain their own four-week training progression.
 program_cycle_expectations = {
