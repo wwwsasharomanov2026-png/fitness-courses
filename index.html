@@ -408,7 +408,7 @@ footer{border-color:#1e3554}
 .mobile-app-nav{display:none}
 @media(max-width:700px){
  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
- .mobile-app-nav{position:fixed;z-index:50;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px 6px;background:rgba(8,16,30,.96);border:1px solid #29476d;border-radius:18px;box-shadow:0 12px 38px #0009;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+ .mobile-app-nav{position:fixed;z-index:50;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:8px 6px;background:rgba(8,16,30,.96);border:1px solid #29476d;border-radius:18px;box-shadow:0 12px 38px #0009;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
  .mobile-app-nav a{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px;border-radius:12px;color:#aab8cf;text-decoration:none}
  .mobile-app-nav a span{font-size:20px;line-height:1.1}
  .mobile-app-nav a small{font-size:10px;line-height:1.2;white-space:nowrap}
@@ -1931,6 +1931,7 @@ main>section{padding-block:36px}
 }
 </style>
 
+<style id="mobile-nav-fit">@media(max-width:370px){.mobile-app-nav{gap:2px;padding-inline:4px}.mobile-app-nav a small{font-size:7.5px;letter-spacing:-.04em}}</style>
 </head><body>
 <section id="formAnalyticsConsent" role="dialog" aria-modal="false" aria-labelledby="formAnalyticsTitle" aria-describedby="formAnalyticsDescription" hidden>
   <h2 class="fac-title" id="formAnalyticsTitle">Настройки аналитики</h2>
@@ -1945,6 +1946,7 @@ main>section{padding-block:36px}
   <a href="#programs" data-view="programs" aria-label="Планы"><span aria-hidden="true">▦</span><small>Планы</small></a>
   <a href="#progress" data-view="training" aria-label="Тренировки"><span aria-hidden="true">↗</span><small>Тренировки</small></a>
   <a href="#nutrition" data-view="nutrition" aria-label="Питание"><span aria-hidden="true">◉</span><small>Питание</small></a>
+  <a href="#reviews" aria-label="Отзывы"><span aria-hidden="true">☆</span><small>Отзывы</small></a>
   <a href="#client-area" data-view="profile" aria-label="Кабинет"><span aria-hidden="true">♙</span><small>Кабинет</small></a>
  </nav>
 
