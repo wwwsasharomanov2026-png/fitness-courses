@@ -1194,7 +1194,7 @@ async function loadCustomerOrders(user){
  if(!orders?.length){hint.textContent="Пока заказов нет. Выбери программу в каталоге — она появится здесь.";return}
  const labels={pending:"Ожидает оплаты",paid:"Оплата прошла — доступ открыт",rejected:"Отклонён",cancelled:"Отменён",failed:"Не завершён"};
  const pendingCount=orders.filter(o=>o.status==="pending").length;
- const paidCount=orders.filter(o=>o.status==="paid").length;
+ const paidCount=new Set(orders.filter(o=>o.status==="paid").map(o=>o.program_id)).size;
  hint.textContent="Всего заказов: "+orders.length+" · доступно программ: "+paidCount+(pendingCount?" · ожидают оплаты: "+pendingCount:"")+".";
  list.innerHTML=orders.map(o=>{
   const p=byId[o.program_id]||{};
