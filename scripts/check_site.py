@@ -1020,6 +1020,17 @@ for visible_label, accessible_name in (
     if visible_label not in homepage or accessible_name not in homepage:
         fail(f"Accessibility: mobile navigation label {visible_label} must be included in its accessible name.")
 
+# Homepage base styles are externalized without changing their cascade position.
+base_stylesheet = ROOT / "home-base.css"
+if not base_stylesheet.is_file():
+    fail("Homepage cacheable base stylesheet is missing.")
+if '<link rel="preload" as="style" href="./home-base.css?v=1">' not in homepage:
+    fail("Homepage base stylesheet must be preloaded.")
+if '<link rel="stylesheet" href="./home-base.css?v=1">' not in homepage:
+    fail("Homepage must load its external base stylesheet.")
+if base_stylesheet.is_file() and base_stylesheet.stat().st_size < 100_000:
+    fail("Homepage base stylesheet unexpectedly lost a large portion of the original base CSS.")
+
 # Homepage hero uses the owner's local photo with responsive WebP delivery and a PNG fallback.
 hero_preload = re.search(r'<link rel="preload" as="image"[^>]+>', homepage)
 hero_picture = re.search(r'<picture class="hero-picture">.*?</picture>', homepage, re.DOTALL)
