@@ -3501,7 +3501,7 @@ async function showProgram(id,ownedOrderId=null){
     status.textContent="Не удалось проверить вход. Выйди из аккаунта и войди снова.";return;
    }
    let existingOrder,existingError;
-   try{const result=await formSupabase.from("orders").select("id,status").eq("user_id",authData.user.id).eq("program_id",p.dbId).is("archived_at",null).in("status",["pending","paid"]).order("created_at",{ascending:false}).limit(1).maybeSingle();existingOrder=result.data;existingError=result.error;}
+   try{const result=await formSupabase.from("orders").select("id,status,amount,currency").eq("user_id",authData.user.id).eq("program_id",p.dbId).is("archived_at",null).in("status",["pending","paid"]).order("created_at",{ascending:false}).limit(1).maybeSingle();existingOrder=result.data;existingError=result.error;}
    catch(error){if(authVersion!==adminCheckVersion)return;btn.disabled=false;btn.textContent="Повторить оформление";status.textContent="Не удалось проверить существующий заказ из-за ошибки соединения. Обнови личный кабинет перед повтором.";console.warn("Checkout existing order:",error);return}
    if(authVersion!==adminCheckVersion){btn.disabled=false;btn.textContent="Оформить заказ";status.textContent="Сессия аккаунта изменилась. Проверь личный кабинет перед повторной попыткой.";return}
    if(existingError){
@@ -3517,13 +3517,13 @@ async function showProgram(id,ownedOrderId=null){
    let order=existingOrder;
    if(!order){
     let newOrder,orderError;
-    try{const result=await formSupabase.from("orders").insert({user_id:authData.user.id,program_id:p.dbId,amount:p.price,currency:p.currency,status:"pending"}).select("id,status").single();newOrder=result.data;orderError=result.error;}
+    try{const result=await formSupabase.from("orders").insert({user_id:authData.user.id,program_id:p.dbId,amount:p.price,currency:p.currency,status:"pending"}).select("id,status,amount,currency").single();newOrder=result.data;orderError=result.error;}
     catch(error){if(authVersion!==adminCheckVersion)return;btn.disabled=false;btn.textContent="Проверить заказ";status.textContent="Не удалось подтвердить создание заказа. Обнови личный кабинет перед повтором, чтобы не создать дубликат.";console.warn("Checkout order creation:",error);return}
     if(authVersion!==adminCheckVersion){btn.disabled=false;btn.textContent="Оформить заказ";status.textContent="Сессия аккаунта изменилась во время оформления. Проверь личный кабинет перед повторной попыткой.";return}
     if(orderError?.code==="23505"){
      let racedOrder,racedError;
      try{
-      const result=await formSupabase.from("orders").select("id,status").eq("user_id",authData.user.id).eq("program_id",p.dbId).is("archived_at",null).in("status",["pending","paid"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
+      const result=await formSupabase.from("orders").select("id,status,amount,currency").eq("user_id",authData.user.id).eq("program_id",p.dbId).is("archived_at",null).in("status",["pending","paid"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
       racedOrder=result.data;racedError=result.error;
      }catch(error){
       if(authVersion!==adminCheckVersion)return;
@@ -3551,15 +3551,17 @@ async function showProgram(id,ownedOrderId=null){
      order=newOrder;
     }
    }
+   const orderAmount=order.amount??p.price;
+   const orderCurrency=order.currency||p.currency;
    btn.textContent="Заказ оформлен";
-   status.textContent="Заказ создан и ожидает оплаты. Доступ откроется после подтверждения оплаты.";
+   status.textContent="Заказ создан и ожидает оплаты. Доступ откроется после подтверждения оплаты."; 
    loadCustomerOrders(authData.user).catch(error=>console.warn("Customer orders refresh after checkout:",error));
-   const msg=encodeURIComponent("Здравствуйте! Мой номер заказа: "+order.id+". Я оформил(а) заказ на программу «"+p.name+"». Подскажите, пожалуйста, реквизиты для перевода. Сумма: "+p.price+" "+p.currency+".");
+   const msg=encodeURIComponent("Здравствуйте! Мой номер заказа: "+order.id+". Я оформил(а) заказ на программу «"+p.name+"». Подскажите, пожалуйста, реквизиты для перевода. Сумма: "+orderAmount+" "+orderCurrency+".");
    const panel=document.createElement("section");panel.className="checkout-payment-panel";panel.setAttribute("aria-label","Информация об оплате");
-   const title=document.createElement("h3");title.textContent="Заказ создан · "+p.price+" "+p.currency;
-   const price=document.createElement("p");price.className="checkout-payment-price";price.textContent="К оплате: "+p.price+" "+p.currency+" · заказ № "+order.id;
+   const title=document.createElement("h3");title.textContent="Заказ создан · "+orderAmount+" "+orderCurrency;
+   const price=document.createElement("p");price.className="checkout-payment-price";price.textContent="К оплате: "+orderAmount+" "+orderCurrency+" · заказ № "+order.id;
    const method=document.createElement("p");method.className="checkout-payment-method";method.textContent="1. Способ оплаты: банковский перевод в BYN. Реквизиты отправлю лично в ответ на сообщение — на сайте они не публикуются.";
-   const copy=document.createElement("button");copy.type="button";copy.className="btn alt checkout-copy";copy.textContent="Скопировать сообщение с номером заказа";copy.addEventListener("click",async()=>{const request=["Здравствуйте! Пришлите, пожалуйста, реквизиты для оплаты.","Номер заказа: "+order.id,"Программа: "+p.name,"Сумма: "+p.price+" "+p.currency,"После перевода отправлю подтверждение оплаты."].join("\n");try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(request);}else{throw new Error("Clipboard API unavailable");}copy.textContent="Сообщение скопировано ✓";}catch(error){const field=document.createElement("textarea");field.value=request;field.setAttribute("readonly","");field.style.position="fixed";field.style.opacity="0";field.style.pointerEvents="none";document.body.appendChild(field);field.select();field.setSelectionRange(0,field.value.length);let copied=false;try{copied=document.execCommand("copy");}catch(fallbackError){copied=false;}field.remove();copy.textContent=copied?"Сообщение скопировано ✓":"Скопируй текст из сообщения вручную";}});
+   const copy=document.createElement("button");copy.type="button";copy.className="btn alt checkout-copy";copy.textContent="Скопировать сообщение с номером заказа";copy.addEventListener("click",async()=>{const request=["Здравствуйте! Пришлите, пожалуйста, реквизиты для оплаты.","Номер заказа: "+order.id,"Программа: "+p.name,"Сумма: "+orderAmount+" "+orderCurrency,"После перевода отправлю подтверждение оплаты."].join("\n");try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(request);}else{throw new Error("Clipboard API unavailable");}copy.textContent="Сообщение скопировано ✓";}catch(error){const field=document.createElement("textarea");field.value=request;field.setAttribute("readonly","");field.style.position="fixed";field.style.opacity="0";field.style.pointerEvents="none";document.body.appendChild(field);field.select();field.setSelectionRange(0,field.value.length);let copied=false;try{copied=document.execCommand("copy");}catch(fallbackError){copied=false;}field.remove();copy.textContent=copied?"Сообщение скопировано ✓":"Скопируй текст из сообщения вручную";}});
    const step=document.createElement("p");step.className="checkout-payment-step";step.textContent="2. Скопируй запрос и напиши мне в Telegram или WhatsApp ДО перевода — я пришлю актуальные реквизиты.";
    const timing=document.createElement("p");timing.className="checkout-payment-timing";timing.textContent="3. После перевода отправь подтверждение оплаты в этом же чате. После проверки доступ обычно открывается в течение 15–30 минут.";
    const contacts=document.createElement("div");contacts.className="actions";const wa=document.createElement("a");wa.className="btn";wa.href="https://wa.me/375256302262?text="+msg;wa.target="_blank";wa.rel="noopener";wa.textContent="Получить реквизиты · WhatsApp";const tg=document.createElement("a");tg.className="btn alt";tg.href="https://t.me/sanya_up";tg.target="_blank";tg.rel="noopener";tg.textContent="Получить реквизиты · Telegram";contacts.append(wa,tg);panel.append(title,price,method,step,copy,timing,contacts);panel.tabIndex=-1;panel.setAttribute("role","status");panel.setAttribute("aria-live","polite");btn.insertAdjacentElement("afterend",panel);panel.focus({preventScroll:false});panel.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
