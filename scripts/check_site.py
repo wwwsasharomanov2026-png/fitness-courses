@@ -892,6 +892,34 @@ if 'min-height:48px' not in dashboard_css or 'font-size:16px' not in diary_css:
 if '#workoutDiary .diary-session-panel[hidden]{display:none!important}' not in diary_css:
     fail("Inactive workout session panel must remain hidden until a session is available.")
 
+
+# Workout diary writes must be owner-scoped, idempotent and recover safely from uncertain network results.
+for diary_write_guard, label in (
+    ("const owner=diaryUserId,mutationVersion=diaryMutationVersion;", "owner and mutation snapshot before save"),
+    ("pendingSave:{sessionId,snapshot:draftSnapshot}", "persisted idempotency key and exact draft snapshot"),
+    ('if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;', "stale account response guard after write"),
+    ('.eq("user_id",owner).eq("session_id",sessionId)', "owner-scoped idempotency verification"),
+    ("const alreadySaved=!verification.error&&verifiedRows.length===payload.length", "complete-batch verification before accepting a retry"),
+    ('btn.disabled=true;btn.textContent="Сохраняем подходы…";', "save button lock during insert"),
+    ('if(!alreadySaved)throw error;', "uncertain save must not silently clear the draft"),
+    ("const owner=diaryUserId,session=activeWorkoutSession,button=", "owner-scoped workout completion"),
+    ('.eq("id",session.id).eq("user_id",owner).is("finished_at",null)', "conditional single completion update"),
+):
+    if diary_write_guard not in diary_completion:
+        fail(f"Workout diary write-safety guard is missing {label}: {diary_write_guard!r}.")
+
+# The responsive visual test must initialize its per-viewport failure list before route-specific assertions.
+visual_test_path = ROOT / "scripts" / "visual-regression.mjs"
+if not visual_test_path.is_file():
+    fail("Responsive visual regression script is missing.")
+else:
+    visual_test = visual_test_path.read_text(encoding="utf-8")
+    capture_start = visual_test.find("async function capture(route, viewport)")
+    failures_init = visual_test.find("const localFailures = [];", capture_start)
+    first_failure_use = visual_test.find("localFailures.push(", capture_start)
+    if capture_start < 0 or failures_init < 0 or first_failure_use < 0 or failures_init > first_failure_use:
+        fail("Responsive visual test must initialize localFailures before any route-specific assertion.")
+
 print("Workout completion confirmation checks passed.")
 
 
