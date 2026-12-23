@@ -42,6 +42,7 @@ try {
     const page = await context.newPage();
     const pageErrors = [];
     const failedLocalRequests = [];
+    const localFailures = [];
     page.on("pageerror", error => pageErrors.push({ message: error.message, stack: error.stack }));
     page.on("requestfailed", request => {
       if (request.url().startsWith(base)) failedLocalRequests.push(request.url());
@@ -249,7 +250,6 @@ try {
       };
     });
 
-    const localFailures = [];
     if (!response || response.status() >= 400) localFailures.push("HTTP " + (response?.status() ?? "no response"));
     if (metrics.horizontalOverflow) localFailures.push("horizontal overflow");
     if (route.name === "home" && metrics.cookieToast?.visible && metrics.cookieToast.height > 360) localFailures.push("Cookie consent toast is too tall: " + metrics.cookieToast.height + "px");
