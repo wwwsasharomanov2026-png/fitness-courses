@@ -639,6 +639,9 @@ def check_customer_journey_flow() -> None:
 
 def check_print_report_isolation() -> None:
     html = (ROOT / "index.html").read_text(encoding="utf-8")
+    base_css_path = ROOT / "home-base.css"
+    base_css = base_css_path.read_text(encoding="utf-8") if base_css_path.is_file() else ""
+    combined = html + "\\n" + base_css
     required = (
         "body.print-nutrition #nutritionPrintReport,body.print-nutrition #nutritionPrintReport *,body.print-training #trainingPrintReport,body.print-training #trainingPrintReport *",
         'function printPreparedReport(type)',
@@ -648,7 +651,7 @@ def check_print_report_isolation() -> None:
         'printPreparedReport("training")',
     )
     for phrase in required:
-        if phrase not in html:
+        if phrase not in combined:
             fail(f"Print report isolation is missing: {phrase!r}.")
     print("Print report isolation checks passed.")
 
