@@ -1872,15 +1872,20 @@ main>section{padding-block:36px}
   will-change:auto;
 }
 .art.form-hero-preview .hero-image-caption{
-  position:relative;
+  position:absolute!important;
+  left:clamp(17px,2.4vw,28px);
+  bottom:clamp(18px,2.6vw,29px);
   z-index:2;
   max-width:58%;
-  padding:0 0 5px;
+  padding:0;
   border:0;
   border-radius:0;
   background:transparent;
   box-shadow:none;
   backdrop-filter:none;
+  opacity:1!important;
+  transform:none!important;
+  transition:none!important;
   animation:none!important;
 }
 .art.form-hero-preview .hero-image-caption>span{
