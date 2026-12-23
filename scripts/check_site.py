@@ -625,6 +625,7 @@ def check_customer_journey_flow() -> None:
         ('.select("id,status,amount,currency")', "read the persisted amount and currency for existing and new orders"),
         ("const orderAmount=order.amount??p.price;", "use the persisted order amount for checkout"),
         ("const orderCurrency=order.currency||p.currency;", "use the persisted order currency for checkout"),
+        ('new Set(orders.filter(o=>o.status==="paid").map(o=>o.program_id)).size', "count distinct paid programs rather than orders"),
         ('"К оплате: "+orderAmount+" "+orderCurrency', "show the saved order amount in the payment summary"),
         ('"Сумма: "+orderAmount+" "+orderCurrency', "send the saved order amount in payment messages"),
         ('if(orderError?.code==="23505")', "duplicate order recovery"),
