@@ -13,10 +13,10 @@
  content:"SASHA UP  /  TRAINING";position:absolute;z-index:1;left:15px;bottom:13px;
  color:rgba(231,244,255,.94);font-size:9px;font-weight:900;letter-spacing:2px;text-shadow:0 2px 12px rgba(0,0,0,.65);
 }
-#cards .program-photo-fat{background-image:url("https://images.unsplash.com/photo-1758875569118-ca98d110a1fa?auto=format&fit=crop&w=1200&q=85");background-position:center 38%}
-#cards .program-photo-mass{background-image:url("https://images.unsplash.com/photo-1598268030450-7a476f602bf6?auto=format&fit=crop&w=1200&q=85");background-position:center 42%}
-#cards .program-photo-start{background-image:url("https://images.unsplash.com/photo-1718633561231-864a4c466991?auto=format&fit=crop&w=1200&q=85");background-position:center 42%}
-#cards .program-photo-strength{background-image:url("https://images.unsplash.com/photo-1654906546323-ceb7ee0d699b?auto=format&fit=crop&w=1200&q=85");background-position:center 40%}
+#cards .program-photo-fat{background-image:url("https://images.unsplash.com/photo-1758875569118-ca98d110a1fa?auto=format&fit=crop&w=800&q=78");background-position:center 38%}
+#cards .program-photo-mass{background-image:url("https://images.unsplash.com/photo-1598268030450-7a476f602bf6?auto=format&fit=crop&w=800&q=78");background-position:center 42%}
+#cards .program-photo-start{background-image:url("https://images.unsplash.com/photo-1718633561231-864a4c466991?auto=format&fit=crop&w=800&q=78");background-position:center 42%}
+#cards .program-photo-strength{background-image:url("https://images.unsplash.com/photo-1654906546323-ceb7ee0d699b?auto=format&fit=crop&w=800&q=78");background-position:center 40%}
 #cards .program-card{overflow:hidden}
 #cards .program-card .program-photo{margin-left:-18px;margin-right:-18px}
 @media(max-width:700px){#cards .program-photo{height:clamp(145px,42vw,185px);margin:-16px -16px 14px;border-radius:16px 16px 11px 11px}}
