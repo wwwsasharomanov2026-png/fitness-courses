@@ -13511,5 +13511,5 @@ main section>.wrap>.head .eyebrow{
 }
 /* Preserve the six-tab layout on the narrowest phones. */
 @media (pointer:coarse) and (max-width:379px){
-  .mobile-app-nav a{min-height:42px}
+  .mobile-app-nav a{min-height:44px}
 }
