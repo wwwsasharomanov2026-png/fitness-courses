@@ -13492,3 +13492,24 @@ main section>.wrap>.head .eyebrow{
     transition:none!important;
   }
 }
+
+
+/* ===== SASHA UP — touch target & small-label polish · 23 Dec 2026 ===== */
+/* Keep desktop styling compact while giving touch users comfortable hit areas. */
+@media (pointer:coarse){
+  .header-socials a,
+  .header-socials-mobile a{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:44px;
+  }
+  .menu-toggle{min-height:44px}
+  .footer-miniapp .btn{min-height:44px}
+  #formAnalyticsConsent button{min-height:44px}
+  .mobile-app-nav a{min-height:44px}
+}
+/* Preserve the six-tab layout on the narrowest phones. */
+@media (pointer:coarse) and (max-width:379px){
+  .mobile-app-nav a{min-height:42px}
+}
