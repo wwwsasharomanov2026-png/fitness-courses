@@ -53,5 +53,9 @@ assert.ok(migration.includes("create unique index if not exists workout_sessions
 assert.ok(migration.includes("set search_path = public, pg_temp"), "SECURITY DEFINER functions must pin search_path");
 assert.ok(app.includes('"authorization": "tma " + initData'), "Mini App must send Telegram initData, not a client database key");
 assert.ok(app.includes("client_set_id:createClientSetId()"), "Set saves must use a stable retry ID");
+const finishFlow = app.slice(app.indexOf("async function finishWorkout"), app.indexOf("function startRest", app.indexOf("async function finishWorkout")));
+assert.ok(finishFlow.includes('await api("finish_workout"'), "Client must confirm workout completion with the API");
+assert.ok(finishFlow.includes('console.warn("Workout finished; statistics refresh deferred:"'), "A failed statistics refresh must not report a successfully finished workout as failed");
+assert.ok(finishFlow.indexOf('await api("finish_workout"') < finishFlow.indexOf('await api("bootstrap")'), "Statistics refresh must happen only after completion is confirmed");
 
 console.log("Mini App API security and database contract checks passed.");
