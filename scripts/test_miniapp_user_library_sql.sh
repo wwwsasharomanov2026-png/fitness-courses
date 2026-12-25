@@ -46,7 +46,7 @@ begin
     '[{"id":"custom-first","name":"First","exercises":[{"name":"Squat","sets":3,"reps":"10","unit":"","rest":60,"raw":"Squat"}],"updated_at":"2026-12-25T10:00:00Z"}]'::jsonb,
     '["Squat"]'::jsonb
   );
-  if first_save->>'ok' <> 'true' or (first_save->>'revision')::bigint <> 1 then
+  if first_save->>'ok' is distinct from 'true' or (first_save->>'revision')::bigint <> 1 then
     raise exception 'Initial library insert failed: %', first_save;
   end if;
 
@@ -56,7 +56,7 @@ begin
     '[{"id":"custom-second","name":"Second","exercises":[{"name":"Push-up","sets":4,"reps":"8","unit":"","rest":45,"raw":"Push-up"}],"updated_at":"2026-12-25T10:01:00Z"}]'::jsonb,
     '["Push-up"]'::jsonb
   );
-  if second_save->>'ok' <> 'true' or (second_save->>'revision')::bigint <> 2 then
+  if second_save->>'ok' is distinct from 'true' or (second_save->>'revision')::bigint <> 2 then
     raise exception 'Revision update failed: %', second_save;
   end if;
 
@@ -66,7 +66,7 @@ begin
     '[]'::jsonb,
     '[]'::jsonb
   );
-  if stale_save->>'conflict' <> 'true'
+  if stale_save->>'conflict' is distinct from 'true'
      or (stale_save->>'revision')::bigint <> 2
      or stale_save->'user_library'->'favorite_exercises'->>0 <> 'Push-up' then
     raise exception 'Stale write was not safely rejected: %', stale_save;
