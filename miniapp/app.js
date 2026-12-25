@@ -109,7 +109,13 @@ async function bootstrap() {
   tg.setHeaderColor?.("#081321"); tg.setBackgroundColor?.("#081321");
   initData = tg.initData || "";
   if(!initData) throw new Error("Telegram не передал данные авторизации. Закрой приложение и открой его заново через бота.");
-  const [data,programData] = await Promise.all([api("bootstrap"),api("programs")]);
+  const [data,programData] = await Promise.all([
+    api("bootstrap"),
+    api("programs").catch(error=>{
+      console.warn("Program catalog unavailable; opening the workout diary anyway:",error);
+      return {programs:[]};
+    })
+  ]);
   availablePrograms = programData.programs || [];
   profile = data.profile || {};
   measurements = Array.isArray(data.measurements) ? data.measurements : [];
