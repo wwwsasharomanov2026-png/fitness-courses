@@ -37,6 +37,9 @@ assert.match(site, /PGRST202|PGRST204|Could not find the function|schema cache/i
 assert.match(api, /rpc\(["']sasha_up_miniapp_append_measurement["']/);
 assert.match(api, /PGRST202|Could not find the function|schema cache/i);
 assert.match(api, /atomic_sync:false/);
+assert.match(api, /Re-read immediately before the upsert/);
+assert.match(api, /const history=Array\.isArray\(progress\.sashaUpMeasurements\)\?\[\.\.\.progress\.sashaUpMeasurements\]:\[\]/);
+assert.ok(api.indexOf("Re-read immediately before the upsert") < api.indexOf('const rows=await db("workout_progress?user_id=eq."+userId+"&select=progress_data")', api.indexOf('if(action==="save_measurement")')), "Mini App fallback must fetch the latest progress row before appending a measurement");
 
 const progressFallback = site.slice(
   site.indexOf("function uploadWorkoutProgress"),
