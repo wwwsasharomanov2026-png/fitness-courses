@@ -880,6 +880,44 @@ main>section{padding-block:36px}
 }
 </style>
 
+<style id="hero-cinematic-motion">
+/* Quiet cinematic movement: keep the portrait as the hero, without phone mockups or floating UI. */
+.art.form-hero-preview:before{
+  display:block!important;
+  content:""!important;
+  position:absolute;
+  z-index:1;
+  inset:-18%;
+  pointer-events:none;
+  opacity:.58;
+  background:
+    radial-gradient(ellipse at 74% 22%,rgba(73,157,235,.22),transparent 36%),
+    linear-gradient(118deg,transparent 28%,rgba(139,204,255,.10) 48%,transparent 66%);
+  transform:translate3d(-5%,0,0);
+  animation:form-hero-light-drift 19s ease-in-out infinite alternate;
+}
+.art.form-hero-preview .hero-photo{
+  transform:scale(1.035)!important;
+  transform-origin:52% 43%;
+  animation:form-hero-photo-drift 28s ease-in-out infinite alternate!important;
+  will-change:transform;
+}
+@keyframes form-hero-photo-drift{
+  from{transform:scale(1.035) translate3d(-.35%,.2%,0)}
+  to{transform:scale(1.105) translate3d(.55%,-.45%,0)}
+}
+@keyframes form-hero-light-drift{
+  from{transform:translate3d(-5%,0,0);opacity:.34}
+  to{transform:translate3d(5%,1.5%,0);opacity:.68}
+}
+@media(max-width:700px){
+  .art.form-hero-preview:before{opacity:.42;animation-duration:24s}
+  .art.form-hero-preview .hero-photo{animation-duration:34s!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .art.form-hero-preview:before,.art.form-hero-preview .hero-photo{animation:none!important;transform:none!important;will-change:auto}
+}
+</style>
 <style id="mobile-nav-fit">@media(max-width:370px){.mobile-app-nav{gap:2px;padding-inline:4px}.mobile-app-nav a small{font-size:7.5px;letter-spacing:-.04em}}</style>
 </head><body>
 <section id="formAnalyticsConsent" role="dialog" aria-modal="false" aria-labelledby="formAnalyticsTitle" aria-describedby="formAnalyticsDescription" hidden>
