@@ -15,6 +15,11 @@ for (const action of requiredActions) {
   assert.ok(api.includes(`action==="${action}"`), `Missing API action: ${action}`);
 }
 
+const saveSetApiFlow = api.slice(api.indexOf('if(action==="save_set")'), api.indexOf('if(action==="finish_workout")'));
+assert.ok(saveSetApiFlow.includes("const saved=await rpc(\"sasha_up_miniapp_save_set\""), "Set must be committed before refreshing the session list");
+assert.ok(saveSetApiFlow.includes('console.warn("Workout set saved; session list refresh deferred:"'), "A failed post-save list refresh must not turn a committed set into an apparent failure");
+assert.ok(saveSetApiFlow.includes("sets_refresh_pending:!sets"), "API must explicitly mark a deferred session list refresh");
+
 assert.ok(api.includes('Deno.env.get("TELEGRAM_BOT_TOKEN")'), "Bot token must come from server environment");
 assert.ok(api.includes('Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")'), "Service key must come from server environment");
 assert.ok(api.includes('"WebAppData"'), "Telegram initData HMAC validation is missing");
