@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const migration = await readFile(
+  new URL("../supabase/drafts/20261225_atomic_workout_progress_sync.sql", import.meta.url),
+  "utf8",
+);
+const site = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const api = await readFile(
+  new URL("../supabase/functions/sasha-up-miniapp-api/index.ts", import.meta.url),
+  "utf8",
+);
+
+// The draft must use row-level serialization and preserve the reserved
+// measurement array when the website submits an older progress snapshot.
+assert.match(migration, /function public\.form_save_workout_progress\(p_progress_data jsonb\)/i);
+assert.match(migration, /security invoker/i);
+assert.match(migration, /auth\.uid\(\)/i);
+assert.match(migration, /excluded\.progress_data\s*-\s*'sashaUpMeasurements'/i);
+assert.match(migration, /current_row\.progress_data\s*->\s*'sashaUpMeasurements'/i);
+assert.match(migration, /on conflict\s*\(user_id\)\s*do update/i);
+
+// Mini App appends must lock the same progress row; only the trusted server
+// role may invoke this SECURITY DEFINER RPC.
+assert.match(migration, /function public\.sasha_up_miniapp_append_measurement/i);
+assert.match(migration, /security definer/i);
+assert.match(migration, /for update/i);
+assert.match(migration, /grant execute[\s\S]*to service_role/i);
+assert.match(migration, /revoke all[\s\S]*from public, anon, authenticated/i);
+assert.match(migration, /jsonb_array_length\(v_history\) > 100/i);
+
+// This is intentionally a draft. Production clients must not call these RPCs
+// until the migration is reviewed and applied.
+assert.doesNotMatch(site, /\.rpc\(["']form_save_workout_progress["']/);
+assert.doesNotMatch(api, /rpc\(["']sasha_up_miniapp_append_measurement["']/);
+
+// Deterministic interleaving model for the SQL contract:
+// A stale website snapshot must not remove a Mini App measurement, regardless
+// of whether the website merge or the Mini App append acquires the row first.
+const clone = (value) => structuredClone(value);
+const m1 = { date: "2026-12-24", weight_kg: 80, height_cm: 180 };
+const m2 = { date: "2026-12-25", weight_kg: 79.5, height_cm: 180 };
+const staleSiteSnapshot = {
+  programs: { mass: { checks: { "week-1": true } } },
+  sashaUpMeasurements: [m1],
+};
+
+function siteMerge(current, incoming) {
+  const { sashaUpMeasurements: ignored, ...siteOwned } = incoming;
+  const existing = Array.isArray(current.sashaUpMeasurements)
+    ? current.sashaUpMeasurements
+    : [];
+  return { ...siteOwned, sashaUpMeasurements: clone(existing) };
+}
+function miniAppend(current, measurement) {
+  const existing = Array.isArray(current.sashaUpMeasurements)
+    ? current.sashaUpMeasurements
+    : [];
+  return {
+    ...current,
+    sashaUpMeasurements: [...existing, clone(measurement)].slice(-100),
+  };
+}
+
+const miniFirst = miniAppend({ ...clone(staleSiteSnapshot), sashaUpMeasurements: [m1] }, m2);
+const siteAfterMini = siteMerge(miniFirst, staleSiteSnapshot);
+assert.deepEqual(siteAfterMini.sashaUpMeasurements, [m1, m2]);
+assert.equal(siteAfterMini.programs.mass.checks["week-1"], true);
+
+const siteFirst = siteMerge({ ...clone(staleSiteSnapshot), title: "remote" }, staleSiteSnapshot);
+const miniAfterSite = miniAppend(siteFirst, m2);
+assert.deepEqual(miniAfterSite.sashaUpMeasurements, [m1, m2]);
+
+const capped = Array.from({ length: 101 }, (_, index) => ({ index })).slice(-100);
+assert.equal(capped.length, 100);
+assert.equal(capped[0].index, 1);
+
+console.log("Atomic workout progress sync draft tests passed (SQL contract + deterministic concurrency model).");
