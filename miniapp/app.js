@@ -491,11 +491,16 @@ function renderMuscleMap(group){
 }
 
 const EXERCISE_PHOTOS = {
-  strength: "https://images.unsplash.com/photo-1521804906057-1df8fdb718b7?auto=format&fit=crop&fm=jpg&q=75&w=1100",
-  equipment: "https://images.unsplash.com/photo-1782849206257-c1bf78721837?auto=format&fit=crop&fm=jpg&q=75&w=1100"
+  "Грудь": "https://images.unsplash.com/photo-1521804906057-1df8fdb718b7?auto=format&fit=crop&fm=jpg&q=75&w=1100",
+  "Спина": "https://images.unsplash.com/photo-1790697497235-81d0f47574a7?auto=format&fit=crop&fm=jpg&q=75&w=1100",
+  "Ноги": "https://images.unsplash.com/photo-1683147778229-e8479ec374ff?auto=format&fit=crop&fm=jpg&q=75&w=1100",
+  "Плечи": "https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?auto=format&fit=crop&fm=jpg&q=75&w=1100",
+  "Руки": "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&fm=jpg&q=75&w=1100",
+  "Кор": "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&fm=jpg&q=75&w=1100",
+  "Кардио": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&fm=jpg&q=75&w=1100"
 };
 function exercisePhotoForGroup(group){
-  return ["Ноги","Руки","Кор"].includes(group) ? EXERCISE_PHOTOS.equipment : EXERCISE_PHOTOS.strength;
+  return EXERCISE_PHOTOS[group] || EXERCISE_PHOTOS["Грудь"];
 }
 function closeExerciseDetails(dialog){if(typeof dialog.close==="function")dialog.close.call(dialog);else dialog.removeAttribute("open");}
 function openExerciseDetails(item){
