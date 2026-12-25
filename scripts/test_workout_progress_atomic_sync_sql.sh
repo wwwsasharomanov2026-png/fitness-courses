@@ -183,7 +183,7 @@ begin
     raise exception 'Concurrent website update was not retained: %', saved;
   end if;
 end;
-$;
+$$;
 SQL
 
 # Reverse the lock order: the Mini App appends first while the website submits
@@ -233,7 +233,7 @@ begin
     raise exception 'Reverse-order website update was not retained: %', saved;
   end if;
 end;
-$;
+$$;
 SQL
 
 psql -v ON_ERROR_STOP=1 <<'SQL'
