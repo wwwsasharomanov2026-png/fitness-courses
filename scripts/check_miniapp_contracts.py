@@ -53,7 +53,7 @@ require("FAVORITE_EXERCISES_KEY" in APP and "function readFavoriteExercises()" i
         "Locally persisted exercise favorites are missing.")
 require("function renderProgress()" in APP and "function loadProgress()" in APP,
         "Dedicated progress dashboard is missing.")
-require('progress:["Прогресс"' in APP and 'data-tab="progress"' in APP,
+require('progress:["Прогресс"' in APP and 'data-tab="progress"' in HTML,
         "Progress dashboard navigation is missing.")
 require("function renderMuscleMap(group)" in APP and "muscle-highlight" in APP,
         "Exercise muscle-group diagrams are missing.")
