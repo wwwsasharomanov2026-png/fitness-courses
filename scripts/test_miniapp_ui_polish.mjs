@@ -2,16 +2,17 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const root = new URL("../", import.meta.url);
-const [html, css, sound] = await Promise.all([
+const [html, css, sound, appStyles] = await Promise.all([
   readFile(new URL("miniapp/index.html", root), "utf8"),
   readFile(new URL("miniapp/comfort-motion.css", root), "utf8"),
   readFile(new URL("miniapp/sound.js", root), "utf8"),
+  readFile(new URL("miniapp/styles.css", root), "utf8"),
 ]);
 
 assert.match(html, /id="soundToggle"/);
 assert.match(html, /aria-label="AI-фитнес-ассистент"/);
 assert.match(html, /https:\/\/t\.me\/SashaUpFitnessBot\?start=miniapp_assistant/);
-assert.match(t.result.content, /Mini App/);
+assert.match(html, /Нужен совет по тренировкам/);
 assert.match(html, /href="\.\/comfort-motion\.css\?v=/);
 assert.match(html, /src="\.\/sound\.js\?v=/);
 assert.ok(html.indexOf('src="./app.js') < html.indexOf('src="./sound.js'));
