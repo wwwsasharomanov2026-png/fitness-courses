@@ -4128,10 +4128,11 @@ document.getElementById("diaryEntries").addEventListener("click",async e=>{
 #formMusicPlayer .fmp-play:active{transform:scale(.96)}
 #formMusicPlayer .fmp-minimize{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;margin-left:1px;border:1px solid rgba(151,197,232,.2);border-radius:9px;background:rgba(255,255,255,.045);color:#a9c7e2;font-size:16px;line-height:1;cursor:pointer}
 #formMusicPlayer .fmp-minimize:hover{background:rgba(255,255,255,.1);color:#fff}
-#formMusicPlayer.is-collapsed{width:218px;padding:9px 10px}
-#formMusicPlayer.is-collapsed .fmp-controls,#formMusicPlayer.is-collapsed .fmp-progress,#formMusicPlayer.is-collapsed .fmp-status{display:none}
-#formMusicPlayer.is-collapsed .fmp-disc{width:32px;height:32px;flex-basis:32px;border-radius:10px}
-#formMusicPlayer.is-collapsed .fmp-play{width:34px;height:34px;flex-basis:34px}
+#formMusicPlayer.is-collapsed{width:54px;height:54px;padding:8px;border-radius:17px;cursor:pointer}
+#formMusicPlayer.is-collapsed .fmp-top{height:100%;justify-content:center}
+#formMusicPlayer.is-collapsed .fmp-copy,#formMusicPlayer.is-collapsed .fmp-play,#formMusicPlayer.is-collapsed .fmp-minimize,#formMusicPlayer.is-collapsed .fmp-controls,#formMusicPlayer.is-collapsed .fmp-progress,#formMusicPlayer.is-collapsed .fmp-status{display:none}
+#formMusicPlayer.is-collapsed .fmp-disc{width:38px;height:38px;flex:0 0 38px;border-radius:12px;cursor:pointer;background:linear-gradient(135deg,#83caff,#438fce);color:#07192a;box-shadow:0 6px 18px rgba(46,135,202,.24)}
+#formMusicPlayer.is-collapsed .fmp-disc:focus-visible{outline:2px solid #b1e0ff;outline-offset:3px}
 #formMusicPlayer .fmp-controls{display:flex;align-items:center;gap:9px;margin-top:10px}
 #formMusicPlayer .fmp-volume-icon{color:#9ab7d2;font-size:12px}
 #formMusicPlayer input[type=range]{width:100%;min-width:0;height:4px;margin:0;accent-color:#79c5ff;cursor:pointer}
@@ -4146,10 +4147,10 @@ document.getElementById("diaryEntries").addEventListener("click",async e=>{
 @media(max-width:370px){#formMusicPlayer{width:calc(100vw - 20px)}}
 @media(prefers-reduced-motion:reduce){#formMusicPlayer *,#formMusicPlayer:before{animation:none!important;transition:none!important}}
 </style>
-<aside id="formMusicPlayer" aria-label="Музыкальный плеер SASHA ROMANOV FORM">
+<aside id="formMusicPlayer" class="is-collapsed" aria-label="Музыкальный плеер SASHA ROMANOV FORM">
   <audio id="formMusicAudio" preload="none" loop src="https://assets.mixkit.co/music/130/130.mp3"></audio>
   <div class="fmp-top">
-    <div class="fmp-disc" aria-hidden="true">♫</div>
+    <button class="fmp-disc" id="formMusicExpand" type="button" aria-label="Открыть музыкальный плеер" aria-expanded="false">♫</button>
     <div class="fmp-copy">
       <span class="fmp-title">Атмосфера FORM</span>
       <span class="fmp-subtitle">Tech House vibes · Mixkit</span>
@@ -4171,11 +4172,12 @@ document.getElementById("diaryEntries").addEventListener("click",async e=>{
   var audio=document.getElementById("formMusicAudio");
   var toggle=document.getElementById("formMusicToggle");
   var minimize=document.getElementById("formMusicMinimize");
+  var expand=document.getElementById("formMusicExpand");
   var volume=document.getElementById("formMusicVolume");
   var time=document.getElementById("formMusicTime");
   var progress=document.getElementById("formMusicProgress");
   var status=document.getElementById("formMusicStatus");
-  if(!player||!audio||!toggle||!minimize||!volume||!time||!progress||!status)return;
+  if(!player||!audio||!toggle||!minimize||!expand||!volume||!time||!progress||!status)return;
   var savedVolume=null;
   try{savedVolume=localStorage.getItem("form-music-volume")}catch(_){}
   var initialVolume=savedVolume===null?0.12:Number(savedVolume);
@@ -4198,12 +4200,16 @@ document.getElementById("diaryEntries").addEventListener("click",async e=>{
     if(playing)status.textContent="Сейчас играет · громкость можно настроить";
     else if(!audio.error)status.textContent="Музыка на паузе";
   }
-  minimize.addEventListener("click",function(){
-    var collapsed=player.classList.toggle("is-collapsed");
+  function setCollapsed(collapsed){
+    player.classList.toggle("is-collapsed",collapsed);
     minimize.textContent=collapsed?"+":"−";
     minimize.setAttribute("aria-label",collapsed?"Развернуть плеер":"Свернуть плеер");
     minimize.setAttribute("aria-expanded",collapsed?"false":"true");
-  });
+    expand.setAttribute("aria-label",collapsed?"Открыть музыкальный плеер":"Свернуть музыкальный плеер");
+    expand.setAttribute("aria-expanded",collapsed?"false":"true");
+  }
+  minimize.addEventListener("click",function(){setCollapsed(true)});
+  expand.addEventListener("click",function(){setCollapsed(!player.classList.contains("is-collapsed"))});
   toggle.addEventListener("click",function(){
     if(audio.paused){
       var attempt=audio.play();
