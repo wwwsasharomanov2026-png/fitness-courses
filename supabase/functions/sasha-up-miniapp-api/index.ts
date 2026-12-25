@@ -286,9 +286,11 @@ Deno.serve(async(req)=>{
         const message=error instanceof Error?error.message:String(error);
         if(!/Database error 404:.*(PGRST202|Could not find the function|schema cache)|function .* does not exist/i.test(message))throw error;
         // Compatibility path until the atomic RPC migration is installed.
+        // Re-read immediately before the upsert so we don't overwrite measurements
+        // that the website or another Mini App request saved after an older read.
         const rows=await db("workout_progress?user_id=eq."+userId+"&select=progress_data");
         const progress=rows?.[0]?.progress_data&&typeof rows[0].progress_data==="object"?rows[0].progress_data:{};
-        const history=Array.isArray(progress.sashaUpMeasurements)?progress.sashaUpMeasurements:[];
+        const history=Array.isArray(progress.sashaUpMeasurements)?[...progress.sashaUpMeasurements]:[];
         const entry={date:new Date().toISOString().slice(0,10),weight_kg:Math.round(weight*10)/10,height_cm:height===null?null:Math.round(height*10)/10};
         history.push(entry);
         const next={...progress,sashaUpMeasurements:history.slice(-100),updatedAt:new Date().toISOString()};
