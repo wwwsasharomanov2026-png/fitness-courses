@@ -20,6 +20,10 @@
    - `sasha_up_user_library` для планов и избранного по аккаунтам.
    - `sasha_up_save_user_library(...)` с optimistic revision, чтобы не затирать обновления другого устройства.
 3. Обновлённая Edge Function `sasha-up-miniapp-api`, уже подготовленная в GitHub source.
+4. `supabase/migrations/20261225120000_miniapp_history_legacy_records.sql`
+   - Ограничивает Mini App историю последними 50 записями.
+   - Добавляет в Mini App старые записи сайта без `workout_session_id`, не смешивая их с завершёнными сессиями.
+   - Помечает старые записи как `legacy`; они не засчитываются в достижения завершённых тренировок.
 
 ## Рекомендуемый порядок после отдельного разрешения владельца
 
@@ -43,6 +47,7 @@
 
 1. Атомарные RPC замеров.
 2. Таблица и revision-checked RPC облачной библиотеки.
+3. Обновление RPC истории через `20261225120000_miniapp_history_legacy_records.sql` после проверки наличия колонок `workout_logs.session_id`, `workout_logs.workout_session_id` и `workout_logs.created_at`.
 
 Перед выполнением убедиться, что целевой проект — `kkxfgdjzwtfcnkzdbawt`. Не выполнять destructive SQL, не удалять существующие записи и не менять существующие таблицы, кроме явно описанных функций/новой таблицы.
 
