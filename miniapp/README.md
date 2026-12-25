@@ -76,3 +76,5 @@ Still required before production:
 - The Telegram Mini App uses the SASHA ROMANOV × FORM brand lockup and SR mark used by the main website.
 - Shared visual tokens follow the website's current dark navy / graphite surfaces, ice-blue accent, translucent blue borders, gradient primary actions, Inter body text and Unbounded headings.
 - The Mini App keeps Telegram-safe mobile navigation and safe-area behavior while applying the same FORM visual language to cards, controls, progress panels and typography.
+
+- The header uses the same text-only `SASHA ROMANOV × FORM` wordmark as the website; the Mini App adapts spacing for Telegram's narrow viewport instead of introducing a separate logo lockup.
