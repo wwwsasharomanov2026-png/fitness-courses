@@ -113,9 +113,10 @@ async function bootstrap() {
   profile = data.profile || {};
   measurements = Array.isArray(data.measurements) ? data.measurements : [];
   activeSession = data.active_session || null;
+  const user = data.telegram_user || {};
+  await scopeLocalLibraryToAccount(user.id);
   const librarySynced=await initializeUserLibrary(data.user_library||{},data.library_available===true);
   savedSets = data.active_sets || [];
-  const user = data.telegram_user || {};
   $("firstName").textContent = user.first_name || "спортсмен";
   $("avatar").textContent = (user.first_name || "S").slice(0,1).toUpperCase();
   $("statSessions").textContent = data.stats?.sessions ?? "0";
@@ -261,7 +262,8 @@ function openTab(tab){
 
 
 
-const CUSTOM_PLANS_KEY="sasha_up_custom_workout_plans_v1";
+const LEGACY_CUSTOM_PLANS_KEY="sasha_up_custom_workout_plans_v1";
+let CUSTOM_PLANS_KEY=LEGACY_CUSTOM_PLANS_KEY;
 let builderDraft=[];
 function readCustomPlans(){
  try{
@@ -306,8 +308,9 @@ function loadWorkoutTemplates(){
  }));
 }
 
-const FAVORITE_EXERCISES_KEY="sasha_up_favorite_exercises_v1";
-const CLOUD_LIBRARY_SYNCED_KEY="sasha_up_user_library_cloud_synced_v1";
+const LEGACY_FAVORITE_EXERCISES_KEY="sasha_up_favorite_exercises_v1";
+let FAVORITE_EXERCISES_KEY=LEGACY_FAVORITE_EXERCISES_KEY;
+let CLOUD_LIBRARY_SYNCED_KEY="sasha_up_user_library_cloud_synced_v1";
 let cloudLibraryReady=false;
 let cloudLibraryWriteQueue=Promise.resolve();
 function readFavoriteExercises(){
@@ -323,6 +326,31 @@ function writeFavoriteExercises(names){
   catch(error){console.warn("Could not save favorite exercises:",error);return false;}
 }
 
+async function scopeLocalLibraryToAccount(telegramUserId){
+  if(!/^\\d+$/.test(String(telegramUserId||"")))throw new Error("Не удалось определить Telegram-аккаунт для сохранения данных.");
+  const accountId=String(telegramUserId);
+  const plansKey=LEGACY_CUSTOM_PLANS_KEY+":"+accountId;
+  const favoritesKey=LEGACY_FAVORITE_EXERCISES_KEY+":"+accountId;
+  const syncKey="sasha_up_user_library_cloud_synced_v1:"+accountId;
+  const accountStorageExists=localStorage.getItem(plansKey)!==null||localStorage.getItem(favoritesKey)!==null;
+  if(!accountStorageExists){
+    const legacyPlans=readCustomPlans(),legacyFavorites=readFavoriteExercises();
+    if(legacyPlans.length||legacyFavorites.length){
+      const message="На этом устройстве найдены ранее сохранённые планы тренировок и избранные упражнения. Перенести их в текущий Telegram-аккаунт?";
+      const accepted=await new Promise(resolve=>{
+        if(typeof tg?.showConfirm==="function")tg.showConfirm(message,resolve);
+        else resolve(window.confirm(message));
+      });
+      if(accepted){
+        localStorage.setItem(plansKey,JSON.stringify(legacyPlans));
+        localStorage.setItem(favoritesKey,JSON.stringify(legacyFavorites));
+      }
+    }
+  }
+  CUSTOM_PLANS_KEY=plansKey;
+  FAVORITE_EXERCISES_KEY=favoritesKey;
+  CLOUD_LIBRARY_SYNCED_KEY=syncKey;
+}
 async function persistUserLibrary(){
   if(!cloudLibraryReady)return false;
   cloudLibraryWriteQueue=cloudLibraryWriteQueue.catch(()=>{}).then(()=>api("save_user_library",{library:{custom_workout_plans:readCustomPlans(),favorite_exercises:readFavoriteExercises()}}));
