@@ -52,7 +52,6 @@ create table if not exists public.sasha_up_measurement_operations (
   client_operation_id uuid not null,
   weight_kg numeric not null,
   height_cm numeric,
-  result_measurements jsonb not null,
   created_at timestamptz not null default now(),
   primary key (user_id, client_operation_id)
 );
@@ -111,7 +110,11 @@ begin
       or v_existing.height_cm is distinct from case when p_height_cm is null then null else round(p_height_cm, 1) end then
       raise exception 'Measurement operation ID was reused with different values';
     end if;
-    return v_existing.result_measurements;
+    return case
+      when jsonb_typeof(v_progress -> 'sashaUpMeasurements') = 'array'
+        then v_progress -> 'sashaUpMeasurements'
+      else '[]'::jsonb
+    end;
   end if;
 
   v_history := case
@@ -142,10 +145,10 @@ begin
   where user_id = p_user_id;
 
   insert into public.sasha_up_measurement_operations
-    (user_id, client_operation_id, weight_kg, height_cm, result_measurements)
+    (user_id, client_operation_id, weight_kg, height_cm)
   values
     (p_user_id, p_client_operation_id, round(p_weight_kg, 1),
-     case when p_height_cm is null then null else round(p_height_cm, 1) end, v_history);
+     case when p_height_cm is null then null else round(p_height_cm, 1) end);
 
   return v_history;
 end;
