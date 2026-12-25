@@ -5,11 +5,7 @@ const catalog=window.FORM_EXERCISE_CATALOG;
 const keys=window.FORM_EXERCISE_KEYS;
 const visual=window.FORM_EXERCISE_VISUAL;
 const videos={};
-const videoOptions={
- squatOrHack:[{label:"Присед со штангой",id:"3PRwtVpyslo"},{label:"Гакк-присед",id:"IMsh3zskks8"}],
- benchOrMachine:[{label:"Жим штанги лёжа",id:"JY2PW3LhHtQ"},{label:"Жим от груди в тренажёре",id:"P8Hx90LdGH4"}],
- cardioChoice:[{label:"Беговая дорожка",id:"z3l-nIMIbPk"},{label:"Эллиптический тренажёр",id:"YWfswVvOaiI"}]
-};
+const videoOptions={};
 const groups={
  legs:"Ноги и ягодицы",chest:"Грудь",back:"Спина",
  shoulders:"Плечи и руки",core:"Пресс и корпус",cardio:"Кардио"
