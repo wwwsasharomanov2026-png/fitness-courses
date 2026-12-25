@@ -4,25 +4,7 @@ const root=document.getElementById("exercisePageRoot");
 const catalog=window.FORM_EXERCISE_CATALOG;
 const keys=window.FORM_EXERCISE_KEYS;
 const visual=window.FORM_EXERCISE_VISUAL;
-const videos={
- squat:"pSRbiqeM12Q",push:"zR31Ytxj9E4",bridge:"iU423T5b99w",
- row:"rsd9ul7QIpc",lunge:"f7EBbPsfPWI",hinge:"ZaeoXY6Ikq4",
- plank:"CJLfecsC9KQ",dead:"r7thg-rW5W8",bird:"uWLFT9MJQ18",
- calf:"CtpPV2FBkG4",press:"rO_iEImwHyo",walk:"AdqrTg_hpEQ",seatedLegCurl:"ELOCsoDSmrg",dumbbellBench:"Y_7aHqXeCfQ",machineChestPress:"P8Hx90LdGH4",legPress:"uRFWe2nOUjg",latPulldown:"SALxEARiMkw",lateralRaise:"4p_m96HXMLk",inclinePress:"IP4oeKh1Sd4",cableRow:"7BkgqzC6WsM",legExtension:"YyvSfVjQeL0",tricepsPushdown:"2-LAMcpzODU",bench:"JY2PW3LhHtQ",barbellGluteBridge:"5bFJkMWCRS4",splitSquat:"rah3eJCPXHA",legCurlLying:"-wtNnyXdWTc",facePull:"ljgqer1ZpXg",dumbbellCurl:"in7PaeYlhrM",seatedCalfRaise:"ORY-ke6vcgk",
-  gobletSquat:"JO7D6GJ98wY",
-  hyperextension:"xIr3O7aT-cM",
-  farmersWalk:"lLAw6fUccKA",
-  oneArmRow:"ze6J_KJtJJ8",
-  bike:"8DbpBXGAB8Q",
-  neutralLatPulldown:"ywhh5jbw1PI",
-  cableCrunch:"aBd6T01PBqw",
-  hipAbduction:"h9BqUMqK-SY",
-  squatOrHack:"3PRwtVpyslo",
-  benchOrMachine:"JY2PW3LhHtQ",
-  cardioChoice:"z3l-nIMIbPk",
-  cableFly:"XNf6TBErGys",barbellRow:"rqTOAM8WoeM",militaryPress:"1zsDHslcVJM",treadmillRun:"vo8kocLRJ8M",rowingMachine:"JFHr-MB_L10",
- pullup:"MhokcbRLP5w",elliptical:"JuIVGB2IBL0",stairClimber:"3em7OSwezhI",
-};
+const videos={};
 const videoOptions={
  squatOrHack:[{label:"Присед со штангой",id:"3PRwtVpyslo"},{label:"Гакк-присед",id:"IMsh3zskks8"}],
  benchOrMachine:[{label:"Жим штанги лёжа",id:"JY2PW3LhHtQ"},{label:"Жим от груди в тренажёре",id:"P8Hx90LdGH4"}],
