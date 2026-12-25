@@ -40,5 +40,7 @@ jobs:
         run: node scripts/test_miniapp_program_parser.mjs
       - name: Test Mini App API security contract
         run: node scripts/test_miniapp_api_security_contract.mjs
+      - name: Test Mini App cloud user library contract
+        run: node scripts/test_miniapp_user_library_contract.mjs
       - name: Check Mini App and API contracts
         run: python scripts/check_miniapp_contracts.py
