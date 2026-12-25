@@ -18,6 +18,9 @@ for (const action of requiredActions) {
 
 const saveSetApiFlow = api.slice(api.indexOf('if(action==="save_set")'), api.indexOf('if(action==="finish_workout")'));
 assert.ok(saveSetApiFlow.includes("const saved=await rpc(\"sasha_up_miniapp_save_set\""), "Set must be committed before refreshing the session list");
+assert.ok(saveSetApiFlow.includes("sasha_up_miniapp_set_events?user_id=eq."), "Set retries must reconcile an already committed event before checking whether the session is still active");
+assert.ok(saveSetApiFlow.includes("already_saved:true"), "A committed set retry must return success even if another client has since finished the workout");
+assert.ok(saveSetApiFlow.indexOf("const priorEvents=await db(") < saveSetApiFlow.indexOf("const sessions=await db("), "Idempotency reconciliation must run before the active-session check");
 assert.ok(saveSetApiFlow.includes('console.warn("Workout set saved; session list refresh deferred:"'), "A failed post-save list refresh must not turn a committed set into an apparent failure");
 assert.ok(saveSetApiFlow.includes("sets_refresh_pending:!sets"), "API must explicitly mark a deferred session list refresh");
 
