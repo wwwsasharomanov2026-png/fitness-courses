@@ -48,6 +48,14 @@ jobs:
           deno-version: v2.x
       - name: Install PostgreSQL client
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Test fitness knowledge draft against disposable PostgreSQL
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: postgres
+        run: bash scripts/test_fitness_knowledge_expansion_sql.sh
       - name: Test cloud library SQL against disposable PostgreSQL
         env:
           PGHOST: 127.0.0.1
