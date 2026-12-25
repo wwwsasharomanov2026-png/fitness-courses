@@ -247,14 +247,22 @@ Deno.serve(async(req)=>{
       const weight=Number(input.weight_kg),height=input.height_cm===""||input.height_cm===null||input.height_cm===undefined?null:Number(input.height_cm);
       if(!Number.isFinite(weight)||weight<25||weight>350)throw new Error("Укажи вес от 25 до 350 кг.");
       if(height!==null&&(!Number.isFinite(height)||height<100||height>250))throw new Error("Рост должен быть от 100 до 250 см.");
-      const rows=await db("workout_progress?user_id=eq."+userId+"&select=progress_data");
-      const progress=rows?.[0]?.progress_data&&typeof rows[0].progress_data==="object"?rows[0].progress_data:{};
-      const history=Array.isArray(progress.sashaUpMeasurements)?progress.sashaUpMeasurements:[];
-      const entry={date:new Date().toISOString().slice(0,10),weight_kg:Math.round(weight*10)/10,height_cm:height===null?null:Math.round(height*10)/10};
-      history.push(entry);
-      const next={...progress,sashaUpMeasurements:history.slice(-100),updatedAt:new Date().toISOString()};
-      await db("workout_progress?on_conflict=user_id","POST",{user_id:userId,progress_data:next,updated_at:new Date().toISOString()},"resolution=merge-duplicates,return=minimal");
-      return json({ok:true,measurements:next.sashaUpMeasurements});
+      try{
+        const history=await rpc("sasha_up_miniapp_append_measurement",{p_user_id:userId,p_weight_kg:weight,p_height_cm:height});
+        return json({ok:true,measurements:Array.isArray(history)?history:[]});
+      }catch(error){
+        const message=error instanceof Error?error.message:String(error);
+        if(!/Database error 404:.*(PGRST202|Could not find the function|schema cache)|function .* does not exist/i.test(message))throw error;
+        // Compatibility path until the atomic RPC migration is installed.
+        const rows=await db("workout_progress?user_id=eq."+userId+"&select=progress_data");
+        const progress=rows?.[0]?.progress_data&&typeof rows[0].progress_data==="object"?rows[0].progress_data:{};
+        const history=Array.isArray(progress.sashaUpMeasurements)?progress.sashaUpMeasurements:[];
+        const entry={date:new Date().toISOString().slice(0,10),weight_kg:Math.round(weight*10)/10,height_cm:height===null?null:Math.round(height*10)/10};
+        history.push(entry);
+        const next={...progress,sashaUpMeasurements:history.slice(-100),updatedAt:new Date().toISOString()};
+        await db("workout_progress?on_conflict=user_id","POST",{user_id:userId,progress_data:next,updated_at:new Date().toISOString()},"resolution=merge-duplicates,return=minimal");
+        return json({ok:true,measurements:next.sashaUpMeasurements,atomic_sync:false});
+      }
     }
     if(action==="get_notifications"){
       const rows=await db("sasha_up_notification_preferences?user_id=eq."+userId+"&select=training,achievements,habits,messages,quiet_hours_start,quiet_hours_end,timezone");
