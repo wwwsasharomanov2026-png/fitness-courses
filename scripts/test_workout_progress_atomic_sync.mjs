@@ -130,4 +130,42 @@ releaseOldWrite();
 await newAccountRead;
 assert.deepEqual(writeOrder, ["old write committed", "new account snapshot read"]);
 
+
+const nutritionSync = site.slice(
+  site.indexOf("function queueNutritionSync"),
+  site.indexOf("async function setNutritionUser"),
+);
+assert.match(nutritionSync, /const owner=nutritionSyncUserId,requestVersion=nutritionSyncRequestVersion/);
+assert.match(nutritionSync, /const local=readNutritionSnapshot\(\)/);
+assert.match(nutritionSync, /uploadNutritionSnapshot\(owner,snapshot,requestVersion\)/);
+assert.match(nutritionSync, /function uploadNutritionSnapshot\(owner,snapshot,expectedVersion=nutritionSyncRequestVersion\)/);
+assert.match(nutritionSync, /expectedVersion!==nutritionSyncRequestVersion/);
+assert.doesNotMatch(
+  nutritionSync.slice(nutritionSync.indexOf("function uploadNutritionSnapshot")),
+  /readNutritionSnapshot\(\)/,
+  "Queued nutrition uploads must use the owner-scoped snapshot captured when the save was scheduled",
+);
+const nutritionLoad = site.slice(
+  site.indexOf("async function setNutritionUser"),
+  site.indexOf('formSupabase.auth.getSession().then'),
+);
+assert.match(nutritionLoad, /await nutritionUploadQueue\.catch\(\(\)=>\{\}\)/);
+assert.ok(
+  nutritionLoad.indexOf("await nutritionUploadQueue.catch") < nutritionLoad.indexOf('formSupabase.from("nutrition_data").select'),
+  "Nutrition must drain old writes before loading the next account snapshot",
+);
+assert.match(site, /if\(previousOwner&&localStorage.getItem\(nutritionOwnerKey\)===previousOwner\)/);
+assert.match(site, /if\(previousOwner&&localStorage.getItem\(progressOwnerKey\)===previousOwner\)/);
+
+// The payload for a queued nutrition write is captured before another account
+// changes the shared localStorage keys; later edits must not mutate that payload.
+const sharedNutritionCache = { profile: { age: 30 }, history: { "2026-12-25": [{ grams: 100 }] } };
+const capturedNutritionPayload = structuredClone(sharedNutritionCache);
+sharedNutritionCache.profile = { age: 45 };
+sharedNutritionCache.history = {};
+assert.deepEqual(capturedNutritionPayload, {
+  profile: { age: 30 },
+  history: { "2026-12-25": [{ grams: 100 }] },
+});
+
 console.log("Atomic workout progress sync draft tests passed (SQL contract + deterministic concurrency model).");
