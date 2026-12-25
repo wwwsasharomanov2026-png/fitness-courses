@@ -165,7 +165,27 @@ async function startWorkout(programSlugOverride = null, programWeek = null, prog
     renderSession();
     if (plannedExercises.length) loadPlannedExercise(0);
     $("activeWorkout").scrollIntoView({ behavior: "smooth" });
-  } catch (error) { alert(error.message); }
+  } catch (error) {
+    // Another client may have started the shared session after this Mini App
+    // loaded. Recover the canonical server session instead of leaving this
+    // screen in a stale "not started" state.
+    let recovered = false;
+    try {
+      const latest = await api("bootstrap");
+      if (latest.active_session) {
+        activeSession = latest.active_session;
+        savedSets = latest.active_sets || [];
+        renderSession();
+        if (activeSession.program_slug && activeSession.program_week && activeSession.program_day) await restorePlannedWorkout();
+        restorePendingSetForSession();
+        $("sessionDescription").textContent = "Нашёл активную тренировку, начатую в другом окне или на сайте. Продолжаем её.";
+        recovered = true;
+      }
+    } catch (refreshError) {
+      console.warn("Could not recover active workout after start conflict:", refreshError);
+    }
+    if (!recovered) alert(error.message);
+  }
   finally { if ($("startWorkout")) $("startWorkout").disabled = false; }
 }
 
