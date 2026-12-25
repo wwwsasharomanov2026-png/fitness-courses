@@ -31,19 +31,19 @@ assert.match(migration, /revoke all[\s\S]*from public, anon, authenticated/i);
 assert.match(migration, /jsonb_array_length\(v_history\) > 100/i);
 
 // Measurement retries are keyed durably on the client and deduplicated in the same SQL transaction.
-assert.match(migration, /create table if not exists public\\.sasha_up_measurement_operations/i);
-assert.match(migration, /primary key \\(user_id, client_operation_id\\)/i);
+assert.match(migration, /create table if not exists public\.sasha_up_measurement_operations/i);
+assert.match(migration, /primary key \(user_id, client_operation_id\)/i);
 assert.match(migration, /p_client_operation_id uuid/i);
-assert.match(migration, /select \\* into v_existing[\\s\\S]*?client_operation_id = p_client_operation_id/i);
+assert.match(migration, /select \* into v_existing[\s\S]*?client_operation_id = p_client_operation_id/i);
 assert.match(migration, /Measurement operation ID was reused with different values/i);
-assert.match(migration, /insert into public\\.sasha_up_measurement_operations/i);
-assert.match(migration, /sasha_up_miniapp_append_measurement\\(uuid, numeric, numeric, uuid\\)/i);
-assert.match(api, /client_operation_id=String\\(input\\.client_operation_id\\|\\|\\"\\"\\)/);
+assert.match(migration, /insert into public\.sasha_up_measurement_operations/i);
+assert.match(migration, /sasha_up_miniapp_append_measurement\(uuid, numeric, numeric, uuid\)/i);
+assert.match(api, /client_operation_id=String\(input\.client_operation_id\|\|""\)/);
 assert.match(api, /p_client_operation_id:operationId/);
-assert.match(miniApp, /pendingMeasurementStorageKey = \\"sasha_up_pending_measurement_v1:\\"/);
-assert.match(miniApp, /client_operation_id:createClientSetId\\(\\)/);
-assert.match(miniApp, /localStorage\\.setItem\\(pendingMeasurementStorageKey,JSON\\.stringify\\(pending\\)\\)/);
-assert.match(miniApp, /localStorage\\.removeItem\\(pendingMeasurementStorageKey\\)/);
+assert.match(miniApp, /pendingMeasurementStorageKey = "sasha_up_pending_measurement_v1:"/);
+assert.match(miniApp, /client_operation_id:createClientSetId\(\)/);
+assert.match(miniApp, /localStorage\.setItem\(pendingMeasurementStorageKey,JSON\.stringify\(pending\)\)/);
+assert.match(miniApp, /localStorage\.removeItem\(pendingMeasurementStorageKey\)/);
 assert.match(miniApp, /Повтори сохранение — запрос будет отправлен с тем же номером операции/);
 
 // Both clients now prefer the atomic RPCs. They fall back to the legacy
