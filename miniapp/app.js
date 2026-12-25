@@ -113,7 +113,7 @@ async function bootstrap() {
   profile = data.profile || {};
   measurements = Array.isArray(data.measurements) ? data.measurements : [];
   activeSession = data.active_session || null;
-  const librarySynced=await initializeUserLibrary(data.user_library||{});
+  const librarySynced=await initializeUserLibrary(data.user_library||{},data.library_available===true);
   savedSets = data.active_sets || [];
   const user = data.telegram_user || {};
   $("firstName").textContent = user.first_name || "спортсмен";
@@ -328,7 +328,7 @@ async function persistUserLibrary(){
   try{await cloudLibraryWriteQueue;return true;}
   catch(error){console.warn("Cloud library sync failed:",error);return false;}
 }
-async function initializeUserLibrary(remote={}){
+async function initializeUserLibrary(remote={},available=false){
   const localPlans=readCustomPlans();
   const remotePlans=Array.isArray(remote.custom_workout_plans)?remote.custom_workout_plans:[];
   const byId=new Map();
@@ -341,7 +341,8 @@ async function initializeUserLibrary(remote={}){
   const mergedFavorites=[...new Set([...readFavoriteExercises(),...(Array.isArray(remote.favorite_exercises)?remote.favorite_exercises:[])].filter(name=>typeof name==="string"&&validNames.has(name)))].slice(0,100);
   const differs=JSON.stringify(mergedPlans)!==JSON.stringify(remotePlans)||JSON.stringify(mergedFavorites)!==JSON.stringify(remote.favorite_exercises||[]);
   writeCustomPlans(mergedPlans);writeFavoriteExercises(mergedFavorites);
-  cloudLibraryReady=true;
+  cloudLibraryReady=available;
+  if(!available)return false;
   return differs?persistUserLibrary():true;
 }
 function renderMuscleMap(group){
