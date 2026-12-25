@@ -399,7 +399,7 @@ function loadExerciseLibrary(){
 function sanitizeMeasurements(entries) {
   if (!Array.isArray(entries)) return [];
   return entries.filter(item => {
-    if (!item || typeof item !== "object" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(String(item.date || ""))) return false;
+    if (!item || typeof item !== "object" || !/^\d{4}-\d{2}-\d{2}$/.test(String(item.date || ""))) return false;
     const date = new Date(item.date + "T12:00:00");
     const weight = Number(item.weight_kg);
     const height = item.height_cm === null || item.height_cm === undefined || item.height_cm === ""
