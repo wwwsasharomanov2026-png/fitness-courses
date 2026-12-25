@@ -185,6 +185,18 @@ Deno.serve(async(req)=>{
     if(action==="save_set"){
       const sessionId=String(input.session_id||""),exercise=String(input.exercise||"").trim(),setNo=Number(input.set_number),reps=Number(input.reps),weight=input.weight_kg===null?null:Number(input.weight_kg),clientId=String(input.client_set_id||"");
       if(!/^[0-9a-f-]{36}$/i.test(sessionId)||!/^[0-9a-f-]{36}$/i.test(clientId)||!exercise||exercise.length>120||!Number.isInteger(setNo)||setNo<1||setNo>30||!Number.isInteger(reps)||reps<1||reps>100||(weight!==null&&(!Number.isFinite(weight)||weight<0||weight>2000)))throw new Error("Проверь данные подхода.");
+      // Reconcile a previously committed request before requiring an active session.
+      // This lets a retry succeed if another client finished the workout after the first
+      // request reached the database but its response was lost.
+      const priorEvents=await db("sasha_up_miniapp_set_events?user_id=eq."+userId+"&client_set_id=eq."+clientId+"&select=workout_session_id,workout_log_id&limit=1");
+      const priorEvent=priorEvents?.[0];
+      if(priorEvent){
+        if(priorEvent.workout_session_id!==sessionId)throw new Error("Этот запрос уже относится к другой тренировке.");
+        if(priorEvent.workout_log_id){
+          const priorLogs=await db("workout_logs?id=eq."+priorEvent.workout_log_id+"&user_id=eq."+userId+"&select=id,exercise,set_number,reps,weight_kg&limit=1");
+          if(priorLogs?.[0])return json({set:priorLogs[0],sets_refresh_pending:true,already_saved:true});
+        }
+      }
       const sessions=await db("workout_sessions?id=eq."+sessionId+"&user_id=eq."+userId+"&finished_at=is.null&select=id");
       if(!sessions?.length)throw new Error("Активная тренировка не найдена.");
       const saved=await rpc("sasha_up_miniapp_save_set",{p_user_id:userId,p_client_set_id:clientId,p_workout_session_id:sessionId,p_exercise:exercise,p_set_number:setNo,p_reps:reps,p_weight_kg:weight});
