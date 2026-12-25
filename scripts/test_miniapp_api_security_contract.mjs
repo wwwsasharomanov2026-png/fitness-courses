@@ -23,6 +23,7 @@ assert.ok(api.includes("Date.now()/1000-authDate>86400"), "Telegram initData age
 assert.ok(api.includes("requireAccount(Number(telegramUser.id))"), "Telegram account linking must be checked before actions");
 assert.ok(api.includes('status=eq.paid&archived_at=is.null'), "Program content must be gated by a paid, non-archived order");
 assert.ok(api.includes('user_id=eq."+userId'), "Database reads/writes must be scoped to the linked account");
+assert.ok(api.includes('if(!/^[0-9a-f-]{36}$/i.test(sessionId))throw new Error("Некорректная тренировка.'), "Finish workout must validate the session UUID before building a database filter");
 
 // Purchased programs must remain usable after an admin unpublishes them.
 // Unpaid users must not gain access to unpublished program content or workouts.
