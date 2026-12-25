@@ -79,4 +79,55 @@ const capped = Array.from({ length: 101 }, (_, index) => ({ index })).slice(-100
 assert.equal(capped.length, 100);
 assert.equal(capped[0].index, 1);
 
+
+const progressSync = site.slice(
+  site.indexOf("function uploadWorkoutProgress"),
+  site.indexOf("async function setWorkoutProgressUser"),
+);
+assert.match(progressSync, /function uploadWorkoutProgress\(owner,expectedVersion=progressSyncRequestVersion\)/);
+assert.match(progressSync, /expectedVersion!==progressSyncRequestVersion/);
+assert.match(progressSync, /const owner=progressSyncUserId,requestVersion=progressSyncRequestVersion/);
+assert.match(progressSync, /uploadWorkoutProgress\(owner,requestVersion\)/);
+
+const accountLoad = site.slice(
+  site.indexOf("async function setWorkoutProgressUser"),
+  site.indexOf("let accountReconnectSyncInFlight"),
+);
+assert.match(accountLoad, /await progressUploadQueue\.catch\(\(\)=>\{\}\)/);
+assert.ok(
+  accountLoad.indexOf("await progressUploadQueue.catch") < accountLoad.indexOf('formSupabase.from("workout_progress").select'),
+  "A new account snapshot must be read only after older in-flight progress writes have drained",
+);
+assert.match(accountLoad, /if\(progressSyncUserId!==owner\|\|loadVersion!==progressSyncRequestVersion\)return/);
+
+// A queued upload from a previous A -> B -> A login generation must be skipped,
+// even though the same account ID is active again when the task finally runs.
+let activeOwner = "account-A";
+let generation = 1;
+const persisted = [];
+const delayedUploads = [];
+const scheduleUpload = (owner, version, value) => delayedUploads.push(async () => {
+  if (!owner || owner !== activeOwner || version !== generation) return;
+  persisted.push(value);
+});
+scheduleUpload("account-A", generation, "stale snapshot");
+activeOwner = null; generation++;
+activeOwner = "account-B"; generation++;
+activeOwner = "account-A"; generation++;
+await Promise.all(delayedUploads.map(run => run()));
+assert.deepEqual(persisted, [], "A stale queued upload must not run after an A -> B -> A account switch");
+
+// An already in-flight write is drained before the new account snapshot is read.
+let releaseOldWrite;
+const oldWrite = new Promise(resolve => { releaseOldWrite = resolve; });
+const writeOrder = [];
+const drainOldWrite = oldWrite.then(() => writeOrder.push("old write committed"));
+const newAccountRead = (async () => {
+  await drainOldWrite;
+  writeOrder.push("new account snapshot read");
+})();
+releaseOldWrite();
+await newAccountRead;
+assert.deepEqual(writeOrder, ["old write committed", "new account snapshot read"]);
+
 console.log("Atomic workout progress sync draft tests passed (SQL contract + deterministic concurrency model).");
