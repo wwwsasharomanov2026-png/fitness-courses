@@ -18,9 +18,15 @@ assert.ok(api.includes("encoder.encode(JSON.stringify(result)).length > 100000")
 assert.ok(api.includes("user_id:userId,...library"), "Server must derive the account ID from Telegram linking, not the client");
 assert.ok(api.includes("optionalUserLibrary(userId)"), "Bootstrap must tolerate an unapplied draft migration");
 assert.ok(api.includes("library_available:Array.isArray(libraryRows)"), "API must expose whether cloud storage is available");
+assert.ok(api.includes("sasha_up_save_user_library"), "Cloud saves must use the revision-checked RPC");
+assert.ok(api.includes("p_expected_revision:revision"), "API must pass the expected revision to prevent concurrent overwrites");
+assert.ok(api.includes("library_revision:Number(libraryRows?.[0]?.revision||0)"), "Bootstrap must return the current cloud revision");
 
 assert.ok(app.includes("async function initializeUserLibrary(remote={},available=false)"), "Local-to-cloud migration initializer is missing");
 assert.ok(app.includes("cloudLibraryReady=available"), "Cloud writes must stay disabled until storage exists");
+assert.ok(app.includes("let cloudLibraryRevision=0"), "Client must track the cloud revision");
+assert.ok(app.includes("if(result?.conflict)"), "Client must detect concurrent changes rather than overwrite them");
+assert.ok(app.includes("cloudLibraryReady=false"), "Client must stop cloud writes after a revision conflict");
 assert.ok(app.includes("new Map()"), "Plan merge must deduplicate by stable plan ID");
 assert.ok(app.includes('const hasCloudBaseline=localStorage.getItem(CLOUD_LIBRARY_SYNCED_KEY)==="1"'), "The first cloud sync must be distinguished from later authoritative loads");
 assert.ok(app.includes("[...readFavoriteExercises(),...remoteFavorites]"), "First-time migration must merge local and cloud favorites");
@@ -46,5 +52,9 @@ assert.ok(migration.includes("revoke all on table public.sasha_up_user_library f
 assert.ok(migration.includes("grant select, insert, update, delete on table public.sasha_up_user_library to service_role"), "Only server role should receive table privileges");
 assert.ok(migration.includes("jsonb_array_length(custom_workout_plans) <= 50"), "Database must cap saved plan count");
 assert.ok(migration.includes("jsonb_array_length(favorite_exercises) <= 100"), "Database must cap favorite count");
+assert.ok(migration.includes("revision bigint not null default 1"), "Cloud library must have a monotonic revision");
+assert.ok(migration.includes("create or replace function public.sasha_up_save_user_library"), "Revision-checked save RPC must be present");
+assert.ok(migration.includes("v_row.revision <> p_expected_revision"), "RPC must reject stale writes");
+assert.ok(migration.includes("grant execute on function public.sasha_up_save_user_library(uuid,bigint,jsonb,jsonb) to service_role"), "Save RPC must be server-only");
 
 console.log("Mini App cloud user-library contract checks passed.");
