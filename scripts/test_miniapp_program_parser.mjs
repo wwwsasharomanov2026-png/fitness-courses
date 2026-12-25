@@ -21,11 +21,11 @@ const parseWeekDays = vm.runInNewContext(parserSource + "\nparseWeekDays;");
 
 
 const normalizeStart = app.indexOf("function normalizePlannedExercises(");
-const normalizeEnd = app.indexOf("\\nfunction loadPlannedExercise(", normalizeStart);
+const normalizeEnd = app.indexOf("\nfunction loadPlannedExercise(", normalizeStart);
 assert.ok(normalizeStart >= 0 && normalizeEnd > normalizeStart,
   "normalizePlannedExercises() must exist before planned workout rendering");
 const normalizePlannedExercises = vm.runInNewContext(
-  app.slice(normalizeStart, normalizeEnd) + "\\nnormalizePlannedExercises;"
+  app.slice(normalizeStart, normalizeEnd) + "\nnormalizePlannedExercises;"
 );
 const templateInput = [
   ["Приседания", 3, "10–12", 90],
