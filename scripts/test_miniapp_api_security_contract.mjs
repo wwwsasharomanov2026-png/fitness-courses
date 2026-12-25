@@ -39,6 +39,10 @@ assert.ok(api.includes("requireAccount(Number(telegramUser.id))"), "Telegram acc
 assert.ok(api.includes('status=eq.paid&archived_at=is.null'), "Program content must be gated by a paid, non-archived order");
 assert.ok(api.includes('user_id=eq."+userId'), "Database reads/writes must be scoped to the linked account");
 assert.ok(api.includes('if(!/^[0-9a-f-]{36}$/i.test(sessionId))throw new Error("Некорректная тренировка.'), "Finish workout must validate the session UUID before building a database filter");
+const finishApiFlow = api.slice(api.indexOf('if(action==="finish_workout")'), api.indexOf('if(action==="exercise_history")'));
+assert.ok(finishApiFlow.includes("if(rows[0].finished_at)return json({ok:true,already_finished:true})"), "A retry after a lost finish response must recognize an already completed session");
+assert.ok(finishApiFlow.includes("const verified=await db(\"workout_sessions?id=eq.\"+sessionId+\"&user_id=eq.\"+userId+\"&select=id,finished_at&limit=1\")"), "A concurrent completion race must verify persisted completion before reporting failure");
+assert.ok(finishApiFlow.includes("if(verified?.[0]?.finished_at)return json({ok:true,already_finished:true})"), "A concurrent successful completion must be treated as idempotent success");
 
 // Purchased programs must remain usable after an admin unpublishes them.
 // Unpaid users must not gain access to unpublished program content or workouts.
