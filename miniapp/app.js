@@ -120,7 +120,9 @@ async function bootstrap() {
   profile = data.profile || {};
   measurements = Array.isArray(data.measurements) ? data.measurements : [];
   activeSession = data.active_session || null;
-  const user = data.telegram_user || {};
+  const launchUser = tg.initDataUnsafe?.user || {};
+  const apiUser = data.telegram_user || {};
+  const user = {...launchUser,...apiUser,id:apiUser.id ?? launchUser.id};
   await scopeLocalLibraryToAccount(user.id);
   const librarySynced=await initializeUserLibrary(data.user_library||{},data.library_available===true,data.library_revision||0);
   savedSets = data.active_sets || [];
