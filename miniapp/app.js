@@ -17,6 +17,7 @@ let plannedDayTitle = "";
 let historyCache = [];
 let measurements = [];
 let exerciseHistoryRequest = 0;
+let finishingWorkout = false;
 const pendingSetStorageKey = (sessionId) => "sasha-up-pending-set:" + sessionId;
 function persistPendingSet(){
   if(!pendingSet)return;
@@ -239,12 +240,15 @@ async function saveSet() {
   }
 }
 async function finishWorkout() {
-  if(!activeSession)return;
+  if(!activeSession||finishingWorkout)return;
   if(pendingSet){$("saveHint").textContent="Сначала повтори сохранение последнего подхода и дождись подтверждения. После этого можно завершить тренировку.";return;}
-  const confirmed=await (tg.showConfirm?new Promise(resolve=>tg.showConfirm("Завершить тренировку? Все сохранённые подходы останутся в дневнике.",resolve)):Promise.resolve(confirm("Завершить тренировку? Все сохранённые подходы останутся в дневнике.")));
-  if(!confirmed)return;
-  const button=$("finishWorkout");button.disabled=true;button.textContent="Завершаем…";
+  finishingWorkout=true;
+  const button=$("finishWorkout");
+  if(button){button.disabled=true;button.textContent="Проверяем…";}
   try{
+    const confirmed=await (tg.showConfirm?new Promise(resolve=>tg.showConfirm("Завершить тренировку? Все сохранённые подходы останутся в дневнике.",resolve)):Promise.resolve(confirm("Завершить тренировку? Все сохранённые подходы останутся в дневнике.")));
+    if(!confirmed)return;
+    if(button)button.textContent="Завершаем…";
     await api("finish_workout",{session_id:activeSession.id});
     hapticFeedback("success");activeSession=null;savedSets=[];plannedExercises=[];plannedExerciseIndex=0;plannedDayTitle="";$("plannedExerciseNav").hidden=true;stopRest();renderSession();
     $("sessionDescription").textContent="Занятие завершено. Отличная работа — прогресс сохранён.";
@@ -260,7 +264,10 @@ async function finishWorkout() {
       console.warn("Workout finished, but dashboard refresh failed:",refreshError);
     }
   }catch(error){alert("Не удалось подтвердить завершение тренировки: "+error.message);}
-  finally{button.disabled=false;button.textContent="Завершить тренировку";}
+  finally{
+    finishingWorkout=false;
+    if(button?.isConnected){button.disabled=false;button.textContent="Завершить тренировку";}
+  }
 }
 function startRest(seconds=90){stopRest();restDeadline=Date.now()+Math.max(1,Number(seconds)||90)*1000;tickRest();restInterval=setInterval(tickRest,250);}
 function tickRest(){const remaining=Math.max(0,Math.ceil((restDeadline-Date.now())/1000));$("restDisplay").textContent=formatTime(remaining);if(remaining===0)stopRest();}
