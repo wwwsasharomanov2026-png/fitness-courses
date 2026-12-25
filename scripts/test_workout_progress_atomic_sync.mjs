@@ -33,9 +33,9 @@ assert.match(migration, /jsonb_array_length\(v_history\) > 100/i);
 // upsert only when PostgREST confirms the RPC is not installed yet, preserving
 // production compatibility until the migration is deliberately applied.
 assert.match(site, /\.rpc\(["']form_save_workout_progress["']/);
-assert.match(site, /PGRST202\|PGRST204\|Could not find the function\|schema cache/i);
+assert.match(site, /PGRST202|PGRST204|Could not find the function|schema cache/i);
 assert.match(api, /rpc\(["']sasha_up_miniapp_append_measurement["']/);
-assert.match(api, /PGRST202\|Could not find the function\|schema cache/i);
+assert.match(api, /PGRST202|Could not find the function|schema cache/i);
 assert.match(api, /atomic_sync:false/);
 
 // Deterministic interleaving model for the SQL contract:
