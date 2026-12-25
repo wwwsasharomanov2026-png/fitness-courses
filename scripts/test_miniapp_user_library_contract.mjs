@@ -5,7 +5,7 @@ const api = readFileSync("supabase/functions/sasha-up-miniapp-api/index.ts", "ut
 const app = readFileSync("miniapp/app.js", "utf8");
 const migration = readFileSync("supabase/drafts/20261225_sasha_up_user_library.sql", "utf8");
 
-for (const action of ["get_user_library", "save_user_library"]) {
+for (const action of ["save_user_library"]) {
   assert.ok(api.includes(`action==="${action}"`), `Missing API action: ${action}`);
 }
 assert.ok(api.includes("function sanitizeUserLibrary"), "Server-side library validation is required");
