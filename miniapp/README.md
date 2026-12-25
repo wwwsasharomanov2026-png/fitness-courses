@@ -78,3 +78,5 @@ Still required before production:
 - The Mini App keeps Telegram-safe mobile navigation and safe-area behavior while applying the same FORM visual language to cards, controls, progress panels and typography.
 
 - The header uses the same text-only `SASHA ROMANOV × FORM` wordmark as the website; the Mini App adapts spacing for Telegram's narrow viewport instead of introducing a separate logo lockup.
+
+- Visual maintenance: `styles.css` contains functional/base screen styles; `form-theme.css` is loaded afterward and owns the SASHA ROMANOV × FORM brand, shared color tokens, surfaces, controls and responsive visual refinements. Keep future brand-level overrides in the dedicated theme rather than appending them to the base stylesheet.
