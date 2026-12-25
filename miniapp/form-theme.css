@@ -116,3 +116,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(prefers-reduced-motion:reduce){.quick-card,.exercise-library-card,.workout-template-card{transition:none}}
 
 .topbar{border-bottom-color:var(--form-border);background:rgba(5,14,26,.18)}
+
+/* Narrow-screen ergonomics: keep builder fields and plan actions easy to tap. */
+@media(max-width:480px){
+ .builder-add-row{grid-template-columns:minmax(0,1fr) auto}
+ .builder-add-row select{min-width:0}
+ .builder-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .builder-fields label:nth-child(3){grid-column:1/-1}
+ .builder-fields input{box-sizing:border-box;min-width:0}
+ .saved-plan-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:7px}
+ .saved-plan-actions .primary{grid-column:1/-1}
+ .saved-plan-actions button{min-width:0;width:100%}
+ .template-exercise-list>div{align-items:flex-start;min-width:0;flex-wrap:wrap;gap:6px}
+ .template-exercise-list span{flex:1 1 60%;min-width:0;overflow-wrap:anywhere}
+ .template-exercise-list b{margin-left:auto;white-space:nowrap}
+}
+@media(max-width:360px){
+ .measurement-inputs{grid-template-columns:1fr}
+ .builder-fields{gap:7px}
+}
