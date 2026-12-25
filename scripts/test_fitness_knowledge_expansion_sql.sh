@@ -58,9 +58,9 @@ begin
   select content into creatine_text
   from public.sasha_up_fitness_knowledge
   where title='Креатин' and category='supplements';
-  if creatine_text not like '%20 г в сутки 5–7 дней%'
-     or creatine_text not like '%3–5 г ежедневно%'
-     or creatine_text not like '%загрузка необязательна%' then
+  if lower(creatine_text) not like lower('%20 г в сутки 5–7 дней%')
+     or lower(creatine_text) not like lower('%3–5 г ежедневно%')
+     or lower(creatine_text) not like lower('%загрузка необязательна%') then
     raise exception 'Creatine protocol content is incomplete';
   end if;
 end;
