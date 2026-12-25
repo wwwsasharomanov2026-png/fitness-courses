@@ -79,7 +79,7 @@ async function readJsonBody(req: Request) {
 
 
 async function optionalUserLibrary(userId:string){
-  try{return await db("sasha_up_user_library?user_id=eq."+userId+"&select=custom_workout_plans,favorite_exercises,updated_at");}
+  try{return await db("sasha_up_user_library?user_id=eq."+userId+"&select=custom_workout_plans,favorite_exercises,updated_at,revision");}
   catch(error){
     const message=error instanceof Error?error.message:String(error);
     if(/Database error 404|PGRST205|Could not find the table|relation .* does not exist|schema cache/i.test(message))return null;
@@ -144,12 +144,14 @@ Deno.serve(async(req)=>{
       const measurements=Array.isArray(progressData.sashaUpMeasurements)?progressData.sashaUpMeasurements:[];
       const session=active?.[0]||null;
       const sets=session?await db("workout_logs?user_id=eq."+userId+"&workout_session_id=eq."+session.id+"&select=id,exercise,set_number,reps,weight_kg&order=created_at.asc"): [];
-      return json({telegram_user:{id:telegramUser.id,first_name:telegramUser.first_name},profile:profiles?.[0]||{},measurements,active_session:session,active_sets:sets||[],stats:stats||{},user_library:sanitizeUserLibrary(libraryRows?.[0]||{}),library_available:Array.isArray(libraryRows)});
+      return json({telegram_user:{id:telegramUser.id,first_name:telegramUser.first_name},profile:profiles?.[0]||{},measurements,active_session:session,active_sets:sets||[],stats:stats||{},user_library:sanitizeUserLibrary(libraryRows?.[0]||{}),library_available:Array.isArray(libraryRows),library_revision:Number(libraryRows?.[0]?.revision||0)});
     }
     if(action==="save_user_library"){
       const library=sanitizeUserLibrary(input.library);
-      await db("sasha_up_user_library?on_conflict=user_id","POST",{user_id:userId,...library,updated_at:new Date().toISOString()},"resolution=merge-duplicates,return=minimal");
-      return json({ok:true,updated_at:new Date().toISOString()});
+      const revision=Number(input.revision);
+      if(!Number.isSafeInteger(revision)||revision<0)throw new Error("Некорректная версия библиотеки. Перезапусти приложение.");
+      const saved=await rpc("sasha_up_save_user_library",{p_user_id:userId,p_expected_revision:revision,p_custom_workout_plans:library.custom_workout_plans,p_favorite_exercises:library.favorite_exercises});
+      return json(saved);
     }
     if(action==="start_workout"){
       const active=await db("workout_sessions?user_id=eq."+userId+"&finished_at=is.null&select=id&limit=1");
