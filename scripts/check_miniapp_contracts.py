@@ -43,6 +43,10 @@ require("SUPABASE_SERVICE_ROLE_KEY" not in APP and "SUPABASE_SECRET_KEYS" not in
 
 # Mobile layout and accessibility contracts.
 require('id="bottomNav"' in HTML, "Mobile primary navigation is missing.")
+require("SASHA ROMANOV × FORM" in HTML and "brand-mark">SR" in HTML, "Mini App brand does not match the main website.")
+require("family=Inter" in HTML and "family=Unbounded" in HTML, "Website typography is not loaded in Mini App.")
+require("--bg:#06101d" in CSS and "#8dccff" in CSS and "rgba(137,197,245,.23)" in CSS, "Shared website color and surface tokens are missing.")
+require("font-family:Unbounded" in CSS and "font-family:Inter" in CSS, "Shared heading/body typography is missing.")
 require("data-bottom-tab" in APP and "data-bottom-workout" in APP,
         "Mobile primary navigation actions are not wired.")
 require("aria-current" in HTML and "aria-current" in APP,
