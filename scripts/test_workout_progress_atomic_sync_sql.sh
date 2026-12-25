@@ -215,8 +215,8 @@ SQL
 wait "$miniapp_pid"
 
 psql -v ON_ERROR_STOP=1 <<'SQL'
-do $
-declare
+do $$
+eclare
   saved jsonb;
 begin
   select progress_data into saved
