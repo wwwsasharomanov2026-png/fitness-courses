@@ -19,6 +19,7 @@ let measurements = [];
 let exerciseHistoryRequest = 0;
 let finishingWorkout = false;
 const pendingSetStorageKey = (sessionId) => "sasha-up-pending-set:" + sessionId;
+const restTimerStorageKey = (sessionId) => "sasha-up-rest-deadline:" + sessionId;
 function persistPendingSet(){
   if(!pendingSet)return false;
   try{
@@ -146,6 +147,7 @@ async function bootstrap() {
   activeSession = data.active_session || null;
   savedSets = data.active_sets || [];
   restorePendingSet(activeSession?.id);
+  restoreRestTimer(activeSession?.id);
   const user = data.telegram_user || {};
   $("firstName").textContent = user.first_name || "спортсмен";
   $("avatar").textContent = (user.first_name || "S").slice(0,1).toUpperCase();
@@ -282,9 +284,47 @@ async function finishWorkout() {
     if(button?.isConnected){button.disabled=false;button.textContent="Завершить тренировку";}
   }
 }
-function startRest(seconds=90){stopRest();restDeadline=Date.now()+Math.max(1,Number(seconds)||90)*1000;tickRest();restInterval=setInterval(tickRest,250);}
-function tickRest(){const remaining=Math.max(0,Math.ceil((restDeadline-Date.now())/1000));$("restDisplay").textContent=formatTime(remaining);if(remaining===0)stopRest();}
-function stopRest(){if(restInterval)clearInterval(restInterval);restInterval=null;restDeadline=0;}
+function persistRestTimer(){
+  if(!activeSession?.id||!restDeadline)return;
+  try{localStorage.setItem(restTimerStorageKey(activeSession.id),String(restDeadline));}
+  catch(error){console.warn("Could not persist rest timer:",error);}
+}
+function restoreRestTimer(sessionId){
+  if(!sessionId)return;
+  try{
+    const key=restTimerStorageKey(sessionId),raw=localStorage.getItem(key),deadline=Number(raw);
+    if(!raw)return;
+    if(!Number.isFinite(deadline)||deadline<=Date.now()||deadline>Date.now()+24*60*60*1000){
+      localStorage.removeItem(key);
+      $("restDisplay").textContent="01:30";
+      return;
+    }
+    restDeadline=deadline;
+    tickRest();
+    if(restDeadline)restInterval=setInterval(tickRest,250);
+  }catch(error){console.warn("Could not restore rest timer:",error);}
+}
+function startRest(seconds=90){
+  stopRest();
+  restDeadline=Date.now()+Math.max(1,Number(seconds)||90)*1000;
+  persistRestTimer();
+  tickRest();
+  if(restDeadline)restInterval=setInterval(tickRest,250);
+}
+function tickRest(){
+  const remaining=Math.max(0,Math.ceil((restDeadline-Date.now())/1000));
+  $("restDisplay").textContent=formatTime(remaining);
+  if(remaining===0)stopRest();
+}
+function stopRest(){
+  if(restInterval)clearInterval(restInterval);
+  restInterval=null;
+  restDeadline=0;
+  if(activeSession?.id){
+    try{localStorage.removeItem(restTimerStorageKey(activeSession.id));}
+    catch(error){console.warn("Could not clear rest timer:",error);}
+  }
+}
 function syncVisibleWorkoutTimers(){
   if(!activeSession)return;
   updateElapsed();
