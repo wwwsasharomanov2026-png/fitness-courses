@@ -54,6 +54,7 @@ create table if not exists public.workout_logs (
 
 grant usage on schema public to service_role, anon, authenticated;
 grant select on public.workout_sessions, public.workout_logs to service_role;
+grant insert on public.workout_sessions to service_role;
 
 insert into public.workout_sessions(id,user_id,program_name,workout_date,started_at,finished_at) values
 ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','Набор массы','2026-12-23','2026-12-23 08:00:00+00','2026-12-23 09:00:00+00'),
