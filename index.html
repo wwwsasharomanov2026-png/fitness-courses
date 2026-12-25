@@ -2737,21 +2737,22 @@ function mergeProgressSnapshots(local,remote){
  });
  return merged;
 }
-function uploadWorkoutProgress(owner){
+function uploadWorkoutProgress(owner,expectedVersion=progressSyncRequestVersion){
  const task=progressUploadQueue.catch(()=>{}).then(async()=>{
-  if(!owner||owner!==progressSyncUserId)return;
+  if(!owner||owner!==progressSyncUserId||expectedVersion!==progressSyncRequestVersion)return;
   try{
    const snapshot=JSON.parse(JSON.stringify(progressData));
    let saveResult=await formSupabase.rpc("form_save_workout_progress",{p_progress_data:snapshot});
+   if(owner!==progressSyncUserId||expectedVersion!==progressSyncRequestVersion)return;
    if(saveResult.error&&/PGRST202|PGRST204|Could not find the function|schema cache/i.test(String(saveResult.error.message||saveResult.error))){
     saveResult=await formSupabase.from("workout_progress").upsert({user_id:owner,progress_data:snapshot},{onConflict:"user_id"});
    }
-   if(owner!==progressSyncUserId)return;
+   if(owner!==progressSyncUserId||expectedVersion!==progressSyncRequestVersion)return;
    if(saveResult.error){setProgressSyncStatus("Не синхронизировано");document.getElementById("progressMessage").textContent="Не удалось синхронизировать прогресс. Локальная копия сохранена.";console.warn("Workout progress sync:",saveResult.error);return;}
    setProgressSyncStatus("Синхронизировано");
    document.getElementById("progressMessage").textContent="Прогресс сохранён в аккаунте.";
   }catch(error){
-   if(owner!==progressSyncUserId)return;
+   if(owner!==progressSyncUserId||expectedVersion!==progressSyncRequestVersion)return;
    setProgressSyncStatus("Не синхронизировано");
    document.getElementById("progressMessage").textContent="Не удалось синхронизировать прогресс. Локальная копия сохранена.";
    console.warn("Workout progress sync:",error);
@@ -2761,11 +2762,11 @@ function uploadWorkoutProgress(owner){
  return task;
 }
 function queueWorkoutProgressSync(){
- const owner=progressSyncUserId;
+ const owner=progressSyncUserId,requestVersion=progressSyncRequestVersion;
  if(!owner)return;
  if(progressSyncTimer)clearTimeout(progressSyncTimer);
  setProgressSyncStatus("Сохранение…");
- progressSyncTimer=setTimeout(()=>{progressSyncTimer=null;uploadWorkoutProgress(owner);},650);
+ progressSyncTimer=setTimeout(()=>{progressSyncTimer=null;uploadWorkoutProgress(owner,requestVersion);},650);
 }
 async function setWorkoutProgressUser(user,force=false){
  const owner=user&&user.id;
@@ -2791,6 +2792,10 @@ async function setWorkoutProgressUser(user,force=false){
  progressData={program:defaultProgram,programs:{},sessionChecks:{}};
  renderProgress();renderWorkoutHistory();
  setProgressSyncStatus("Загружаем аккаунт…");
+ // Drain writes from the previous account generation before reading the new
+ // cloud snapshot. This prevents a late in-flight upload from winning afterward.
+ await progressUploadQueue.catch(()=>{});
+ if(progressSyncUserId!==owner||loadVersion!==progressSyncRequestVersion)return;
  let localOwner=null,localSnapshot=progressData;
  try{
   localOwner=localStorage.getItem(progressOwnerKey);
