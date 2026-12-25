@@ -73,6 +73,11 @@ assert.ok(migration.includes("set search_path = public, pg_temp"), "SECURITY DEF
 const bootstrapFlow = app.slice(app.indexOf("async function bootstrap"), app.indexOf("function populateProgramPicker"));
 assert.ok(bootstrapFlow.includes('api("programs").catch(error=>{'), "A program catalog outage must not block recovery of an active workout");
 assert.ok(bootstrapFlow.includes("return {programs:[]};"), "The Mini App must fall back to an empty catalog while keeping diary access");
+const startWorkoutFlow = app.slice(app.indexOf("async function startWorkout"), app.indexOf("async function loadExerciseHistory"));
+assert.ok(startWorkoutFlow.includes('const latest = await api("bootstrap")'), "A failed workout start must refresh the shared session before leaving the Mini App stale");
+assert.ok(startWorkoutFlow.includes("activeSession = latest.active_session"), "Mini App must adopt the session started by the website or another client");
+assert.ok(startWorkoutFlow.includes("savedSets = latest.active_sets || []"), "Recovered sessions must restore their already saved sets");
+assert.ok(startWorkoutFlow.includes("restorePendingSetForSession()"), "Recovered sessions must restore any pending idempotent set retry");
 assert.match(app, /if\(!\/\^\\d\+\$\/\.test\(String\(telegramUserId\|\|""\)\)\)/, "Telegram account scoping must accept numeric Telegram user IDs");
 assert.ok(app.includes('"authorization": "tma " + initData'), "Mini App must send Telegram initData, not a client database key");
 assert.ok(app.includes("client_set_id:createClientSetId()"), "Set saves must use a stable retry ID");
