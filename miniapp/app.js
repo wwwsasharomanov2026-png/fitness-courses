@@ -287,7 +287,7 @@ function openTab(tab){
     builder:["Конструктор тренировок",'<p class="muted">Собери свой план из упражнений SASHA UP. Настройки сохраняются на этом устройстве.</p><div class="builder-create"><input id="builderName" maxlength="60" placeholder="Название тренировки, например: Спина + бицепс"><div class="builder-add-row"><select id="builderExercise"><option value="">Выбери упражнение</option></select><button class="secondary" id="builderAdd">Добавить</button></div><div id="builderExerciseRows" class="builder-exercise-list"></div><button class="primary full" id="builderSave">Сохранить мой план</button><p id="builderStatus" class="muted"></p></div><div class="section-heading builder-heading"><h3>Сохранённые планы</h3></div><div id="savedWorkoutPlans" class="saved-workout-plans"></div>'],
     templates:["Шаблоны тренировок",'<p class="muted">Готовые варианты занятий. Это основа, которую можно адаптировать под свой уровень и самочувствие.</p><div id="workoutTemplateRows" class="workout-template-list"></div>'],
     library:["Библиотека упражнений",'<p class="muted">Подсказки по технике, мышцам и оборудованию. Выбирай упражнение под свой уровень.</p><div class="library-tools"><input id="exerciseSearch" type="search" placeholder="Найти упражнение или мышцу…"><div id="libraryCategories" class="library-categories"></div></div><div id="exerciseLibraryRows" class="exercise-library-list"></div>'],
-    history:["Дневник",'<p class="muted">Все завершённые занятия и нагрузка — из общего дневника SASHA UP.</p><div class="history-filters"><button class="filter-chip active" data-history-filter="all">Всё время</button><button class="filter-chip" data-history-filter="30">30 дней</button></div><div id="historySummary" class="history-summary"></div><div id="historyTrend" class="history-trend" aria-label="Динамика тренировок за четыре недели"></div><div id="historyRows" class="tab-content-list"></div>'],
+    history:["Дневник",'<p class="muted">Новые тренировки — сверху. Открой занятие, чтобы посмотреть упражнения и нагрузку.</p><div class="history-filters" role="group" aria-label="Период дневника"><button type="button" class="filter-chip active" data-history-filter="all" aria-pressed="true">Всё время</button><button type="button" class="filter-chip" data-history-filter="30" aria-pressed="false">30 дней</button></div><div id="historySummary" class="history-summary"></div><div id="historyTrend" class="history-trend" aria-label="Динамика тренировок за четыре недели"></div><div id="historyRows" class="tab-content-list" aria-live="polite"></div>'],
     progress:["Прогресс",'<p class="muted">Сводка по завершённым тренировкам и измерениям тела. Здесь только данные, которые действительно сохранены.</p><div id="progressOverview" class="progress-overview"></div><div id="progressWeekly" class="progress-weekly"></div><div id="progressRecords" class="progress-records"></div><div id="progressBody" class="progress-body"></div><button type="button" class="secondary full" data-progress-open-profile>Добавить измерение тела</button>'],
     programs:["Программы",'<p class="muted">Доступные и купленные программы SASHA UP.</p><div id="programRows" class="tab-content-list"></div>'],
     profile:["Профиль",'<p class="muted">Заполни основные данные — они помогут точнее подбирать нагрузку и отслеживать изменения.</p><div class="profile-form"><label>Моя цель<select id="profileGoal"><option value="">Выбери цель</option><option>Похудение</option><option>Набор мышечной массы</option><option>Сила и выносливость</option><option>Поддержание формы</option><option>Общее здоровье</option></select></label><label>Опыт тренировок<select id="profileExperience"><option value="">Выбери опыт</option><option>Новичок</option><option>До 1 года</option><option>1–3 года</option><option>3+ лет</option></select></label><label>Где тренируюсь<select id="profilePlace"><option value="">Выбери место</option><option>Тренажёрный зал</option><option>Дома</option><option>Уличная площадка</option><option>Зал и дом</option></select></label><label>Удобные дни<input id="profileDays" maxlength="120" placeholder="Например: Пн, Ср, Пт"></label><label>Заметка о себе<textarea id="profileNotes" rows="3" maxlength="1000" placeholder="Ограничения, предпочтения, что важно учесть…"></textarea></label><button class="primary full" id="saveProfile">Сохранить профиль</button><p class="muted" id="profileStatus"></p></div><div class="profile-measurements"><div class="section-heading"><div><p class="eyebrow">ДИНАМИКА</p><h3>Параметры тела</h3></div></div><p class="muted">Записывай вес и при желании рост. Измерения видны только в твоём профиле.</p><div class="measurement-inputs"><label>Вес, кг<input id="measureWeight" type="number" min="25" max="350" step="0.1" placeholder="Например, 78.5"></label><label>Рост, см<input id="measureHeight" type="number" min="100" max="250" step="0.5" placeholder="Необязательно"></label></div><button class="secondary full" id="saveMeasurement">Добавить измерение</button><p id="measurementStatus" class="muted"></p><div id="measurementHistory" class="measurement-history"></div></div>'],
@@ -534,15 +534,27 @@ function renderHistory(filter="all"){
   }).join("");
 }
 async function loadHistory(){
-  const target=$("historyRows");target.innerHTML='<p class="muted">Загружаем дневник…</p>';
+  const target=$("historyRows");if(!target)return;
+  target.innerHTML='<p class="muted">Загружаем дневник…</p>';
   try{
-    const data=await api("history");historyCache=Array.isArray(data.sessions)?data.sessions.filter(session=>session&&typeof session==="object"):[];
+    const data=await api("history");
+    historyCache=Array.isArray(data.sessions)?data.sessions.filter(session=>session&&typeof session==="object")
+      .map((session,index)=>({session,index,time:Date.parse(String(session.workout_date||"")+"T12:00:00")}))
+      .sort((a,b)=>(Number.isFinite(b.time)?b.time:-Infinity)-(Number.isFinite(a.time)?a.time:-Infinity)||a.index-b.index)
+      .map(item=>item.session):[];
     document.querySelectorAll("[data-history-filter]").forEach(button=>button.addEventListener("click",()=>{
-      document.querySelectorAll("[data-history-filter]").forEach(item=>item.classList.toggle("active",item===button));
+      document.querySelectorAll("[data-history-filter]").forEach(item=>{
+        const selected=item===button;
+        item.classList.toggle("active",selected);
+        item.setAttribute("aria-pressed",String(selected));
+      });
       renderHistory(button.dataset.historyFilter);
     }));
     renderHistory("all");
-  }catch(e){target.textContent=e.message;}
+  }catch(e){
+    target.innerHTML='<div class="empty-state"><strong>Не удалось загрузить дневник</strong><p>'+escapeHtml(e.message||"Проверь соединение и попробуй ещё раз.")+'</p><button type="button" class="secondary" id="retryHistory">Повторить загрузку</button></div>';
+    $("retryHistory")?.addEventListener("click",loadHistory);
+  }
 }
 async function loadPrograms(){
   const target=$("programRows");if(!target)return;target.innerHTML='<p class="muted">Загружаем…</p>';
