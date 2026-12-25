@@ -23,6 +23,15 @@ assert.ok(api.includes("Date.now()/1000-authDate>86400"), "Telegram initData age
 assert.ok(api.includes("requireAccount(Number(telegramUser.id))"), "Telegram account linking must be checked before actions");
 assert.ok(api.includes('status=eq.paid&archived_at=is.null'), "Program content must be gated by a paid, non-archived order");
 assert.ok(api.includes('user_id=eq."+userId'), "Database reads/writes must be scoped to the linked account");
+
+// Purchased programs must remain usable after an admin unpublishes them.
+// Unpaid users must not gain access to unpublished program content or workouts.
+assert.ok(api.includes('programs?slug=eq."+slug+"&select=id,title,is_published&limit=1'), "Workout start must look up a purchased program even after it is unpublished");
+assert.ok(api.includes('programs?slug=eq."+slug+"&select=id,slug,title,description,price,currency,is_published&limit=1'), "Program detail must resolve unpublished programs before checking ownership");
+assert.ok(api.includes('if(!program.is_published&&!owned)throw new Error("Программа недоступна.")'), "Unpublished programs must remain hidden from users without a paid order");
+assert.ok(api.includes('const ownedIds=[...new Set((orders||[]).map((x:any)=>String(x.program_id))'), "Program catalog must derive owned programs from paid orders");
+assert.ok(api.includes('programs?id=in.("+ownedIds.join(",")+")&select=id,slug,title,description,price,currency,created_at'), "Program catalog must load purchased programs even when they are unpublished");
+assert.ok(api.includes('owned:owned.has(p.id)'), "Program catalog must mark ownership using paid orders");
 assert.ok(api.includes("32768"), "Request body size limit is missing");
 assert.ok(api.includes('rpc("sasha_up_miniapp_append_measurement"'), "Mini App measurements must prefer the atomic append RPC");
 assert.ok(api.includes("atomic_sync:false"), "Legacy measurement fallback must be explicitly identified");
