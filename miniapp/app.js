@@ -119,7 +119,6 @@ async function bootstrap() {
   const librarySynced=await initializeUserLibrary(data.user_library||{},data.library_available===true,data.library_revision||0);
   savedSets = data.active_sets || [];
   pendingSetStorageKey = "sasha_up_pending_set_v1:" + String(user.id || "");
-  restorePendingSetForSession();
   $("firstName").textContent = user.first_name || "спортсмен";
   $("avatar").textContent = (user.first_name || "S").slice(0,1).toUpperCase();
   $("statSessions").textContent = data.stats?.sessions ?? "0";
@@ -141,6 +140,7 @@ async function bootstrap() {
   $("loading").hidden = true; $("error").hidden = true; $("app").hidden = false;
   renderSession();
   if(activeSession?.program_slug && activeSession?.program_week && activeSession?.program_day) await restorePlannedWorkout();
+  restorePendingSetForSession();
 }
 function populateProgramPicker(){
   const select=$("workoutProgram");if(!select)return;
