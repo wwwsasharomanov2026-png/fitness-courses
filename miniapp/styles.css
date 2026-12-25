@@ -612,7 +612,7 @@ footer{border-top:1px solid rgba(137,197,245,.16);color:#9db4cd}footer span:firs
 
 /* FORM component parity — programs, library, diary and profile */
 :root{--form-card:linear-gradient(145deg,rgba(17,42,66,.96),rgba(7,20,34,.98));--form-card-soft:linear-gradient(145deg,rgba(18,43,67,.76),rgba(8,22,37,.8));--form-border:rgba(137,197,245,.23);--form-glow:0 16px 42px rgba(0,0,0,.17)}
-body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.012em}
+body{background:radial-gradient(ellipse at 10% -8%,rgba(49,132,205,.2),transparent 36%),radial-gradient(ellipse at 92% 16%,rgba(32,91,151,.14),transparent 31%),#06101d;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.012em}
 h1,h2,h3,.progress-kpi-grid strong,.progress-body-card strong{font-family:Unbounded,Inter,sans-serif;letter-spacing:-.045em}
 .section-heading h2,.section-heading h3{line-height:1.2}
 .stat,.weekly-progress,.workout-card,.exercise-form,.rest-card,.tab-panel,.state-card,.quick-card,
@@ -678,3 +678,5 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  .quick-card{min-height:108px;padding:13px}
 }
 @media(prefers-reduced-motion:reduce){.quick-card,.exercise-library-card,.workout-template-card{transition:none}}
+
+.topbar{border-bottom-color:var(--form-border);background:rgba(5,14,26,.18)}
