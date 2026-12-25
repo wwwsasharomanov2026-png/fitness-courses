@@ -199,10 +199,15 @@ Deno.serve(async(req)=>{
     if(action==="finish_workout"){
       const sessionId=String(input.session_id||"");
       if(!/^[0-9a-f-]{36}$/i.test(sessionId))throw new Error("Некорректная тренировка. Обнови приложение и попробуй снова.");
-      const rows=await db("workout_sessions?id=eq."+sessionId+"&user_id=eq."+userId+"&finished_at=is.null&select=id,started_at");
-      if(!rows?.length)throw new Error("Тренировка уже завершена или не найдена.");
+      const rows=await db("workout_sessions?id=eq."+sessionId+"&user_id=eq."+userId+"&select=id,finished_at&limit=1");
+      if(!rows?.length)throw new Error("Тренировка не найдена.");
+      if(rows[0].finished_at)return json({ok:true,already_finished:true});
       const updated=await db("workout_sessions?id=eq."+sessionId+"&user_id=eq."+userId+"&finished_at=is.null","PATCH",{finished_at:new Date().toISOString()},"return=representation");
-      if(!updated?.length)throw new Error("Не удалось подтвердить завершение тренировки.");
+      if(!updated?.length){
+        const verified=await db("workout_sessions?id=eq."+sessionId+"&user_id=eq."+userId+"&select=id,finished_at&limit=1");
+        if(verified?.[0]?.finished_at)return json({ok:true,already_finished:true});
+        throw new Error("Не удалось подтвердить завершение тренировки.");
+      }
       return json({ok:true});
     }
     if(action==="exercise_history"){
