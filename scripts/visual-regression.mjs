@@ -100,7 +100,7 @@ try {
           payload = {
             profile: { goal: "Набор мышечной массы", experience: "Средний" },
             stats: { sessions: 8, sets: 64, week_sessions: 3, week_volume_kg: 4820 },
-            telegram_user: { first_name: "Саша" },
+            telegram_user: { id: "123456789", first_name: "Саша" },
             measurements: [],
             active_session: null,
             active_sets: []
