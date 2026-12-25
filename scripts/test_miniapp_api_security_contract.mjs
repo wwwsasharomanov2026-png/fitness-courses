@@ -53,6 +53,12 @@ assert.ok(migration.includes("create unique index if not exists workout_sessions
 assert.ok(migration.includes("set search_path = public, pg_temp"), "SECURITY DEFINER functions must pin search_path");
 assert.ok(app.includes('"authorization": "tma " + initData'), "Mini App must send Telegram initData, not a client database key");
 assert.ok(app.includes("client_set_id:createClientSetId()"), "Set saves must use a stable retry ID");
+assert.ok(app.includes('sasha_up_pending_set_v1:'), "Pending set retries must be scoped to the Telegram account in local storage");
+assert.ok(app.includes("function persistPendingSet()"), "Pending set requests must be persisted before the network call");
+assert.ok(app.includes("function restorePendingSetForSession()"), "Pending set requests must be restored after reopening the Mini App");
+assert.ok(app.includes("pendingSet={client_set_id:candidate.client_set_id,payload}"), "Restored pending sets must reuse the original idempotency key");
+assert.ok(app.indexOf("restorePendingSetForSession();", app.indexOf("async function bootstrap")) > app.indexOf("await restorePlannedWorkout()", app.indexOf("async function bootstrap")), "Pending set inputs must be restored after planned workout fields");
+assert.ok(app.includes("pendingSet=null;persistPendingSet();"), "Confirmed set saves must clear the persisted retry request");
 const finishFlow = app.slice(app.indexOf("async function finishWorkout"), app.indexOf("function startRest", app.indexOf("async function finishWorkout")));
 assert.ok(finishFlow.includes('await api("finish_workout"'), "Client must confirm workout completion with the API");
 assert.ok(finishFlow.includes('console.warn("Workout finished; statistics refresh deferred:"'), "A failed statistics refresh must not report a successfully finished workout as failed");
