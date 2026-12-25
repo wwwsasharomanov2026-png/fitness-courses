@@ -138,7 +138,7 @@ begin
     raise exception 'History must return exactly the latest 50 items, got %', jsonb_array_length(history);
   end if;
 end;
-$;
+$$;
 reset role;
 
 do $$
