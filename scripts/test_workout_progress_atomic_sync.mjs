@@ -145,9 +145,10 @@ assert.doesNotMatch(
   /readNutritionSnapshot\(\)/,
   "Queued nutrition uploads must use the owner-scoped snapshot captured when the save was scheduled",
 );
+const nutritionLoadStart = site.indexOf("async function setNutritionUser");
 const nutritionLoad = site.slice(
-  site.indexOf("async function setNutritionUser"),
-  site.indexOf('formSupabase.auth.getSession().then'),
+  nutritionLoadStart,
+  site.indexOf('formSupabase.auth.getSession().then', nutritionLoadStart),
 );
 assert.match(nutritionLoad, /await nutritionUploadQueue\.catch\(\(\)=>\{\}\)/);
 assert.ok(
