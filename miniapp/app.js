@@ -538,7 +538,7 @@ async function loadRecentWorkoutPreview(){
     if(!latest.length){
       target.innerHTML='<div class="recent-workout-empty"><strong>Здесь появится твой прогресс</strong><p>Заверши первую тренировку — и последние занятия будут собраны в одном месте.</p></div>';
     }else{
-      target.innerHTML=latest.map(x=>'<article class="recent-workout-item"><span class="recent-workout-icon" aria-hidden="true">↗</span><span class="recent-workout-copy"><b>'+escapeHtml(x.program_name||"Тренировка")+'</b><small>'+formatHistoryDate(x.workout_date)+'</small></span><span class="recent-workout-meta"><b>'+Number(x.set_count||0)+'</b><small>подходов</small></span></article>').join("");
+      target.innerHTML=latest.map(x=>'<article class="recent-workout-item"><span class="recent-workout-icon" aria-hidden="true">↗</span><span class="recent-workout-copy"><b>'+escapeHtml(x.program_name||"Тренировка")+'</b><small>'+(x.legacy?"Старая запись · ":"")+formatHistoryDate(x.workout_date)+'</small></span><span class="recent-workout-meta"><b>'+Number(x.set_count||0)+'</b><small>подходов</small></span></article>').join("");
     }
   }catch(error){
     target.innerHTML='<p class="muted">История тренировок появится здесь после обновления данных.</p>';
@@ -551,7 +551,7 @@ async function loadRecentWorkoutPreview(){
 function renderAchievements(){
   const target=$("achievementContent");
   if(!target)return;
-  const count=historyCache.length;
+  const count=historyCache.filter(item=>item.legacy!==true).length;
   const milestones=[
     {value:1,title:"Первый шаг",description:"Первая завершённая тренировка"},
     {value:5,title:"Вошёл в ритм",description:"Пять завершённых тренировок"},
