@@ -27,6 +27,29 @@ assert.ok(normalizeStart >= 0 && normalizeEnd > normalizeStart,
 const normalizePlannedExercises = vm.runInNewContext(
   app.slice(normalizeStart, normalizeEnd) + "\nnormalizePlannedExercises;"
 );
+
+const measurementStart = app.indexOf("function sanitizeMeasurements(");
+const measurementEnd = app.indexOf("\\nfunction getValidMeasurements(", measurementStart);
+assert.ok(measurementStart >= 0 && measurementEnd > measurementStart,
+  "sanitizeMeasurements() must exist before profile measurement rendering");
+const sanitizeMeasurements = vm.runInNewContext(
+  app.slice(measurementStart, measurementEnd) + "\\nsanitizeMeasurements;"
+);
+assert.deepEqual(
+  JSON.parse(JSON.stringify(sanitizeMeasurements([
+    { date: "2026-01-01", weight_kg: 80, height_cm: 180 },
+    { date: "2026-01-03", weight_kg: 81, height_cm: null },
+    { date: "2026-01-02", weight_kg: 999, height_cm: 180 },
+    { date: "not-a-date", weight_kg: 79, height_cm: 180 },
+    { date: "2026-01-04", weight_kg: 79, height_cm: 280 },
+  ]))),
+  [
+    { date: "2026-01-01", weight_kg: 80, height_cm: 180 },
+    { date: "2026-01-03", weight_kg: 81, height_cm: null },
+  ],
+  "Measurement history must discard invalid records and sort valid entries chronologically"
+);
+
 const templateInput = [
   ["Приседания", 3, "10–12", 90],
   ["Планка", 2, "30 секунд", 45],
