@@ -19,6 +19,34 @@ assert.ok(start >= 0 && end > start, "parseWeekDays() must exist in miniapp/app.
 const parserSource = app.slice(start, end);
 const parseWeekDays = vm.runInNewContext(parserSource + "\nparseWeekDays;");
 
+
+const normalizeStart = app.indexOf("function normalizePlannedExercises(");
+const normalizeEnd = app.indexOf("\\nfunction loadPlannedExercise(", normalizeStart);
+assert.ok(normalizeStart >= 0 && normalizeEnd > normalizeStart,
+  "normalizePlannedExercises() must exist before planned workout rendering");
+const normalizePlannedExercises = vm.runInNewContext(
+  app.slice(normalizeStart, normalizeEnd) + "\\nnormalizePlannedExercises;"
+);
+const templateInput = [
+  ["Приседания", 3, "10–12", 90],
+  ["Планка", 2, "30 секунд", 45],
+  null,
+  ["Некорректный подход", 0, "10", 90],
+];
+assert.deepEqual(
+  JSON.parse(JSON.stringify(normalizePlannedExercises(templateInput))),
+  [
+    { name: "Приседания", sets: 3, reps: "10–12", rest: 90 },
+    { name: "Планка", sets: 2, reps: "30 секунд", rest: 45 },
+  ],
+  "Tuple-based workout templates must be normalized into the object shape used by planned exercise rendering"
+);
+assert.deepEqual(
+  JSON.parse(JSON.stringify(normalizePlannedExercises([{ name: "Жим", sets: 3, reps: "8–10", rest: 60 }]))),
+  [{ name: "Жим", sets: 3, reps: "8–10", rest: 60 }],
+  "Saved custom plans must retain their object-based exercise shape"
+);
+
 const expected = {
   fat: { totalDays: 12, daysPerWeek: 3 },
   mass: { totalDays: 16, daysPerWeek: 4 },
