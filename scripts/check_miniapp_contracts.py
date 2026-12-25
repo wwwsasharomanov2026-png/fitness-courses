@@ -75,6 +75,10 @@ require("function hapticFeedback(" in APP and "notificationOccurred" in APP,
         "Telegram-native haptic feedback is missing.")
 require("FAVORITE_EXERCISES_KEY" in APP and "function readFavoriteExercises()" in APP,
         "Locally persisted exercise favorites are missing.")
+require("let editingPlanId=null" in APP and "editingPlanId=p.id" in APP and "const duplicate=plans.find" in APP,
+        "Editing a saved workout plan must preserve its ID and prevent duplicate names.")
+require("p.exercises.length<=30" in APP and "p.name.trim().length<=60" in APP,
+        "Saved workout plans must enforce local storage size limits.")
 require("function normalizePlannedExercises(exercises)" in APP and "plannedExercises = normalizePlannedExercises(templateExercises)" in APP,
         "Template and saved-plan exercises must be normalized before planned rendering.")
 require("function sanitizeMeasurements(entries)" in APP and "const valid=getValidMeasurements()" in APP,
