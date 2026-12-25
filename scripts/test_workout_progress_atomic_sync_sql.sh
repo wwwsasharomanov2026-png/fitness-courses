@@ -185,5 +185,56 @@ begin
 end;
 $$;
 
+
+# Reverse the lock order: the Mini App appends first while the website submits
+# an older snapshot. The website merge must retain the newly appended entry.
+psql -v ON_ERROR_STOP=1 >/tmp/workout-progress-miniapp-transaction.log 2>&1 <<'SQL' &
+set role service_role;
+begin;
+select progress_data
+from public.workout_progress
+where user_id = '11111111-1111-4111-8111-111111111111'
+for update;
+select pg_sleep(2);
+select public.sasha_up_miniapp_append_measurement(
+  '11111111-1111-4111-8111-111111111111'::uuid, 77.5, 180
+);
+commit;
+SQL
+miniapp_pid=$!
+
+sleep 0.3
+psql -v ON_ERROR_STOP=1 <<'SQL'
+set role authenticated;
+set request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+select public.form_save_workout_progress(
+  '{"siteReverseConcurrentSave":true,"sashaUpMeasurements":[{"date":"stale","weight_kg":4}]}'::jsonb
+);
+reset role;
+SQL
+wait "$miniapp_pid"
+
+psql -v ON_ERROR_STOP=1 <<'SQL'
+do $
+declare
+  saved jsonb;
+begin
+  select progress_data into saved
+  from public.workout_progress
+  where user_id = '11111111-1111-4111-8111-111111111111';
+
+  if jsonb_array_length(saved->'sashaUpMeasurements') <> 4 then
+    raise exception 'Reverse-order concurrent writes lost a measurement: %', saved;
+  end if;
+  if (saved->'sashaUpMeasurements'->3->>'weight_kg')::numeric <> 77.5 then
+    raise exception 'Reverse-order Mini App append was not retained: %', saved;
+  end if;
+  if saved->>'siteReverseConcurrentSave' is distinct from 'true' then
+    raise exception 'Reverse-order website update was not retained: %', saved;
+  end if;
+end;
+$;
+SQL
+
 select 'Atomic workout progress SQL integration checks passed.' as result;
 SQL
