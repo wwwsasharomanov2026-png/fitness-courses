@@ -94,3 +94,13 @@ Read-only агрегат production на дату проверки:
 - `73e656f` — запуск теста в CI.
 
 Следующий этап: дождаться CI, затем выполнить отдельный SQL review и проверить migration в изолированной Supabase branch/локальном Postgres. Только после успешного integration test согласовать rollout: применить миграцию, переключить сайт на `form_save_workout_progress`, переключить Edge Function на `sasha_up_miniapp_append_measurement`, затем проверить авторизацию и обе последовательности записи. Не применять draft к production автоматически.
+
+
+## SQL review без платной тестовой среды — 25 декабря 2026
+
+- Повторно проверены статусы GitHub Actions для commit `0b4a2da`: Site quality checks run `51766361906` — success; Deploy FORM run `51766361791` — success.
+- Выполнен read-only запрос к production metadata `pg_policies` и `pg_constraint` для `workout_progress`. RLS включён; есть отдельные INSERT, SELECT и UPDATE policies только для `authenticated`, каждая ограничивает строку через `auth.uid() = user_id`; UPDATE включает и `USING`, и `WITH CHECK`. Это согласуется с планируемым `SECURITY INVOKER` upsert сайта.
+- Подтверждены ограничения таблицы: `progress_data` должен быть JSON object, размер JSONB не более 200 000 байт, `user_id` — primary key и FK на `auth.users`. Предлагаемый append сохраняет объект и ограничивает историю 100 элементами; при дальнейшем rollout нужно учитывать общий лимит размера JSONB.
+- Статический review SQL: обе RPC работают с одной строкой; upsert сайта использует актуальное значение target-row при конфликте, а Mini App берёт row lock через `FOR UPDATE`. Все таблицы/функции в SECURITY DEFINER RPC квалифицированы схемой; `search_path` пустой; EXECUTE для append отозван у `public/anon/authenticated` и выдан только `service_role`.
+- Важное ограничение: SQL draft всё ещё **не исполнялся** в PostgreSQL. Read-only metadata inspection не подтверждает синтаксис и runtime-поведение PL/pgSQL. Не проводились реальные конкурентные транзакции, миграция, переключение клиентов или E2E.
+- Бесплатный следующий путь: продолжить статические проверки и тесты в CI; при наличии локального PostgreSQL выполнить миграцию в disposable локальной базе. Платная Supabase branch не создавалась. Production schema, policies, RPC, Edge Functions и пользовательские данные не изменялись.
