@@ -1270,3 +1270,16 @@ footer{border-color:rgba(133,187,226,.13)}
 
 /* Active workout set deletion control */
 .set-row{gap:10px;flex-wrap:wrap}.set-row>span{min-width:0;flex:1}.set-row> b{white-space:nowrap}.set-delete{min-height:32px;padding:0 10px;font-size:11px;flex:none;border-color:#60404b;color:#ffb6bd;background:#211a28}
+
+
+/* Direct bridge from Mini App to the existing conversational fitness assistant */
+.assistant-shortcut{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0;padding:18px;border:1px solid rgba(91,190,255,.26);border-radius:22px;background:radial-gradient(ellipse at 92% 0,rgba(73,174,255,.16),transparent 48%),linear-gradient(135deg,rgba(20,43,68,.96),rgba(10,22,38,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 12px 28px rgba(0,0,0,.18);overflow:hidden}
+.assistant-shortcut-copy{min-width:0;max-width:68%}
+.assistant-shortcut-copy .eyebrow{margin:0 0 7px;color:#8edcff;font-size:9px;letter-spacing:.16em}
+.assistant-shortcut-copy h2{margin:0;color:#f1f8ff;font-size:clamp(16px,4vw,19px);line-height:1.2;letter-spacing:-.035em}
+.assistant-shortcut-copy p:last-child{margin:7px 0 0;color:#a9bed1;font-size:11px;line-height:1.5}
+.assistant-shortcut-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;min-height:42px;padding:0 13px;border:1px solid rgba(133,214,255,.34);border-radius:13px;background:linear-gradient(135deg,#1e8fd0,#2768b5);color:#fff;text-decoration:none;font-size:11px;font-weight:750;box-shadow:0 5px 16px rgba(21,116,190,.22);transition:transform .18s ease,filter .18s ease}
+.assistant-shortcut-action:active{transform:scale(.97);filter:brightness(1.12)}
+.assistant-shortcut-action:focus-visible{outline:2px solid #b9ecff;outline-offset:3px}
+@media(max-width:380px){.assistant-shortcut{align-items:flex-start;flex-direction:column;gap:12px}.assistant-shortcut-copy{max-width:none}.assistant-shortcut-action{width:100%}}
+@media(prefers-reduced-motion:reduce){.assistant-shortcut-action{transition:none}}
