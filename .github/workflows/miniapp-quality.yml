@@ -56,6 +56,14 @@ jobs:
           PGPASSWORD: postgres
           PGDATABASE: postgres
         run: bash scripts/test_miniapp_user_library_sql.sh
+      - name: Test atomic workout progress SQL against disposable PostgreSQL
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: 5432
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: postgres
+        run: bash scripts/test_workout_progress_atomic_sync_sql.sh
       - name: Type-check Mini App Edge Function
         run: deno check supabase/functions/sasha-up-miniapp-api/index.ts
       - name: Check browser JavaScript syntax
