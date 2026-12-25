@@ -180,6 +180,17 @@ require('document.addEventListener("visibilitychange"' in APP and "syncVisibleWo
         "Workout timers must resynchronize when the Mini App returns to the foreground.")
 require('window.addEventListener("pageshow",syncVisibleWorkoutTimers)' in APP,
         "Workout timers must resynchronize after a page is restored from the back-forward cache.")
+history_block = APP.split("async function loadHistory(){", 1)[-1].split("async function loadPrograms(){", 1)[0]
+require("workout_date" in history_block and ".sort(" in history_block,
+        "Diary sessions must be ordered newest-first with invalid dates kept stable.")
+require('item.setAttribute("aria-pressed",String(selected))' in history_block,
+        "Diary period filters must expose their selected state to assistive technology.")
+require('id="retryHistory"' in history_block and 'addEventListener("click",loadHistory)' in history_block,
+        "Diary loading errors must offer an in-place retry action.")
+require('aria-label="Период дневника"' in APP and 'aria-live="polite"' in APP,
+        "Diary filters and updated session list must have accessible labels and announcements.")
+require('.filter-chip{min-height:42px' in VISUAL_CSS and '.filter-chip[aria-pressed="true"]' in VISUAL_CSS,
+        "Diary filter controls must have mobile-sized tap targets and a clear selected state.")
 require("history-volume-track" in APP and "maxVolume" in APP,
         "Weekly training volume comparison is missing.")
 require(".history-volume-track" in CSS and ".history-trend-legend" in CSS,
