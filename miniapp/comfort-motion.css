@@ -87,3 +87,6 @@ main,#app,.section,.tab-panel,.workout-card,.exercise-form{min-width:0}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+/* Keep fixed navigation clear of the iPhone home indicator. */
+@media(max-width:649px){.bottom-nav{padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
