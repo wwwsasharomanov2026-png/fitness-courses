@@ -332,8 +332,9 @@ async function scopeLocalLibraryToAccount(telegramUserId){
   const plansKey=LEGACY_CUSTOM_PLANS_KEY+":"+accountId;
   const favoritesKey=LEGACY_FAVORITE_EXERCISES_KEY+":"+accountId;
   const syncKey="sasha_up_user_library_cloud_synced_v1:"+accountId;
+  const decisionKey="sasha_up_user_library_legacy_decision_v1:"+accountId;
   const accountStorageExists=localStorage.getItem(plansKey)!==null||localStorage.getItem(favoritesKey)!==null;
-  if(!accountStorageExists){
+  if(!accountStorageExists&&localStorage.getItem(decisionKey)!=="1"){
     const legacyPlans=readCustomPlans(),legacyFavorites=readFavoriteExercises();
     if(legacyPlans.length||legacyFavorites.length){
       const message="На этом устройстве найдены ранее сохранённые планы тренировок и избранные упражнения. Перенести их в текущий Telegram-аккаунт?";
@@ -345,6 +346,7 @@ async function scopeLocalLibraryToAccount(telegramUserId){
         localStorage.setItem(plansKey,JSON.stringify(legacyPlans));
         localStorage.setItem(favoritesKey,JSON.stringify(legacyFavorites));
       }
+      localStorage.setItem(decisionKey,"1");
     }
   }
   CUSTOM_PLANS_KEY=plansKey;
