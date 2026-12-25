@@ -88,3 +88,22 @@
 ## Граница текущего разрешения
 
 Этот документ — план, а не разрешение на production rollout. На момент подготовки production Supabase не изменялся. Применение SQL и deploy Edge Function требуют отдельного явного подтверждения владельца.
+
+## Повторная проверка production 25 декабря 2026
+
+Проверено напрямую через Supabase MCP после зелёных GitHub Actions на commit `5651639db845d1be23ec99bccdfa011702513f4e`.
+
+- Проект доступен и имеет статус `ACTIVE_HEALTHY`.
+- Production Edge Function `sasha-up-miniapp-api` активна, версия 6. Ветка GitHub содержит более новый исходник; новая версия в production пока не развёрнута.
+- В production существуют `workout_progress`, `sasha_up_telegram_accounts`, `sasha_up_miniapp_stats(uuid)`, `sasha_up_miniapp_save_set(...)` и `sasha_up_miniapp_history(uuid)`.
+- В production отсутствуют `form_save_workout_progress(jsonb)` и `sasha_up_miniapp_append_measurement(uuid,numeric,numeric)`; таблица `sasha_up_user_library` также отсутствует.
+- В таблице Telegram-привязок сейчас одна запись, дублирующих Telegram ID и user ID не обнаружено. Это подтверждает наличие одной привязки в целом, но без Telegram `initData` конкретного запуска нельзя подтвердить, что она соответствует пользователю, который открывает Mini App.
+- Миграции атомарной синхронизации, облачной библиотеки и legacy-истории в production migration history не числятся.
+
+### Практическое следствие
+
+Сейчас сайт и Mini App могут читать и записывать часть общих данных, но защита от одновременной перезаписи истории замеров ещё не включена. При отсутствии RPC оба клиента используют совместимые fallback-записи в `workout_progress`; это не обеспечивает атомарность при одновременных изменениях. Облачная библиотека планов и избранного пока недоступна, клиент должен оставаться в локальном режиме для этой функции.
+
+### Следующий безопасный шаг
+
+Не деплоить новую Edge Function и не переключать клиент на новые возможности до согласованного rollout. Сначала отдельно подтвердить и применить проверенные SQL-изменения к production, затем развернуть Edge Function и проверить привязку на отдельном тестовом Telegram-аккаунте. До этого production-схема и Edge Function не изменялись.
