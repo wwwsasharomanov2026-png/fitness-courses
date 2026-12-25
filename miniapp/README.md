@@ -8,7 +8,7 @@ This is an isolated first implementation on branch `feature/sasha-up-miniapp-fou
 - Mobile bottom navigation for Home, Workout, Diary and Profile with safe-area spacing, active states and reduced-motion-aware scrolling.
 - Exercise favorites: star exercises to save them on the current device and filter the library to a personal favorites list.
 - Exercise cards include schematic muscle-group maps. During an active workout, exercise history summarizes best recorded weight, highest reps, and best set volume from the athlete's own logs.
-- Dedicated progress dashboard: all-time workouts, sets, training volume and duration; eight-week activity trend; highest recorded working weights; and body-weight change from saved measurements.
+- Dedicated progress dashboard: all-time workouts, sets, training volume and duration; eight-week activity trend; highest recorded working weights; and body-weight change from saved measurements. Open it from the Home screen's Progress shortcut; body-weight measurements are managed in Profile.
 - Explicit workout finish confirmation.
 - Per-set save request with a client-generated idempotency UUID.
 - History, programs, profile and notification-settings views.
