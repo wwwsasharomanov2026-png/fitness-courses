@@ -78,6 +78,15 @@ async function readJsonBody(req: Request) {
 }
 
 
+async function optionalUserLibrary(userId:string){
+  try{return await db("sasha_up_user_library?user_id=eq."+userId+"&select=custom_workout_plans,favorite_exercises,updated_at");}
+  catch(error){
+    const message=error instanceof Error?error.message:String(error);
+    if(/Database error 404|PGRST205|Could not find the table|relation .* does not exist|schema cache/i.test(message))return null;
+    throw error;
+  }
+}
+
 function sanitizeUserLibrary(value: unknown) {
   const source = value && typeof value === "object" && !Array.isArray(value)
     ? value as Record<string, unknown> : {};
@@ -129,13 +138,13 @@ Deno.serve(async(req)=>{
         db("workout_progress?user_id=eq."+userId+"&select=progress_data,updated_at"),
         db("workout_sessions?user_id=eq."+userId+"&finished_at=is.null&select=id,user_id,program_name,program_slug,program_week,program_day,workout_date,started_at,finished_at&order=started_at.desc&limit=1"),
         rpc("sasha_up_miniapp_stats",{p_user_id:userId}),
-        db("sasha_up_user_library?user_id=eq."+userId+"&select=custom_workout_plans,favorite_exercises,updated_at")
+        optionalUserLibrary(userId)
       ]);
       const progressData=progressRows?.[0]?.progress_data||{};
       const measurements=Array.isArray(progressData.sashaUpMeasurements)?progressData.sashaUpMeasurements:[];
       const session=active?.[0]||null;
       const sets=session?await db("workout_logs?user_id=eq."+userId+"&workout_session_id=eq."+session.id+"&select=id,exercise,set_number,reps,weight_kg&order=created_at.asc"): [];
-      return json({telegram_user:{id:telegramUser.id,first_name:telegramUser.first_name},profile:profiles?.[0]||{},measurements,active_session:session,active_sets:sets||[],stats:stats||{},user_library:sanitizeUserLibrary(libraryRows?.[0]||{})});
+      return json({telegram_user:{id:telegramUser.id,first_name:telegramUser.first_name},profile:profiles?.[0]||{},measurements,active_session:session,active_sets:sets||[],stats:stats||{},user_library:sanitizeUserLibrary(libraryRows?.[0]||{}),library_available:Array.isArray(libraryRows)});
     }
     if(action==="get_user_library"){
       const rows=await db("sasha_up_user_library?user_id=eq."+userId+"&select=custom_workout_plans,favorite_exercises,updated_at");
