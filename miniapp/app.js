@@ -20,9 +20,14 @@ let exerciseHistoryRequest = 0;
 let finishingWorkout = false;
 const pendingSetStorageKey = (sessionId) => "sasha-up-pending-set:" + sessionId;
 function persistPendingSet(){
-  if(!pendingSet)return;
-  try{localStorage.setItem(pendingSetStorageKey(pendingSet.payload.session_id),JSON.stringify(pendingSet));}
-  catch(error){console.warn("Could not persist pending workout set:",error);}
+  if(!pendingSet)return false;
+  try{
+    localStorage.setItem(pendingSetStorageKey(pendingSet.payload.session_id),JSON.stringify(pendingSet));
+    return true;
+  }catch(error){
+    console.warn("Could not persist pending workout set:",error);
+    return false;
+  }
 }
 function restorePendingSet(sessionId){
   pendingSet=null;
@@ -220,7 +225,15 @@ async function saveSet() {
     $("saveHint").textContent="Предыдущий подход ещё не подтверждён. Повтори его с теми же данными — тогда дубликат не создастся.";
     return;
   }
-  if(!pendingSet){pendingSet={client_set_id:createClientSetId(),payload:current};persistPendingSet();}
+  if(!pendingSet){
+    pendingSet={client_set_id:createClientSetId(),payload:current};
+    if(!persistPendingSet()){
+      pendingSet=null;
+      $("saveHint").textContent="Не удалось надёжно сохранить запрос на устройстве. Подход не отправлен — проверь свободное место и настройки хранилища, затем повтори.";
+      button.textContent="Сохранить подход";
+      return;
+    }
+  }
   button.disabled=true;button.textContent="Сохраняем…";
   try{
     const data=await api("save_set",{...pendingSet.payload,client_set_id:pendingSet.client_set_id});
