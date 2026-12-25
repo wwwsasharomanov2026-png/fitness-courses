@@ -23,10 +23,11 @@ assert.ok(api.includes("sasha_up_save_user_library"), "Cloud saves must use the 
 assert.ok(api.includes("p_expected_revision:revision"), "API must pass the expected revision to prevent concurrent overwrites");
 assert.ok(api.includes("library_revision:Number(libraryRows?.[0]?.revision||0)"), "Bootstrap must return the current cloud revision");
 
-assert.ok(app.includes("async function initializeUserLibrary(remote={},available=false)"), "Local-to-cloud migration initializer is missing");
+assert.ok(app.includes("async function initializeUserLibrary(remote={},available=false,revision=0)"), "Local-to-cloud migration initializer is missing");
 assert.ok(app.includes("cloudLibraryReady=available"), "Cloud writes must stay disabled until storage exists");
 assert.ok(app.includes("let cloudLibraryRevision=0"), "Client must track the cloud revision");
 assert.ok(app.includes("if(result?.conflict)"), "Client must detect concurrent changes rather than overwrite them");
+assert.ok(app.includes("revision:cloudLibraryRevision"), "Client must submit the cloud revision with each write");
 assert.ok(app.includes("cloudLibraryReady=false"), "Client must stop cloud writes after a revision conflict");
 assert.ok(app.includes("new Map()"), "Plan merge must deduplicate by stable plan ID");
 assert.ok(app.includes('const hasCloudBaseline=localStorage.getItem(CLOUD_LIBRARY_SYNCED_KEY)==="1"'), "The first cloud sync must be distinguished from later authoritative loads");
