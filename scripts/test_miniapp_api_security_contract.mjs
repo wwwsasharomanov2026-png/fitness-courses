@@ -30,6 +30,8 @@ assert.ok(historyMigration.includes("coalesce(l.session_id::text, l.id::text)"),
 assert.ok(historyMigration.includes("grant execute on function public.sasha_up_miniapp_history(uuid) to service_role"), "History RPC must remain service-role-only");
 assert.ok(app.includes("historyCache.filter(item=>item.legacy!==true).length"), "Legacy diary entries must not count as completed-session achievements");
 assert.ok(app.includes('x.legacy?"Старая запись · ":""'), "Legacy diary entries must be visibly distinguished in the recent history preview");
+assert.ok(app.includes('sessions.length+\'</strong><small>занятий и записей</small>'), "Full history summary must not label legacy diary entries as completed workouts");
+assert.ok(app.includes('(x.legacy?"Старая запись · ":"")+formatHistoryDate(x.workout_date)'), "Full history rows must visibly distinguish legacy records");
 assert.ok(api.includes('"WebAppData"'), "Telegram initData HMAC validation is missing");
 assert.ok(api.includes('params.get("auth_date")'), "Telegram auth_date validation is missing");
 assert.ok(api.includes("Date.now()/1000-authDate>86400"), "Telegram initData age limit is missing");
