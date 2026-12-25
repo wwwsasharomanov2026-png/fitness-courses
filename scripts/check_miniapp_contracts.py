@@ -174,6 +174,16 @@ require("pendingSetStorageKey(activeSession?.id)" not in APP,
         "Pending set storage must be scoped through the session restore helper.")
 require("restorePendingSet(activeSession?.id)" in APP and "clearPendingSet();" in APP,
         "Pending set recovery and cleanup hooks are missing.")
+require("const restTimerStorageKey = (sessionId) =>" in APP
+        and "function persistRestTimer()" in APP and "function restoreRestTimer(sessionId)" in APP,
+        "Workout rest timer must be stored and restored per active session.")
+require("restoreRestTimer(activeSession?.id)" in APP
+        and "persistRestTimer();" in APP and "localStorage.removeItem(restTimerStorageKey(activeSession.id))" in APP,
+        "Rest timer must restore on bootstrap, persist on start, and clear on reset or completion.")
+rest_block = APP.split("function persistRestTimer()", 1)[-1].split("function openTab(", 1)[0]
+require("deadline<=Date.now()" in rest_block and "deadline>Date.now()+24*60*60*1000" in rest_block
+        and "if(restDeadline)restInterval=setInterval(tickRest,250);" in rest_block,
+        "Rest timer recovery must discard expired or invalid deadlines and resume only remaining time.")
 require("Найден неподтверждённый подход" in APP and "Повторить сохранение" in APP,
         "Restored pending set must be clearly surfaced in the workout UI.")
 require('$("exercise").value=p.exercise' in APP and '$("setNumber").value=p.set_number' in APP,
