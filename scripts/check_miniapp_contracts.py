@@ -156,6 +156,12 @@ require("await restorePlannedWorkout()" in bootstrap_block and bootstrap_block.f
 save_block = APP.split("async function saveSet()", 1)[-1].split("async function finishWorkout()", 1)[0]
 require(save_block.find("persistPendingSet()") < save_block.find('api("save_set"') < save_block.find("clearPendingSet()"),
         "Pending set retry key must be persisted before the request and cleared only after server acknowledgement.")
+require("function persistPendingSet()" in APP and "if(!pendingSet)return false;" in APP
+        and "return true;" in APP and "return false;" in APP,
+        "Pending set persistence must report whether the idempotency key was durably stored.")
+require("if(!persistPendingSet())" in save_block and "Подход не отправлен" in save_block
+        and save_block.find("if(!persistPendingSet())") < save_block.find('api("save_set"'),
+        "A new set must not be sent when its retry key cannot be stored locally.")
 rpc_block = MIGRATION.split("create or replace function public.sasha_up_miniapp_save_set(", 1)[-1].split("create or replace function public.sasha_up_miniapp_stats(", 1)[0]
 require("for update" in rpc_block and "on conflict (user_id, client_set_id) do nothing" in rpc_block,
         "Set save must serialize against session completion and deduplicate retries.")
