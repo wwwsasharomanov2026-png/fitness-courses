@@ -170,7 +170,7 @@ function populateProgramPicker(){
   if([...select.options].some(option=>option.value===selected))select.value=selected;
 }
 async function startWorkout(programSlugOverride = null, programWeek = null, programDay = null, templateExercises = null, templateTitle = "") {
-  if (!programWeek || !programDay) { plannedExercises = Array.isArray(templateExercises) ? templateExercises : []; plannedExerciseIndex = 0; plannedDayTitle = templateTitle || ""; }
+  if (!programWeek || !programDay) { plannedExercises = normalizePlannedExercises(templateExercises); plannedExerciseIndex = 0; plannedDayTitle = templateTitle || ""; }
   const button = $("startWorkout");
   if (button) button.disabled = true;
   try {
@@ -534,6 +534,26 @@ function parseWeekDays(text) {
   }
   return days;
 }
+
+function normalizePlannedExercises(exercises) {
+  if (!Array.isArray(exercises)) return [];
+  return exercises.map(item => {
+    if (Array.isArray(item)) {
+      const [name, sets, reps, rest] = item;
+      return { name: String(name || "").trim(), sets: Number(sets), reps: String(reps ?? ""), rest: Number(rest) };
+    }
+    if (!item || typeof item !== "object") return null;
+    return {
+      name: String(item.name || "").trim(),
+      sets: Number(item.sets),
+      reps: String(item.reps ?? ""),
+      rest: Number(item.rest)
+    };
+  }).filter(item => item && item.name && Number.isInteger(item.sets) && item.sets >= 1 && item.sets <= 10
+    && item.reps.trim().length > 0 && item.reps.length <= 20
+    && Number.isInteger(item.rest) && item.rest >= 0 && item.rest <= 600);
+}
+
 function loadPlannedExercise(index) {
   if (!plannedExercises.length || index < 0 || index >= plannedExercises.length) return;
   plannedExerciseIndex = index;
