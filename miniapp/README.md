@@ -69,3 +69,10 @@ Still required before production:
 - Review the updated diary aggregation against legacy records where one row may represent multiple sets; the query has been checked read-only against the live column schema.
 - Apply the draft migration before deploying the matching API version because the API reads/writes the new `program_slug`, `program_week` and `program_day` columns.
 - Test access control with linked users who have paid, pending, and no orders.
+
+
+## Shared visual identity
+
+- The Telegram Mini App uses the SASHA ROMANOV × FORM brand lockup and SR mark used by the main website.
+- Shared visual tokens follow the website's current dark navy / graphite surfaces, ice-blue accent, translucent blue borders, gradient primary actions, Inter body text and Unbounded headings.
+- The Mini App keeps Telegram-safe mobile navigation and safe-area behavior while applying the same FORM visual language to cards, controls, progress panels and typography.
