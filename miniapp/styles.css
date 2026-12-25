@@ -642,3 +642,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .library-tools input[type="search"]:focus-visible{border-color:#8dccff;box-shadow:0 0 0 3px #55a9ee2b}
 .library-results-status{min-height:17px;margin:10px 2px 8px;color:#9eb7cc;font-size:11px;font-variant-numeric:tabular-nums}
 .library-prompt{padding:11px 13px;border:1px solid #d8a54b55;border-radius:12px;background:#4a351b55;color:#ffe0a3;font-size:12px;line-height:1.5}
+
+
+/* Library category chips remain easy to tap and scroll on narrow phones. */
+.library-categories{scroll-snap-type:x proximity;overscroll-behavior-inline:contain}
+.library-categories .filter-chip{flex:0 0 auto;min-height:42px;white-space:nowrap;scroll-snap-align:start}
+.library-categories .filter-chip:focus-visible{outline:2px solid #8dccff;outline-offset:2px}
+.exercise-library-card{min-width:0;overflow-wrap:anywhere}
+.exercise-library-card details summary:focus-visible{outline:2px solid #8dccff;outline-offset:4px;border-radius:4px}
