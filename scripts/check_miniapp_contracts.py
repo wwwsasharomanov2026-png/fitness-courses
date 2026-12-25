@@ -77,6 +77,8 @@ require("FAVORITE_EXERCISES_KEY" in APP and "function readFavoriteExercises()" i
         "Locally persisted exercise favorites are missing.")
 require("function normalizePlannedExercises(exercises)" in APP and "plannedExercises = normalizePlannedExercises(templateExercises)" in APP,
         "Template and saved-plan exercises must be normalized before planned rendering.")
+require("function sanitizeMeasurements(entries)" in APP and "const valid=getValidMeasurements()" in APP,
+        "Profile and progress charts must filter malformed measurement history.")
 require("function renderProgress()" in APP and "function loadProgress()" in APP,
         "Dedicated progress dashboard is missing.")
 require('progress:["Прогресс"' in APP and 'data-tab="progress"' in HTML,
