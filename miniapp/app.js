@@ -286,14 +286,14 @@ function renderSavedWorkoutPlans(){
  target.innerHTML=plans.length?plans.map(p=>'<article class="saved-plan-card"><div><b>'+escapeHtml(p.name)+'</b><small>'+p.exercises.length+' упражнений · '+p.exercises.reduce((n,x)=>n+Number(x.sets||0),0)+' подходов</small></div><div class="saved-plan-actions"><button class="primary" data-launch-plan="'+escapeHtml(p.id)+'">Начать</button><button class="ghost" data-edit-plan="'+escapeHtml(p.id)+'">Изменить</button><button class="ghost" data-delete-plan="'+escapeHtml(p.id)+'">Удалить</button></div></article>').join(""):'<div class="empty-state"><strong>Сохранённых планов пока нет</strong><p>Создай первый — он появится здесь.</p></div>';
  target.querySelectorAll("[data-launch-plan]").forEach(b=>b.addEventListener("click",()=>{if(activeSession){alert("Сначала заверши текущую тренировку.");return;}const p=readCustomPlans().find(x=>x.id===b.dataset.launchPlan);if(p)startWorkout("",null,null,p.exercises,p.name);}));
  target.querySelectorAll("[data-edit-plan]").forEach(b=>b.addEventListener("click",()=>{const p=readCustomPlans().find(x=>x.id===b.dataset.editPlan);if(!p)return;$("builderName").value=p.name;builderDraft=p.exercises.map(x=>({...x}));$("builderStatus").textContent="План загружен для редактирования. Нажми «Сохранить мой план», чтобы обновить его.";renderBuilderDraft();$("builderName").scrollIntoView({behavior:"smooth",block:"center"});}));
- target.querySelectorAll("[data-delete-plan]").forEach(b=>b.addEventListener("click",async()=>{if(!confirm("Удалить этот план?"))return;if(!writeCustomPlans(readCustomPlans().filter(x=>x.id!==b.dataset.deletePlan))){alert("Не удалось удалить план: хранилище браузера недоступно.");return;}renderSavedWorkoutPlans();const synced=await persistUserLibrary();if(!synced)alert("План удалён на этом устройстве, но облако пока не обновилось. Повтори попытку при подключении.");}));
+ target.querySelectorAll("[data-delete-plan]").forEach(b=>b.addEventListener("click",async()=>{if(!confirm("Удалить этот план?"))return;const previous=readCustomPlans();if(!writeCustomPlans(previous.filter(x=>x.id!==b.dataset.deletePlan))){alert("Не удалось удалить план: хранилище браузера недоступно.");return;}renderSavedWorkoutPlans();const wasCloudReady=cloudLibraryReady,synced=await persistUserLibrary();if(wasCloudReady&&!synced){writeCustomPlans(previous);renderSavedWorkoutPlans();alert("Не удалось обновить облако. План оставлен без изменений.");}}));
 }
 function loadWorkoutBuilder(){
  builderDraft=[];const select=$("builderExercise");
  select.innerHTML='<option value="">Выбери упражнение</option>'+EXERCISE_LIBRARY.map((x,i)=>'<option value="'+i+'">'+escapeHtml(x.group+" · "+x.name)+'</option>').join("");
  $("builderAdd").addEventListener("click",()=>{const i=Number(select.value);if(select.value===""||!EXERCISE_LIBRARY[i])return;const x=EXERCISE_LIBRARY[i];builderDraft.push({name:x.name,sets:3,reps:"10–12",unit:"",rest:90,raw:x.name});select.value="";renderBuilderDraft();});
  $("builderSave").addEventListener("click",async()=>{const name=$("builderName").value.trim();if(!name){$("builderStatus").textContent="Дай тренировке название.";return;}if(!builderDraft.length){$("builderStatus").textContent="Добавь хотя бы одно упражнение.";return;}
- const plans=readCustomPlans(),existing=plans.find(p=>p.name===name);const id=existing?.id||("custom-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7));const next={id,name,exercises:builderDraft.map(x=>({...x})),updated_at:new Date().toISOString()};const updated=existing?plans.map(p=>p.id===id?next:p):[next,...plans];if(!writeCustomPlans(updated)){$("builderStatus").textContent="Не удалось сохранить план: проверь хранилище браузера.";return;}$("builderStatus").textContent="Сохраняю план в облако…";renderSavedWorkoutPlans();const synced=await persistUserLibrary();$("builderStatus").textContent=synced?"План сохранён и синхронизирован с аккаунтом.":"План сохранён на устройстве. Облачная синхронизация временно недоступна.";});
+ const plans=readCustomPlans(),existing=plans.find(p=>p.name===name);const id=existing?.id||("custom-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7));const next={id,name,exercises:builderDraft.map(x=>({...x})),updated_at:new Date().toISOString()};const updated=existing?plans.map(p=>p.id===id?next:p):[next,...plans];if(!writeCustomPlans(updated)){$("builderStatus").textContent="Не удалось сохранить план: проверь хранилище браузера.";return;}$("builderStatus").textContent="Сохраняю план в облако…";renderSavedWorkoutPlans();const wasCloudReady=cloudLibraryReady,synced=await persistUserLibrary();if(wasCloudReady&&!synced){writeCustomPlans(plans);renderSavedWorkoutPlans();$("builderStatus").textContent="Не удалось обновить облако. Предыдущая версия плана сохранена.";return;}$("builderStatus").textContent=synced?"План сохранён и синхронизирован с аккаунтом.":"План сохранён на устройстве. Облачная синхронизация включится после подключения хранилища.";});
  renderBuilderDraft();renderSavedWorkoutPlans();
 }
 
@@ -307,6 +307,7 @@ function loadWorkoutTemplates(){
 }
 
 const FAVORITE_EXERCISES_KEY="sasha_up_favorite_exercises_v1";
+const CLOUD_LIBRARY_SYNCED_KEY="sasha_up_user_library_cloud_synced_v1";
 let cloudLibraryReady=false;
 let cloudLibraryWriteQueue=Promise.resolve();
 function readFavoriteExercises(){
@@ -325,25 +326,31 @@ function writeFavoriteExercises(names){
 async function persistUserLibrary(){
   if(!cloudLibraryReady)return false;
   cloudLibraryWriteQueue=cloudLibraryWriteQueue.catch(()=>{}).then(()=>api("save_user_library",{library:{custom_workout_plans:readCustomPlans(),favorite_exercises:readFavoriteExercises()}}));
-  try{await cloudLibraryWriteQueue;return true;}
+  try{await cloudLibraryWriteQueue;localStorage.setItem(CLOUD_LIBRARY_SYNCED_KEY,"1");return true;}
   catch(error){console.warn("Cloud library sync failed:",error);return false;}
 }
 async function initializeUserLibrary(remote={},available=false){
-  const localPlans=readCustomPlans();
-  const remotePlans=Array.isArray(remote.custom_workout_plans)?remote.custom_workout_plans:[];
-  const byId=new Map();
-  for(const plan of [...localPlans,...remotePlans]){
-    const previous=byId.get(plan.id);
-    if(!previous||Date.parse(plan.updated_at||0)>=Date.parse(previous.updated_at||0))byId.set(plan.id,plan);
-  }
-  const mergedPlans=[...byId.values()].sort((a,b)=>Date.parse(b.updated_at||0)-Date.parse(a.updated_at||0)).slice(0,50);
-  const validNames=new Set(EXERCISE_LIBRARY.map(item=>item.name));
-  const mergedFavorites=[...new Set([...readFavoriteExercises(),...(Array.isArray(remote.favorite_exercises)?remote.favorite_exercises:[])].filter(name=>typeof name==="string"&&validNames.has(name)))].slice(0,100);
-  const differs=JSON.stringify(mergedPlans)!==JSON.stringify(remotePlans)||JSON.stringify(mergedFavorites)!==JSON.stringify(remote.favorite_exercises||[]);
-  writeCustomPlans(mergedPlans);writeFavoriteExercises(mergedFavorites);
   cloudLibraryReady=available;
   if(!available)return false;
-  return differs?persistUserLibrary():true;
+  const remotePlans=Array.isArray(remote.custom_workout_plans)?remote.custom_workout_plans:[];
+  const remoteFavorites=Array.isArray(remote.favorite_exercises)?remote.favorite_exercises:[];
+  const hasCloudBaseline=localStorage.getItem(CLOUD_LIBRARY_SYNCED_KEY)==="1";
+  let mergedPlans=remotePlans,mergedFavorites=remoteFavorites;
+  if(!hasCloudBaseline){
+    const byId=new Map();
+    for(const plan of [...readCustomPlans(),...remotePlans]){
+      const previous=byId.get(plan.id);
+      if(!previous||Date.parse(plan.updated_at||0)>=Date.parse(previous.updated_at||0))byId.set(plan.id,plan);
+    }
+    mergedPlans=[...byId.values()].sort((a,b)=>Date.parse(b.updated_at||0)-Date.parse(a.updated_at||0)).slice(0,50);
+    const validNames=new Set(EXERCISE_LIBRARY.map(item=>item.name));
+    mergedFavorites=[...new Set([...readFavoriteExercises(),...remoteFavorites].filter(name=>typeof name==="string"&&validNames.has(name)))].slice(0,100);
+  }
+  const differs=JSON.stringify(mergedPlans)!==JSON.stringify(remotePlans)||JSON.stringify(mergedFavorites)!==JSON.stringify(remoteFavorites);
+  writeCustomPlans(mergedPlans);writeFavoriteExercises(mergedFavorites);
+  if(differs)return persistUserLibrary();
+  localStorage.setItem(CLOUD_LIBRARY_SYNCED_KEY,"1");
+  return true;
 }
 function renderMuscleMap(group){
   const zones={
@@ -374,7 +381,7 @@ function loadExerciseLibrary(){
       const item=EXERCISE_LIBRARY[Number(button.dataset.favorite)];if(!item)return;
       const current=readFavoriteExercises(),next=current.includes(item.name)?current.filter(name=>name!==item.name):[...current,item.name];
       if(!writeFavoriteExercises(next)){alert("Не удалось сохранить избранное на этом устройстве.");return;}
-      render();const synced=await persistUserLibrary();if(!synced)setConnection("Избранное сохранено локально",false);
+      render();const wasCloudReady=cloudLibraryReady,synced=await persistUserLibrary();if(wasCloudReady&&!synced){writeFavoriteExercises(current);render();alert("Не удалось обновить облако. Изменение избранного отменено.");}else if(!synced)setConnection("Избранное сохранено локально",false);
     }));
     rowsEl.querySelectorAll("[data-library-use]").forEach(button=>button.addEventListener("click",()=>{
       const item=EXERCISE_LIBRARY[Number(button.dataset.libraryUse)];
