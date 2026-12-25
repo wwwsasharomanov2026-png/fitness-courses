@@ -79,7 +79,7 @@ try {
         await intercepted.fulfill({
           status: 200,
           contentType: "application/javascript",
-          body: 'window.Telegram = { WebApp: { initData: "playwright-mock-init-data", ready() {}, expand() {}, setHeaderColor() {}, setBackgroundColor() {}, HapticFeedback: { impactOccurred() {}, notificationOccurred() {} } } };'
+          body: 'window.Telegram = { WebApp: { initData: "playwright-mock-init-data", initDataUnsafe: { user: { id: 123456789, first_name: "Саша" } }, ready() {}, expand() {}, setHeaderColor() {}, setBackgroundColor() {}, HapticFeedback: { impactOccurred() {}, notificationOccurred() {} } } };'
         });
       });
       await page.route("**/functions/v1/sasha-up-miniapp-api", async intercepted => {

@@ -73,6 +73,8 @@ assert.ok(migration.includes("set search_path = public, pg_temp"), "SECURITY DEF
 const bootstrapFlow = app.slice(app.indexOf("async function bootstrap"), app.indexOf("function populateProgramPicker"));
 assert.ok(bootstrapFlow.includes('api("programs").catch(error=>{'), "A program catalog outage must not block recovery of an active workout");
 assert.ok(bootstrapFlow.includes("return {programs:[]};"), "The Mini App must fall back to an empty catalog while keeping diary access");
+assert.ok(bootstrapFlow.includes("const launchUser = tg.initDataUnsafe?.user || {};"), "Mini App must fall back to Telegram Web App launch identity when the API omits telegram_user");
+assert.ok(bootstrapFlow.includes("id:apiUser.id ?? launchUser.id"), "The server-provided Telegram ID must take precedence over the launch-context fallback");
 assert.match(app, /if\(!\/\^\\d\+\$\/\.test\(String\(telegramUserId\|\|""\)\)\)/, "Telegram account scoping must accept numeric Telegram user IDs");
 assert.ok(app.includes('"authorization": "tma " + initData'), "Mini App must send Telegram initData, not a client database key");
 assert.ok(app.includes("client_set_id:createClientSetId()"), "Set saves must use a stable retry ID");
