@@ -22,7 +22,7 @@ assert.ok(api.includes("library_available:Array.isArray(libraryRows)"), "API mus
 assert.ok(app.includes("async function initializeUserLibrary(remote={},available=false)"), "Local-to-cloud migration initializer is missing");
 assert.ok(app.includes("cloudLibraryReady=available"), "Cloud writes must stay disabled until storage exists");
 assert.ok(app.includes("new Map()"), "Plan merge must deduplicate by stable plan ID");
-assert.ok(app.includes("const hasCloudBaseline=localStorage.getItem(CLOUD_LIBRARY_SYNCED_KEY)==="1""), "The first cloud sync must be distinguished from later authoritative loads");
+assert.ok(app.includes('const hasCloudBaseline=localStorage.getItem(CLOUD_LIBRARY_SYNCED_KEY)==="1"'), "The first cloud sync must be distinguished from later authoritative loads");
 assert.ok(app.includes("[...readFavoriteExercises(),...remoteFavorites]"), "First-time migration must merge local and cloud favorites");
 assert.ok(app.includes("if(wasCloudReady&&!synced)"), "Failed cloud edits must roll back rather than create stale local state");
 assert.ok(app.includes('api("save_user_library"'), "Mini App must write updates to the account cloud library");
