@@ -31,7 +31,9 @@ assert.ok(app.includes("localStorage.setItem(FAVORITE_EXERCISES_KEY"), "Local fa
 assert.ok(app.includes("async function scopeLocalLibraryToAccount(telegramUserId)"), "Local library must be scoped to the validated Telegram account");
 assert.ok(app.includes('LEGACY_CUSTOM_PLANS_KEY+":"+accountId'), "Plan storage must use an account-specific key");
 assert.ok(app.includes('LEGACY_FAVORITE_EXERCISES_KEY+":"+accountId'), "Favorite storage must use an account-specific key");
-assert.ok(app.includes('"sasha_up_user_library_legacy_decision_v1:"+accountId'), "Legacy import decision must be remembered per account");
+assert.ok(app.includes('"sasha_up_user_library_legacy_claimed_v1"'), "Legacy local data must only be claimable once on a shared browser");
+assert.ok(app.includes("localStorage.removeItem(LEGACY_CUSTOM_PLANS_KEY)"), "Legacy plans must be removed after an accepted account-scoped migration");
+assert.ok(app.includes("localStorage.removeItem(LEGACY_FAVORITE_EXERCISES_KEY)"), "Legacy favorites must be removed after an accepted account-scoped migration");
 assert.ok(app.includes("await scopeLocalLibraryToAccount(user.id)"), "Account scoping must happen before library bootstrap");
 assert.ok(app.includes('$("builderName").maxLength=60'), "Plan names must fit the server validation limit");
 assert.ok(app.includes("builderDraft.length>=25"), "Builder must enforce the server exercise limit");
