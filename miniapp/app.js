@@ -489,6 +489,38 @@ function renderMuscleMap(group){
   };
   return '<div class="muscle-map-wrap"><svg class="muscle-map" viewBox="0 0 100 112" role="img" aria-label="Схематичная зона нагрузки: '+escapeHtml(group)+'"><circle class="muscle-body" cx="50" cy="12" r="8"/><path class="muscle-body" d="M39 25 Q50 21 61 25 L66 56 L60 70 L58 103 L51 103 L50 75 L49 103 L42 103 L40 70 L34 56Z"/><path class="muscle-body" d="M39 27 L24 55 L28 59 L43 39 M61 27 L76 55 L72 59 L57 39" /><g class="muscle-highlight">'+(zones[group]||"")+'</g></svg><span>Зона нагрузки · схема</span></div>';
 }
+
+const EXERCISE_PHOTOS = {
+  "Грудь": "https://images.unsplash.com/photo-1521804906057-1df8fdb718b7?auto=format&fit=crop&fm=jpg&q=75&w=1100",
+  "Спина": "https://images.unsplash.com/photo-1790697497235-81d0f47574a7?auto=format&fit=crop&fm=jpg&q=75&w=1100",
+  "Ноги": "https://images.unsplash.com/photo-1683147778229-e8479ec374ff?auto=format&fit=crop&fm=jpg&q=75&w=1100",
+  "Плечи": "https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?auto=format&fit=crop&fm=jpg&q=75&w=1100",
+  "Руки": "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&fm=jpg&q=75&w=1100",
+  "Кор": "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&fm=jpg&q=75&w=1100",
+  "Кардио": "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&fm=jpg&q=75&w=1100"
+};
+function exercisePhotoForGroup(group){
+  return EXERCISE_PHOTOS[group] || EXERCISE_PHOTOS["Грудь"];
+}
+function closeExerciseDetails(dialog){if(typeof dialog.close==="function")dialog.close.call(dialog);else dialog.removeAttribute("open");}
+function openExerciseDetails(item){
+  if(!item)return;
+  let dialog=$("exerciseDetailDialog");
+  if(!dialog){
+    dialog=document.createElement("dialog");
+    dialog.id="exerciseDetailDialog";
+    dialog.className="exercise-detail-dialog";
+    dialog.setAttribute("aria-labelledby","exerciseDetailTitle");
+    dialog.setAttribute("aria-modal","true");
+    dialog.addEventListener("click",event=>{if(event.target===dialog)closeExerciseDetails(dialog);});
+    document.body.append(dialog);
+  }
+  dialog.innerHTML='<div class="exercise-detail-shell"><div class="exercise-detail-visual" style="--exercise-photo:url(&quot;'+exercisePhotoForGroup(item.group)+'&quot;)"><span>'+escapeHtml(item.group)+'</span><button type="button" class="exercise-detail-close" aria-label="Закрыть">×</button></div><div class="exercise-detail-content"><p class="eyebrow">SASHA UP · ТЕХНИКА</p><h2 id="exerciseDetailTitle">'+escapeHtml(item.name)+'</h2><p class="exercise-detail-target">'+escapeHtml(item.target)+'</p><div class="exercise-detail-meta"><span><small>Оборудование</small><b>'+escapeHtml(item.equipment)+'</b></span><span><small>Уровень</small><b>'+escapeHtml(item.level)+'</b></span></div><h3>Как выполнять</h3><ol class="exercise-detail-steps">'+item.steps.map((step,index)=>'<li><span>'+String(index+1).padStart(2,"0")+'</span><p>'+escapeHtml(step)+'</p></li>').join("")+'</ol><div class="exercise-detail-warning"><b>На что обратить внимание</b><p>'+escapeHtml(item.mistakes)+'</p></div><button type="button" class="primary full exercise-detail-done">Понятно</button></div></div>';
+  dialog.querySelector(".exercise-detail-close").addEventListener("click",()=>closeExerciseDetails(dialog));
+  dialog.querySelector(".exercise-detail-done").addEventListener("click",()=>closeExerciseDetails(dialog));
+  if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
+}
+
 function loadExerciseLibrary(){
   const categories=["Все","Избранное","Грудь","Спина","Ноги","Плечи","Руки","Кор","Кардио"];
   let activeCategory="Все";
@@ -500,7 +532,7 @@ function loadExerciseLibrary(){
     const filtered=EXERCISE_LIBRARY.filter(item=>(activeCategory==="Все"||(activeCategory==="Избранное"?favorites.includes(item.name):item.group===activeCategory))&&[item.name,item.group,item.equipment,item.target].join(" ").toLocaleLowerCase("ru").includes(query));
     rowsEl.innerHTML=filtered.length?filtered.map(item=>{
       const original=EXERCISE_LIBRARY.indexOf(item),isFavorite=favorites.includes(item.name);
-      return '<article class="exercise-library-card"><div class="exercise-library-top"><span class="library-group">'+escapeHtml(item.group)+'</span><div class="library-card-actions"><span class="library-level">'+escapeHtml(item.level)+'</span><button type="button" class="favorite-toggle '+(isFavorite?'is-favorite':'')+'" data-favorite="'+original+'" aria-label="'+(isFavorite?'Убрать из избранного':'Добавить в избранное')+'" aria-pressed="'+isFavorite+'">'+(isFavorite?'★':'☆')+'</button></div></div><h3>'+escapeHtml(item.name)+'</h3><p class="library-target">'+escapeHtml(item.target)+'</p>'+renderMuscleMap(item.group)+'<div class="library-meta"><span>Оборудование: '+escapeHtml(item.equipment)+'</span></div><details><summary>Техника выполнения</summary><ol>'+item.steps.map(step=>'<li>'+escapeHtml(step)+'</li>').join("")+'</ol><p class="library-mistakes"><b>Обрати внимание:</b> '+escapeHtml(item.mistakes)+'</p></details><button class="secondary full" data-library-use="'+original+'">Выбрать упражнение</button></article>';
+      return '<article class="exercise-library-card"><div class="exercise-card-visual" style="--exercise-photo:url(&quot;'+exercisePhotoForGroup(item.group)+'&quot;)"><span>'+escapeHtml(item.group)+'</span></div><div class="exercise-library-top"><span class="library-group">'+escapeHtml(item.group)+'</span><div class="library-card-actions"><span class="library-level">'+escapeHtml(item.level)+'</span><button type="button" class="favorite-toggle '+(isFavorite?'is-favorite':'')+'" data-favorite="'+original+'" aria-label="'+(isFavorite?'Убрать из избранного':'Добавить в избранное')+'" aria-pressed="'+isFavorite+'">'+(isFavorite?'★':'☆')+'</button></div></div><h3>'+escapeHtml(item.name)+'</h3><p class="library-target">'+escapeHtml(item.target)+'</p>'+renderMuscleMap(item.group)+'<div class="library-meta"><span>Оборудование: '+escapeHtml(item.equipment)+'</span></div><button type="button" class="secondary full exercise-detail-open" data-library-detail="'+original+'">Открыть технику</button><button class="primary full" data-library-use="'+original+'">Выбрать упражнение</button></article>';
     }).join(""):'<div class="empty-state"><strong>'+(activeCategory==="Избранное"?"Избранных упражнений пока нет":"Ничего не найдено")+'</strong><p>'+(activeCategory==="Избранное"?"Отмечай упражнения звёздочкой — они появятся здесь.":"Попробуй другое название или категорию.")+'</p></div>';
     rowsEl.querySelectorAll("[data-favorite]").forEach(button=>button.addEventListener("click",async()=>{
       const item=EXERCISE_LIBRARY[Number(button.dataset.favorite)];if(!item)return;
@@ -508,6 +540,7 @@ function loadExerciseLibrary(){
       if(!writeFavoriteExercises(next)){alert("Не удалось сохранить избранное на этом устройстве.");return;}
       render();const wasCloudReady=cloudLibraryReady,synced=await persistUserLibrary();if(wasCloudReady&&!synced){writeFavoriteExercises(current);render();alert(cloudLibraryConflict?"Библиотека изменилась на другом устройстве. Перезапусти Mini App и повтори действие.":"Не удалось обновить облако. Изменение избранного отменено.");}else if(!synced)setConnection("Избранное сохранено локально",false);
     }));
+    rowsEl.querySelectorAll("[data-library-detail]").forEach(button=>button.addEventListener("click",()=>openExerciseDetails(EXERCISE_LIBRARY[Number(button.dataset.libraryDetail)])));
     rowsEl.querySelectorAll("[data-library-use]").forEach(button=>button.addEventListener("click",()=>{
       const item=EXERCISE_LIBRARY[Number(button.dataset.libraryUse)];
       if(!item)return;
