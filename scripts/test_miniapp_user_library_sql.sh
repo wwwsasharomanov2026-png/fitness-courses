@@ -107,3 +107,4 @@ end;
 $$;
 
 select 'Mini App cloud library SQL integration checks passed.' as result;
+SQL
