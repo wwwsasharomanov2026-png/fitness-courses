@@ -122,7 +122,7 @@ root.innerHTML=
  '<section class="exercise-page-section"><h2><span>01</span>Исходное положение</h2><p>'+escapeHtml(item.startingPosition)+'</p></section>'+
  '<section class="exercise-page-section"><h2><span>02</span>Как выполнять</h2><p>'+escapeHtml(item.instructions)+'</p></section>'+
  muscleHtml+movementHtml+amplitudeHtml+breathingHtml+
- '<section class="exercise-page-section"><h2><span>03</span>Частые ошибки</h2><p>'+escapeHtml(item.commonErrors)+'</p></section>'+
+ '<section class="exercise-page-section"><h2><span>03</span>Частые ошибки</h2><p>'+escapeHtml(item.commonErrors)+'</p></section>'+(item.adaptations?'<section class="exercise-page-section"><h2><span>04</span>Как упростить и чем заменить</h2><p><strong>Упростить:</strong> '+escapeHtml(item.adaptations.easier)+'</p><p><strong>Замена:</strong> '+escapeHtml(item.adaptations.alternative)+'</p></section>':'')+
  workoutHint+
  '</div><aside class="exercise-page-aside"><div class="exercise-page-aside-card"><div class="eyebrow">Главный ориентир</div><h3>Сначала контроль, потом нагрузка</h3><p>Выполняй движение плавно, дыши свободно и сохраняй устойчивое положение. Не увеличивай вес, если теряешь контроль над техникой.</p></div><div class="exercise-page-aside-card"><div class="eyebrow">Видео и демонстрация</div><h3>'+(videoId?"Посмотри движение":"Пока без видео")+'</h3><p>'+(videoId?"Это сторонняя демонстрация с YouTube, а не авторская съёмка тренера. Сверяй показанный вариант с описанием на этой странице: техника может отличаться в зависимости от оборудования и индивидуальных особенностей.":"Для этого упражнения сейчас доступно текстовое описание и фото-пример, если он добавлен в каталог.")+'</p>'+videoButton+'</div></aside></div>'+
  relatedHtml+
