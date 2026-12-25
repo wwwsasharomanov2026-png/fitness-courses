@@ -8,7 +8,7 @@ const migration = readFileSync("supabase/drafts/20261225_sasha_up_user_library.s
 for (const action of ["get_user_library", "save_user_library"]) {
   assert.ok(api.includes(`action==="${action}"`), `Missing API action: ${action}`);
 }
-assert.ok(api.includes("async function sanitizeUserLibrary"), "Server-side library validation is required");
+assert.ok(api.includes("function sanitizeUserLibrary"), "Server-side library validation is required");
 assert.ok(api.includes("rawPlans.length > 50"), "Plan count must be capped");
 assert.ok(api.includes("plan.exercises.length > 25"), "Exercise count per plan must be capped");
 assert.ok(api.includes("exerciseName.length > 120"), "Exercise names must be capped");
