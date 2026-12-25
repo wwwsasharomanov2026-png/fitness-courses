@@ -633,3 +633,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .progress-week-bar{padding:7px 3px}
   .progress-section-head{align-items:flex-start;flex-wrap:wrap}
 }
+
+
+/* Exercise library search and result feedback. */
+.library-search-label{display:block;margin:0 0 7px;color:#b8cce0;font-size:11px;font-weight:650}
+.library-tools input[type="search"]{width:100%;min-height:48px;padding:12px 14px;border:1px solid #355775;border-radius:13px;background:#081827;color:#f2f7ff;font:inherit;font-size:14px;outline:none;transition:border-color .18s ease,box-shadow .18s ease}
+.library-tools input[type="search"]::placeholder{color:#819bb2}
+.library-tools input[type="search"]:focus-visible{border-color:#8dccff;box-shadow:0 0 0 3px #55a9ee2b}
+.library-results-status{min-height:17px;margin:10px 2px 8px;color:#9eb7cc;font-size:11px;font-variant-numeric:tabular-nums}
+.library-prompt{padding:11px 13px;border:1px solid #d8a54b55;border-radius:12px;background:#4a351b55;color:#ffe0a3;font-size:12px;line-height:1.5}
