@@ -38,6 +38,8 @@ jobs:
         run: deno check supabase/functions/sasha-up-telegram-bot/index.ts
       - name: Check browser JavaScript syntax
         run: node --check miniapp/app.js
+      - name: Test Telegram bot AI response recovery
+        run: node scripts/test_telegram_bot_ai_recovery.mjs
       - name: Test real program schedule parsing
         run: node scripts/test_miniapp_program_parser.mjs
       - name: Test Mini App API security contract
