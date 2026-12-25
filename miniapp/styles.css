@@ -560,3 +560,53 @@ button:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.55)}
 .progress-body-card strong{font-size:21px;color:#c5e8ff}
 .progress-body-note{grid-column:1/-1;color:#92abc0;font-size:10px;line-height:1.5}
 @media(max-width:360px){.progress-week-bars{gap:4px}.progress-week-bar em{font-size:8px}.progress-kpi-grid strong{font-size:19px}}
+
+
+/* Interaction and readability polish: touch-first, clear focus and feedback. */
+:root{--surface:#0b1a2a;--surface-raised:#12283d;--focus:#b8e3ff}
+html{scroll-behavior:smooth;scroll-padding-top:16px;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;text-rendering:optimizeLegibility}
+button,input,select,textarea{font:inherit}
+button{touch-action:manipulation}
+button:disabled{opacity:.52;cursor:not-allowed;filter:saturate(.55);transform:none!important;box-shadow:none!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{
+ outline:2px solid var(--focus);outline-offset:3px
+}
+.primary,.secondary,.ghost,.finish-button,.quick-card,.filter-chip,.bottom-nav-item{
+ transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease
+}
+.primary:active,.secondary:active,.ghost:active,.finish-button:active{transform:translateY(1px) scale(.99)}
+.primary:disabled,.secondary:disabled,.ghost:disabled{transform:none}
+.exercise-form input,.tab-panel input,.tab-panel select,.profile-form select,.profile-form input,.profile-form textarea,.measurement-inputs input{
+ color-scheme:dark;caret-color:var(--blue)
+}
+.exercise-form input::placeholder,.tab-panel input::placeholder,.profile-form input::placeholder{color:#718aa2}
+.stat,.history-summary>div,.progress-kpi-grid article{box-shadow:inset 0 1px 0 #ffffff08}
+.workout-card,.exercise-form,.tab-panel,.week-card,.progress-overview,.progress-weekly,.progress-records,.progress-body{
+ box-shadow:0 14px 34px #020a1455,inset 0 1px 0 #ffffff08
+}
+.section-heading h2,.welcome h1{overflow-wrap:anywhere}
+.save-hint{line-height:1.55}
+.bottom-nav{padding-bottom:calc(9px + env(safe-area-inset-bottom))}
+@media(max-width:420px){
+ .app-shell{padding-left:15px;padding-right:15px}
+ main{padding-top:20px}
+ .welcome{gap:10px;margin-bottom:18px}
+ .welcome h1{font-size:27px}
+ .stats-grid{gap:7px}
+ .stat{padding:12px 9px}
+ .stat span{font-size:10px}
+ .stat strong{font-size:20px}
+ .weekly-progress{grid-template-columns:minmax(0,1fr) 1px minmax(0,1.2fr);gap:11px}
+ .weekly-progress strong{font-size:21px}
+ .section{margin-top:25px}
+ .section-heading h2{font-size:21px}
+ .exercise-form,.workout-card,.tab-panel{padding:15px}
+ .input-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .input-grid input{padding:0 8px;font-size:14px}
+ .bottom-nav-item{min-height:50px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
