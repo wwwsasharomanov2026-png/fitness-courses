@@ -144,3 +144,10 @@ Read-only агрегат production на дату проверки:
 - Для облачной строки добавлена монотонная `revision` и draft RPC `sasha_up_save_user_library`. Запись блокирует строку через `FOR UPDATE`, сравнивает ожидаемую версию и возвращает конфликт вместо молчаливой перезаписи, если другой клиент уже обновил библиотеку.
 - Клиент отслеживает версию и прекращает облачные записи при конфликте; пользователь получает просьбу перезапустить Mini App, а изменения, которые не удалось согласовать, откатываются там, где они могли бы рассинхронизировать удаление или избранное.
 - Эти изменения пока остаются кодом подготовки: SQL draft не применён, Edge Function не развёрнута. Production-проверка `to_regclass('public.sasha_up_user_library')` вернула `null`; значит, таблица в production не создана.
+
+
+### Проверка SQL на отдельной PostgreSQL 16 — 25 декабря 2026
+- Добавлен `scripts/test_miniapp_user_library_sql.sh`; workflow Mini App quality поднимает временный PostgreSQL 16 service container, создаёт тестовые роли и `auth.users`, затем выполняет draft SQL целиком.
+- Проверка прошла успешно: таблица и RPC созданы; первая запись создаёт revision 1; запись с ожидаемой revision 1 переводит её в revision 2; устаревшая запись с revision 1 получает conflict и не меняет сохранённые данные.
+- Дополнительно проверены RLS enabled, отсутствие table/RPC privileges у `anon` и `authenticated`, наличие необходимых прав у `service_role`.
+- Это реальный SQL integration test на временной локальной PostgreSQL 16 в GitHub Actions, но не production test и не конкурентный тест двух одновременных транзакций. Production Supabase не затрагивался.
