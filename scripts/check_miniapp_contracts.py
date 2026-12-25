@@ -55,6 +55,8 @@ require("font-family:Unbounded,Inter,sans-serif" in CSS and "linear-gradient(110
         "Shared FORM heading and primary action treatments are missing.")
 require("data-bottom-tab" in APP and "data-bottom-workout" in APP,
         "Mobile primary navigation actions are not wired.")
+require('const activeNav=matchingNav||document.querySelector("[data-bottom-home]")' in APP,
+        "Nested Mini App screens must retain a clear active home navigation state.")
 require("aria-current" in HTML and "aria-current" in APP,
         "Mobile navigation current-page state is missing.")
 require("function hapticFeedback(" in APP and "notificationOccurred" in APP,
