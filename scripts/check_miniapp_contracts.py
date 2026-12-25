@@ -83,8 +83,9 @@ require("function normalizePlannedExercises(exercises)" in APP and "plannedExerc
         "Template and saved-plan exercises must be normalized before planned rendering.")
 require("function sanitizeMeasurements(entries)" in APP and "const valid=getValidMeasurements()" in APP,
         "Profile and progress charts must filter malformed measurement history.")
-require('historyCache=Array.isArray(data.sessions)?data.sessions.filter(session=>session&&typeof session==="object"):[]' in APP,
-        "Diary history must reject malformed API payloads before rendering.")
+require('historyCache=Array.isArray(data.sessions)?data.sessions.filter(session=>session&&typeof session==="object")' in APP
+        and ".map((session,index)=>({session,index,time:Date.parse" in APP,
+        "Diary history must reject malformed API payloads and retain stable date ordering before rendering.")
 require('if(!target||!summary)return;' in APP,
         "Diary rendering must tolerate a missing screen container.")
 require("function renderProgress()" in APP and "function loadProgress()" in APP,
