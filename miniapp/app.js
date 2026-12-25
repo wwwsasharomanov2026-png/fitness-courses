@@ -225,7 +225,12 @@ async function finishWorkout() {
     hapticFeedback("success");activeSession=null;savedSets=[];plannedExercises=[];plannedExerciseIndex=0;plannedDayTitle="";$("plannedExerciseNav").hidden=true;stopRest();renderSession();
     $("sessionDescription").textContent="Занятие завершено. Отличная работа — прогресс сохранён.";
     $("activeWorkout").hidden=true;
-    const data=await api("bootstrap");$("statSessions").textContent=data.stats?.sessions??"—";$("statSets").textContent=data.stats?.sets??"—";
+    try{
+      const data=await api("bootstrap");$("statSessions").textContent=data.stats?.sessions??"—";$("statSets").textContent=data.stats?.sets??"—";
+    }catch(refreshError){
+      console.warn("Workout finished; statistics refresh deferred:",refreshError);
+      $("sessionDescription").textContent="Занятие завершено и сохранено. Статистика обновится при следующем запуске.";
+    }
   }catch(error){alert("Не удалось завершить тренировку: "+error.message);}
   finally{button.disabled=false;button.textContent="Завершить тренировку";}
 }
