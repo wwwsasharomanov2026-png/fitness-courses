@@ -25,7 +25,7 @@ assert.match(css, /minmax\(0,1fr\)/);
 
 assert.match(app, /data-library-detail/);
 assert.match(app, /function openExerciseDetails/);
-assert.match(app, /dialog\\.showModal/);
+assert.match(app, /dialog\.showModal/);
 assert.match(app, /exercise-detail-close/);
 assert.match(css, /exercise-detail-dialog/);
 assert.match(css, /exercise-card-visual/);
