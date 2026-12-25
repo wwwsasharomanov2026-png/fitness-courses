@@ -151,3 +151,26 @@ Read-only агрегат production на дату проверки:
 - Проверка прошла успешно: таблица и RPC созданы; первая запись создаёт revision 1; запись с ожидаемой revision 1 переводит её в revision 2; устаревшая запись с revision 1 получает conflict и не меняет сохранённые данные.
 - Дополнительно проверены RLS enabled, отсутствие table/RPC privileges у `anon` и `authenticated`, наличие необходимых прав у `service_role`.
 - Это реальный SQL integration test на временной локальной PostgreSQL 16 в GitHub Actions, но не production test и не конкурентный тест двух одновременных транзакций. Production Supabase не затрагивался.
+
+## 25 декабря 2026 — подключение атомарного сохранения к клиентскому коду
+
+После отдельного PostgreSQL 16 integration test атомарные RPC подключены к реальным путям сохранения в исходниках:
+
+- `index.html` сначала вызывает `form_save_workout_progress(p_progress_data)` через Supabase RPC. Это позволяет сайту сохранить собственные поля прогресса, не перезаписывая `sashaUpMeasurements` устаревшим снимком.
+- `supabase/functions/sasha-up-miniapp-api/index.ts` для действия `save_measurement` сначала вызывает `sasha_up_miniapp_append_measurement(...)`. RPC сериализует добавления замеров блокировкой строки.
+- Оба клиента используют legacy upsert только если PostgREST явно сообщает, что соответствующая RPC ещё не установлена (PGRST202 / schema cache / function not found). При других ошибках сохранение не маскируется fallback-путём.
+- Ответ Mini App legacy fallback содержит `atomic_sync:false`, чтобы режим был различим при диагностике.
+- `scripts/test_workout_progress_atomic_sync.mjs` теперь проверяет реальные вызовы RPC и условия fallback, а `scripts/test_miniapp_api_security_contract.mjs` контролирует серверный путь замеров.
+- `scripts/test_workout_progress_atomic_sync_sql.sh` выполняет PostgreSQL 16 SQL integration test: проверяет сохранение сайта, добавление замеров через service_role, сохранение двух массивных значений и параллельную транзакцию с row lock.
+
+### Текущий статус включения
+
+Это подготовка к rollout с обратной совместимостью, а не утверждение, что атомарный режим уже активен в production:
+
+- Production migration пока не применена; `form_save_workout_progress` и `sasha_up_miniapp_append_measurement` в production не установлены.
+- GitHub Pages может безопасно содержать новый вызов RPC: пока функция отсутствует, сайт использует прежний upsert.
+- Исходник Edge Function предпочитает атомарную RPC, но production Edge Function ещё не обновлялась.
+- Чтобы реально включить атомарный путь, нужен согласованный порядок: применить SQL draft в production, затем развернуть новую Edge Function. После появления SQL сайт автоматически начнёт использовать RPC без повторной публикации Pages.
+- До отдельного согласования никаких изменений production Supabase не выполнять.
+
+Последние изменения исходников и тестов сохранены отдельными коммитами; результаты GitHub Actions для итогового коммита проверяются отдельно.
