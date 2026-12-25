@@ -75,6 +75,8 @@ require("function hapticFeedback(" in APP and "notificationOccurred" in APP,
         "Telegram-native haptic feedback is missing.")
 require("FAVORITE_EXERCISES_KEY" in APP and "function readFavoriteExercises()" in APP,
         "Locally persisted exercise favorites are missing.")
+require("function normalizePlannedExercises(exercises)" in APP and "plannedExercises = normalizePlannedExercises(templateExercises)" in APP,
+        "Template and saved-plan exercises must be normalized before planned rendering.")
 require("function renderProgress()" in APP and "function loadProgress()" in APP,
         "Dedicated progress dashboard is missing.")
 require('progress:["Прогресс"' in APP and 'data-tab="progress"' in HTML,
