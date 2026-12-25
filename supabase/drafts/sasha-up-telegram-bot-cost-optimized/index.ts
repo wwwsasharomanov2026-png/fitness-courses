@@ -666,7 +666,7 @@ async function answerWithAI(chatId: number, userText: string) {
   const asksAboutPrograms = /программ|курс|стоимост|цен[аыуе]|купить|оплат|тариф|что входит|какой план|набор мышц|похуд|подобрать план|тренировочн/i.test(cleanText);
   const livePrograms = asksAboutPrograms ? await getPrograms() : [];
   const programCatalogNote = asksAboutPrograms
-    ? "\\n\\nАКТУАЛЬНЫЙ КАТАЛОГ (источник истины по названиям и ценам):\\n" + livePrograms.map((p: any) => `${p.title} — ${p.price}. ${p.description}`).join("\\n")
+    ? "\n\nАКТУАЛЬНЫЙ КАТАЛОГ (источник истины по названиям и ценам):\n" + livePrograms.map((p: any) => `${p.title} — ${p.price}. ${p.description}`).join("\n")
     : "";
   // Keep only a compact recent context so conversations stay within shared model rate limits.
   const compactHistory = history.slice(-4).map((item: any) => ({
