@@ -83,7 +83,8 @@ function formatTime(seconds) { return String(Math.floor(seconds/60)).padStart(2,
 function renderSets() {
   $("setCount").textContent = savedSets.length + " подходов";
   $("statSets").textContent = savedSets.length;
-  $("setList").innerHTML = savedSets.length ? savedSets.map((set,index)=>'<div class="set-row"><span><strong>'+escapeHtml(set.exercise)+'</strong><br><small>Подход '+set.set_number+'</small></span><b>'+(set.weight_kg===null?"Без веса":set.weight_kg+" кг")+' × '+set.reps+'</b></div>').join("") : '<p class="muted">Пока нет подходов.</p>';
+  $("setList").innerHTML = savedSets.length ? savedSets.map(set=>'<div class="set-row"><span><strong>'+escapeHtml(set.exercise)+'</strong><br><small>Подход '+set.set_number+'</small></span><b>'+(set.weight_kg===null?"Без веса":set.weight_kg+" кг")+' × '+set.reps+'</b><button class="secondary set-delete" type="button" data-delete-set="'+escapeHtml(set.id)+'" aria-label="Удалить подход">Удалить</button></div>').join("") : '<p class="muted">Пока нет подходов.</p>';
+  $("setList").querySelectorAll("[data-delete-set]").forEach(button=>button.addEventListener("click",()=>deleteSet(button.dataset.deleteSet,button)));
 }
 function escapeHtml(value) { return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function renderSession() {
@@ -273,6 +274,19 @@ async function saveSet() {
   }finally{
     button.disabled=false;
     button.textContent=pendingSet?"Повторить сохранение":"Сохранить подход";
+  }
+}
+async function deleteSet(setId,button){
+  if(!activeSession||!setId)return;
+  const confirmDelete=await (tg.showConfirm?new Promise(resolve=>tg.showConfirm("Удалить этот подход из тренировки? Он исчезнет и из дневника на сайте.",resolve)):Promise.resolve(confirm("Удалить этот подход из тренировки? Он исчезнет и из дневника на сайте.")));
+  if(!confirmDelete)return;
+  button.disabled=true;button.textContent="Удаляем…";
+  try{
+    const result=await api("delete_set",{session_id:activeSession.id,set_id:setId});
+    savedSets=Array.isArray(result.sets)?result.sets:savedSets.filter(set=>set.id!==setId);
+    hapticFeedback("success");renderSets();$("saveHint").textContent="Подход удалён. Дневник обновлён.";
+  }catch(error){
+    button.disabled=false;button.textContent="Удалить";$("saveHint").textContent="Не удалось удалить подход: "+error.message;
   }
 }
 async function finishWorkout() {
