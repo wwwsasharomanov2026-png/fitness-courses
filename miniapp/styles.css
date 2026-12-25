@@ -610,3 +610,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  html{scroll-behavior:auto}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Progress chart: clearer weekly units and stronger mobile scanability. */
+.progress-week-bar{
+  padding:8px 4px 9px;
+  border:1px solid #ffffff10;
+  border-radius:12px;
+  background:linear-gradient(180deg,#10253a99,#081827cc);
+  transition:border-color .18s ease,background-color .18s ease,transform .18s ease;
+}
+.progress-week-bar:hover{
+  border-color:#78bdf066;
+  background:linear-gradient(180deg,#15334d,#0a1c2e);
+  transform:translateY(-2px);
+}
+.progress-week-bar>span{border:1px solid #ffffff08}
+.progress-week-bar>span i{box-shadow:0 0 14px #55a9ee38}
+.progress-week-bar em{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:420px){
+  .progress-overview,.progress-weekly,.progress-records,.progress-body{padding:13px}
+  .progress-week-bar{padding:7px 3px}
+  .progress-section-head{align-items:flex-start;flex-wrap:wrap}
+}
