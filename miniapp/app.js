@@ -505,6 +505,7 @@ async function loadProgress(){
 }
 function renderHistory(filter="all"){
   const target=$("historyRows"),summary=$("historySummary");
+  if(!target||!summary)return;
   const sessions=filter==="30"?historyCache.filter(x=>{
     const time=new Date(x.workout_date+"T23:59:59").getTime();
     return Number.isFinite(time)&&time<=Date.now()&&Date.now()-time<=30*86400000;
@@ -523,7 +524,7 @@ function renderHistory(filter="all"){
 async function loadHistory(){
   const target=$("historyRows");target.innerHTML='<p class="muted">Загружаем дневник…</p>';
   try{
-    const data=await api("history");historyCache=data.sessions||[];
+    const data=await api("history");historyCache=Array.isArray(data.sessions)?data.sessions.filter(session=>session&&typeof session==="object"):[];
     document.querySelectorAll("[data-history-filter]").forEach(button=>button.addEventListener("click",()=>{
       document.querySelectorAll("[data-history-filter]").forEach(item=>item.classList.toggle("active",item===button));
       renderHistory(button.dataset.historyFilter);
