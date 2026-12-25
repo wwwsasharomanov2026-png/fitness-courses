@@ -183,8 +183,8 @@ begin
     raise exception 'Concurrent website update was not retained: %', saved;
   end if;
 end;
-$$;
-
+$;
+SQL
 
 # Reverse the lock order: the Mini App appends first while the website submits
 # an older snapshot. The website merge must retain the newly appended entry.
@@ -236,5 +236,6 @@ end;
 $;
 SQL
 
+psql -v ON_ERROR_STOP=1 <<'SQL'
 select 'Atomic workout progress SQL integration checks passed.' as result;
 SQL
