@@ -3395,6 +3395,14 @@ function renderWorkoutSessionPanel(){
  document.getElementById("diaryDate").disabled=active;
  document.getElementById("diaryProgram").disabled=active;
 }
+async function refreshActiveWorkoutSession(owner){
+ const result=await formSupabase.from("workout_sessions").select("id,user_id,program_name,workout_date,started_at,finished_at").eq("user_id",owner).is("finished_at",null).order("started_at",{ascending:false}).limit(1).maybeSingle();
+ if(owner!==diaryUserId)return null;
+ if(result.error)throw result.error;
+ activeWorkoutSession=result.data||null;
+ renderWorkoutSessionPanel();
+ return activeWorkoutSession;
+}
 async function loadActiveWorkoutSession(owner){
  const loadVersion=++activeWorkoutSessionLoadVersion;
  try{
@@ -3413,6 +3421,12 @@ async function startWorkoutSession(){
  const owner=diaryUserId,program=document.getElementById("diaryProgram").value,date=document.getElementById("diaryDate").value||localDateString(new Date());
  const button=document.getElementById("diaryStartWorkout");button.disabled=true;button.textContent="Начинаем…";
  try{
+  const existing=await refreshActiveWorkoutSession(owner);
+  if(owner!==diaryUserId)return;
+  if(existing){
+   document.getElementById("diaryAccessHint").textContent="Уже есть активная тренировка. Продолжай её — новая не создана.";
+   return;
+  }
   const result=await formSupabase.from("workout_sessions").insert({user_id:owner,program_name:program,workout_date:date}).select("id,user_id,program_name,workout_date,started_at,finished_at").single();
   if(owner!==diaryUserId)return;
   if(result.error)throw result.error;
@@ -3854,6 +3868,11 @@ document.getElementById("diaryForm").addEventListener("submit",async e=>{
  if(!diaryUserId){document.getElementById("diaryAccessHint").textContent="Сначала войди в аккаунт.";return}
  const owner=diaryUserId,mutationVersion=diaryMutationVersion;
  const btn=document.getElementById("diarySaveBtn");
+ try{await refreshActiveWorkoutSession(owner);}catch(error){
+  if(owner===diaryUserId)document.getElementById("diaryAccessHint").textContent="Не удалось проверить активную тренировку. Подходы не отправлены — повтори попытку после обновления связи.";
+  return;
+ }
+ if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
  const exercise=document.getElementById("diaryExercise").value.trim();
  const setRows=[...document.querySelectorAll("#diarySetRows .diary-set-row")];
  const sets=setRows.map((row,index)=>({
