@@ -28,6 +28,9 @@ assert.ok(app.includes("if(wasCloudReady&&!synced)"), "Failed cloud edits must r
 assert.ok(app.includes('api("save_user_library"'), "Mini App must write updates to the account cloud library");
 assert.ok(app.includes("localStorage.setItem(CUSTOM_PLANS_KEY"), "Local plans must remain as a fallback");
 assert.ok(app.includes("localStorage.setItem(FAVORITE_EXERCISES_KEY"), "Local favorites must remain as a fallback");
+assert.ok(app.includes('$("builderName").maxLength=60'), "Plan names must fit the server validation limit");
+assert.ok(app.includes("builderDraft.length>=25"), "Builder must enforce the server exercise limit");
+assert.ok(app.includes("plans.length>=50"), "Builder must enforce the server plan limit");
 
 assert.ok(migration.includes("create table if not exists public.sasha_up_user_library"), "Cloud library table draft is missing");
 assert.ok(migration.includes("references auth.users(id) on delete cascade"), "Cloud library rows must be account-owned");
