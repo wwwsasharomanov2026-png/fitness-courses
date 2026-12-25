@@ -38,6 +38,16 @@ assert.match(api, /rpc\(["']sasha_up_miniapp_append_measurement["']/);
 assert.match(api, /PGRST202|Could not find the function|schema cache/i);
 assert.match(api, /atomic_sync:false/);
 
+const progressFallback = site.slice(
+  site.indexOf("function uploadWorkoutProgress"),
+  site.indexOf("function queueWorkoutProgressSync"),
+);
+assert.match(progressFallback, /const latest=await formSupabase\.from\("workout_progress"\)\.select\("progress_data"\)/);
+assert.match(progressFallback, /const remoteMeasurements=latest\.data\?\.progress_data\?\.sashaUpMeasurements/);
+assert.match(progressFallback, /if\(Array\.isArray\(remoteMeasurements\)\)safeSnapshot\.sashaUpMeasurements=remoteMeasurements/);
+assert.match(progressFallback, /else delete safeSnapshot\.sashaUpMeasurements/);
+assert.match(progressFallback, /atomic RPC remains the only fully atomic path|the RPC remains the only fully atomic path/i);
+
 // Deterministic interleaving model for the SQL contract:
 // A stale website snapshot must not remove a Mini App measurement, regardless
 // of whether the website merge or the Mini App append acquires the row first.
