@@ -395,19 +395,37 @@ function loadExerciseLibrary(){
   search.addEventListener("input",render);render();
 }
 
+
+function sanitizeMeasurements(entries) {
+  if (!Array.isArray(entries)) return [];
+  return entries.filter(item => {
+    if (!item || typeof item !== "object" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(String(item.date || ""))) return false;
+    const date = new Date(item.date + "T12:00:00");
+    const weight = Number(item.weight_kg);
+    const height = item.height_cm === null || item.height_cm === undefined || item.height_cm === ""
+      ? null : Number(item.height_cm);
+    return Number.isFinite(date.getTime()) && Number.isFinite(weight) && weight >= 25 && weight <= 350
+      && (height === null || Number.isFinite(height) && height >= 100 && height <= 250);
+  }).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+}
+function getValidMeasurements() {
+  return sanitizeMeasurements(measurements);
+}
+
 function renderMeasurements(){
   const target=$("measurementHistory");if(!target)return;
-  if(!measurements.length){target.innerHTML='<div class="empty-state"><strong>Измерений пока нет</strong><p>Добавь первое значение — здесь появится история изменений.</p></div>';return;}
-  const recent=measurements.slice(-8),weights=recent.map(x=>Number(x.weight_kg)).filter(Number.isFinite),min=Math.min(...weights),max=Math.max(...weights),range=Math.max(1,max-min);
+  const valid=getValidMeasurements();
+  if(!valid.length){target.innerHTML='<div class="empty-state"><strong>Измерений пока нет</strong><p>Добавь первое значение — здесь появится история изменений.</p></div>';return;}
+  const recent=valid.slice(-8),weights=recent.map(x=>Number(x.weight_kg)),min=Math.min(...weights),max=Math.max(...weights),range=Math.max(1,max-min);
   const bars=recent.map(x=>{const h=Number(x.weight_kg),height=weights.length===1?52:24+((h-min)/range)*48;return '<div class="measurement-bar" title="'+escapeHtml(x.date)+' · '+h+' кг"><span style="height:'+height+'px"></span><small>'+escapeHtml(String(x.date||"").slice(5))+'</small></div>';}).join("");
-  const latest=measurements[measurements.length-1];
-  target.innerHTML='<div class="measurement-latest"><div><small>Последний вес</small><strong>'+Number(latest.weight_kg).toLocaleString("ru-RU")+' кг</strong></div><div><small>Записей</small><strong>'+measurements.length+'</strong></div></div><div class="measurement-chart">'+bars+'</div><div class="measurement-list">'+measurements.slice().reverse().slice(0,6).map(x=>'<div><span>'+formatHistoryDate(x.date)+'</span><b>'+Number(x.weight_kg).toLocaleString("ru-RU")+' кг</b><small>'+(x.height_cm?Number(x.height_cm)+' см':'')+'</small></div>').join("")+'</div>';
+  const latest=valid[valid.length-1];
+  target.innerHTML='<div class="measurement-latest"><div><small>Последний вес</small><strong>'+Number(latest.weight_kg).toLocaleString("ru-RU")+' кг</strong></div><div><small>Записей</small><strong>'+valid.length+'</strong></div></div><div class="measurement-chart">'+bars+'</div><div class="measurement-list">'+valid.slice().reverse().slice(0,6).map(x=>'<div><span>'+formatHistoryDate(x.date)+'</span><b>'+Number(x.weight_kg).toLocaleString("ru-RU")+' кг</b><small>'+(x.height_cm?Number(x.height_cm)+' см':'')+'</small></div>').join("")+'</div>';
 }
 async function loadProfile(){
   const setSelectValue=(id,value)=>{const select=$(id),v=String(value||"");if(v&&!Array.from(select.options).some(option=>option.value===v)){const option=document.createElement("option");option.value=v;option.textContent=v;select.appendChild(option);}select.value=v;};
   setSelectValue("profileGoal",profile.goal);setSelectValue("profileExperience",profile.experience);setSelectValue("profilePlace",profile.training_place);
   $("profileDays").value=profile.preferred_days||"";$("profileNotes").value=profile.notes||"";
-  const latest=measurements[measurements.length-1];if(latest){$("measureWeight").value=latest.weight_kg;$("measureHeight").value=latest.height_cm||"";}
+  const validMeasurements=getValidMeasurements(),latest=validMeasurements[validMeasurements.length-1];if(latest){$("measureWeight").value=latest.weight_kg;$("measureHeight").value=latest.height_cm||"";}
   renderMeasurements();
   $("saveProfile").addEventListener("click",async()=>{
     const button=$("saveProfile");button.disabled=true;
@@ -417,7 +435,7 @@ async function loadProfile(){
   });
   $("saveMeasurement").addEventListener("click",async()=>{
     const button=$("saveMeasurement");button.disabled=true;
-    try{const data=await api("save_measurement",{weight_kg:$("measureWeight").value,height_cm:$("measureHeight").value});measurements=data.measurements||measurements;renderMeasurements();$("measurementStatus").textContent="Измерение сохранено.";}
+    try{const data=await api("save_measurement",{weight_kg:$("measureWeight").value,height_cm:$("measureHeight").value});measurements=Array.isArray(data.measurements)?data.measurements:measurements;renderMeasurements();$("measurementStatus").textContent="Измерение сохранено.";}
     catch(e){$("measurementStatus").textContent=e.message;}finally{button.disabled=false;}
   });
 }
@@ -470,7 +488,7 @@ function renderProgress(){
   sessions.forEach(session=>(Array.isArray(session.exercises)?session.exercises:[]).forEach(ex=>{if(!ex||typeof ex.exercise!=="string")return;const value=Number(ex.best_weight_kg);if(!Number.isFinite(value)||value<=0)return;const old=bestByExercise.get(ex.exercise);if(!old||value>old.weight)bestByExercise.set(ex.exercise,{weight:value,date:session.workout_date});}));
   const best=[...bestByExercise.entries()].sort((a,b)=>b[1].weight-a[1].weight).slice(0,5);
   records.innerHTML='<div class="progress-section-head"><b>Лучшие рабочие веса</b><small>По сохранённым занятиям</small></div>'+(best.length?'<div class="progress-record-list">'+best.map(([name,item])=>'<div><span>'+escapeHtml(name)+'<small>'+formatHistoryDate(item.date)+'</small></span><strong>'+item.weight.toLocaleString("ru-RU")+' кг</strong></div>').join("")+'</div>':'<div class="empty-state"><strong>Рекорды появятся после тренировок</strong><p>Показываю только упражнения, для которых в дневнике есть сохранённый рабочий вес.</p></div>');
-  const measured=measurements.filter(x=>Number.isFinite(Number(x.weight_kg))&&Number(x.weight_kg)>0).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const measured=getValidMeasurements();
   if(measured.length){const first=measured[0],last=measured[measured.length-1],delta=Number(last.weight_kg)-Number(first.weight_kg);body.innerHTML='<div class="progress-section-head"><b>Изменение веса</b><small>'+measured.length+' измерений</small></div><div class="progress-body-card"><div><small>Последнее измерение</small><strong>'+Number(last.weight_kg).toLocaleString("ru-RU")+' кг</strong></div><div><small>Изменение от первого</small><strong>'+((delta>0?"+":"")+delta.toLocaleString("ru-RU",{maximumFractionDigits:1}))+' кг</strong></div><small class="progress-body-note">'+formatHistoryDate(first.date)+' → '+formatHistoryDate(last.date)+'. Изменение веса само по себе не оценивает качество прогресса.</small></div>';}else{body.innerHTML='<div class="progress-section-head"><b>Параметры тела</b><small>Вес и рост</small></div><div class="empty-state"><strong>Измерений пока нет</strong><p>Добавь первое измерение в профиле — тогда здесь появится динамика.</p></div>';}
   contentProgressProfileAction();
 }
