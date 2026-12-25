@@ -115,7 +115,7 @@ async function bootstrap() {
   activeSession = data.active_session || null;
   const user = data.telegram_user || {};
   await scopeLocalLibraryToAccount(user.id);
-  const librarySynced=await initializeUserLibrary(data.user_library||{},data.library_available===true);
+  const librarySynced=await initializeUserLibrary(data.user_library||{},data.library_available===true,data.library_revision||0);
   savedSets = data.active_sets || [];
   $("firstName").textContent = user.first_name || "спортсмен";
   $("avatar").textContent = (user.first_name || "S").slice(0,1).toUpperCase();
@@ -288,14 +288,14 @@ function renderSavedWorkoutPlans(){
  target.innerHTML=plans.length?plans.map(p=>'<article class="saved-plan-card"><div><b>'+escapeHtml(p.name)+'</b><small>'+p.exercises.length+' упражнений · '+p.exercises.reduce((n,x)=>n+Number(x.sets||0),0)+' подходов</small></div><div class="saved-plan-actions"><button class="primary" data-launch-plan="'+escapeHtml(p.id)+'">Начать</button><button class="ghost" data-edit-plan="'+escapeHtml(p.id)+'">Изменить</button><button class="ghost" data-delete-plan="'+escapeHtml(p.id)+'">Удалить</button></div></article>').join(""):'<div class="empty-state"><strong>Сохранённых планов пока нет</strong><p>Создай первый — он появится здесь.</p></div>';
  target.querySelectorAll("[data-launch-plan]").forEach(b=>b.addEventListener("click",()=>{if(activeSession){alert("Сначала заверши текущую тренировку.");return;}const p=readCustomPlans().find(x=>x.id===b.dataset.launchPlan);if(p)startWorkout("",null,null,p.exercises,p.name);}));
  target.querySelectorAll("[data-edit-plan]").forEach(b=>b.addEventListener("click",()=>{const p=readCustomPlans().find(x=>x.id===b.dataset.editPlan);if(!p)return;$("builderName").value=p.name;builderDraft=p.exercises.map(x=>({...x}));$("builderStatus").textContent="План загружен для редактирования. Нажми «Сохранить мой план», чтобы обновить его.";renderBuilderDraft();$("builderName").scrollIntoView({behavior:"smooth",block:"center"});}));
- target.querySelectorAll("[data-delete-plan]").forEach(b=>b.addEventListener("click",async()=>{if(!confirm("Удалить этот план?"))return;const previous=readCustomPlans();if(!writeCustomPlans(previous.filter(x=>x.id!==b.dataset.deletePlan))){alert("Не удалось удалить план: хранилище браузера недоступно.");return;}renderSavedWorkoutPlans();const wasCloudReady=cloudLibraryReady,synced=await persistUserLibrary();if(wasCloudReady&&!synced){writeCustomPlans(previous);renderSavedWorkoutPlans();alert("Не удалось обновить облако. План оставлен без изменений.");}}));
+ target.querySelectorAll("[data-delete-plan]").forEach(b=>b.addEventListener("click",async()=>{if(!confirm("Удалить этот план?"))return;const previous=readCustomPlans();if(!writeCustomPlans(previous.filter(x=>x.id!==b.dataset.deletePlan))){alert("Не удалось удалить план: хранилище браузера недоступно.");return;}renderSavedWorkoutPlans();const wasCloudReady=cloudLibraryReady,synced=await persistUserLibrary();if(wasCloudReady&&!synced){writeCustomPlans(previous);renderSavedWorkoutPlans();alert(cloudLibraryConflict?"Библиотека изменилась на другом устройстве. Перезапусти Mini App и повтори действие.":"Не удалось обновить облако. План оставлен без изменений.");}}));
 }
 function loadWorkoutBuilder(){
  builderDraft=[];const select=$("builderExercise");$("builderName").maxLength=60;
  select.innerHTML='<option value="">Выбери упражнение</option>'+EXERCISE_LIBRARY.map((x,i)=>'<option value="'+i+'">'+escapeHtml(x.group+" · "+x.name)+'</option>').join("");
  $("builderAdd").addEventListener("click",()=>{if(builderDraft.length>=25){$("builderStatus").textContent="В одном плане может быть не больше 25 упражнений.";return;}const i=Number(select.value);if(select.value===""||!EXERCISE_LIBRARY[i])return;const x=EXERCISE_LIBRARY[i];builderDraft.push({name:x.name,sets:3,reps:"10–12",unit:"",rest:90,raw:x.name});select.value="";renderBuilderDraft();});
  $("builderSave").addEventListener("click",async()=>{const name=$("builderName").value.trim();if(!name){$("builderStatus").textContent="Дай тренировке название.";return;}if(!builderDraft.length){$("builderStatus").textContent="Добавь хотя бы одно упражнение.";return;}
- const plans=readCustomPlans(),existing=plans.find(p=>p.name===name);if(!existing&&plans.length>=50){$("builderStatus").textContent="Можно сохранить не больше 50 планов.";return;}const id=existing?.id||("custom-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7));const next={id,name,exercises:builderDraft.map(x=>({...x})),updated_at:new Date().toISOString()};const updated=existing?plans.map(p=>p.id===id?next:p):[next,...plans];if(!writeCustomPlans(updated)){$("builderStatus").textContent="Не удалось сохранить план: проверь хранилище браузера.";return;}$("builderStatus").textContent="Сохраняю план в облако…";renderSavedWorkoutPlans();const wasCloudReady=cloudLibraryReady,synced=await persistUserLibrary();if(wasCloudReady&&!synced){writeCustomPlans(plans);renderSavedWorkoutPlans();$("builderStatus").textContent="Не удалось обновить облако. Предыдущая версия плана сохранена.";return;}$("builderStatus").textContent=synced?"План сохранён и синхронизирован с аккаунтом.":"План сохранён на устройстве. Облачная синхронизация включится после подключения хранилища.";});
+ const plans=readCustomPlans(),existing=plans.find(p=>p.name===name);if(!existing&&plans.length>=50){$("builderStatus").textContent="Можно сохранить не больше 50 планов.";return;}const id=existing?.id||("custom-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7));const next={id,name,exercises:builderDraft.map(x=>({...x})),updated_at:new Date().toISOString()};const updated=existing?plans.map(p=>p.id===id?next:p):[next,...plans];if(!writeCustomPlans(updated)){$("builderStatus").textContent="Не удалось сохранить план: проверь хранилище браузера.";return;}$("builderStatus").textContent="Сохраняю план в облако…";renderSavedWorkoutPlans();const wasCloudReady=cloudLibraryReady,synced=await persistUserLibrary();if(wasCloudReady&&!synced){writeCustomPlans(plans);renderSavedWorkoutPlans();$("builderStatus").textContent=cloudLibraryConflict?"Библиотека изменилась на другом устройстве. Перезапусти Mini App и повтори сохранение.":"Не удалось обновить облако. Предыдущая версия плана сохранена.";return;}$("builderStatus").textContent=synced?"План сохранён и синхронизирован с аккаунтом.":"План сохранён на устройстве. Облачная синхронизация включится после подключения хранилища.";});
  renderBuilderDraft();renderSavedWorkoutPlans();
 }
 
@@ -312,6 +312,8 @@ const LEGACY_FAVORITE_EXERCISES_KEY="sasha_up_favorite_exercises_v1";
 let FAVORITE_EXERCISES_KEY=LEGACY_FAVORITE_EXERCISES_KEY;
 let CLOUD_LIBRARY_SYNCED_KEY="sasha_up_user_library_cloud_synced_v1";
 let cloudLibraryReady=false;
+let cloudLibraryRevision=0;
+let cloudLibraryConflict=false;
 let cloudLibraryWriteQueue=Promise.resolve();
 function readFavoriteExercises(){
   try{
@@ -357,11 +359,22 @@ async function scopeLocalLibraryToAccount(telegramUserId){
 }
 async function persistUserLibrary(){
   if(!cloudLibraryReady)return false;
-  cloudLibraryWriteQueue=cloudLibraryWriteQueue.catch(()=>{}).then(()=>api("save_user_library",{library:{custom_workout_plans:readCustomPlans(),favorite_exercises:readFavoriteExercises()}}));
-  try{await cloudLibraryWriteQueue;localStorage.setItem(CLOUD_LIBRARY_SYNCED_KEY,"1");return true;}
-  catch(error){console.warn("Cloud library sync failed:",error);return false;}
+  cloudLibraryWriteQueue=cloudLibraryWriteQueue.catch(()=>{}).then(()=>api("save_user_library",{revision:cloudLibraryRevision,library:{custom_workout_plans:readCustomPlans(),favorite_exercises:readFavoriteExercises()}}));
+  try{
+    const result=await cloudLibraryWriteQueue;
+    if(result?.conflict){
+      cloudLibraryConflict=true;cloudLibraryReady=false;
+      setConnection("Облако изменилось · перезапусти приложение",false);
+      return false;
+    }
+    cloudLibraryRevision=Number(result?.revision||cloudLibraryRevision+1);
+    localStorage.setItem(CLOUD_LIBRARY_SYNCED_KEY,"1");
+    return true;
+  }catch(error){console.warn("Cloud library sync failed:",error);return false;}
 }
-async function initializeUserLibrary(remote={},available=false){
+async function initializeUserLibrary(remote={},available=false,revision=0){
+  cloudLibraryRevision=Number.isSafeInteger(Number(revision))?Number(revision):0;
+  cloudLibraryConflict=false;
   cloudLibraryReady=available;
   if(!available)return false;
   const remotePlans=Array.isArray(remote.custom_workout_plans)?remote.custom_workout_plans:[];
@@ -413,7 +426,7 @@ function loadExerciseLibrary(){
       const item=EXERCISE_LIBRARY[Number(button.dataset.favorite)];if(!item)return;
       const current=readFavoriteExercises(),next=current.includes(item.name)?current.filter(name=>name!==item.name):[...current,item.name];
       if(!writeFavoriteExercises(next)){alert("Не удалось сохранить избранное на этом устройстве.");return;}
-      render();const wasCloudReady=cloudLibraryReady,synced=await persistUserLibrary();if(wasCloudReady&&!synced){writeFavoriteExercises(current);render();alert("Не удалось обновить облако. Изменение избранного отменено.");}else if(!synced)setConnection("Избранное сохранено локально",false);
+      render();const wasCloudReady=cloudLibraryReady,synced=await persistUserLibrary();if(wasCloudReady&&!synced){writeFavoriteExercises(current);render();alert(cloudLibraryConflict?"Библиотека изменилась на другом устройстве. Перезапусти Mini App и повтори действие.":"Не удалось обновить облако. Изменение избранного отменено.");}else if(!synced)setConnection("Избранное сохранено локально",false);
     }));
     rowsEl.querySelectorAll("[data-library-use]").forEach(button=>button.addEventListener("click",()=>{
       const item=EXERCISE_LIBRARY[Number(button.dataset.libraryUse)];
