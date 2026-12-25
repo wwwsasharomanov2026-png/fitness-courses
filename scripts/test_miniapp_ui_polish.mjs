@@ -24,5 +24,7 @@ assert.doesNotMatch(sound, /\.play\(/);
 assert.match(css, /env\(safe-area-inset-bottom\)/);
 assert.match(css, /prefers-reduced-motion/);
 assert.match(css, /minmax\(0,1fr\)/);
+assert.match(appStyles, /\.assistant-shortcut/);
+assert.match(appStyles, /prefers-reduced-motion/);
 
 console.log("Mini App UI polish and optional sound contract passed.");
