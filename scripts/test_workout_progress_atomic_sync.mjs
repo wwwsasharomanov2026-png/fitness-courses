@@ -29,10 +29,14 @@ assert.match(migration, /grant execute[\s\S]*to service_role/i);
 assert.match(migration, /revoke all[\s\S]*from public, anon, authenticated/i);
 assert.match(migration, /jsonb_array_length\(v_history\) > 100/i);
 
-// This is intentionally a draft. Production clients must not call these RPCs
-// until the migration is reviewed and applied.
-assert.doesNotMatch(site, /\.rpc\(["']form_save_workout_progress["']/);
-assert.doesNotMatch(api, /rpc\(["']sasha_up_miniapp_append_measurement["']/);
+// Both clients now prefer the atomic RPCs. They fall back to the legacy
+// upsert only when PostgREST confirms the RPC is not installed yet, preserving
+// production compatibility until the migration is deliberately applied.
+assert.match(site, /\.rpc\(["']form_save_workout_progress["']/);
+assert.match(site, /PGRST202\|PGRST204\|Could not find the function\|schema cache/i);
+assert.match(api, /rpc\(["']sasha_up_miniapp_append_measurement["']/);
+assert.match(api, /PGRST202\|Could not find the function\|schema cache/i);
+assert.match(api, /atomic_sync:false/);
 
 // Deterministic interleaving model for the SQL contract:
 // A stale website snapshot must not remove a Mini App measurement, regardless
