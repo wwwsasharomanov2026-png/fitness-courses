@@ -162,11 +162,11 @@ Deno.serve(async(req)=>{
       let programName="Свободная тренировка";
       if(slug){
         if(!/^[a-z0-9-]{1,60}$/.test(slug))throw new Error("Некорректная программа.");
-        const found=await db("programs?slug=eq."+slug+"&is_published=eq.true&select=id,title&limit=1");
+        const found=await db("programs?slug=eq."+slug+"&select=id,title,is_published&limit=1");
         const program=found?.[0];
-        if(!program)throw new Error("Программа не найдена или снята с публикации.");
+        if(!program)throw new Error("Программа не найдена.");
         const orders=await db("orders?user_id=eq."+userId+"&program_id=eq."+program.id+"&status=eq.paid&archived_at=is.null&select=id&limit=1");
-        if(!orders?.length)throw new Error("Эта программа пока недоступна. Сначала оплати её и дождись подтверждения.");
+        if(!orders?.length)throw new Error("Эта программа недоступна. Сначала оплати её и дождись подтверждения.");
         if((weekNo>0)||dayCode){
           if(!Number.isInteger(weekNo)||weekNo<1||weekNo>16||!["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].includes(dayCode))throw new Error("Некорректный день программы.");
           const contentRows=await db("program_content?program_id=eq."+program.id+"&select=content&limit=1");
@@ -212,21 +212,30 @@ Deno.serve(async(req)=>{
       return json({sessions:sessions||[]});
     }
     if(action==="programs"){
-      const [programs,orders]=await Promise.all([
-        db("programs?is_published=eq.true&select=id,slug,title,description,price,currency&order=created_at.asc"),
+      const [publishedPrograms,orders]=await Promise.all([
+        db("programs?is_published=eq.true&select=id,slug,title,description,price,currency,created_at&order=created_at.asc"),
         db("orders?user_id=eq."+userId+"&status=eq.paid&archived_at=is.null&select=program_id")
       ]);
-      const owned=new Set((orders||[]).map((x:any)=>x.program_id));
-      return json({programs:(programs||[]).map((p:any)=>({...p,owned:owned.has(p.id)}))});
+      const ownedIds=[...new Set((orders||[]).map((x:any)=>String(x.program_id)).filter((id:string)=>/^[0-9a-f-]{36}$/i.test(id)))];
+      const ownedPrograms=ownedIds.length
+        ?await db("programs?id=in.("+ownedIds.join(",")+")&select=id,slug,title,description,price,currency,created_at")
+        :[];
+      const owned=new Set(ownedIds);
+      const merged=new Map<string,any>();
+      for(const program of [...(publishedPrograms||[]),...(ownedPrograms||[])])merged.set(program.id,program);
+      const programs=[...merged.values()].sort((a:any,b:any)=>String(a.created_at||"").localeCompare(String(b.created_at||"")));
+      return json({programs:programs.map((p:any)=>({...p,owned:owned.has(p.id)}))});
     }
     if(action==="program_detail"){
       const slug=String(input.slug||"");
       if(!/^[a-z0-9-]{1,60}$/.test(slug))throw new Error("Некорректная программа.");
-      const found=await db("programs?slug=eq."+slug+"&is_published=eq.true&select=id,slug,title,description,price,currency&limit=1");
+      const found=await db("programs?slug=eq."+slug+"&select=id,slug,title,description,price,currency,is_published&limit=1");
       const program=found?.[0];
       if(!program)throw new Error("Программа не найдена.");
       const orders=await db("orders?user_id=eq."+userId+"&program_id=eq."+program.id+"&status=eq.paid&archived_at=is.null&select=id&limit=1");
-      if(!orders?.length)return json({program,owned:false,content:null});
+      const owned=!!orders?.length;
+      if(!program.is_published&&!owned)throw new Error("Программа недоступна.");
+      if(!owned)return json({program,owned:false,content:null});
       const rows=await db("program_content?program_id=eq."+program.id+"&select=content&limit=1");
       return json({program,owned:true,content:rows?.[0]?.content||{}});
     }
