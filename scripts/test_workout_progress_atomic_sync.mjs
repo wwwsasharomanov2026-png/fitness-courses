@@ -169,4 +169,15 @@ assert.deepEqual(capturedNutritionPayload, {
   history: { "2026-12-25": [{ grams: 100 }] },
 });
 
+// Website and Telegram Mini App must treat a lost finish response as an
+// idempotent success when the shared workout_sessions row is already finished.
+const websiteFinish = site.slice(
+  site.indexOf("async function finishWorkoutSession()"),
+  site.indexOf('document.getElementById("sessionContent")', site.indexOf("async function finishWorkoutSession()")),
+);
+assert.match(websiteFinish, /select\("id,finished_at"\)/);
+assert.match(websiteFinish, /\.eq\("id",session\.id\)\.eq\("user_id",owner\)/);
+assert.match(websiteFinish, /finishConfirmed=Boolean\(verify\.data\?\.finished_at\)/);
+assert.match(websiteFinish, /Не удалось подтвердить завершение тренировки/);
+
 console.log("Atomic workout progress sync draft tests passed (SQL contract + deterministic concurrency model).");
