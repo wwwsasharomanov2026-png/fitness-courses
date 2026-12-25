@@ -36,6 +36,7 @@ assert.match(migration, /primary key \(user_id, client_operation_id\)/i);
 assert.match(migration, /p_client_operation_id uuid/i);
 assert.match(migration, /select \* into v_existing[\s\S]*?client_operation_id = p_client_operation_id/i);
 assert.match(migration, /Measurement operation ID was reused with different values/i);
+assert.match(migration, /return case[\s\S]*?v_progress -> 'sashaUpMeasurements'/i);
 assert.match(migration, /insert into public\.sasha_up_measurement_operations/i);
 assert.match(migration, /sasha_up_miniapp_append_measurement\(uuid, numeric, numeric, uuid\)/i);
 assert.match(api, /operationId=String\(input\.client_operation_id\|\|""\)/);
