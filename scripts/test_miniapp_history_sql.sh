@@ -113,8 +113,24 @@ begin
       where item->>'id' = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') <> '2' then
     raise exception 'Current session set aggregation is incorrect';
   end if;
+
+  insert into public.workout_sessions(id,user_id,program_name,workout_date,started_at,finished_at)
+  select
+    ('dddddddd-dddd-4ddd-8ddd-' || lpad(g.i::text,12,'0'))::uuid,
+    '11111111-1111-4111-8111-111111111111'::uuid,
+    'Проверка лимита',
+    date '2026-12-26',
+    timestamptz '2026-12-26 00:00:00+00' + make_interval(mins => g.i),
+    timestamptz '2026-12-26 00:30:00+00' + make_interval(mins => g.i)
+  from generate_series(1,51) as g(i)
+  on conflict (id) do nothing;
+
+  history := public.sasha_up_miniapp_history('11111111-1111-4111-8111-111111111111'::uuid);
+  if jsonb_array_length(history) <> 50 then
+    raise exception 'History must return exactly the latest 50 items, got %', jsonb_array_length(history);
+  end if;
 end;
-$$;
+$;
 reset role;
 
 do $$
