@@ -451,7 +451,7 @@ require(app, "const scopedSaved=progressData.sessionChecks&&progressData.session
 require(app, "const legacySaved=progressData.sessionChecks&&progressData.sessionChecks[legacySessionStorageKey];", "account-owned legacy session progress migration")
 
 # Cloud progress: owner-only policies, bounded payload, no anonymous/public access.
-require(app, '.from("workout_progress").upsert({user_id:owner,progress_data:snapshot},{onConflict:"user_id"})', "progress upsert owner key")
+require(app, '.from("workout_progress").upsert({user_id:owner,progress_data:safeSnapshot},{onConflict:"user_id"})', "progress upsert owner key with preserved server measurements")
 for fragment, label in [
     ('alter table public.workout_progress enable row level security', "progress RLS enabled"),
     ('using (auth.uid() = user_id)', "progress select/update owner policy"),
