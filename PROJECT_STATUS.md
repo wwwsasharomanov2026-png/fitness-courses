@@ -197,3 +197,14 @@ GitHub Actions для HEAD `838e7eaaa077f1ffbe81cfa9defdefb797735819`:
 4. После тестов сверить GitHub Actions для актуального HEAD.
 5. Отдельно продолжить UX-аудит Mini App и связать быстрый переход к AI-ассистенту с существующим ботом.
 6. Production rollout SQL, Edge Function и облачной библиотеки не выполнять без отдельного подтверждения владельца.
+
+
+### Продолжение 25 декабря: прямая связь Mini App с AI-ассистентом
+
+- В главном экране Mini App добавлена компактная карточка SASHA UP AI с переходом в действующего Telegram-бота `@SashaUpFitnessBot` через deep link `start=miniapp_assistant`.
+- Карточка адаптируется под узкие экраны, имеет видимый focus-state, активное состояние кнопки и учитывает `prefers-reduced-motion`.
+- Обновлён cache-busting ключ основного stylesheet.
+- UI contract расширен проверками ссылки, текста, CSS-класса и reduced-motion.
+- Первый прогон Mini App quality выявил ошибку в новом regex-тесте cache-busting (двойное экранирование). Исправлено отдельным коммитом `ad1d580fc30820dd30da73f47c4100518e824ae8`; повторный workflow запущен на HEAD `05fda04ab57d869ed52a77fad584c17858c658e1`. На момент записи Mini App quality ещё выполняется, поэтому финальный PASS пока не подтверждён.
+- Важное: Site quality checks и GitHub Pages deploy успешно прошли на предыдущем HEAD `fb8d339291476b515b1e4ae5c083b073d82d9c6d`; актуальный deploy для `05fda04` ожидает завершения очереди.
+- Отдельный SQL test для расширения базы знаний уже успешно прошёл в disposable PostgreSQL на workflow `51845679364`, как и остальные SQL integration checks в том прогоне. Общий workflow был остановлен на UI regex assertion, не на SQL.
