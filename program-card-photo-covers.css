@@ -17,8 +17,8 @@
 #cards .program-photo-mass{background-image:url("https://images.unsplash.com/photo-1598268030450-7a476f602bf6?auto=format&fit=crop&w=800&q=78");background-position:center 42%}
 #cards .program-photo-start{background-image:url("https://images.unsplash.com/photo-1718633561231-864a4c466991?auto=format&fit=crop&w=800&q=78");background-position:center 42%}
 #cards .program-photo-strength{background-image:url("https://images.unsplash.com/photo-1654906546323-ceb7ee0d699b?auto=format&fit=crop&w=800&q=78");background-position:center 40%}
-#cards .program-photo-crossfit{background-image:radial-gradient(ellipse at 70% 22%,rgba(75,169,235,.42),transparent 42%),linear-gradient(135deg,#102b42 0%,#183b55 48%,#071522 100%);background-position:center}
-#cards .program-photo-women_strength{background-image:radial-gradient(ellipse at 28% 22%,rgba(120,174,225,.34),transparent 44%),linear-gradient(135deg,#172b43 0%,#273b52 48%,#101b2a 100%);background-position:center}
+#cards .program-photo-crossfit{background-image:url("https://images.unsplash.com/photo-1682530678019-d3482a8d8cff?auto=format&fit=crop&w=800&q=78");background-position:center 42%}
+#cards .program-photo-women_strength{background-image:url("https://images.unsplash.com/photo-1793393449286-589f2b68f98e?auto=format&fit=crop&w=800&q=78");background-position:center 42%}
 #cards .program-card{overflow:hidden}
 #cards .program-card .program-photo{margin-left:-18px;margin-right:-18px}
 @media(max-width:700px){#cards .program-photo{height:clamp(145px,42vw,185px);margin:-16px -16px 14px;border-radius:16px 16px 11px 11px}}
