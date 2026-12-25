@@ -373,7 +373,7 @@ function writeFavoriteExercises(names){
 }
 
 async function scopeLocalLibraryToAccount(telegramUserId){
-  if(!/^\\d+$/.test(String(telegramUserId||"")))throw new Error("Не удалось определить Telegram-аккаунт для сохранения данных.");
+  if(!/^\d+$/.test(String(telegramUserId||"")))throw new Error("Не удалось определить Telegram-аккаунт для сохранения данных.");
   const accountId=String(telegramUserId);
   const plansKey=LEGACY_CUSTOM_PLANS_KEY+":"+accountId;
   const favoritesKey=LEGACY_FAVORITE_EXERCISES_KEY+":"+accountId;
