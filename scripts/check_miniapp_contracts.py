@@ -47,6 +47,12 @@ require('class="brand" href="#" aria-label="SASHA ROMANOV × FORM">SASHA ROMANOV
 require("family=Inter" in HTML and "family=Unbounded" in HTML, "Website typography is not loaded in Mini App.")
 require("--bg:#06101d" in CSS and "#8dccff" in CSS and "rgba(137,197,245,.23)" in CSS, "Shared website color and surface tokens are missing.")
 require("font-family:Unbounded" in CSS and "font-family:Inter" in CSS, "Shared heading/body typography is missing.")
+require(".program-item,.history-item" in CSS and ".exercise-library-card,.workout-template-card" in CSS,
+        "Program, diary, library and template cards must share the FORM surface system.")
+require(".bottom-nav{background:rgba(5,14,26,.92)" in CSS and ".profile-form,.profile-measurements" in CSS,
+        "FORM mobile navigation or profile form styling is missing.")
+require("font-family:Unbounded,Inter,sans-serif" in CSS and "linear-gradient(110deg,#a8dcff" in CSS,
+        "Shared FORM heading and primary action treatments are missing.")
 require("data-bottom-tab" in APP and "data-bottom-workout" in APP,
         "Mobile primary navigation actions are not wired.")
 require("aria-current" in HTML and "aria-current" in APP,
