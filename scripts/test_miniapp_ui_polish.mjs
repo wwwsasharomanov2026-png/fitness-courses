@@ -9,6 +9,9 @@ const [html, css, sound] = await Promise.all([
 ]);
 
 assert.match(html, /id="soundToggle"/);
+assert.match(html, /aria-label="AI-фитнес-ассистент"/);
+assert.match(html, /https:\/\/t\.me\/SashaUpFitnessBot\?start=miniapp_assistant/);
+assert.match(t.result.content, /Mini App/);
 assert.match(html, /href="\.\/comfort-motion\.css\?v=/);
 assert.match(html, /src="\.\/sound\.js\?v=/);
 assert.ok(html.indexOf('src="./app.js') < html.indexOf('src="./sound.js'));
