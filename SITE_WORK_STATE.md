@@ -243,3 +243,15 @@ Read-only проверка схемы Supabase после внедрения ide
 - На кодовой базе до аудита последний Site quality checks run `51363476152` — success; Deploy FORM run `51363475943` — success.
 
 Следующая задача: спроектировать атомарное сохранение замеров, добавить тест параллельного изменения JSONB и только затем рассматривать минимальную миграцию. Отдельно решить, включать ли legacy-записи без сессии в историю Mini App. Не менять production без проверки миграции и безопасного теста.
+
+
+## Проект атомарной синхронизации замеров — 25 декабря 2026
+
+- По результатам аудита подготовлен SQL draft `supabase/drafts/20261225_atomic_workout_progress_sync.sql`; это не production migration и не применяется автоматически.
+- Предложены две операции: авторизованный RPC сайта `form_save_workout_progress` сохраняет прогресс, сохраняя актуальный массив `sashaUpMeasurements` из БД; серверный RPC Mini App `sasha_up_miniapp_append_measurement` блокирует строку `workout_progress` через `FOR UPDATE` и атомарно добавляет замер, сохраняя последние 100.
+- Добавлен `scripts/test_workout_progress_atomic_sync.mjs`: проверяет SQL security/locking contract и два порядка конкурентной записи в детерминированной модели. Подключён к Site quality workflow.
+- Тест пока не является интеграционным тестом PostgreSQL. Код сайта и Edge Function не переключён на новые RPC, production schema/function не менялись; текущий риск гонки остаётся до согласованного rollout.
+- Коммиты: `aa8eee6` SQL draft; `d237840` тест; `73e656f` CI; `8a090f2` документация.
+- Подробности и порядок rollout — `WORKOUT_SYNC_AUDIT.md`.
+- Следующий шаг: дождаться CI и выполнить SQL review + integration test в изолированной Supabase branch/local Postgres. Не применять draft к production без отдельного подтверждения.
+
