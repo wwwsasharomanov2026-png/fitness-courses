@@ -649,6 +649,18 @@ async function getFitnessKnowledge(userText: string): Promise<string> {
     return "";
   }
 }
+function logAiUsage(responseData: any, attempt: number) {
+  const usage = responseData?.usage ?? {};
+  // Numeric aggregate only: never log message text, chat IDs, names or profile data.
+  console.info("SASHA UP AI usage", JSON.stringify({
+    attempt,
+    input_tokens: Number(usage.input_tokens ?? 0),
+    cached_input_tokens: Number(usage.input_tokens_details?.cached_tokens ?? 0),
+    output_tokens: Number(usage.output_tokens ?? 0),
+    total_tokens: Number(usage.total_tokens ?? 0),
+  }));
+}
+
 async function answerWithAI(chatId: number, userText: string) {
   if (!OPENAI_API_KEY) {
     await answer(chatId, "Сейчас AI-ответы ещё не подключены. Можешь выбрать раздел в меню или написать Саше: @sanya_up", keyboard);
@@ -714,6 +726,7 @@ async function answerWithAI(chatId: number, userText: string) {
       })
     });
     const data = await response.json();
+    logAiUsage(data, 1);
     if (!response.ok) {
       console.error("OpenAI API error:", response.status, JSON.stringify(data).slice(0, 1500));
       if (response.status === 429) {
@@ -778,6 +791,7 @@ async function answerWithAI(chatId: number, userText: string) {
           })
         });
         const retryData = await retryResponse.json();
+        logAiUsage(retryData, 2);
         if (!retryResponse.ok) {
           console.error("OpenAI retry failed:", retryResponse.status, JSON.stringify(retryData).slice(0, 1000));
         } else {
