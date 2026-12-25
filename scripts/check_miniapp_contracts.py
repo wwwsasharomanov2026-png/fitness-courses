@@ -52,6 +52,12 @@ require('href="./form-theme.css"' in HTML and HTML.index('href="./form-theme.css
 FORM_THEME = (ROOT / "miniapp" / "form-theme.css").read_text(encoding="utf-8")
 require("SASHA ROMANOV × FORM" in FORM_THEME and "--form-card" in FORM_THEME,
         "Dedicated FORM visual layer is missing brand and surface tokens.")
+require("@media(max-width:480px)" in FORM_THEME and ".builder-fields label:nth-child(3){grid-column:1/-1}" in FORM_THEME,
+        "Narrow-screen workout builder must use a two-column field layout.")
+require(".saved-plan-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))" in FORM_THEME,
+        "Saved workout actions must use a compact mobile grid.")
+require(".template-exercise-list span{flex:1 1 60%;min-width:0;overflow-wrap:anywhere}" in FORM_THEME,
+        "Long template exercise names must wrap without horizontal overflow.")
 require(".program-item,.history-item" in CSS and ".exercise-library-card,.workout-template-card" in CSS,
         "Program, diary, library and template cards must share the FORM surface system.")
 require(".bottom-nav{background:rgba(5,14,26,.92)" in CSS and ".profile-form,.profile-measurements" in CSS,
