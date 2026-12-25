@@ -48,3 +48,5 @@ jobs:
         run: node scripts/test_miniapp_program_parser.mjs
       - name: Test atomic workout progress sync draft
         run: node scripts/test_workout_progress_atomic_sync.mjs
+      - name: Test Mini App cloud user library contract
+        run: node scripts/test_miniapp_user_library_contract.mjs
