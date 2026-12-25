@@ -86,7 +86,10 @@ reset role;
 
 set role service_role;
 select public.sasha_up_miniapp_append_measurement(
-  '11111111-1111-4111-8111-111111111111'::uuid, 80, 180
+  '11111111-1111-4111-8111-111111111111'::uuid, 80, 180, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid
+);
+select public.sasha_up_miniapp_append_measurement(
+  '11111111-1111-4111-8111-111111111111'::uuid, 80, 180, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid
 );
 reset role;
 
@@ -99,7 +102,7 @@ reset role;
 
 set role service_role;
 select public.sasha_up_miniapp_append_measurement(
-  '11111111-1111-4111-8111-111111111111'::uuid, 79.5, 180
+  '11111111-1111-4111-8111-111111111111'::uuid, 79.5, 180, 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid
 );
 reset role;
 
@@ -121,12 +124,16 @@ begin
   if saved->'programs'->'mass'->>'week_2' is distinct from 'true' then
     raise exception 'Website-owned progress was not saved: %', saved;
   end if;
-  if has_function_privilege('anon', 'public.sasha_up_miniapp_append_measurement(uuid,numeric,numeric)', 'EXECUTE')
-     or has_function_privilege('authenticated', 'public.sasha_up_miniapp_append_measurement(uuid,numeric,numeric)', 'EXECUTE') then
+  if has_function_privilege('anon', 'public.sasha_up_miniapp_append_measurement(uuid,numeric,numeric,uuid)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.sasha_up_miniapp_append_measurement(uuid,numeric,numeric,uuid)', 'EXECUTE') then
     raise exception 'Browser roles unexpectedly can call the Mini App append RPC';
   end if;
-  if not has_function_privilege('service_role', 'public.sasha_up_miniapp_append_measurement(uuid,numeric,numeric)', 'EXECUTE') then
+  if not has_function_privilege('service_role', 'public.sasha_up_miniapp_append_measurement(uuid,numeric,numeric,uuid)', 'EXECUTE') then
     raise exception 'service_role is missing append RPC access';
+  end if;
+  if (select count(*) from public.sasha_up_measurement_operations
+      where user_id = '11111111-1111-4111-8111-111111111111') <> 2 then
+    raise exception 'A repeated measurement operation created a duplicate record';
   end if;
   if has_table_privilege('anon', 'public.workout_progress', 'SELECT') then
     raise exception 'anon unexpectedly has workout_progress SELECT access';
@@ -158,7 +165,7 @@ sleep 0.3
 psql -v ON_ERROR_STOP=1 <<'SQL'
 set role service_role;
 select public.sasha_up_miniapp_append_measurement(
-  '11111111-1111-4111-8111-111111111111'::uuid, 78.5, 180
+  '11111111-1111-4111-8111-111111111111'::uuid, 78.5, 180, 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'::uuid
 );
 reset role;
 SQL
@@ -197,7 +204,7 @@ where user_id = '11111111-1111-4111-8111-111111111111'
 for update;
 select pg_sleep(2);
 select public.sasha_up_miniapp_append_measurement(
-  '11111111-1111-4111-8111-111111111111'::uuid, 77.5, 180
+  '11111111-1111-4111-8111-111111111111'::uuid, 77.5, 180, 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'::uuid
 );
 commit;
 SQL
@@ -226,6 +233,10 @@ begin
       from public.workout_progress
       where user_id = '11111111-1111-4111-8111-111111111111') <> 77.5 then
     raise exception 'Reverse-order Mini App append was not retained';
+  end if;
+  if (select count(*) from public.sasha_up_measurement_operations
+      where user_id = '11111111-1111-4111-8111-111111111111') <> 4 then
+    raise exception 'Concurrent measurement operations were not recorded exactly once';
   end if;
   if (select progress_data->>'siteReverseConcurrentSave'
       from public.workout_progress
