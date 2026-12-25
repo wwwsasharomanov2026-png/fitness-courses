@@ -29,6 +29,14 @@ assert.match(app, /dialog\.showModal/);
 assert.match(app, /exercise-detail-close/);
 assert.match(app, /setAttribute\("aria-labelledby","exerciseDetailTitle"\)/);
 assert.match(app, /setAttribute\("aria-modal","true"\)/);
+assert.match(app, /"Грудь": "https:\/\/images\.unsplash\.com/);
+assert.match(app, /"Спина": "https:\/\/images\.unsplash\.com/);
+assert.match(app, /"Ноги": "https:\/\/images\.unsplash\.com/);
+assert.match(app, /"Плечи": "https:\/\/images\.unsplash\.com/);
+assert.match(app, /"Руки": "https:\/\/images\.unsplash\.com/);
+assert.match(app, /"Кор": "https:\/\/images\.unsplash\.com/);
+assert.match(app, /"Кардио": "https:\/\/images\.unsplash\.com/);
+assert.match(app, /EXERCISE_PHOTOS\[group\] \|\| EXERCISE_PHOTOS\["Грудь"\]/);
 assert.match(css, /exercise-detail-dialog/);
 assert.match(css, /exercise-card-visual/);
 
