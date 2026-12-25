@@ -276,11 +276,12 @@ Deno.serve(async(req)=>{
       return json({ok:true,profile:record});
     }
     if(action==="save_measurement"){
-      const weight=Number(input.weight_kg),height=input.height_cm===""||input.height_cm===null||input.height_cm===undefined?null:Number(input.height_cm);
+      const weight=Number(input.weight_kg),height=input.height_cm===""||input.height_cm===null||input.height_cm===undefined?null:Number(input.height_cm),operationId=String(input.client_operation_id||"");
+      if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(operationId))throw new Error("Не удалось подтвердить запрос замера. Повтори сохранение.");
       if(!Number.isFinite(weight)||weight<25||weight>350)throw new Error("Укажи вес от 25 до 350 кг.");
       if(height!==null&&(!Number.isFinite(height)||height<100||height>250))throw new Error("Рост должен быть от 100 до 250 см.");
       try{
-        const history=await rpc("sasha_up_miniapp_append_measurement",{p_user_id:userId,p_weight_kg:weight,p_height_cm:height});
+        const history=await rpc("sasha_up_miniapp_append_measurement",{p_user_id:userId,p_weight_kg:weight,p_height_cm:height,p_client_operation_id:operationId});
         return json({ok:true,measurements:Array.isArray(history)?history:[]});
       }catch(error){
         const message=error instanceof Error?error.message:String(error);
