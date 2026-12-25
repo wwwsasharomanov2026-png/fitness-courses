@@ -578,12 +578,12 @@ function renderHistory(filter="all"){
   const sessions=filter==="30"?historyCache.filter(x=>Date.now()-new Date(x.workout_date+"T23:59:59").getTime()<=30*86400000):historyCache;
   const sets=sessions.reduce((sum,x)=>sum+Number(x.set_count||0),0);
   const volume=sessions.reduce((sum,x)=>sum+Number(x.volume_kg||0),0);
-  summary.innerHTML='<div><strong>'+sessions.length+'</strong><small>тренировок</small></div><div><strong>'+sets+'</strong><small>подходов</small></div><div><strong>'+Math.round(volume).toLocaleString("ru-RU")+' кг</strong><small>объём</small></div>';
-  if(!sessions.length){target.innerHTML='<div class="empty-state"><strong>Пока нет тренировок</strong><p>Завершённые занятия появятся здесь. Начни с одной тренировки — дальше будет что сравнивать.</p></div>';return;}
+  summary.innerHTML='<div><strong>'+sessions.length+'</strong><small>занятий и записей</small></div><div><strong>'+sets+'</strong><small>подходов</small></div><div><strong>'+Math.round(volume).toLocaleString("ru-RU")+' кг</strong><small>объём</small></div>';
+  if(!sessions.length){target.innerHTML='<div class="empty-state"><strong>Пока нет записей</strong><p>Завершённые занятия и старые записи появятся здесь. Начни с одной тренировки — дальше будет что сравнивать.</p></div>';return;}
   target.innerHTML=sessions.map((x,index)=>{
     const exercises=Array.isArray(x.exercises)?x.exercises:[];
     const details=exercises.map(e=>'<div class="history-exercise"><span><b>'+escapeHtml(e.exercise)+'</b><small>'+Number(e.sets||0)+' подходов · '+Number(e.reps||0)+' повторений</small></span><span class="history-exercise-value">'+(e.best_weight_kg!==null&&e.best_weight_kg!==undefined?escapeHtml(e.best_weight_kg)+' кг':'—')+'</span></div>').join("");
-    return '<details class="history-session"><summary><span class="history-session-main"><b>'+escapeHtml(x.program_name||"Тренировка")+'</b><small>'+formatHistoryDate(x.workout_date)+'</small></span><span class="history-session-meta"><b>'+Number(x.set_count||0)+' подх.</b><small>'+Number(x.duration_minutes||0)+' мин</small></span></summary><div class="history-session-details"><div class="history-metrics"><span>Объём <b>'+Math.round(Number(x.volume_kg||0)).toLocaleString("ru-RU")+' кг</b></span><span>Упражнений <b>'+exercises.length+'</b></span></div>'+(details||'<p class="muted">Нет детализации упражнений для этого занятия.</p>')+'</div></details>';
+    return '<details class="history-session"><summary><span class="history-session-main"><b>'+escapeHtml(x.program_name||"Тренировка")+'</b><small>'+(x.legacy?"Старая запись · ":"")+formatHistoryDate(x.workout_date)+'</small></span><span class="history-session-meta"><b>'+Number(x.set_count||0)+' подх.</b><small>'+Number(x.duration_minutes||0)+' мин</small></span></summary><div class="history-session-details"><div class="history-metrics"><span>Объём <b>'+Math.round(Number(x.volume_kg||0)).toLocaleString("ru-RU")+' кг</b></span><span>Упражнений <b>'+exercises.length+'</b></span></div>'+(details||'<p class="muted">Нет детализации упражнений для этого занятия.</p>')+'</div></details>';
   }).join("");
 }
 async function loadHistory(){
