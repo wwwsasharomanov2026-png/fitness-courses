@@ -107,7 +107,7 @@ begin
 
   if found then
     if v_existing.weight_kg <> round(p_weight_kg, 1)
-      or v_existing.height_cm is distinct from case when p_height_cm is null then null else round(p_height_cm, 1) end then
+      or v_existing.height_cm is distinct from (case when p_height_cm is null then null else round(p_height_cm, 1) end) then
       raise exception 'Measurement operation ID was reused with different values';
     end if;
     return case
