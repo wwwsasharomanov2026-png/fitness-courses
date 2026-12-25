@@ -2177,25 +2177,26 @@ function applyNutritionProfile(profile){
  }finally{nutritionSyncApplying=false;}
 }
 function queueNutritionSync(){
- const owner=nutritionSyncUserId;if(!owner)return;
+ const owner=nutritionSyncUserId,requestVersion=nutritionSyncRequestVersion;if(!owner)return;
  if(nutritionSyncTimer)clearTimeout(nutritionSyncTimer);
- try{localStorage.setItem(nutritionUpdatedKey,new Date().toISOString());}catch(error){}
- nutritionSyncTimer=setTimeout(()=>{nutritionSyncTimer=null;uploadNutritionSnapshot(owner).catch(error=>{const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Ошибка синхронизации питания. Локальная копия сохранена.";console.warn("Nutrition sync upload:",error)});},700);
+ const local=readNutritionSnapshot();
+ const snapshot={profile:local.profile,history:local.history,updatedAt:new Date().toISOString()};
+ try{localStorage.setItem(nutritionUpdatedKey,snapshot.updatedAt);}catch(error){}
+ nutritionSyncTimer=setTimeout(()=>{nutritionSyncTimer=null;uploadNutritionSnapshot(owner,snapshot,requestVersion).catch(error=>{const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Ошибка синхронизации питания. Локальная копия сохранена.";console.warn("Nutrition sync upload:",error)});},700);
  const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Сохраняем питание в аккаунт…";
 }
-function uploadNutritionSnapshot(owner){
+function uploadNutritionSnapshot(owner,snapshot,expectedVersion=nutritionSyncRequestVersion){
  const task=nutritionUploadQueue.catch(()=>{}).then(async()=>{
-  if(!owner||owner!==nutritionSyncUserId)return;
+  if(!owner||owner!==nutritionSyncUserId||expectedVersion!==nutritionSyncRequestVersion)return;
   try{
-   const local=readNutritionSnapshot();
-   const snapshot={profile:local.profile,history:local.history,updatedAt:new Date().toISOString()};
-   const {error}=await formSupabase.from("nutrition_data").upsert({user_id:owner,nutrition_data:snapshot},{onConflict:"user_id"});
-   if(owner!==nutritionSyncUserId)return;
+   const payload=JSON.parse(JSON.stringify(snapshot));
+   const {error}=await formSupabase.from("nutrition_data").upsert({user_id:owner,nutrition_data:payload},{onConflict:"user_id"});
+   if(owner!==nutritionSyncUserId||expectedVersion!==nutritionSyncRequestVersion)return;
    if(error){const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Не удалось синхронизировать питание. Локальная копия сохранена.";console.warn("Nutrition sync upload:",error);return;}
-   localStorage.setItem(nutritionUpdatedKey,snapshot.updatedAt);
+   localStorage.setItem(nutritionUpdatedKey,payload.updatedAt);
    const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Питание синхронизировано с аккаунтом.";
   }catch(error){
-   if(owner!==nutritionSyncUserId)return;
+   if(owner!==nutritionSyncUserId||expectedVersion!==nutritionSyncRequestVersion)return;
    const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Ошибка синхронизации питания. Локальная копия сохранена.";
    console.warn("Nutrition sync upload:",error);
   }
@@ -2239,6 +2240,10 @@ async function setNutritionUser(user,force=false){
  document.getElementById("builderHistoryDate").value=builderTodayDate;
  renderBuilder();applyNutritionProfile(null);
  const status=document.getElementById("builderSaveStatus");if(status)status.textContent="Загружаем питание из аккаунта…";
+ // Finish writes from the previous account generation before reading the new
+ // cloud snapshot; queued stale writes are rejected by their captured version.
+ await nutritionUploadQueue.catch(()=>{});
+ if(owner!==nutritionSyncUserId||loadVersion!==nutritionSyncRequestVersion)return;
  const restoreLocalNutrition=()=>{
   if(localOwner!==owner)return;
   builderHistory=local.history&&typeof local.history==="object"&&!Array.isArray(local.history)?local.history:{};
@@ -2281,7 +2286,7 @@ async function setNutritionUser(user,force=false){
  applyNutritionProfile(snapshot.profile);
  snapshot.updatedAt=new Date().toISOString();
  writeNutritionSnapshot(snapshot,owner);
- if(shouldUpload)await uploadNutritionSnapshot(owner);
+ if(shouldUpload)await uploadNutritionSnapshot(owner,{profile:snapshot.profile,history:snapshot.history,updatedAt:snapshot.updatedAt},loadVersion);
  else if(status)status.textContent="Питание синхронизировано с аккаунтом.";
 }
 formSupabase.auth.getSession().then(({data,error})=>{if(!error)setNutritionUser(data.session&&data.session.user||null);}).catch(error=>{console.warn("Nutrition initial session:",error);});
