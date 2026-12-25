@@ -15,7 +15,8 @@ assert.ok(api.includes("exerciseName.length > 120"), "Exercise names must be cap
 assert.ok(api.includes("reps.length > 20"), "Repetition labels must be capped");
 assert.ok(api.includes("rawFavorites.length > 100"), "Favorite count must be capped");
 assert.ok(api.includes("encoder.encode(JSON.stringify(result)).length > 100000"), "Serialized library size must be capped");
-assert.ok(api.includes("user_id:userId,...library"), "Server must derive the account ID from Telegram linking, not the client");
+assert.ok(api.includes("p_user_id:userId"), "Server must derive the account ID from Telegram linking, not the client");
+assert.ok(api.includes("const account=await requireAccount(Number(telegramUser.id))"), "Every library write must be scoped through the verified Telegram account link");
 assert.ok(api.includes("optionalUserLibrary(userId)"), "Bootstrap must tolerate an unapplied draft migration");
 assert.ok(api.includes("library_available:Array.isArray(libraryRows)"), "API must expose whether cloud storage is available");
 assert.ok(api.includes("sasha_up_save_user_library"), "Cloud saves must use the revision-checked RPC");
