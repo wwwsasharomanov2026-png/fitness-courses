@@ -176,6 +176,10 @@ require("already_finished:true" in API and "confirmed?.[0]?.finished_at" in API,
 
 require("Workout finished, but dashboard refresh failed" in APP and "Тренировка завершена и сохранена" in APP,
         "Workout completion must remain successful when dashboard refresh fails.")
+require('document.addEventListener("visibilitychange"' in APP and "syncVisibleWorkoutTimers" in APP,
+        "Workout timers must resynchronize when the Mini App returns to the foreground.")
+require('window.addEventListener("pageshow",syncVisibleWorkoutTimers)' in APP,
+        "Workout timers must resynchronize after a page is restored from the back-forward cache.")
 require("history-volume-track" in APP and "maxVolume" in APP,
         "Weekly training volume comparison is missing.")
 require(".history-volume-track" in CSS and ".history-trend-legend" in CSS,
