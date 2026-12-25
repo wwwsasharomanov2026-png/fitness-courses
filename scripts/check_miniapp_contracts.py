@@ -9,6 +9,8 @@ APP = (ROOT / "miniapp/app.js").read_text(encoding="utf-8")
 HTML = (ROOT / "miniapp/index.html").read_text(encoding="utf-8")
 API = (ROOT / "supabase/functions/sasha-up-miniapp-api/index.ts").read_text(encoding="utf-8")
 CSS = (ROOT / "miniapp/styles.css").read_text(encoding="utf-8")
+FORM_THEME = (ROOT / "miniapp/form-theme.css").read_text(encoding="utf-8")
+VISUAL_CSS = CSS + "\\n" + FORM_THEME
 MIGRATION = (ROOT / "supabase/migrations/202612130001_sasha_up_miniapp.sql").read_text(encoding="utf-8")
 
 errors = []
@@ -46,10 +48,9 @@ require('id="bottomNav"' in HTML, "Mobile primary navigation is missing.")
 require('class="brand" href="#" aria-label="SASHA ROMANOV × FORM">SASHA ROMANOV<span> × FORM</span>' in HTML, "Mini App wordmark does not match the main website.")
 require("family=Inter" in HTML and "family=Unbounded" in HTML, "Website typography is not loaded in Mini App.")
 require("--bg:#06101d" in CSS and "#8dccff" in CSS and "rgba(137,197,245,.23)" in CSS, "Shared website color and surface tokens are missing.")
-require("font-family:Unbounded" in CSS and "font-family:Inter" in CSS, "Shared heading/body typography is missing.")
+require("font-family:Unbounded" in VISUAL_CSS and "font-family:Inter" in VISUAL_CSS, "Shared heading/body typography is missing.")
 require('href="./form-theme.css"' in HTML and HTML.index('href="./form-theme.css"') > HTML.index('href="./styles.css"'),
         "FORM theme must load after the functional Mini App stylesheet.")
-FORM_THEME = (ROOT / "miniapp" / "form-theme.css").read_text(encoding="utf-8")
 require("SASHA ROMANOV × FORM" in FORM_THEME and "--form-card" in FORM_THEME,
         "Dedicated FORM visual layer is missing brand and surface tokens.")
 require("@media(max-width:480px)" in FORM_THEME and ".builder-fields label:nth-child(3){grid-column:1/-1}" in FORM_THEME,
@@ -58,11 +59,11 @@ require(".saved-plan-actions{display:grid;grid-template-columns:repeat(2,minmax(
         "Saved workout actions must use a compact mobile grid.")
 require(".template-exercise-list span{flex:1 1 60%;min-width:0;overflow-wrap:anywhere}" in FORM_THEME,
         "Long template exercise names must wrap without horizontal overflow.")
-require(".program-item,.history-item" in CSS and ".exercise-library-card,.workout-template-card" in CSS,
+require(".program-item,.history-item" in VISUAL_CSS and ".exercise-library-card,.workout-template-card" in VISUAL_CSS,
         "Program, diary, library and template cards must share the FORM surface system.")
-require(".bottom-nav{background:rgba(5,14,26,.92)" in CSS and ".profile-form,.profile-measurements" in CSS,
+require(".bottom-nav{background:rgba(5,14,26,.92)" in VISUAL_CSS and ".profile-form,.profile-measurements" in VISUAL_CSS,
         "FORM mobile navigation or profile form styling is missing.")
-require("font-family:Unbounded,Inter,sans-serif" in CSS and "linear-gradient(110deg,#a8dcff" in CSS,
+require("font-family:Unbounded,Inter,sans-serif" in VISUAL_CSS and "linear-gradient(110deg,#a8dcff" in VISUAL_CSS,
         "Shared FORM heading and primary action treatments are missing.")
 require("data-bottom-tab" in APP and "data-bottom-workout" in APP,
         "Mobile primary navigation actions are not wired.")
