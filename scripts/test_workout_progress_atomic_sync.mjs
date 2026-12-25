@@ -38,7 +38,7 @@ assert.match(migration, /select \* into v_existing[\s\S]*?client_operation_id = 
 assert.match(migration, /Measurement operation ID was reused with different values/i);
 assert.match(migration, /insert into public\.sasha_up_measurement_operations/i);
 assert.match(migration, /sasha_up_miniapp_append_measurement\(uuid, numeric, numeric, uuid\)/i);
-assert.match(api, /client_operation_id=String\(input\.client_operation_id\|\|""\)/);
+assert.match(api, /operationId=String\(input\.client_operation_id\|\|""\)/);
 assert.match(api, /p_client_operation_id:operationId/);
 assert.match(miniApp, /pendingMeasurementStorageKey = "sasha_up_pending_measurement_v1:"/);
 assert.match(miniApp, /client_operation_id:createClientSetId\(\)/);
