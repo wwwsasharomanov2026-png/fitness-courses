@@ -46,6 +46,36 @@ assert.match(miniApp, /localStorage\.setItem\(pendingMeasurementStorageKey,JSON\
 assert.match(miniApp, /localStorage\.removeItem\(pendingMeasurementStorageKey\)/);
 assert.match(miniApp, /Повтори сохранение — запрос будет отправлен с тем же номером операции/);
 
+const measurementButton = miniApp.slice(
+  miniApp.indexOf('$("saveMeasurement").addEventListener'),
+  miniApp.indexOf("\n}\n\nasync function loadRecentWorkoutPreview", miniApp.indexOf('$("saveMeasurement").addEventListener')),
+);
+assert.ok(measurementButton.indexOf('api("save_measurement",pending)') < measurementButton.indexOf('localStorage.removeItem(pendingMeasurementStorageKey)'), "The pending operation must remain stored until the server confirms it");
+assert.match(measurementButton, /if\(stored\?\.client_operation_id===pending\.client_operation_id\)localStorage\.removeItem/);
+
+// A retry with the same operation ID returns the original result, while a
+// conflicting payload cannot silently reuse that ID.
+const measurementOperations = new Map();
+const measurementHistory = [];
+function appendMeasurementOnce(operationId, weight, height) {
+  const prior = measurementOperations.get(operationId);
+  if (prior) {
+    assert.equal(prior.weight, weight);
+    assert.equal(prior.height, height);
+    return prior.result;
+  }
+  measurementHistory.push({ weight, height });
+  const result = structuredClone(measurementHistory);
+  measurementOperations.set(operationId, { weight, height, result });
+  return result;
+}
+const firstMeasurementResult = appendMeasurementOnce("operation-1", 78.5, 180);
+const retryMeasurementResult = appendMeasurementOnce("operation-1", 78.5, 180);
+assert.deepEqual(retryMeasurementResult, firstMeasurementResult);
+assert.equal(measurementHistory.length, 1);
+assert.throws(() => appendMeasurementOnce("operation-1", 77, 180));
+
+
 // Both clients now prefer the atomic RPCs. They fall back to the legacy
 // upsert only when PostgREST confirms the RPC is not installed yet, preserving
 // production compatibility until the migration is deliberately applied.
