@@ -265,6 +265,18 @@ async function finishWorkout() {
 function startRest(seconds=90){stopRest();restDeadline=Date.now()+Math.max(1,Number(seconds)||90)*1000;tickRest();restInterval=setInterval(tickRest,250);}
 function tickRest(){const remaining=Math.max(0,Math.ceil((restDeadline-Date.now())/1000));$("restDisplay").textContent=formatTime(remaining);if(remaining===0)stopRest();}
 function stopRest(){if(restInterval)clearInterval(restInterval);restInterval=null;restDeadline=0;}
+function syncVisibleWorkoutTimers(){
+  if(!activeSession)return;
+  updateElapsed();
+  if(restDeadline){
+    tickRest();
+    if(restDeadline>Date.now()&&!restInterval)restInterval=setInterval(tickRest,250);
+  }
+}
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden)syncVisibleWorkoutTimers();
+});
+window.addEventListener("pageshow",syncVisibleWorkoutTimers);
 function openTab(tab){
   const panel=$("tabPanel"),title=$("tabTitle"),content=$("tabContent");panel.hidden=false;
   document.querySelectorAll(".bottom-nav-item").forEach(item=>{item.classList.remove("is-active");item.removeAttribute("aria-current");});
