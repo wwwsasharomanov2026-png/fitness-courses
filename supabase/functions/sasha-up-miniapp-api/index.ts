@@ -208,6 +208,21 @@ Deno.serve(async(req)=>{
       }
       return json({set:saved,sets:sets||undefined,sets_refresh_pending:!sets});
     }
+    if(action==="delete_set"){
+      const sessionId=String(input.session_id||""),setId=String(input.set_id||"");
+      if(!/^[0-9a-f-]{36}$/i.test(sessionId)||!/^[0-9a-f-]{36}$/i.test(setId))throw new Error("Некорректный подход. Обнови приложение и попробуй снова.");
+      const sessions=await db("workout_sessions?id=eq."+sessionId+"&user_id=eq."+userId+"&finished_at=is.null&select=id&limit=1");
+      if(!sessions?.length)throw new Error("Удалять подходы можно только в активной тренировке.");
+      const existing=await db("workout_logs?id=eq."+setId+"&user_id=eq."+userId+"&workout_session_id=eq."+sessionId+"&select=id&limit=1");
+      if(!existing?.length)throw new Error("Подход уже удалён или не найден.");
+      const deleted=await db("workout_logs?id=eq."+setId+"&user_id=eq."+userId+"&workout_session_id=eq."+sessionId,"DELETE",undefined,"return=representation");
+      if(!deleted?.length){
+        const verified=await db("workout_logs?id=eq."+setId+"&user_id=eq."+userId+"&workout_session_id=eq."+sessionId+"&select=id&limit=1");
+        if(verified?.length)throw new Error("Не удалось подтвердить удаление подхода.");
+      }
+      const sets=await db("workout_logs?user_id=eq."+userId+"&workout_session_id=eq."+sessionId+"&select=id,exercise,set_number,reps,weight_kg&order=created_at.asc");
+      return json({ok:true,deleted_set_id:setId,sets:sets||[]});
+    }
     if(action==="finish_workout"){
       const sessionId=String(input.session_id||"");
       if(!/^[0-9a-f-]{36}$/i.test(sessionId))throw new Error("Некорректная тренировка. Обнови приложение и попробуй снова.");
