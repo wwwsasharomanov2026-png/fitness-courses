@@ -165,7 +165,7 @@ SQL
 wait "$site_pid"
 
 psql -v ON_ERROR_STOP=1 <<'SQL'
-do $$
+do $assert$
 declare
   saved jsonb;
 begin
@@ -183,7 +183,7 @@ begin
     raise exception 'Concurrent website update was not retained: %', saved;
   end if;
 end;
-$$;
+$assert$;
 SQL
 
 # Reverse the lock order: the Mini App appends first while the website submits
