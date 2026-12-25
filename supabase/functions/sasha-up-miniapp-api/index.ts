@@ -77,6 +77,39 @@ async function readJsonBody(req: Request) {
   }
 }
 
+
+function sanitizeUserLibrary(value: unknown) {
+  const source = value && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown> : {};
+  const rawPlans = Array.isArray(source.custom_workout_plans) ? source.custom_workout_plans : [];
+  if (rawPlans.length > 50) throw new Error("Слишком много сохранённых планов.");
+  const plans = rawPlans.map((raw) => {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Некорректный план тренировки.");
+    const plan = raw as Record<string, unknown>;
+    const id = String(plan.id || ""), name = String(plan.name || "").trim();
+    if (!/^custom-[a-z0-9-]{1,80}$/i.test(id) || !name || name.length > 60 || !Array.isArray(plan.exercises) || plan.exercises.length < 1 || plan.exercises.length > 25) throw new Error("Проверь название и упражнения в сохранённом плане.");
+    const exercises = plan.exercises.map((rawExercise) => {
+      if (!rawExercise || typeof rawExercise !== "object" || Array.isArray(rawExercise)) throw new Error("Некорректное упражнение в плане.");
+      const exercise = rawExercise as Record<string, unknown>;
+      const exerciseName = String(exercise.name || "").trim();
+      const sets = Number(exercise.sets), rest = Number(exercise.rest);
+      const reps = String(exercise.reps || "").trim();
+      if (!exerciseName || exerciseName.length > 120 || !Number.isInteger(sets) || sets < 1 || sets > 10 || !Number.isInteger(rest) || rest < 0 || rest > 600 || !reps || reps.length > 20) throw new Error("Проверь параметры упражнений в плане.");
+      return { name: exerciseName, sets, reps, unit: String(exercise.unit || "").slice(0, 12), rest, raw: String(exercise.raw || exerciseName).slice(0, 120) };
+    });
+    return { id, name, exercises, updated_at: typeof plan.updated_at === "string" && Number.isFinite(Date.parse(plan.updated_at)) ? new Date(plan.updated_at).toISOString() : new Date().toISOString() };
+  });
+  const rawFavorites = Array.isArray(source.favorite_exercises) ? source.favorite_exercises : [];
+  if (rawFavorites.length > 100) throw new Error("Слишком много избранных упражнений.");
+  const favorites = [...new Set(rawFavorites.map((item) => {
+    if (typeof item !== "string" || !item.trim() || item.length > 120) throw new Error("Некорректное избранное упражнение.");
+    return item.trim();
+  }))];
+  const result = { custom_workout_plans: plans, favorite_exercises: favorites };
+  if (encoder.encode(JSON.stringify(result)).length > 100000) throw new Error("Данные библиотеки слишком большие.");
+  return result;
+}
+
 async function requireAccount(telegramId:number){
   const links=await db("sasha_up_telegram_accounts?telegram_user_id=eq."+telegramId+"&select=user_id,chat_id");
   if(!Array.isArray(links)||links.length!==1)throw new Error("Сначала свяжи Telegram с аккаунтом SASHA UP на сайте.");
@@ -91,17 +124,27 @@ Deno.serve(async(req)=>{
     const account=await requireAccount(Number(telegramUser.id));
     const input=await readJsonBody(req),userId=account.user_id,action=String(input.action||"");
     if(action==="bootstrap"){
-      const [profiles,progressRows,active,stats]=await Promise.all([
+      const [profiles,progressRows,active,stats,libraryRows]=await Promise.all([
         db("sasha_up_member_profiles?user_id=eq."+userId+"&select=goal,experience,training_place,preferred_days,notes"),
         db("workout_progress?user_id=eq."+userId+"&select=progress_data,updated_at"),
         db("workout_sessions?user_id=eq."+userId+"&finished_at=is.null&select=id,user_id,program_name,program_slug,program_week,program_day,workout_date,started_at,finished_at&order=started_at.desc&limit=1"),
-        rpc("sasha_up_miniapp_stats",{p_user_id:userId})
+        rpc("sasha_up_miniapp_stats",{p_user_id:userId}),
+        db("sasha_up_user_library?user_id=eq."+userId+"&select=custom_workout_plans,favorite_exercises,updated_at")
       ]);
       const progressData=progressRows?.[0]?.progress_data||{};
       const measurements=Array.isArray(progressData.sashaUpMeasurements)?progressData.sashaUpMeasurements:[];
       const session=active?.[0]||null;
       const sets=session?await db("workout_logs?user_id=eq."+userId+"&workout_session_id=eq."+session.id+"&select=id,exercise,set_number,reps,weight_kg&order=created_at.asc"): [];
-      return json({telegram_user:{id:telegramUser.id,first_name:telegramUser.first_name},profile:profiles?.[0]||{},measurements,active_session:session,active_sets:sets||[],stats:stats||{}});
+      return json({telegram_user:{id:telegramUser.id,first_name:telegramUser.first_name},profile:profiles?.[0]||{},measurements,active_session:session,active_sets:sets||[],stats:stats||{},user_library:sanitizeUserLibrary(libraryRows?.[0]||{})});
+    }
+    if(action==="get_user_library"){
+      const rows=await db("sasha_up_user_library?user_id=eq."+userId+"&select=custom_workout_plans,favorite_exercises,updated_at");
+      return json({user_library:sanitizeUserLibrary(rows?.[0]||{})});
+    }
+    if(action==="save_user_library"){
+      const library=sanitizeUserLibrary(input.library);
+      await db("sasha_up_user_library?on_conflict=user_id","POST",{user_id:userId,...library,updated_at:new Date().toISOString()},"resolution=merge-duplicates,return=minimal");
+      return json({ok:true,updated_at:new Date().toISOString()});
     }
     if(action==="start_workout"){
       const active=await db("workout_sessions?user_id=eq."+userId+"&finished_at=is.null&select=id&limit=1");
