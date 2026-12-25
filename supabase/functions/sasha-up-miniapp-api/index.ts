@@ -188,8 +188,13 @@ Deno.serve(async(req)=>{
       const sessions=await db("workout_sessions?id=eq."+sessionId+"&user_id=eq."+userId+"&finished_at=is.null&select=id");
       if(!sessions?.length)throw new Error("Активная тренировка не найдена.");
       const saved=await rpc("sasha_up_miniapp_save_set",{p_user_id:userId,p_client_set_id:clientId,p_workout_session_id:sessionId,p_exercise:exercise,p_set_number:setNo,p_reps:reps,p_weight_kg:weight});
-      const sets=await db("workout_logs?user_id=eq."+userId+"&workout_session_id=eq."+sessionId+"&select=id,exercise,set_number,reps,weight_kg&order=created_at.asc");
-      return json({set:saved,sets});
+      let sets=null;
+      try{
+        sets=await db("workout_logs?user_id=eq."+userId+"&workout_session_id=eq."+sessionId+"&select=id,exercise,set_number,reps,weight_kg&order=created_at.asc");
+      }catch(refreshError){
+        console.warn("Workout set saved; session list refresh deferred:",refreshError);
+      }
+      return json({set:saved,sets:sets||undefined,sets_refresh_pending:!sets});
     }
     if(action==="finish_workout"){
       const sessionId=String(input.session_id||"");
