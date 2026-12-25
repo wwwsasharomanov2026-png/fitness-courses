@@ -158,3 +158,97 @@ input,select,textarea{max-width:100%;min-width:0}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* Homepage hero: decisive message, readable rhythm and clean responsive wrapping */
+#main-content>.hero .hero-copy{max-width:700px}
+#main-content>.hero .hero h1,
+#main-content>.hero h1{
+  max-width:700px;
+  margin:18px 0 16px;
+  font-size:clamp(36px,4.55vw,58px);
+  line-height:1.08;
+  letter-spacing:-.052em;
+  text-wrap:balance;
+  overflow-wrap:normal;
+}
+#main-content>.hero h1 em{
+  display:inline;
+  font-style:normal;
+  background:linear-gradient(100deg,#e1f4ff 0%,#8bcaff 48%,#59d6df 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+#main-content>.hero .hero-copy>p{
+  max-width:490px;
+  font-size:clamp(15px,1.2vw,17px);
+  line-height:1.7;
+  color:#c1d2e3;
+}
+#main-content>.hero .hero-primary-cta{
+  min-width:220px;
+  min-height:54px;
+  padding:15px 23px;
+  border-radius:15px;
+  font-size:14px;
+  letter-spacing:.005em;
+}
+#main-content>.hero .hero-primary-cta span{transition:transform .2s ease}
+@media(hover:hover){
+  #main-content>.hero .hero-primary-cta:hover span{transform:translate(3px,-2px)}
+}
+@media(max-width:700px){
+  #main-content>.hero h1{
+    max-width:100%;
+    margin:14px 0 13px;
+    font-size:clamp(33px,8.4vw,43px);
+    line-height:1.1;
+    letter-spacing:-.05em;
+    text-wrap:pretty;
+  }
+  #main-content>.hero .hero-copy>p{font-size:14px;line-height:1.6}
+  #main-content>.hero .hero-primary-cta{width:100%;min-width:0;min-height:51px}
+}
+@media(max-width:390px){
+  #main-content>.hero h1{font-size:clamp(31px,8.1vw,36px);letter-spacing:-.045em}
+}
+
+/* Consistent controls and card boundaries across the site */
+:where(button,.btn,input,select,textarea){font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+:where(button,.btn){cursor:pointer}
+:where(button,.btn):disabled{cursor:not-allowed;opacity:.58;filter:saturate(.55);transform:none!important}
+:where(.program-card,.card,.panel,.client-tile,.consult,.finder-entry-card){
+  overflow-wrap:anywhere;
+  min-width:0;
+}
+:where(.program-card,.card,.panel,.client-tile,.consult) :where(a,button){max-width:100%}
+:where(.program-card,.card,.panel,.client-tile,.consult) .btn{white-space:normal}
+@media(max-width:700px){
+  :where(.program-card,.card,.panel,.client-tile,.consult) .actions,
+  :where(.program-card,.card,.panel,.client-tile,.consult) .button-row{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:9px;
+  }
+  :where(.program-card,.card,.panel,.client-tile,.consult) .actions>.btn,
+  :where(.program-card,.card,.panel,.client-tile,.consult) .button-row>.btn{width:100%;min-width:0}
+}
+
+/* Subtle motion only where it improves feedback; never autoplay audio. */
+@media(prefers-reduced-motion:no-preference){
+  #main-content>.hero .hero-primary-cta{position:relative;overflow:hidden}
+  #main-content>.hero .hero-primary-cta:after{
+    content:"";
+    position:absolute;
+    inset:0 auto 0 -45%;
+    width:35%;
+    pointer-events:none;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.25),transparent);
+    transform:skewX(-18deg);
+    animation:form-cta-sweep 6.5s ease-in-out infinite;
+  }
+  @keyframes form-cta-sweep{
+    0%,72%,100%{left:-45%}
+    84%{left:125%}
+  }
+}
