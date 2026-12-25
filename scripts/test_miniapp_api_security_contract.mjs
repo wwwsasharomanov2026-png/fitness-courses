@@ -56,6 +56,9 @@ for (const fn of [
 assert.ok(migration.includes("enable row level security"), "New Mini App tables must enable RLS");
 assert.ok(migration.includes("create unique index if not exists workout_sessions_one_active_per_user_idx"), "Database must prevent concurrent active workout sessions for one account");
 assert.ok(migration.includes("set search_path = public, pg_temp"), "SECURITY DEFINER functions must pin search_path");
+const bootstrapFlow = app.slice(app.indexOf("async function bootstrap"), app.indexOf("function populateProgramPicker"));
+assert.ok(bootstrapFlow.includes('api("programs").catch(error=>{'), "A program catalog outage must not block recovery of an active workout");
+assert.ok(bootstrapFlow.includes("return {programs:[]};"), "The Mini App must fall back to an empty catalog while keeping diary access");
 assert.ok(app.includes('"authorization": "tma " + initData'), "Mini App must send Telegram initData, not a client database key");
 assert.ok(app.includes("client_set_id:createClientSetId()"), "Set saves must use a stable retry ID");
 assert.ok(app.includes('sasha_up_pending_set_v1:'), "Pending set retries must be scoped to the Telegram account in local storage");
