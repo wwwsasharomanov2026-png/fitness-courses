@@ -28,6 +28,11 @@ assert.ok(app.includes("if(wasCloudReady&&!synced)"), "Failed cloud edits must r
 assert.ok(app.includes('api("save_user_library"'), "Mini App must write updates to the account cloud library");
 assert.ok(app.includes("localStorage.setItem(CUSTOM_PLANS_KEY"), "Local plans must remain as a fallback");
 assert.ok(app.includes("localStorage.setItem(FAVORITE_EXERCISES_KEY"), "Local favorites must remain as a fallback");
+assert.ok(app.includes("async function scopeLocalLibraryToAccount(telegramUserId)"), "Local library must be scoped to the validated Telegram account");
+assert.ok(app.includes('LEGACY_CUSTOM_PLANS_KEY+":"+accountId'), "Plan storage must use an account-specific key");
+assert.ok(app.includes('LEGACY_FAVORITE_EXERCISES_KEY+":"+accountId'), "Favorite storage must use an account-specific key");
+assert.ok(app.includes("sasha_up_user_library_legacy_decision_v1:"+accountId), "Legacy import decision must be remembered per account");
+assert.ok(app.includes("await scopeLocalLibraryToAccount(user.id)"), "Account scoping must happen before library bootstrap");
 assert.ok(app.includes('$("builderName").maxLength=60'), "Plan names must fit the server validation limit");
 assert.ok(app.includes("builderDraft.length>=25"), "Builder must enforce the server exercise limit");
 assert.ok(app.includes("plans.length>=50"), "Builder must enforce the server plan limit");
