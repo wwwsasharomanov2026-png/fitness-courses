@@ -218,6 +218,9 @@ require('.filter-chip{min-height:42px' in VISUAL_CSS and '.filter-chip[aria-pres
         "Diary filter controls must have mobile-sized tap targets and a clear selected state.")
 require("history-volume-track" in APP and "maxVolume" in APP,
         "Weekly training volume comparison is missing.")
+require('class="progress-week-bar" role="img" aria-label="Неделя с ' in APP
+        and "' тренировок, объём '+volume+' килограммов"' in APP,
+        "Weekly progress chart bars must expose their week, workout count, and volume to assistive technology.")
 require(".history-volume-track" in CSS and ".history-trend-legend" in CSS,
         "Weekly volume chart legend or bar styling is missing.")
 
