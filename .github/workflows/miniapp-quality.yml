@@ -48,6 +48,10 @@ jobs:
           deno-version: v2.x
       - name: Install PostgreSQL client
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Test Telegram bot cost optimization draft contract
+        run: bash scripts/test_bot_cost_optimization_draft.sh
+      - name: Type-check Telegram bot cost optimization draft
+        run: deno check supabase/drafts/sasha-up-telegram-bot-cost-optimized/index.ts
       - name: Test fitness knowledge draft against disposable PostgreSQL
         env:
           PGHOST: 127.0.0.1
