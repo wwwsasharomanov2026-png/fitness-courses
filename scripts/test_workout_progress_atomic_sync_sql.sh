@@ -215,25 +215,25 @@ SQL
 wait "$miniapp_pid"
 
 psql -v ON_ERROR_STOP=1 <<'SQL'
-do $$
-eclare
-  saved jsonb;
+do $assert$
 begin
-  select progress_data into saved
-  from public.workout_progress
-  where user_id = '11111111-1111-4111-8111-111111111111';
-
-  if jsonb_array_length(saved->'sashaUpMeasurements') <> 4 then
-    raise exception 'Reverse-order concurrent writes lost a measurement: %', saved;
+  if (select jsonb_array_length(progress_data->'sashaUpMeasurements')
+      from public.workout_progress
+      where user_id = '11111111-1111-4111-8111-111111111111') <> 4 then
+    raise exception 'Reverse-order concurrent writes lost a measurement';
   end if;
-  if (saved->'sashaUpMeasurements'->3->>'weight_kg')::numeric <> 77.5 then
-    raise exception 'Reverse-order Mini App append was not retained: %', saved;
+  if (select (progress_data->'sashaUpMeasurements'->3->>'weight_kg')::numeric
+      from public.workout_progress
+      where user_id = '11111111-1111-4111-8111-111111111111') <> 77.5 then
+    raise exception 'Reverse-order Mini App append was not retained';
   end if;
-  if saved->>'siteReverseConcurrentSave' is distinct from 'true' then
-    raise exception 'Reverse-order website update was not retained: %', saved;
+  if (select progress_data->>'siteReverseConcurrentSave'
+      from public.workout_progress
+      where user_id = '11111111-1111-4111-8111-111111111111') is distinct from 'true' then
+    raise exception 'Reverse-order website update was not retained';
   end if;
 end;
-$$;
+$assert$;
 SQL
 
 psql -v ON_ERROR_STOP=1 <<'SQL'
