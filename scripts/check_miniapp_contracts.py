@@ -75,6 +75,13 @@ require("function hapticFeedback(" in APP and "notificationOccurred" in APP,
         "Telegram-native haptic feedback is missing.")
 require("FAVORITE_EXERCISES_KEY" in APP and "function readFavoriteExercises()" in APP,
         "Locally persisted exercise favorites are missing.")
+require('id="exerciseSearch" type="search" aria-label="Поиск упражнений по названию, мышцам или оборудованию"' in APP
+        and 'id="libraryResultsStatus" class="library-results-status" role="status" aria-live="polite"' in APP,
+        "Exercise library search must be labeled and announce the filtered result count.")
+require('if(statusEl)statusEl.textContent="Найдено упражнений: "+filtered.length;' in APP,
+        "Exercise library must report the current number of matching exercises.")
+require('if(prompt)prompt.textContent="Чтобы добавить упражнение в занятие, сначала начни тренировку на главном экране."' in APP,
+        "Repeated library selection without an active session must reuse the guidance prompt.")
 require("let editingPlanId=null" in APP and "editingPlanId=p.id" in APP and "const duplicate=plans.find" in APP,
         "Editing a saved workout plan must preserve its ID and prevent duplicate names.")
 require("p.exercises.length<=30" in APP and "p.name.trim().length<=60" in APP,
