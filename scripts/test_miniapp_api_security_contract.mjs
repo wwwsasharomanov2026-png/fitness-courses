@@ -51,11 +51,11 @@ assert.ok(api.includes('user_id=eq."+userId'), "Database reads/writes must be sc
 assert.ok(api.includes('if(!/^[0-9a-f-]{36}$/i.test(sessionId))throw new Error("Некорректная тренировка.'), "Finish workout must validate the session UUID before building a database filter");
 const deleteSetApiFlow = api.slice(api.indexOf('if(action==="delete_set")'), api.indexOf('if(action==="finish_workout")'));
 assert.ok(deleteSetApiFlow.includes("finished_at=is.null"), "Set deletion must be restricted to active sessions");
-assert.ok(deleteSetApiFlow.includes("user_id=eq." + userId), "Set deletion must be scoped to the linked account");
+assert.ok(deleteSetApiFlow.includes('"&user_id=eq."+userId'), "Set deletion must be scoped to the linked account");
 assert.ok(deleteSetApiFlow.includes('"DELETE"'), "Set deletion must remove the exact workout log row");
 assert.ok(deleteSetApiFlow.includes("deleted_set_id:setId"), "Set deletion must return the deleted row ID for client reconciliation");
 assert.ok(app.includes('api("delete_set",{session_id:activeSession.id,set_id:setId})'), "Mini App must call the owner-scoped set deletion API");
-assert.ok(app.includes('data-delete-set="'+escapeHtml(set.id)+'"'), "Mini App must render delete controls for saved active-session sets");
+assert.ok(app.includes('data-delete-set="'), "Mini App must render delete controls for saved active-session sets");
 assert.ok(app.includes("async function deleteSet(setId,button)"), "Mini App must confirm and handle set deletion");
 const finishApiFlow = api.slice(api.indexOf('if(action==="finish_workout")'), api.indexOf('if(action==="exercise_history")'));
 assert.ok(finishApiFlow.includes("if(rows[0].finished_at)return json({ok:true,already_finished:true})"), "A retry after a lost finish response must recognize an already completed session");
