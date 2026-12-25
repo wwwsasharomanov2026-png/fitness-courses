@@ -24,6 +24,9 @@ assert.ok(api.includes("requireAccount(Number(telegramUser.id))"), "Telegram acc
 assert.ok(api.includes('status=eq.paid&archived_at=is.null'), "Program content must be gated by a paid, non-archived order");
 assert.ok(api.includes('user_id=eq."+userId'), "Database reads/writes must be scoped to the linked account");
 assert.ok(api.includes("32768"), "Request body size limit is missing");
+assert.ok(api.includes('rpc("sasha_up_miniapp_append_measurement"'), "Mini App measurements must prefer the atomic append RPC");
+assert.ok(api.includes("atomic_sync:false"), "Legacy measurement fallback must be explicitly identified");
+assert.ok(api.includes("PGRST202|Could not find the function|schema cache"), "Measurement fallback must only activate when the atomic RPC is missing");
 
 for (const fn of [
   "sasha_up_miniapp_save_set",
