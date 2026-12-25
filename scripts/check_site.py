@@ -409,6 +409,8 @@ if (keys.filter(id => catalog[id].media && catalog[id].media.alt && catalog[id].
   throw new Error("Every exercise must have a photo source in the catalog");
 if (keys.filter(id => catalog[id].hasVerifiedVideo).length !== 0)
   throw new Error("Unverified exercise catalog must not claim verified videos");
+if (keys.filter(id => catalog[id].adaptations && catalog[id].adaptations.easier && catalog[id].adaptations.alternative).length !== 48)
+  throw new Error("Every exercise must include an easier variation and a practical substitution");
 const allowedImageHosts = new Set([
   "raw.githubusercontent.com", "domf5oio6qrcr.cloudfront.net", "images.pexels.com"
 ]);
