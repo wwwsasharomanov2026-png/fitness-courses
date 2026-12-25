@@ -505,6 +505,8 @@ function openExerciseDetails(item){
     dialog=document.createElement("dialog");
     dialog.id="exerciseDetailDialog";
     dialog.className="exercise-detail-dialog";
+    dialog.setAttribute("aria-labelledby","exerciseDetailTitle");
+    dialog.setAttribute("aria-modal","true");
     dialog.addEventListener("click",event=>{if(event.target===dialog)closeExerciseDetails(dialog);});
     document.body.append(dialog);
   }
