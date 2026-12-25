@@ -57,32 +57,36 @@ begin
     raise exception 'Invalid library payload';
   end if;
 
-  insert into public.sasha_up_user_library(user_id, custom_workout_plans, favorite_exercises, revision)
-  values (p_user_id, p_custom_workout_plans, p_favorite_exercises, 1)
-  on conflict (user_id) do nothing;
-  get diagnostics v_inserted = row_count;
-
   select * into v_row
   from public.sasha_up_user_library
   where user_id = p_user_id
   for update;
 
-  if v_inserted = 1 and p_expected_revision = 0 then
-    return pg_catalog.jsonb_build_object('ok', true, 'revision', v_row.revision, 'updated_at', v_row.updated_at);
+  if not found then
+    if p_expected_revision <> 0 then
+      return pg_catalog.jsonb_build_object('conflict', true, 'revision', 0, 'user_library', pg_catalog.jsonb_build_object('custom_workout_plans', '[]'::jsonb, 'favorite_exercises', '[]'::jsonb));
+    end if;
+    insert into public.sasha_up_user_library(user_id, custom_workout_plans, favorite_exercises, revision)
+    values (p_user_id, p_custom_workout_plans, p_favorite_exercises, 1)
+    on conflict (user_id) do nothing;
+    get diagnostics v_inserted = row_count;
+    if v_inserted = 1 then
+      select * into v_row from public.sasha_up_user_library where user_id = p_user_id;
+      return pg_catalog.jsonb_build_object('ok', true, 'revision', v_row.revision, 'updated_at', v_row.updated_at);
+    end if;
+    select * into v_row
+    from public.sasha_up_user_library
+    where user_id = p_user_id
+    for update;
   end if;
 
-  if v_inserted = 1 and p_expected_revision <> 0 then
-    delete from public.sasha_up_user_library where user_id = p_user_id;
-    return pg_catalog.jsonb_build_object('conflict', true, 'revision', 0, 'user_library', pg_catalog.jsonb_build_object('custom_workout_plans', '[]'::jsonb, 'favorite_exercises', '[]'::jsonb));
-  end if;
-
-  if v_row.revision <> p_expected_revision then
+  if not found or v_row.revision <> p_expected_revision then
     return pg_catalog.jsonb_build_object(
       'conflict', true,
-      'revision', v_row.revision,
+      'revision', coalesce(v_row.revision, 0),
       'user_library', pg_catalog.jsonb_build_object(
-        'custom_workout_plans', v_row.custom_workout_plans,
-        'favorite_exercises', v_row.favorite_exercises
+        'custom_workout_plans', coalesce(v_row.custom_workout_plans, '[]'::jsonb),
+        'favorite_exercises', coalesce(v_row.favorite_exercises, '[]'::jsonb)
       )
     );
   end if;
@@ -98,6 +102,5 @@ begin
   return pg_catalog.jsonb_build_object('ok', true, 'revision', v_row.revision, 'updated_at', v_row.updated_at);
 end;
 $$;
-
 revoke all on function public.sasha_up_save_user_library(uuid,bigint,jsonb,jsonb) from public, anon, authenticated;
 grant execute on function public.sasha_up_save_user_library(uuid,bigint,jsonb,jsonb) to service_role;
