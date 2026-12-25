@@ -497,7 +497,7 @@ const EXERCISE_PHOTOS = {
 function exercisePhotoForGroup(group){
   return ["Ноги","Руки","Кор"].includes(group) ? EXERCISE_PHOTOS.equipment : EXERCISE_PHOTOS.strength;
 }
-function closeExerciseDetails(dialog){if(typeof dialog.close==="function")closeExerciseDetails(dialog);else dialog.removeAttribute("open");}
+function closeExerciseDetails(dialog){if(typeof dialog.close==="function")dialog.close.call(dialog);else dialog.removeAttribute("open");}
 function openExerciseDetails(item){
   if(!item)return;
   let dialog=$("exerciseDetailDialog");
