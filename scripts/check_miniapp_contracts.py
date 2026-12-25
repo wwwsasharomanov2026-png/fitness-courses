@@ -177,6 +177,14 @@ require("already_finished:true" in API and "confirmed?.[0]?.finished_at" in API,
 
 require("Workout finished, but dashboard refresh failed" in APP and "Тренировка завершена и сохранена" in APP,
         "Workout completion must remain successful when dashboard refresh fails.")
+finish_block = APP.split("async function finishWorkout()", 1)[-1].split("function startRest(", 1)[0]
+require("let finishingWorkout = false;" in APP and "if(!activeSession||finishingWorkout)return;" in finish_block,
+        "Workout completion must reject overlapping confirmation and API requests.")
+require("finishingWorkout=true;" in finish_block and "finishingWorkout=false;" in finish_block
+        and "if(button?.isConnected)" in finish_block,
+        "Workout completion lock must always release without touching a replaced button.")
+require("if(!confirmed)return;" in finish_block and "finally{" in finish_block,
+        "Cancelling workout completion must release the lock and restore the action button.")
 require('document.addEventListener("visibilitychange"' in APP and "syncVisibleWorkoutTimers" in APP,
         "Workout timers must resynchronize when the Mini App returns to the foreground.")
 require('window.addEventListener("pageshow",syncVisibleWorkoutTimers)' in APP,
