@@ -3433,8 +3433,18 @@ async function finishWorkoutSession(){
   const finishedAt=new Date().toISOString();
   const result=await formSupabase.from("workout_sessions").update({finished_at:finishedAt}).eq("id",session.id).eq("user_id",owner).is("finished_at",null).select("id").maybeSingle();
   if(owner!==diaryUserId)return;
-  if(result.error)throw result.error;
-  if(!result.data)throw new Error("Статус занятия уже изменился. Обнови дневник.");
+  let finishConfirmed=Boolean(result.data?.id);
+  if(owner!==diaryUserId)return;
+  if(result.error||!finishConfirmed){
+   // The server may commit the finish while the response is lost. Verify the
+   // shared session before reporting failure, matching the Mini App API's
+   // idempotent finish behavior.
+   const verify=await formSupabase.from("workout_sessions").select("id,finished_at").eq("id",session.id).eq("user_id",owner).maybeSingle();
+   if(owner!==diaryUserId)return;
+   if(verify.error)throw result.error||verify.error;
+   finishConfirmed=Boolean(verify.data?.finished_at);
+   if(!finishConfirmed)throw result.error||new Error("Не удалось подтвердить завершение тренировки. Попробуй ещё раз.");
+  }
   const minutes=Math.max(1,Math.round((Date.parse(finishedAt)-Date.parse(session.started_at))/60000));
   activeWorkoutSession=null;renderWorkoutSessionPanel();
   document.getElementById("diaryAccessHint").textContent="Тренировка завершена. Продолжительность: "+minutes+" мин. Все сохранённые упражнения остались в истории.";
