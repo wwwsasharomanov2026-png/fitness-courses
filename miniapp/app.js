@@ -6,6 +6,7 @@ let profile = null;
 let activeSession = null;
 let savedSets = [];
 let pendingSet = null;
+let pendingSetStorageKey = "";
 let availablePrograms = [];
 let restInterval = null;
 let restDeadline = 0;
@@ -117,6 +118,8 @@ async function bootstrap() {
   await scopeLocalLibraryToAccount(user.id);
   const librarySynced=await initializeUserLibrary(data.user_library||{},data.library_available===true,data.library_revision||0);
   savedSets = data.active_sets || [];
+  pendingSetStorageKey = "sasha_up_pending_set_v1:" + String(user.id || "");
+  restorePendingSetForSession();
   $("firstName").textContent = user.first_name || "спортсмен";
   $("avatar").textContent = (user.first_name || "S").slice(0,1).toUpperCase();
   $("statSessions").textContent = data.stats?.sessions ?? "0";
@@ -185,6 +188,36 @@ async function loadExerciseHistory(){
   }catch(error){if(requestId===exerciseHistoryRequest)hint.textContent="Не удалось загрузить прошлый результат."; }
 }
 
+function persistPendingSet(){
+  if(!pendingSetStorageKey)return;
+  try{
+    if(pendingSet)localStorage.setItem(pendingSetStorageKey,JSON.stringify(pendingSet));
+    else localStorage.removeItem(pendingSetStorageKey);
+  }catch(error){console.warn("Could not persist pending workout set:",error);}
+}
+function restorePendingSetForSession(){
+  if(!pendingSetStorageKey)return;
+  try{
+    const raw=localStorage.getItem(pendingSetStorageKey);
+    if(!raw)return;
+    const candidate=JSON.parse(raw),payload=candidate?.payload;
+    const validId=value=>typeof value==="string"&&/^[0-9a-f-]{36}$/i.test(value);
+    if(!validId(candidate?.client_set_id)||!payload||payload.session_id!==activeSession?.id||!validId(payload.session_id)||typeof payload.exercise!=="string"||!payload.exercise.trim()||!Number.isInteger(payload.set_number)||!Number.isInteger(payload.reps)){
+      localStorage.removeItem(pendingSetStorageKey);
+      return;
+    }
+    pendingSet={client_set_id:candidate.client_set_id,payload};
+    $("exercise").value=payload.exercise;
+    $("setNumber").value=payload.set_number;
+    $("reps").value=payload.reps;
+    $("weight").value=payload.weight_kg===null?"":payload.weight_kg;
+    $("saveHint").textContent="Есть подход, который не получил подтверждение. Повтори сохранение — система использует прежний ID и не создаст дубль.";
+    $("saveSet").textContent="Повторить сохранение";
+  }catch(error){
+    console.warn("Could not restore pending workout set:",error);
+    try{localStorage.removeItem(pendingSetStorageKey);}catch{}
+  }
+}
 async function saveSet() {
   if(!activeSession)return;
   const exercise=$("exercise").value.trim(), setNumber=Number($("setNumber").value), reps=Number($("reps").value), weight=$("weight").value===""?null:Number($("weight").value);
@@ -195,11 +228,11 @@ async function saveSet() {
     $("saveHint").textContent="Предыдущий подход ещё не подтверждён. Повтори его с теми же данными — тогда дубликат не создастся.";
     return;
   }
-  if(!pendingSet)pendingSet={client_set_id:createClientSetId(),payload:current};
+  if(!pendingSet){pendingSet={client_set_id:createClientSetId(),payload:current};persistPendingSet();}
   button.disabled=true;button.textContent="Сохраняем…";
   try{
     const data=await api("save_set",{...pendingSet.payload,client_set_id:pendingSet.client_set_id});
-    pendingSet=null;
+    pendingSet=null;persistPendingSet();
     savedSets=data.sets||[...savedSets,data.set]; hapticFeedback("success");
     renderSets(); $("saveHint").textContent="Подход сохранён. Можно переходить к следующему.";
     $("setNumber").value=Math.min(30,setNumber+1);
