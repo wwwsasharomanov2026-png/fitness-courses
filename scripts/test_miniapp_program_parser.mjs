@@ -29,11 +29,11 @@ const normalizePlannedExercises = vm.runInNewContext(
 );
 
 const measurementStart = app.indexOf("function sanitizeMeasurements(");
-const measurementEnd = app.indexOf("\\nfunction getValidMeasurements(", measurementStart);
+const measurementEnd = app.indexOf("\nfunction getValidMeasurements(", measurementStart);
 assert.ok(measurementStart >= 0 && measurementEnd > measurementStart,
   "sanitizeMeasurements() must exist before profile measurement rendering");
 const sanitizeMeasurements = vm.runInNewContext(
-  app.slice(measurementStart, measurementEnd) + "\\nsanitizeMeasurements;"
+  app.slice(measurementStart, measurementEnd) + "\nsanitizeMeasurements;"
 );
 assert.deepEqual(
   JSON.parse(JSON.stringify(sanitizeMeasurements([
