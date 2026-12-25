@@ -2208,7 +2208,7 @@ async function setNutritionUser(user,force=false){
  const owner=user&&user.id;
  if(!owner){
   const previousOwner=nutritionSyncUserId;
-  if(previousOwner){
+  if(previousOwner&&localStorage.getItem(nutritionOwnerKey)===previousOwner){
    const snapshot=readNutritionSnapshot();
    cacheNutritionSnapshotForOwner(previousOwner,snapshot);
   }
@@ -2225,7 +2225,7 @@ async function setNutritionUser(user,force=false){
  }
  if(nutritionSyncUserId===owner&&!force)return;
  const previousOwner=nutritionSyncUserId;
- if(previousOwner){const previousSnapshot=readNutritionSnapshot();cacheNutritionSnapshotForOwner(previousOwner,previousSnapshot);}
+ if(previousOwner&&localStorage.getItem(nutritionOwnerKey)===previousOwner){const previousSnapshot=readNutritionSnapshot();cacheNutritionSnapshotForOwner(previousOwner,previousSnapshot);}
  const loadVersion=++nutritionSyncRequestVersion;
  if(nutritionSyncTimer){clearTimeout(nutritionSyncTimer);nutritionSyncTimer=null;}
  let localOwner=localStorage.getItem(nutritionOwnerKey);
@@ -2777,7 +2777,7 @@ async function setWorkoutProgressUser(user,force=false){
  const owner=user&&user.id;
  if(!owner){
   const previousOwner=progressSyncUserId;
-  if(previousOwner){try{localStorage.setItem(progressAccountStorageKey(previousOwner),localStorage.getItem(progressKey)||JSON.stringify(progressData));}catch(error){console.warn("Could not preserve account progress cache:",error);}}
+  if(previousOwner&&localStorage.getItem(progressOwnerKey)===previousOwner){try{localStorage.setItem(progressAccountStorageKey(previousOwner),localStorage.getItem(progressKey)||JSON.stringify(progressData));}catch(error){console.warn("Could not preserve account progress cache:",error);}}
   progressSyncRequestVersion++;
   if(progressSyncTimer){clearTimeout(progressSyncTimer);progressSyncTimer=null;}
   progressSyncUserId=null;
@@ -2790,7 +2790,7 @@ async function setWorkoutProgressUser(user,force=false){
  }
  if(progressSyncUserId===owner&&!force)return;
  const previousOwner=progressSyncUserId;
- if(previousOwner){try{localStorage.setItem(progressAccountStorageKey(previousOwner),localStorage.getItem(progressKey)||JSON.stringify(progressData));}catch(error){console.warn("Could not preserve previous account progress cache:",error);}}
+ if(previousOwner&&localStorage.getItem(progressOwnerKey)===previousOwner){try{localStorage.setItem(progressAccountStorageKey(previousOwner),localStorage.getItem(progressKey)||JSON.stringify(progressData));}catch(error){console.warn("Could not preserve previous account progress cache:",error);}}
  const loadVersion=++progressSyncRequestVersion;
  if(progressSyncTimer){clearTimeout(progressSyncTimer);progressSyncTimer=null;}
  progressSyncUserId=owner;
