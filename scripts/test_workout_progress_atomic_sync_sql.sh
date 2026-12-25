@@ -91,6 +91,29 @@ select public.sasha_up_miniapp_append_measurement(
 select public.sasha_up_miniapp_append_measurement(
   '11111111-1111-4111-8111-111111111111'::uuid, 80, 180, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid
 );
+
+-- Reusing an operation ID with a different measurement must be rejected.
+do $assert$
+declare
+  rejected boolean := false;
+begin
+  begin
+    perform public.sasha_up_miniapp_append_measurement(
+      '11111111-1111-4111-8111-111111111111'::uuid, 79, 180,
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid
+    );
+  exception when others then
+    if sqlerrm = 'Measurement operation ID was reused with different values' then
+      rejected := true;
+    else
+      raise;
+    end if;
+  end;
+  if not rejected then
+    raise exception 'Reusing a measurement operation ID with a different payload was accepted';
+  end if;
+end;
+$assert$;
 reset role;
 
 set role authenticated;
