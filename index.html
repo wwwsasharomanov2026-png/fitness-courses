@@ -2579,6 +2579,7 @@ async function showProgram(id,ownedOrderId=null){
  p.tag=contentRow.content.tag||p.tag||"Программа на 4 недели";
  p.bullets=contentRow.content.bullets||p.bullets||[];
  p.nutrition=contentRow.content.nutrition||null;
+ p.supplementation=contentRow.content.supplementation||null;
  p.recovery=contentRow.content.recovery||null;
  p.mealExamples=Array.isArray(contentRow.content.meal_examples)?contentRow.content.meal_examples:[];
  const mealExamplesHtml=p.mealExamples.length?'<div class="week"><div class="eyebrow">Практика питания</div><h4>Пример дневного рациона</h4><div class="meal-grid">'+p.mealExamples.map(meal=>'<article class="meal-card"><span>'+escapeAdminText(meal.meal||"Приём пищи")+'</span><h4>'+escapeAdminText(meal.title||"Вариант блюда")+'</h4><p>'+escapeAdminText(meal.description||"")+'</p></article>').join("")+'</div><p class="note">Это примеры сочетаний продуктов, а не обязательное меню или фиксированные порции. Подбирай количество под свой дневной ориентир, аппетит и переносимость продуктов.</p></div>':"";
