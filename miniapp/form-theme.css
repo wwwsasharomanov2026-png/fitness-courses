@@ -135,3 +135,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  .measurement-inputs{grid-template-columns:1fr}
  .builder-fields{gap:7px}
 }
+
+/* Diary controls: clear selected state and comfortable mobile tap targets. */
+.history-filters{align-items:center;gap:9px;margin:14px 0}
+.filter-chip{min-height:42px;padding:9px 16px;border-color:rgba(137,197,245,.28);transition:background .16s ease,border-color .16s ease}
+.filter-chip[aria-pressed="true"]{background:linear-gradient(145deg,rgba(55,119,173,.48),rgba(20,55,86,.86));border-color:#8dccff;color:#f2f8ff;box-shadow:inset 0 0 0 1px rgba(173,220,255,.12),0 5px 16px rgba(24,100,166,.16)}
+.filter-chip:focus-visible{outline:2px solid #a8dcff;outline-offset:3px}
+.history-session summary{min-height:68px}
+.history-session summary:focus-visible{outline-offset:-3px}
+@media(max-width:360px){.history-filters{gap:7px}.filter-chip{flex:1;padding-inline:10px}.history-session summary{min-height:64px}}
+@media(prefers-reduced-motion:reduce){.filter-chip{transition:none}}
