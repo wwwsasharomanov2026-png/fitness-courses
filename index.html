@@ -2742,9 +2742,12 @@ function uploadWorkoutProgress(owner){
   if(!owner||owner!==progressSyncUserId)return;
   try{
    const snapshot=JSON.parse(JSON.stringify(progressData));
-   const {error}=await formSupabase.from("workout_progress").upsert({user_id:owner,progress_data:snapshot},{onConflict:"user_id"});
+   let saveResult=await formSupabase.rpc("form_save_workout_progress",{p_progress_data:snapshot});
+   if(saveResult.error&&/PGRST202|PGRST204|Could not find the function|schema cache/i.test(String(saveResult.error.message||saveResult.error))){
+    saveResult=await formSupabase.from("workout_progress").upsert({user_id:owner,progress_data:snapshot},{onConflict:"user_id"});
+   }
    if(owner!==progressSyncUserId)return;
-   if(error){setProgressSyncStatus("Не синхронизировано");document.getElementById("progressMessage").textContent="Не удалось синхронизировать прогресс. Локальная копия сохранена.";console.warn("Workout progress sync:",error);return;}
+   if(saveResult.error){setProgressSyncStatus("Не синхронизировано");document.getElementById("progressMessage").textContent="Не удалось синхронизировать прогресс. Локальная копия сохранена.";console.warn("Workout progress sync:",saveResult.error);return;}
    setProgressSyncStatus("Синхронизировано");
    document.getElementById("progressMessage").textContent="Прогресс сохранён в аккаунте.";
   }catch(error){
