@@ -47,10 +47,24 @@ $function$;
 revoke all on function public.form_save_workout_progress(jsonb) from public, anon;
 grant execute on function public.form_save_workout_progress(jsonb) to authenticated;
 
+create table if not exists public.sasha_up_measurement_operations (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  client_operation_id uuid not null,
+  weight_kg numeric not null,
+  height_cm numeric,
+  result_measurements jsonb not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, client_operation_id)
+);
+
+revoke all on table public.sasha_up_measurement_operations from public, anon, authenticated;
+grant all on table public.sasha_up_measurement_operations to service_role;
+
 create or replace function public.sasha_up_miniapp_append_measurement(
   p_user_id uuid,
   p_weight_kg numeric,
-  p_height_cm numeric
+  p_height_cm numeric,
+  p_client_operation_id uuid
 ) returns jsonb
 language plpgsql
 security definer
@@ -60,9 +74,13 @@ declare
   v_progress jsonb;
   v_history jsonb;
   v_entry jsonb;
+  v_existing public.sasha_up_measurement_operations%rowtype;
 begin
   if p_user_id is null then
     raise exception 'User is required';
+  end if;
+  if p_client_operation_id is null then
+    raise exception 'Measurement operation ID is required';
   end if;
   if p_weight_kg is null or p_weight_kg < 25 or p_weight_kg > 350 then
     raise exception 'Weight must be between 25 and 350 kg';
@@ -82,6 +100,19 @@ begin
   from public.workout_progress
   where user_id = p_user_id
   for update;
+
+  -- The progress-row lock serializes duplicate operation retries for this user.
+  select * into v_existing
+  from public.sasha_up_measurement_operations
+  where user_id = p_user_id and client_operation_id = p_client_operation_id;
+
+  if found then
+    if v_existing.weight_kg <> round(p_weight_kg, 1)
+      or v_existing.height_cm is distinct from case when p_height_cm is null then null else round(p_height_cm, 1) end then
+      raise exception 'Measurement operation ID was reused with different values';
+    end if;
+    return v_existing.result_measurements;
+  end if;
 
   v_history := case
     when jsonb_typeof(v_progress -> 'sashaUpMeasurements') = 'array'
@@ -110,11 +141,17 @@ begin
       updated_at = now()
   where user_id = p_user_id;
 
+  insert into public.sasha_up_measurement_operations
+    (user_id, client_operation_id, weight_kg, height_cm, result_measurements)
+  values
+    (p_user_id, p_client_operation_id, round(p_weight_kg, 1),
+     case when p_height_cm is null then null else round(p_height_cm, 1) end, v_history);
+
   return v_history;
 end;
 $function$;
 
-revoke all on function public.sasha_up_miniapp_append_measurement(uuid, numeric, numeric)
+revoke all on function public.sasha_up_miniapp_append_measurement(uuid, numeric, numeric, uuid)
   from public, anon, authenticated;
-grant execute on function public.sasha_up_miniapp_append_measurement(uuid, numeric, numeric)
+grant execute on function public.sasha_up_miniapp_append_measurement(uuid, numeric, numeric, uuid)
   to service_role;
