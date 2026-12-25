@@ -9,6 +9,9 @@ grep -q 'const asksAboutPrograms =' "$SOURCE"
 grep -q 'max_output_tokens: /план|программ' "$SOURCE"
 grep -q 'data?.incomplete_details?.reason === "max_output_tokens"' "$SOURCE"
 grep -q 'max_output_tokens: 850' "$SOURCE"
+grep -q 'function logAiUsage(responseData: any, attempt: number)' "$SOURCE"
+grep -q 'cached_input_tokens:' "$SOURCE"
+grep -q 'never log message text' "$SOURCE"
 if grep -q 'retrying once' "$SOURCE"; then
   echo "Unbounded retry wording remains" >&2
   exit 1
