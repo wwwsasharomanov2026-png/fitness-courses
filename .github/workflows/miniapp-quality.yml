@@ -34,6 +34,8 @@ jobs:
           deno-version: v2.x
       - name: Type-check Mini App Edge Function
         run: deno check supabase/functions/sasha-up-miniapp-api/index.ts
+      - name: Type-check isolated Telegram bot snapshot
+        run: deno check supabase/functions/sasha-up-telegram-bot/index.ts
       - name: Check browser JavaScript syntax
         run: node --check miniapp/app.js
       - name: Test real program schedule parsing
