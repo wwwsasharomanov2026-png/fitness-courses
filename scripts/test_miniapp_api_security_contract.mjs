@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 
 const api = readFileSync("supabase/functions/sasha-up-miniapp-api/index.ts", "utf8");
 const migration = readFileSync("supabase/migrations/20261213165411_sasha_up_miniapp_foundation.sql", "utf8");
+const historyMigration = readFileSync("supabase/migrations/20261225120000_miniapp_history_legacy_records.sql", "utf8");
 const app = readFileSync("miniapp/app.js", "utf8");
 
 const requiredActions = [
@@ -22,6 +23,13 @@ assert.ok(saveSetApiFlow.includes("sets_refresh_pending:!sets"), "API must expli
 
 assert.ok(api.includes('Deno.env.get("TELEGRAM_BOT_TOKEN")'), "Bot token must come from server environment");
 assert.ok(api.includes('Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")'), "Service key must come from server environment");
+assert.ok(historyMigration.includes("limit 50"), "Mini App history must be bounded to the latest 50 records");
+assert.ok(historyMigration.includes("'legacy', true"), "Mini App history must label reconstructed legacy diary entries");
+assert.ok(historyMigration.includes("l.workout_session_id is null"), "Legacy reconstruction must exclude logs already attached to formal workout sessions");
+assert.ok(historyMigration.includes("coalesce(l.session_id::text, l.id::text)"), "Legacy entries must group by stable session id or fall back to their own row id");
+assert.ok(historyMigration.includes("grant execute on function public.sasha_up_miniapp_history(uuid) to service_role"), "History RPC must remain service-role-only");
+assert.ok(app.includes("historyCache.filter(item=>item.legacy!==true).length"), "Legacy diary entries must not count as completed-session achievements");
+assert.ok(app.includes('x.legacy?"Старая запись · ":""'), "Legacy diary entries must be visibly distinguished in the recent history preview");
 assert.ok(api.includes('"WebAppData"'), "Telegram initData HMAC validation is missing");
 assert.ok(api.includes('params.get("auth_date")'), "Telegram auth_date validation is missing");
 assert.ok(api.includes("Date.now()/1000-authDate>86400"), "Telegram initData age limit is missing");
