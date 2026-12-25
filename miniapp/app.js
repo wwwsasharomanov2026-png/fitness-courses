@@ -297,11 +297,13 @@ function openTab(tab){
 
 const CUSTOM_PLANS_KEY="sasha_up_custom_workout_plans_v1";
 let builderDraft=[];
+let editingPlanId=null;
 function readCustomPlans(){
  try{
   const value=JSON.parse(localStorage.getItem(CUSTOM_PLANS_KEY)||"[]");
   if(!Array.isArray(value))return [];
-  return value.filter(p=>p&&typeof p.id==="string"&&typeof p.name==="string"&&Array.isArray(p.exercises)&&p.exercises.length>0&&p.exercises.every(x=>x&&typeof x.name==="string"&&x.name.trim()&&typeof x.reps==="string"&&Number.isFinite(Number(x.sets))&&Number(x.sets)>=1&&Number.isFinite(Number(x.rest))));
+  const allowed=new Set(EXERCISE_LIBRARY.map(item=>item.name));
+  return value.filter(p=>p&&typeof p.id==="string"&&p.id.length<=100&&typeof p.name==="string"&&p.name.trim().length>0&&p.name.trim().length<=60&&Array.isArray(p.exercises)&&p.exercises.length>0&&p.exercises.length<=30&&p.exercises.every(x=>x&&typeof x.name==="string"&&allowed.has(x.name)&&typeof x.reps==="string"&&x.reps.trim().length>0&&x.reps.length<=20&&Number.isInteger(Number(x.sets))&&Number(x.sets)>=1&&Number(x.sets)<=10&&Number.isInteger(Number(x.rest))&&Number(x.rest)>=0&&Number(x.rest)<=600)).slice(0,30);
  }catch{return [];}
 }
 function writeCustomPlans(plans){
@@ -319,15 +321,15 @@ function renderSavedWorkoutPlans(){
  const target=$("savedWorkoutPlans");if(!target)return;const plans=readCustomPlans();
  target.innerHTML=plans.length?plans.map(p=>'<article class="saved-plan-card"><div><b>'+escapeHtml(p.name)+'</b><small>'+p.exercises.length+' упражнений · '+p.exercises.reduce((n,x)=>n+Number(x.sets||0),0)+' подходов</small></div><div class="saved-plan-actions"><button class="primary" data-launch-plan="'+escapeHtml(p.id)+'">Начать</button><button class="ghost" data-edit-plan="'+escapeHtml(p.id)+'">Изменить</button><button class="ghost" data-delete-plan="'+escapeHtml(p.id)+'">Удалить</button></div></article>').join(""):'<div class="empty-state"><strong>Сохранённых планов пока нет</strong><p>Создай первый — он появится здесь.</p></div>';
  target.querySelectorAll("[data-launch-plan]").forEach(b=>b.addEventListener("click",()=>{if(activeSession){alert("Сначала заверши текущую тренировку.");return;}const p=readCustomPlans().find(x=>x.id===b.dataset.launchPlan);if(p)startWorkout("",null,null,p.exercises,p.name);}));
- target.querySelectorAll("[data-edit-plan]").forEach(b=>b.addEventListener("click",()=>{const p=readCustomPlans().find(x=>x.id===b.dataset.editPlan);if(!p)return;$("builderName").value=p.name;builderDraft=p.exercises.map(x=>({...x}));$("builderStatus").textContent="План загружен для редактирования. Нажми «Сохранить мой план», чтобы обновить его.";renderBuilderDraft();$("builderName").scrollIntoView({behavior:"smooth",block:"center"});}));
+ target.querySelectorAll("[data-edit-plan]").forEach(b=>b.addEventListener("click",()=>{const p=readCustomPlans().find(x=>x.id===b.dataset.editPlan);if(!p)return;$("builderName").value=p.name;editingPlanId=p.id;builderDraft=p.exercises.map(x=>({...x}));$("builderStatus").textContent="План загружен для редактирования. Нажми «Сохранить мой план», чтобы обновить его.";renderBuilderDraft();$("builderName").scrollIntoView({behavior:"smooth",block:"center"});}));
  target.querySelectorAll("[data-delete-plan]").forEach(b=>b.addEventListener("click",()=>{if(!confirm("Удалить этот план?"))return;if(!writeCustomPlans(readCustomPlans().filter(x=>x.id!==b.dataset.deletePlan))){alert("Не удалось удалить план: хранилище браузера недоступно.");return;}renderSavedWorkoutPlans();}));
 }
 function loadWorkoutBuilder(){
- builderDraft=[];const select=$("builderExercise");
+ builderDraft=[];editingPlanId=null;const select=$("builderExercise");
  select.innerHTML='<option value="">Выбери упражнение</option>'+EXERCISE_LIBRARY.map((x,i)=>'<option value="'+i+'">'+escapeHtml(x.group+" · "+x.name)+'</option>').join("");
- $("builderAdd").addEventListener("click",()=>{const i=Number(select.value);if(select.value===""||!EXERCISE_LIBRARY[i])return;const x=EXERCISE_LIBRARY[i];builderDraft.push({name:x.name,sets:3,reps:"10–12",unit:"",rest:90,raw:x.name});select.value="";renderBuilderDraft();});
+ $("builderAdd").addEventListener("click",()=>{const i=Number(select.value);if(select.value===""||!EXERCISE_LIBRARY[i])return;const x=EXERCISE_LIBRARY[i];if(builderDraft.length>=30){$("builderStatus").textContent="В одном плане может быть не больше 30 упражнений.";return;}builderDraft.push({name:x.name,sets:3,reps:"10–12",unit:"",rest:90,raw:x.name});select.value="";renderBuilderDraft();});
  $("builderSave").addEventListener("click",()=>{const name=$("builderName").value.trim();if(!name){$("builderStatus").textContent="Дай тренировке название.";return;}if(!builderDraft.length){$("builderStatus").textContent="Добавь хотя бы одно упражнение.";return;}
- const plans=readCustomPlans(),existing=plans.find(p=>p.name===name);const id=existing?.id||("custom-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7));const next={id,name,exercises:builderDraft.map(x=>({...x})),updated_at:new Date().toISOString()};const updated=existing?plans.map(p=>p.id===id?next:p):[next,...plans];if(!writeCustomPlans(updated)){$("builderStatus").textContent="Не удалось сохранить план: разреши хранение данных в браузере и попробуй снова.";return;}$("builderStatus").textContent="План сохранён на этом устройстве.";renderSavedWorkoutPlans();});
+ if(name.length>60){$("builderStatus").textContent="Название должно быть не длиннее 60 символов.";return;}if(builderDraft.length>30){$("builderStatus").textContent="В одном плане может быть не больше 30 упражнений.";return;}const plans=readCustomPlans(),existing=editingPlanId?plans.find(p=>p.id===editingPlanId):plans.find(p=>p.name.toLocaleLowerCase("ru")===name.toLocaleLowerCase("ru"));const duplicate=plans.find(p=>p.name.toLocaleLowerCase("ru")===name.toLocaleLowerCase("ru")&&p.id!==existing?.id);if(duplicate){$("builderStatus").textContent="План с таким названием уже существует. Выбери другое название.";return;}if(!existing&&plans.length>=30){$("builderStatus").textContent="Можно сохранить не больше 30 планов на одном устройстве.";return;}const id=existing?.id||("custom-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7));const next={id,name,exercises:builderDraft.map(x=>({...x})),updated_at:new Date().toISOString()};const updated=existing?plans.map(p=>p.id===id?next:p):[next,...plans];if(!writeCustomPlans(updated)){$("builderStatus").textContent="Не удалось сохранить план: разреши хранение данных в браузере и попробуй снова.";return;}editingPlanId=null;$("builderStatus").textContent="План сохранён на этом устройстве.";renderSavedWorkoutPlans();});
  renderBuilderDraft();renderSavedWorkoutPlans();
 }
 
