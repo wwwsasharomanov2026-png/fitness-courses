@@ -146,10 +146,6 @@ Deno.serve(async(req)=>{
       const sets=session?await db("workout_logs?user_id=eq."+userId+"&workout_session_id=eq."+session.id+"&select=id,exercise,set_number,reps,weight_kg&order=created_at.asc"): [];
       return json({telegram_user:{id:telegramUser.id,first_name:telegramUser.first_name},profile:profiles?.[0]||{},measurements,active_session:session,active_sets:sets||[],stats:stats||{},user_library:sanitizeUserLibrary(libraryRows?.[0]||{}),library_available:Array.isArray(libraryRows)});
     }
-    if(action==="get_user_library"){
-      const rows=await db("sasha_up_user_library?user_id=eq."+userId+"&select=custom_workout_plans,favorite_exercises,updated_at");
-      return json({user_library:sanitizeUserLibrary(rows?.[0]||{})});
-    }
     if(action==="save_user_library"){
       const library=sanitizeUserLibrary(input.library);
       await db("sasha_up_user_library?on_conflict=user_id","POST",{user_id:userId,...library,updated_at:new Date().toISOString()},"resolution=merge-duplicates,return=minimal");
