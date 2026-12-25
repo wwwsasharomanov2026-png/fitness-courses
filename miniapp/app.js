@@ -497,6 +497,7 @@ const EXERCISE_PHOTOS = {
 function exercisePhotoForGroup(group){
   return ["Ноги","Руки","Кор"].includes(group) ? EXERCISE_PHOTOS.equipment : EXERCISE_PHOTOS.strength;
 }
+function closeExerciseDetails(dialog){if(typeof dialog.close==="function")closeExerciseDetails(dialog);else dialog.removeAttribute("open");}
 function openExerciseDetails(item){
   if(!item)return;
   let dialog=$("exerciseDetailDialog");
@@ -504,12 +505,12 @@ function openExerciseDetails(item){
     dialog=document.createElement("dialog");
     dialog.id="exerciseDetailDialog";
     dialog.className="exercise-detail-dialog";
-    dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
+    dialog.addEventListener("click",event=>{if(event.target===dialog)closeExerciseDetails(dialog);});
     document.body.append(dialog);
   }
   dialog.innerHTML='<div class="exercise-detail-shell"><div class="exercise-detail-visual" style="--exercise-photo:url(&quot;'+exercisePhotoForGroup(item.group)+'&quot;)"><span>'+escapeHtml(item.group)+'</span><button type="button" class="exercise-detail-close" aria-label="Закрыть">×</button></div><div class="exercise-detail-content"><p class="eyebrow">SASHA UP · ТЕХНИКА</p><h2 id="exerciseDetailTitle">'+escapeHtml(item.name)+'</h2><p class="exercise-detail-target">'+escapeHtml(item.target)+'</p><div class="exercise-detail-meta"><span><small>Оборудование</small><b>'+escapeHtml(item.equipment)+'</b></span><span><small>Уровень</small><b>'+escapeHtml(item.level)+'</b></span></div><h3>Как выполнять</h3><ol class="exercise-detail-steps">'+item.steps.map((step,index)=>'<li><span>'+String(index+1).padStart(2,"0")+'</span><p>'+escapeHtml(step)+'</p></li>').join("")+'</ol><div class="exercise-detail-warning"><b>На что обратить внимание</b><p>'+escapeHtml(item.mistakes)+'</p></div><button type="button" class="primary full exercise-detail-done">Понятно</button></div></div>';
-  dialog.querySelector(".exercise-detail-close").addEventListener("click",()=>dialog.close());
-  dialog.querySelector(".exercise-detail-done").addEventListener("click",()=>dialog.close());
+  dialog.querySelector(".exercise-detail-close").addEventListener("click",()=>closeExerciseDetails(dialog));
+  dialog.querySelector(".exercise-detail-done").addEventListener("click",()=>closeExerciseDetails(dialog));
   if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
 }
 
