@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 const api = readFileSync("supabase/functions/sasha-up-miniapp-api/index.ts", "utf8");
 const migration = readFileSync("supabase/migrations/20261213165411_sasha_up_miniapp_foundation.sql", "utf8");
 const historyMigration = readFileSync("supabase/migrations/20261225120000_miniapp_history_legacy_records.sql", "utf8");
+const deletionDraft = readFileSync("supabase/drafts/20261225_workout_set_deletion_tombstones.sql", "utf8");
 const app = readFileSync("miniapp/app.js", "utf8");
 
 const requiredActions = [
@@ -31,6 +32,12 @@ assert.ok(historyMigration.includes("'legacy', true"), "Mini App history must la
 assert.ok(historyMigration.includes("l.workout_session_id is null"), "Legacy reconstruction must exclude logs already attached to formal workout sessions");
 assert.ok(historyMigration.includes("coalesce(l.session_id::text, l.id::text)"), "Legacy entries must group by stable session id or fall back to their own row id");
 assert.ok(historyMigration.includes("grant execute on function public.sasha_up_miniapp_history(uuid) to service_role"), "History RPC must remain service-role-only");
+assert.ok(deletionDraft.includes("add column if not exists deleted_at timestamptz"), "Set deletion must leave a durable tombstone for retries");
+assert.ok(deletionDraft.includes("before delete on public.workout_logs"), "Website and Mini App deletes must both tombstone linked Mini App set events");
+assert.ok(deletionDraft.includes("where workout_log_id = old.id"), "The deletion trigger must mark the exact event linked to the deleted log row");
+assert.ok(deletionDraft.includes("if v_deleted_at is not null then"), "A retry must reject a previously deleted set instead of recreating it");
+assert.ok(deletionDraft.includes("This workout set was deleted and cannot be restored by retry"), "Deleted-set retry must return a clear, stable error");
+assert.ok(deletionDraft.includes("grant execute on function public.sasha_up_miniapp_save_set(uuid,uuid,uuid,text,integer,integer,numeric)\n  to service_role"), "The replacement save RPC must remain service-role-only");
 assert.ok(app.includes("historyCache.filter(item=>item.legacy!==true).length"), "Legacy diary entries must not count as completed-session achievements");
 assert.ok(app.includes('x.legacy?"Старая запись · ":""'), "Legacy diary entries must be visibly distinguished in the recent history preview");
 assert.ok(app.includes('sessions.length+\'</strong><small>занятий и записей</small>'), "Full history summary must not label legacy diary entries as completed workouts");
