@@ -13,9 +13,9 @@ create table if not exists public.sasha_up_user_library (
   constraint sasha_up_user_library_payload_size
     check (octet_length(custom_workout_plans::text) + octet_length(favorite_exercises::text) <= 100000),
   constraint sasha_up_user_library_plans_count
-    check (jsonb_array_length(custom_workout_plans) <= 50),
+    check (case when jsonb_typeof(custom_workout_plans) = 'array' then jsonb_array_length(custom_workout_plans) <= 50 else false end),
   constraint sasha_up_user_library_favorites_count
-    check (jsonb_array_length(favorite_exercises) <= 100)
+    check (case when jsonb_typeof(favorite_exercises) = 'array' then jsonb_array_length(favorite_exercises) <= 100 else false end)
 );
 
 alter table public.sasha_up_user_library enable row level security;
