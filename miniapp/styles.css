@@ -1267,3 +1267,6 @@ footer{border-color:rgba(133,187,226,.13)}
 .achievement-empty strong{font-size:13px}
 .achievement-empty p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
 @media(max-width:350px){.achievement-grid{grid-template-columns:1fr}}
+
+/* Active workout set deletion control */
+.set-row{gap:10px;flex-wrap:wrap}.set-row>span{min-width:0;flex:1}.set-row> b{white-space:nowrap}.set-delete{min-height:32px;padding:0 10px;font-size:11px;flex:none;border-color:#60404b;color:#ffb6bd;background:#211a28}
