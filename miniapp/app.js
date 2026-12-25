@@ -7,6 +7,7 @@ let activeSession = null;
 let savedSets = [];
 let pendingSet = null;
 let pendingSetStorageKey = "";
+let pendingMeasurementStorageKey = "";
 let availablePrograms = [];
 let restInterval = null;
 let restDeadline = 0;
@@ -125,6 +126,7 @@ async function bootstrap() {
   const librarySynced=await initializeUserLibrary(data.user_library||{},data.library_available===true,data.library_revision||0);
   savedSets = data.active_sets || [];
   pendingSetStorageKey = "sasha_up_pending_set_v1:" + String(user.id || "");
+  pendingMeasurementStorageKey = "sasha_up_pending_measurement_v1:" + String(user.id || "");
   $("firstName").textContent = user.first_name || "спортсмен";
   $("avatar").textContent = (user.first_name || "S").slice(0,1).toUpperCase();
   $("statSessions").textContent = data.stats?.sessions ?? "0";
@@ -540,9 +542,27 @@ async function loadProfile(){
     catch(e){$("profileStatus").textContent="Не удалось сохранить: "+e.message;}finally{button.disabled=false;}
   });
   $("saveMeasurement").addEventListener("click",async()=>{
-    const button=$("saveMeasurement");button.disabled=true;
-    try{const data=await api("save_measurement",{weight_kg:$("measureWeight").value,height_cm:$("measureHeight").value});measurements=data.measurements||measurements;renderMeasurements();renderWeightProgress();$("measurementStatus").textContent="Измерение сохранено.";}
-    catch(e){$("measurementStatus").textContent=e.message;}finally{button.disabled=false;}
+    const button=$("saveMeasurement"),status=$("measurementStatus");button.disabled=true;
+    try{
+      let pending=null;
+      try{pending=JSON.parse(localStorage.getItem(pendingMeasurementStorageKey)||"null");}catch{}
+      if(!pending||!pending.client_operation_id){
+        pending={client_operation_id:createClientSetId(),weight_kg:$("measureWeight").value,height_cm:$("measureHeight").value};
+        localStorage.setItem(pendingMeasurementStorageKey,JSON.stringify(pending));
+      }else{
+        $("measureWeight").value=pending.weight_kg;
+        $("measureHeight").value=pending.height_cm;
+        status.textContent="Повторяю сохранение ранее начатого замера…";
+      }
+      const data=await api("save_measurement",pending);
+      const stored=JSON.parse(localStorage.getItem(pendingMeasurementStorageKey)||"null");
+      if(stored?.client_operation_id===pending.client_operation_id)localStorage.removeItem(pendingMeasurementStorageKey);
+      measurements=data.measurements||measurements;renderMeasurements();renderWeightProgress();
+      status.textContent=data.atomic_sync===false
+        ?"Измерение сохранено. Резервный режим пока не защищает от дублей при потере ответа."
+        :"Измерение сохранено.";
+    }catch(e){status.textContent=e.message+" Повтори сохранение — запрос будет отправлен с тем же номером операции.";}
+    finally{button.disabled=false;}
   });
 }
 
