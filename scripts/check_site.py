@@ -1396,6 +1396,35 @@ for fragment, label in (
     if fragment not in exercise_page_css:
         fail(f"Exercise adaptation CSS is missing {label}: {fragment!r}.")
 
+
+# Cinematic depth layer must remain lightweight, responsive, and accessible.
+depth_home = (ROOT / "index.html").read_text(encoding="utf-8")
+depth_css = (ROOT / "site-visual-continuation.css").read_text(encoding="utf-8")
+depth_motion = (ROOT / "motion.js").read_text(encoding="utf-8")
+for fragment, label in (
+    ("site-visual-continuation.css?v=20261227-3", "versioned depth stylesheet"),
+    ("motion.js?v=5", "versioned pointer motion script"),
+):
+    if fragment not in depth_home:
+        fail(f"3D visual layer is missing {label}.")
+for fragment, label in (
+    (".art.form-hero-preview::after", "layered hero depth ring"),
+    ("@keyframes formDepthEnter", "depth-based screen transition"),
+    (".depth-tilt.is-depth-active", "interactive card tilt state"),
+    ("prefers-reduced-motion:reduce", "reduced-motion fallback"),
+    ("@media(max-width:700px)", "mobile depth adjustments"),
+):
+    if fragment not in depth_css:
+        fail(f"3D visual styling is missing {label}.")
+for fragment, label in (
+    ('(hover: hover) and (pointer: fine)', "desktop pointer-only activation"),
+    ('(prefers-reduced-motion: reduce)', "reduced-motion detection"),
+    ('pointerleave', "pointer reset behavior"),
+    ('requestAnimationFrame', "frame-scheduled motion updates"),
+):
+    if fragment not in depth_motion:
+        fail(f"3D motion script is missing {label}.")
+
 if failures:
     print(f"\nSite checks failed: {failures} issue(s).")
     sys.exit(1)
