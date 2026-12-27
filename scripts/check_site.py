@@ -1345,6 +1345,27 @@ else:
         fail("Exercise library: empty results must offer a reset for search and filters.")
     if 'activeExerciseMuscle="all"' not in exercise_library_logic:
         fail("Exercise library: reset action must restore the all-muscles filter.")
+    for fragment, label in (
+        ('id="exerciseSearchClear"', "dedicated clear-search control"),
+        ('aria-pressed="true"', "initial accessible active filter state"),
+        ('setAttribute("aria-pressed",String(active))', "accessible filter state updates"),
+        ('function resetExerciseLibrary()', "single reset path for search and filters"),
+    ):
+        if fragment not in exercise_home_html:
+            fail(f"Exercise library: missing {label}.")
+    if "exerciseSearchClear.addEventListener(\"click\"" not in exercise_library_logic:
+        fail("Exercise library: clear-search control must have a working handler.")
+    if "Найдено: " not in exercise_library_logic:
+        fail("Exercise library: filtered result count must be explicit.")
+    library_visual = (ROOT / "site-visual-continuation.css").read_text(encoding="utf-8")
+    for fragment, label in (
+        ("#exercise-library .exercise-search-clear", "clear-search control styling"),
+        ('[aria-pressed="true"]', "visible active filter state"),
+        ("overscroll-behavior-x:contain", "touch-friendly horizontal filter scrolling"),
+        ("prefers-reduced-motion:reduce", "reduced-motion support"),
+    ):
+        if fragment not in library_visual:
+            fail(f"Exercise library styling is missing {label}.")
 
 # Exercise library adaptation guidance must have visible card styling too.
 library_css = (ROOT / "site-visual-continuation.css").read_text(encoding="utf-8")
