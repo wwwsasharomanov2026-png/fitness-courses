@@ -79,3 +79,57 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once:true});
   else init();
 })();
+
+
+/* Subtle pointer-driven depth for large cards. Disabled on touch and reduced-motion devices. */
+(() => {
+  const init = () => {
+    const finePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!finePointer || reducedMotion) return;
+    const selector = [
+      ".art.form-hero-preview",
+      "#programs .program-card",
+      ".client-tile",
+      ".finder-entry-card",
+      ".exercise-card",
+      ".journey-tool",
+      ".review-example",
+      ".payment-info"
+    ].join(",");
+    document.querySelectorAll(selector).forEach(card => {
+      if (card.dataset.depthReady === "true") return;
+      card.dataset.depthReady = "true";
+      card.classList.add("depth-tilt");
+      let frame = 0;
+      card.addEventListener("pointermove", event => {
+        const rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+        const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+        const tiltX = (0.5 - y) * 7;
+        const tiltY = (x - 0.5) * 8;
+        if (frame) cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          card.style.setProperty("--tilt-x", tiltX.toFixed(2) + "deg");
+          card.style.setProperty("--tilt-y", tiltY.toFixed(2) + "deg");
+          card.style.setProperty("--depth-glow-x", (x * 100).toFixed(1) + "%");
+          card.style.setProperty("--depth-glow-y", (y * 100).toFixed(1) + "%");
+          card.classList.add("is-depth-active");
+          frame = 0;
+        });
+      }, { passive: true });
+      card.addEventListener("pointerleave", () => {
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+        card.classList.remove("is-depth-active");
+        card.style.setProperty("--tilt-x", "0deg");
+        card.style.setProperty("--tilt-y", "0deg");
+        card.style.setProperty("--depth-glow-x", "50%");
+        card.style.setProperty("--depth-glow-y", "0%");
+      }, { passive: true });
+    });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
+  else init();
+})();
