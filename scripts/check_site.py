@@ -1508,6 +1508,35 @@ for fragment, label in (
     if fragment not in depth_home:
         fail(f"Homepage is missing the {label} anchor.")
 
+
+# Focused workout-session controls remain visible, responsive, and keyboard accessible.
+session_css = ROOT / "workout-session-focus.css"
+if not session_css.is_file():
+    fail("Workout session focus stylesheet must be present.")
+else:
+    session_source = session_css.read_text(encoding="utf-8")
+    for fragment, label in (
+        ("#workoutDiary .diary-session-panel", "active session panel"),
+        ("#workoutDiary .diary-set-row:focus-within", "focused set row"),
+        ("#workoutDiary .diary-rest strong", "rest timer display"),
+        ("#workoutDiary #diarySaveBtn", "save exercise action"),
+        (":focus-visible", "keyboard focus state"),
+        ("@media(max-width:520px)", "small-screen session layout"),
+        ("prefers-reduced-motion:reduce", "reduced-motion fallback"),
+    ):
+        if fragment not in session_source:
+            fail(f"Workout session stylesheet is missing {label}.")
+if "workout-session-focus.css?v=20261227-1" not in depth_home:
+    fail("Homepage is missing the versioned workout session stylesheet.")
+for fragment, label in (
+    ('id="diarySessionPanel"', "active workout session controls"),
+    ('id="diarySetRows"', "editable set rows"),
+    ('id="diaryRestDisplay"', "rest timer"),
+    ('id="diarySaveBtn"', "save exercise control"),
+):
+    if fragment not in depth_home:
+        fail(f"Workout diary is missing {label}.")
+
 if failures:
     print(f"\nSite checks failed: {failures} issue(s).")
     sys.exit(1)
