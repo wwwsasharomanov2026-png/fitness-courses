@@ -199,3 +199,18 @@ body::before{
   .screen-enter{animation:none!important}
   #programs .program-card,.client-tile,.finder-entry-card,.exercise-card,.journey-tool,.review-example,.payment-info{transition:none!important}
 }
+
+
+/* Preserve pointer tilt on program cards while keeping simple lift on touch devices. */
+@media(hover:hover) and (pointer:fine){
+  #programs .program-card.depth-tilt.is-depth-active,
+  .client-tile.depth-tilt.is-depth-active,
+  .finder-entry-card.depth-tilt.is-depth-active,
+  .exercise-card.depth-tilt.is-depth-active,
+  .journey-tool.depth-tilt.is-depth-active,
+  .review-example.depth-tilt.is-depth-active,
+  .payment-info.depth-tilt.is-depth-active,
+  .art.form-hero-preview.depth-tilt.is-depth-active{
+    transform:perspective(1100px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(-5px);
+  }
+}
