@@ -1459,6 +1459,25 @@ for fragment, label in (
     if fragment not in depth_css:
         fail(f"Visual system is missing {label}.")
 
+
+# Navigation transitions must remain responsive, accessible, and linked from the homepage.
+navigation_chapter = ROOT / "visual-navigation-chapter.css"
+if not navigation_chapter.is_file():
+    fail("Navigation transition stylesheet must be present.")
+else:
+    navigation_source = navigation_chapter.read_text(encoding="utf-8")
+    for fragment, label in (
+        ("formCinematicScreenEnter", "cinematic screen transition"),
+        ("#siteNav a.active::after", "desktop active navigation indicator"),
+        (".mobile-app-nav a.active", "mobile active navigation state"),
+        ("prefers-reduced-motion:reduce", "reduced-motion fallback"),
+        ("@media(max-width:700px)", "mobile transition timing"),
+    ):
+        if fragment not in navigation_source:
+            fail(f"Navigation transition stylesheet is missing {label}.")
+if "visual-navigation-chapter.css?v=20261227-1" not in depth_home:
+    fail("Homepage is missing the versioned navigation transition stylesheet.")
+
 if failures:
     print(f"\nSite checks failed: {failures} issue(s).")
     sys.exit(1)
