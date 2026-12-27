@@ -2341,7 +2341,6 @@ let activeExerciseMuscle="all";
 let showAllExercises=false;
 function renderExerciseLibrary(query=""){
  const q=normalizeSearchText(query);
- if(q&&activeExerciseMuscle!=="all"){activeExerciseMuscle="all";document.querySelectorAll(".exercise-filter").forEach(el=>el.classList.toggle("active",el.dataset.muscle==="all"));}
  const matches=exerciseKeys.filter(key=>{
   const item=exerciseCatalog[key];
   const muscleOk=activeExerciseMuscle==="all"||item.muscleGroup===activeExerciseMuscle;
@@ -2362,8 +2361,9 @@ function renderExerciseLibrary(query=""){
   const item=exerciseCatalog[key];
   const visual=exerciseVisual(key);
   return '<details class="exercise-card"><summary><span>'+escapeAdminText(item.name)+'</span><span class="exercise-open-label">Открыть технику +</span></summary>'+visual+'<div class="exercise-instructions"><p><span class="exercise-detail-label">Исходное положение</span>'+escapeAdminText(item.startingPosition)+'</p><p><span class="exercise-detail-label">Как выполнять</span>'+escapeAdminText(item.instructions)+'</p>'+(item.workoutHint?'<p class="exercise-tip"><span class="exercise-detail-label">Рабочий ориентир</span>'+escapeAdminText(item.workoutHint)+'</p>':'')+'<p class="exercise-tip"><span class="exercise-detail-label">Контроль техники</span>Двигайся плавно, дыши свободно и сохраняй контроль на всём протяжении повторения. Не гонись за скоростью или количеством повторений.</p><p class="exercise-error"><span class="exercise-detail-label">Частые ошибки</span>'+escapeAdminText(item.commonErrors)+'</p>'+(item.adaptations?'<p class="exercise-tip exercise-adaptation-tip exercise-adaptation-easier"><span class="exercise-detail-label">Как упростить</span>'+escapeAdminText(item.adaptations.easier)+'</p><p class="exercise-tip exercise-adaptation-tip exercise-adaptation-alternative"><span class="exercise-detail-label">Чем заменить</span>'+escapeAdminText(item.adaptations.alternative)+'</p>':'')+(item.hasVerifiedVideo?'<button class="exercise-video-link" type="button" data-exercise-video="'+escapeAdminText(key)+'">▶ Смотреть демонстрацию</button><p class="exercise-video-note">Видео откроется здесь, прямо в карточке упражнения.</p>':'<p class="exercise-video-note">Проверенная видеодемонстрация пока не добавлена. Используй фото и пошаговую технику выше.</p>')+'</div><a class="exercise-full-link" href="./exercise.html?id='+encodeURIComponent(key)+'">Подробная страница упражнения <span aria-hidden="true">↗</span></a></details>';
- }).join(""):'<div class="exercise-empty">Ничего не найдено. Попробуй другое название или категорию.</div>';
+ }).join(""):'<div class="exercise-empty"><p>Ничего не найдено. Попробуй другое название или категорию.</p><button class="btn alt" type="button" data-clear-exercise-search>Сбросить поиск и фильтр</button></div>';
 }
+document.getElementById("exerciseLibrary").addEventListener("click",e=>{if(!e.target.closest("[data-clear-exercise-search]"))return;document.getElementById("exerciseSearch").value="";activeExerciseMuscle="all";showAllExercises=false;document.querySelectorAll(".exercise-filter").forEach(el=>el.classList.toggle("active",el.dataset.muscle==="all"));renderExerciseLibrary();document.getElementById("exerciseSearch").focus();});
 document.getElementById("exerciseShowAll").addEventListener("click",()=>{showAllExercises=!showAllExercises;renderExerciseLibrary(document.getElementById("exerciseSearch").value);});
 document.getElementById("exerciseSearch").addEventListener("input",e=>renderExerciseLibrary(e.target.value));
 document.getElementById("exerciseFilters").addEventListener("click",e=>{
