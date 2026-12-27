@@ -60,3 +60,11 @@
  .exercise-page-hero-visual img,.exercise-page-section,.exercise-page-video-button,.exercise-page-related-link{transition:none!important}
  .exercise-page-hero-visual:hover img{transform:none}
 }
+
+/* Clear, side-by-side exercise scaling guidance. */
+.exercise-page-adaptations{background:radial-gradient(ellipse at 0 0,rgba(56,189,248,.09),transparent 55%),linear-gradient(145deg,rgba(13,39,61,.96),rgba(8,24,40,.96))}
+.exercise-page-adaptation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.exercise-page-adaptation-card{min-width:0;padding:15px;border:1px solid rgba(132,193,244,.17);border-radius:14px;background:rgba(5,19,32,.48)}
+.exercise-page-adaptation-label{display:block;margin-bottom:8px;color:#82c3ff;font-size:10px;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
+.exercise-page-adaptation-card p{margin:0;color:#c0d2e3;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+@media(max-width:600px){.exercise-page-adaptation-grid{grid-template-columns:1fr;gap:8px}.exercise-page-adaptation-card{padding:13px}}
