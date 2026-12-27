@@ -113,3 +113,89 @@ button,a,input,select,textarea{font:inherit}
 @media(prefers-reduced-motion:reduce){
  #exercise-library .exercise-search-clear,#exercise-library .exercise-filter{transition:none}
 }
+
+
+/* SASHA ROMANOV × FORM — cinematic depth, restrained 3D and layered motion. */
+:root{
+  --form-depth-ink:#080a0e;
+  --form-depth-panel:rgba(19,22,29,.82);
+  --form-depth-line:rgba(255,255,255,.11);
+  --form-depth-glow:rgba(255,118,38,.24);
+}
+body{isolation:isolate}
+body::before{
+  content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 8% 8%,rgba(255,112,43,.105),transparent 34%),
+    radial-gradient(ellipse at 91% 38%,rgba(66,135,190,.09),transparent 32%),
+    radial-gradient(ellipse at 52% 100%,rgba(255,112,43,.055),transparent 38%);
+  opacity:.9;
+}
+.art.form-hero-preview{
+  position:relative;isolation:isolate;overflow:hidden;transform-style:preserve-3d;
+  perspective:1200px;border:1px solid rgba(255,255,255,.16);
+  background:
+    radial-gradient(ellipse at 76% 24%,rgba(255,133,69,.2),transparent 36%),
+    linear-gradient(145deg,#1b2029 0%,#0a0d12 72%);
+  box-shadow:0 34px 90px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.035),0 0 80px rgba(255,118,38,.105),inset 0 1px rgba(255,255,255,.16);
+}
+.art.form-hero-preview::after{
+  content:"";position:absolute;z-index:2;inset:8% -18%;border:1px solid rgba(255,174,124,.22);
+  border-radius:48%;transform:translateZ(22px) rotate(-19deg) scale(.9);
+  box-shadow:0 0 0 18px rgba(255,255,255,.018),0 0 0 42px rgba(255,255,255,.012),inset 0 0 42px rgba(255,132,69,.06);
+  pointer-events:none;
+}
+.art.form-hero-preview .hero-picture{transform:translateZ(28px);transform-style:preserve-3d}
+.art.form-hero-preview .hero-photo{filter:saturate(.94) contrast(1.08);transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .7s ease}
+.art.form-hero-preview .hero-image-caption{position:relative;z-index:4;transform:translateZ(56px);text-shadow:0 8px 28px rgba(0,0,0,.65)}
+.art.form-hero-preview .hero-image-caption span{display:inline-flex;padding:7px 10px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(8,10,14,.52);backdrop-filter:blur(12px)}
+.hero-copy{transform-style:preserve-3d}
+.hero-copy .hero-kicker{display:inline-flex;align-items:center;gap:9px}
+.hero-copy .hero-kicker::before{content:"";width:22px;height:1px;background:currentColor;box-shadow:0 0 12px currentColor}
+.hero h1 em{background:linear-gradient(105deg,#fff 4%,#ffd1b4 42%,#ff853f 76%,#fff 100%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:formHeadlineShimmer 9s ease-in-out infinite}
+@keyframes formHeadlineShimmer{0%,100%{background-position:0% center}50%{background-position:100% center}}
+#programs .program-card,.client-tile,.finder-entry-card,.exercise-card,.journey-tool,.review-example,.payment-info{
+  position:relative;isolation:isolate;transform-style:preserve-3d;
+  box-shadow:0 16px 38px rgba(0,0,0,.27),inset 0 1px rgba(255,255,255,.055);
+  transition:transform .42s cubic-bezier(.2,.72,.2,1),box-shadow .42s ease,border-color .3s ease,background .3s ease;
+}
+#programs .program-card::before,.client-tile::before,.finder-entry-card::before,.exercise-card::before,.journey-tool::before,.review-example::before,.payment-info::before{
+  content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(360px circle at var(--depth-glow-x,50%) var(--depth-glow-y,0%),rgba(255,147,91,.13),transparent 64%);
+  opacity:0;transition:opacity .35s ease;
+}
+.depth-tilt{--tilt-x:0deg;--tilt-y:0deg;--depth-glow-x:50%;--depth-glow-y:0%}
+.depth-tilt.is-depth-active{transform:perspective(1100px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(-5px) translateZ(0);box-shadow:0 28px 58px rgba(0,0,0,.38),0 0 34px rgba(255,118,38,.09),inset 0 1px rgba(255,255,255,.1)}
+.depth-tilt.is-depth-active::before{opacity:1}
+#programs .program-card:hover,.client-tile:hover,.finder-entry-card:hover,.exercise-card:hover,.journey-tool:hover,.review-example:hover,.payment-info:hover{
+  border-color:rgba(255,151,99,.38);box-shadow:0 25px 55px rgba(0,0,0,.32),0 0 28px rgba(255,118,38,.075);
+}
+#programs .program-card .program-photo,.client-tile h3,.finder-entry-card h3{transform:translateZ(18px)}
+#programs .program-card .program-card-bottom{transform:translateZ(24px)}
+.screen-enter{animation:formDepthEnter .68s cubic-bezier(.18,.76,.22,1) both;transform-origin:50% 12%;backface-visibility:hidden}
+@keyframes formDepthEnter{
+  0%{opacity:0;transform:perspective(1400px) rotateX(2.2deg) translate3d(0,22px,-28px) scale(.985);filter:blur(3px)}
+  72%{opacity:1;transform:perspective(1400px) rotateX(-.25deg) translate3d(0,-2px,0) scale(1);filter:blur(0)}
+  100%{opacity:1;transform:perspective(1400px) rotateX(0) translate3d(0,0,0) scale(1);filter:blur(0)}
+}
+#pageProgress{height:3px;background:rgba(255,255,255,.08)}
+#pageProgress span{background:linear-gradient(90deg,#ff7626,#ffc08f,#fff0e5);box-shadow:0 0 16px rgba(255,118,38,.65)}
+#backToTop{border:1px solid rgba(255,164,112,.3);background:linear-gradient(145deg,rgba(35,31,29,.94),rgba(12,14,18,.94));box-shadow:0 12px 34px rgba(0,0,0,.4),0 0 22px rgba(255,118,38,.12);backdrop-filter:blur(16px)}
+@media(hover:hover) and (pointer:fine){
+  .art.form-hero-preview:hover .hero-photo{transform:scale(1.035);filter:saturate(1.04) contrast(1.1)}
+  #programs .program-card:hover,.client-tile:hover,.finder-entry-card:hover,.exercise-card:hover,.journey-tool:hover,.review-example:hover,.payment-info:hover{transform:translateY(-4px)}
+}
+@media(max-width:700px){
+  .art.form-hero-preview{min-height:clamp(300px,94vw,440px);border-radius:24px}
+  .art.form-hero-preview::after{inset:10% -25%;transform:translateZ(12px) rotate(-19deg) scale(.9)}
+  .art.form-hero-preview .hero-picture{transform:translateZ(12px)}
+  .art.form-hero-preview .hero-image-caption{transform:translateZ(22px);max-width:70%}
+  .screen-enter{animation-duration:.38s}
+  #programs .program-card,.client-tile,.finder-entry-card,.exercise-card,.journey-tool,.review-example,.payment-info{transition:box-shadow .25s ease,border-color .25s ease}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero h1 em{animation:none;background-position:0 center}
+  .art.form-hero-preview .hero-photo{transition:none}
+  .screen-enter{animation:none!important}
+  #programs .program-card,.client-tile,.finder-entry-card,.exercise-card,.journey-tool,.review-example,.payment-info{transition:none!important}
+}
