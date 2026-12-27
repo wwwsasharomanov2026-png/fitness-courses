@@ -3628,9 +3628,16 @@ function applyDiaryPlanExercise(){
  document.getElementById("diaryExercise").value=exercise.name;renderDiarySetRows(exercise.sets);
  document.querySelectorAll("#diarySetRows [data-set-reps]").forEach(input=>input.value=String(exercise.reps));
  document.querySelectorAll("#diarySetRows [data-set-weight]").forEach(input=>input.value="");
- const restOptions=[...document.getElementById("diaryRestDuration").options].map(option=>Number(option.value));
- const closestRest=restOptions.reduce((best,value)=>Math.abs(value-exercise.rest)<Math.abs(best-exercise.rest)?value:best,restOptions[0]||90);
- document.getElementById("diaryRestDuration").value=String(closestRest);resetDiaryRest();
+ const restSelect=document.getElementById("diaryRestDuration");
+ restSelect.querySelectorAll('option[data-plan-rest="true"]').forEach(option=>option.remove());
+ let restOption=[...restSelect.options].find(option=>Number(option.value)===exercise.rest);
+ if(!restOption){
+  const minutes=Math.floor(exercise.rest/60),seconds=exercise.rest%60;
+  const label=minutes?(seconds?minutes+":"+String(seconds).padStart(2,"0"):minutes+" мин"):(seconds+" сек");
+  restOption=new Option(label+" · из плана",String(exercise.rest));
+  restOption.dataset.planRest="true";restSelect.add(restOption);
+ }
+ restSelect.value=String(exercise.rest);resetDiaryRest();
  const note=document.getElementById("diaryNotes"),scheme="План: "+exercise.sets+" × "+exercise.range+"; отдых "+exercise.rest+" с.";
  if(!note.value.trim())note.value=scheme;else if(!note.value.includes(scheme))note.value=(note.value.trim()+" · "+scheme).slice(0,500);
  const form=document.getElementById("diaryForm");form.dispatchEvent(new Event("input",{bubbles:true}));form.dispatchEvent(new Event("change",{bubbles:true}));
