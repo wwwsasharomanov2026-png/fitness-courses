@@ -10,7 +10,10 @@
       ".journey-step", ".journey-tool", ".program-card", ".client-tile",
       ".card", ".aboutbox", ".trainer-photo", ".path-photo",
       ".consult", ".exercise-card", ".food-card", ".contact", ".review-example", ".review-proof-strip", ".program-assurance", ".nutrition-goal", ".journey-tools",
-      ".nutrition-goal-panel", ".payment-info", ".finder", ".history-panel"
+      ".nutrition-goal-panel", ".payment-info", ".finder", ".history-panel",
+      "#main-content>section>.wrap>.head", ".account-flow-step", ".diary-panel",
+      ".diary-entry", ".diary-trend", ".nutrition-form", ".exercise-search",
+      ".exercise-filters", ".program-assurance"
     ];
     const items = [...new Set(selectors.flatMap(selector => [...document.querySelectorAll(selector)]))];
     if (!items.length) return;
@@ -95,7 +98,11 @@
       ".exercise-card",
       ".journey-tool",
       ".review-example",
-      ".payment-info"
+      ".payment-info",
+      ".diary-panel",
+      ".nutrition-form",
+      ".history-panel",
+      ".diary-four-week-report"
     ].join(",");
     document.querySelectorAll(selector).forEach(card => {
       if (card.dataset.depthReady === "true") return;
