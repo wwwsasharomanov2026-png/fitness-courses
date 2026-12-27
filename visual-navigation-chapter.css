@@ -1,0 +1,62 @@
+/* SASHA ROMANOV × FORM — navigation and screen transition chapter */
+:root{--form-screen-ease:cubic-bezier(.18,.78,.22,1)}
+/* Give screen changes a little spatial continuity without a heavy blur or layout shift. */
+.screen-enter{
+  animation:formCinematicScreenEnter .58s var(--form-screen-ease) both!important;
+  transform-origin:50% 10%;
+  backface-visibility:hidden;
+}
+@keyframes formCinematicScreenEnter{
+  0%{opacity:0;transform:perspective(1200px) rotateX(1.1deg) translate3d(0,18px,-12px) scale(.992)}
+  72%{opacity:1;transform:perspective(1200px) rotateX(-.12deg) translate3d(0,-1px,0) scale(1)}
+  100%{opacity:1;transform:perspective(1200px) rotateX(0) translate3d(0,0,0) scale(1)}
+}
+main>section.screen-enter:nth-of-type(2){animation-delay:35ms!important}
+main>section.screen-enter:nth-of-type(3){animation-delay:65ms!important}
+main>section.screen-enter:nth-of-type(4){animation-delay:95ms!important}
+main>section.screen-enter:nth-of-type(5){animation-delay:125ms!important}
+main>section.screen-enter:nth-of-type(6){animation-delay:155ms!important}
+/* Desktop tabs: precise active indicator, tactile hover, no layout movement. */
+#siteNav a{
+  position:relative;
+  transform:translateZ(0);
+  transition:color .22s ease,background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease;
+}
+#siteNav a::after{
+  content:"";
+  position:absolute;
+  left:15%;right:15%;bottom:3px;height:2px;
+  border-radius:4px;
+  background:linear-gradient(90deg,#63b5f5,#c5e8ff);
+  box-shadow:0 0 12px rgba(104,185,247,.55);
+  transform:scaleX(0);
+  transform-origin:center;
+  opacity:0;
+  transition:transform .24s ease,opacity .24s ease;
+}
+#siteNav a.active{
+  border-color:rgba(117,190,246,.34);
+  background:linear-gradient(145deg,rgba(41,105,164,.25),rgba(16,42,69,.34));
+  box-shadow:inset 0 1px rgba(255,255,255,.06),0 6px 18px rgba(0,0,0,.12);
+}
+#siteNav a.active::after{transform:scaleX(1);opacity:1}
+@media(hover:hover) and (pointer:fine){
+  #siteNav a:hover{transform:translateY(-2px);border-color:rgba(139,204,255,.38);color:#f2f9ff}
+  #siteNav a:hover::after{transform:scaleX(.72);opacity:.7}
+  #siteNav a.active:hover::after{transform:scaleX(1);opacity:1}
+}
+#siteNav a:active{transform:translateY(0) scale(.98)}
+/* Keep the mobile bottom bar stable and make the active destination easier to read. */
+.mobile-app-nav a{transition:background .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease}
+.mobile-app-nav a.active{box-shadow:inset 0 0 0 1px rgba(139,202,255,.82),0 7px 18px rgba(0,0,0,.2),0 0 18px rgba(74,151,215,.12)}
+.mobile-app-nav a.active span{filter:drop-shadow(0 0 8px rgba(148,210,255,.48))}
+@media(max-width:700px){
+  .screen-enter{animation-duration:330ms!important}
+  main>section.screen-enter:nth-of-type(n){animation-delay:0ms!important}
+  #siteNav a::after{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .screen-enter{animation:none!important}
+  #siteNav a,.mobile-app-nav a{transition:none!important;transform:none!important}
+  #siteNav a::after{transition:none!important}
+}
