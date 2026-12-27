@@ -1119,6 +1119,11 @@ main>section{padding-block:36px}
    <button class="btn" type="button" id="diaryApplyPlanExercise">Подставить в дневник</button>
   </div>
   <p class="diary-plan-status" id="diaryPlanStatus" role="status" aria-live="polite">Можно выбрать упражнение из любого дня четырёхнедельного плана.</p>
+  <section class="diary-day-workspace" id="diaryDayWorkspace" hidden aria-label="Список упражнений выбранного дня">
+   <div class="diary-day-workspace-head"><div><strong id="diaryDayWorkspaceTitle">Тренировка дня</strong><span id="diaryDayWorkspaceProgress">0 из 0 упражнений сохранено</span></div><span class="diary-day-progress-track"><i id="diaryDayProgressFill"></i></span></div>
+   <div class="diary-day-exercise-list" id="diaryDayExerciseList"></div>
+   <p class="diary-day-workspace-note">Сначала начни тренировку выше. После сохранения каждого упражнения отметка обновится автоматически.</p>
+  </section>
  </section>
  <div class="wide diary-set-builder">
   <div class="diary-set-heading"><strong>Подходы</strong><button class="btn alt" type="button" id="diaryAddSet">+ Добавить подход</button></div>
@@ -3469,6 +3474,7 @@ async function finishWorkoutSession(){
   activeWorkoutSession=null;renderWorkoutSessionPanel();
   document.getElementById("diaryAccessHint").textContent="Тренировка завершена. Продолжительность: "+minutes+" мин. Все сохранённые упражнения остались в истории.";
   await loadWorkoutDiary();
+  renderDiaryPlanDayWorkspace();
  }catch(error){if(owner===diaryUserId)document.getElementById("diaryAccessHint").textContent="Не удалось завершить тренировку: "+(error?.message||"ошибка соединения");}
  finally{if(owner===diaryUserId){button.disabled=false;button.textContent="Завершить тренировку";}}
 }
@@ -3592,6 +3598,23 @@ function renderDiaryPlanExercises(){
  document.getElementById("diaryPlanStatus").textContent=day?.exercises?.length
   ?day.exercises.length+" упражнений с подходами и повторениями. Комплексы по времени и кардио не подставляются как силовые подходы."
   :"В этом дне не найдено упражнений с обычной схемой подходов и повторений.";
+ renderDiaryPlanDayWorkspace();
+}
+function renderDiaryPlanDayWorkspace(){
+ const panel=document.getElementById("diaryDayWorkspace"),list=document.getElementById("diaryDayExerciseList");
+ const weekIndex=Number(document.getElementById("diaryPlanWeek")?.value)||0,dayIndex=Number(document.getElementById("diaryPlanDay")?.value)||0;
+ const day=diaryPlanCurrent?.[weekIndex]?.days?.[dayIndex];
+ if(!panel||!list||!day?.exercises?.length){if(panel)panel.hidden=true;return;}
+ panel.hidden=false;
+ const savedNames=new Set((workoutDiaryRows||[]).filter(row=>activeWorkoutSession&&row.workout_session_id===activeWorkoutSession.id).map(row=>row.exercise));
+ const completed=day.exercises.filter(exercise=>savedNames.has(exercise.name)).length;
+ document.getElementById("diaryDayWorkspaceTitle").textContent=(diaryPlanCurrent[weekIndex]?.title||"Неделя")+" · "+day.label;
+ document.getElementById("diaryDayWorkspaceProgress").textContent=completed+" из "+day.exercises.length+" упражнений сохранено";
+ document.getElementById("diaryDayProgressFill").style.width=(completed/day.exercises.length*100)+"%";
+ list.innerHTML=day.exercises.map((exercise,index)=>{
+  const done=savedNames.has(exercise.name);
+  return '<article class="diary-day-exercise'+(done?' is-complete':'')+'"><span class="diary-day-exercise-state" aria-hidden="true">'+(done?"✓":String(index+1))+'</span><div class="diary-day-exercise-copy"><strong>'+escapeAdminText(exercise.name)+'</strong><small>'+exercise.sets+' подхода · '+escapeAdminText(exercise.range)+' повт. · отдых '+exercise.rest+' с</small></div><button type="button" class="diary-day-exercise-action" data-diary-day-exercise="'+index+'">'+(done?"Записать ещё":"Записать")+'</button></article>';
+ }).join("");
 }
 async function loadDiaryPlan(){
  const button=document.getElementById("diaryLoadPlan"),status=document.getElementById("diaryPlanStatus"),programName=document.getElementById("diaryProgram").value;
@@ -3649,6 +3672,13 @@ document.getElementById("diaryLoadPlan").addEventListener("click",loadDiaryPlan)
 document.getElementById("diaryPlanWeek").addEventListener("change",renderDiaryPlanDays);
 document.getElementById("diaryPlanDay").addEventListener("change",renderDiaryPlanExercises);
 document.getElementById("diaryApplyPlanExercise").addEventListener("click",applyDiaryPlanExercise);
+document.getElementById("diaryDayExerciseList").addEventListener("click",event=>{
+ const button=event.target.closest("[data-diary-day-exercise]");if(!button)return;
+ if(!activeWorkoutSession){document.getElementById("diaryAccessHint").textContent="Сначала нажми «Начать тренировку» в блоке выше, чтобы упражнения объединились в одно занятие.";document.getElementById("diarySessionPanel").scrollIntoView({behavior:"smooth",block:"center"});return;}
+ const weekIndex=Number(document.getElementById("diaryPlanWeek").value)||0,dayIndex=Number(document.getElementById("diaryPlanDay").value)||0,index=Number(button.dataset.diaryDayExercise)||0;
+ const exercise=diaryPlanCurrent?.[weekIndex]?.days?.[dayIndex]?.exercises?.[index];if(!exercise)return;
+ document.getElementById("diaryPlanExercise").value=String(index);applyDiaryPlanExercise();
+});
 document.getElementById("diaryProgram").addEventListener("change",()=>{
  diaryPlanCurrent=null;document.getElementById("diaryPlanControls").hidden=true;
  document.getElementById("diaryPlanStatus").textContent="Программа изменена. Загрузи её план, чтобы выбрать упражнение.";
