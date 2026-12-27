@@ -1564,6 +1564,9 @@ for fragment, label in (
     ('id="diaryPlanStatus"', "plan import status"),
     ("function parseDiaryPlanWeek", "four-week plan parser"),
     ("function applyDiaryPlanExercise", "diary prefill handler"),
+    ('option[data-plan-rest="true"]', "exact plan rest option"),
+    ('restSelect.value=String(exercise.rest)', "exact imported rest duration"),
+    ('restSelect.querySelectorAll', "cleanup of previous imported rest option"),
     ('from("program_content")', "protected program content lookup"),
     ("diaryPlanCache.clear()", "account-scoped plan cache reset"),
 ):
