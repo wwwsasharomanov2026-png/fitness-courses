@@ -3614,7 +3614,7 @@ async function loadDiaryPlan(){
   const total=weeks.reduce((sum,week)=>sum+week.days.reduce((daySum,day)=>daySum+day.exercises.length,0),0);
   status.textContent=total+" упражнений доступно для переноса из четырёх недель программы.";
  }catch(error){
-  status.textContent="Не удалось загрузить план. Проверь соединение и повтори попытку.";
+  status.textContent="План не загрузился. Полное содержание доступно только для программы с подтверждённой оплатой в этом аккаунте. Проверь выбранную программу и соединение.";
   console.warn("Workout plan import:",error);
  }finally{button.disabled=false;button.textContent="Загрузить план";}
 }
