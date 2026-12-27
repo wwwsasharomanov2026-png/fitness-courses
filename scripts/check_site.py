@@ -1547,12 +1547,15 @@ else:
     for fragment, label in (
         ("#workoutDiary .diary-plan-import", "plan import panel"),
         ("#workoutDiary .diary-plan-controls[hidden]", "hidden controls state"),
+        ("#workoutDiary .diary-day-workspace", "guided day checklist panel"),
+        ("#workoutDiary .diary-day-exercise.is-complete", "completed exercise state"),
+        ("#workoutDiary .diary-day-progress-track", "day progress indicator"),
         ("@media(max-width:520px)", "mobile plan picker layout"),
         ("prefers-reduced-motion:reduce", "reduced-motion fallback"),
     ):
         if fragment not in plan_source:
             fail(f"Program-to-diary stylesheet is missing {label}.")
-if "diary-plan-import.css?v=20261227-1" not in depth_home:
+if "diary-plan-import.css?v=20261227-2" not in depth_home:
     fail("Homepage is missing the versioned program-to-diary stylesheet.")
 for fragment, label in (
     ('id="diaryPlanImport"', "program plan import panel"),
