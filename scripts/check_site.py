@@ -1570,6 +1570,10 @@ for fragment, label in (
     ('restSelect.querySelectorAll', "cleanup of previous imported rest option"),
     ('from("program_content")', "protected program content lookup"),
     ("diaryPlanCache.clear()", "account-scoped plan cache reset"),
+    ('id="diaryDayWorkspace"', "guided full-day workout checklist"),
+    ("function renderDiaryPlanDayWorkspace", "day checklist renderer"),
+    ("data-diary-day-exercise", "day checklist exercise action"),
+    ("renderDiaryPlanDayWorkspace();", "day checklist progress refresh"),
 ):
     if fragment not in depth_home:
         fail(f"Program-to-diary import is missing {label}.")
