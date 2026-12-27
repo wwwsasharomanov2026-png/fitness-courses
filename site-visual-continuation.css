@@ -70,3 +70,11 @@ button,a,input,select,textarea{font:inherit}
  html{scroll-behavior:auto}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* Exercise library: distinguish easier variations and equipment-free substitutions. */
+#exercise-library .exercise-instructions .exercise-tip:has(.exercise-detail-label:is(:where(*))){overflow-wrap:anywhere}
+#exercise-library .exercise-instructions .exercise-tip:has(.exercise-detail-label){padding:12px 13px;margin:10px 0 0;border:1px solid rgba(89,166,226,.18);border-radius:12px;background:linear-gradient(135deg,rgba(28,69,104,.38),rgba(8,24,39,.58));line-height:1.6}
+#exercise-library .exercise-instructions .exercise-tip .exercise-detail-label{display:block;margin-bottom:5px;color:#8bcaff;font-size:10px;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
+#exercise-library .exercise-instructions .exercise-tip:has(.exercise-detail-label):nth-of-type(6){border-left:2px solid rgba(94,184,255,.75)}
+#exercise-library .exercise-instructions .exercise-tip:has(.exercise-detail-label):nth-of-type(7){border-left:2px solid rgba(122,214,190,.72)}
+@media(max-width:620px){#exercise-library .exercise-instructions .exercise-tip:has(.exercise-detail-label){padding:11px 12px;margin-top:8px;font-size:12px}}
