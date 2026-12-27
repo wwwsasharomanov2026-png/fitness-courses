@@ -1565,6 +1565,7 @@ for fragment, label in (
     ("function parseDiaryPlanWeek", "four-week plan parser"),
     ("function applyDiaryPlanExercise", "diary prefill handler"),
     ('from("program_content")', "protected program content lookup"),
+    ("diaryPlanCache.clear()", "account-scoped plan cache reset"),
 ):
     if fragment not in depth_home:
         fail(f"Program-to-diary import is missing {label}.")
