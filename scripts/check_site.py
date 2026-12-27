@@ -1537,6 +1537,44 @@ for fragment, label in (
     if fragment not in depth_home:
         fail(f"Workout diary is missing {label}.")
 
+
+# Program exercises can be selected from the purchased four-week plan and copied into the diary.
+plan_css = ROOT / "diary-plan-import.css"
+if not plan_css.is_file():
+    fail("Program-to-diary picker stylesheet must be present.")
+else:
+    plan_source = plan_css.read_text(encoding="utf-8")
+    for fragment, label in (
+        ("#workoutDiary .diary-plan-import", "plan import panel"),
+        ("#workoutDiary .diary-plan-controls[hidden]", "hidden controls state"),
+        ("@media(max-width:520px)", "mobile plan picker layout"),
+        ("prefers-reduced-motion:reduce", "reduced-motion fallback"),
+    ):
+        if fragment not in plan_source:
+            fail(f"Program-to-diary stylesheet is missing {label}.")
+if "diary-plan-import.css?v=20261227-1" not in depth_home:
+    fail("Homepage is missing the versioned program-to-diary stylesheet.")
+for fragment, label in (
+    ('id="diaryPlanImport"', "program plan import panel"),
+    ('id="diaryLoadPlan"', "plan loading action"),
+    ('id="diaryPlanWeek"', "week selector"),
+    ('id="diaryPlanDay"', "training day selector"),
+    ('id="diaryPlanExercise"', "exercise selector"),
+    ('id="diaryApplyPlanExercise"', "apply exercise action"),
+    ('id="diaryPlanStatus"', "plan import status"),
+    ("function parseDiaryPlanWeek", "four-week plan parser"),
+    ("function applyDiaryPlanExercise", "diary prefill handler"),
+    ('from("program_content")', "protected program content lookup"),
+):
+    if fragment not in depth_home:
+        fail(f"Program-to-diary import is missing {label}.")
+for program_title in (
+    "Функциональный тренинг",
+    "Силовая программа для девушек",
+):
+    if program_title not in depth_home:
+        fail(f"Workout diary program selector is missing {program_title}.")
+
 if failures:
     print(f"\nSite checks failed: {failures} issue(s).")
     sys.exit(1)
