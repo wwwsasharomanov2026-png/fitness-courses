@@ -1425,6 +1425,23 @@ for fragment, label in (
     if fragment not in depth_motion:
         fail(f"3D motion script is missing {label}.")
 
+
+# The homepage's deeper dashboard and nutrition layer must remain linked and accessible.
+visual_chapter = ROOT / "visual-depth-chapter.css"
+if not visual_chapter.is_file():
+    fail("Homepage dashboard depth stylesheet must be present.")
+else:
+    visual_chapter_source = visual_chapter.read_text(encoding="utf-8")
+    for fragment, label in (
+        (".progress-overview-card", "progress dashboard depth"),
+        (".account-flow-step", "account flow depth"),
+        (".supplement-card", "nutrition supplement depth"),
+        (".weekly-average-grid", "weekly nutrition metrics depth"),
+        ("prefers-reduced-motion:reduce", "reduced-motion fallback"),
+    ):
+        if fragment not in visual_chapter_source:
+            fail(f"Homepage visual depth stylesheet is missing {label}.")
+
 if failures:
     print(f"\nSite checks failed: {failures} issue(s).")
     sys.exit(1)
