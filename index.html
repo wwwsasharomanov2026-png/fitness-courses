@@ -3662,10 +3662,12 @@ function resetDiaryActionButtons(){
 function setWorkoutDiaryUser(user){
  const form=document.getElementById("diaryForm"),hint=document.getElementById("diaryAccessHint"),status=document.getElementById("diarySyncStatus");
  if(!user){
+  diaryPlanCache.clear();diaryPlanCurrent=null;
   workoutDiaryLoadVersion++;activeWorkoutSessionLoadVersion++;diaryMutationVersion++;resetDiaryActionButtons();
   resetWorkoutDiaryForm();activeWorkoutSession=null;renderWorkoutSessionPanel();diaryUserId=null;workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingMore=false;renderWorkoutCalendar();form.hidden=true;hint.textContent="Войди в аккаунт выше, чтобы сохранять результаты тренировок в своём профиле.";status.textContent="Нужен вход";renderWorkoutDiary();renderWorkoutHistory();return;
  }
  if(diaryUserId===user.id)return;
+ diaryPlanCache.clear();diaryPlanCurrent=null;
  diaryMutationVersion++;diaryUserId=user.id;workoutDiaryLoadVersion++;activeWorkoutSessionLoadVersion++;resetDiaryActionButtons();
  workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingMore=false;renderWorkoutCalendar();renderWorkoutDiary();resetWorkoutDiaryForm();renderWorkoutHistory();
  const draftRestored=restoreWorkoutDiaryDraft(user.id);
