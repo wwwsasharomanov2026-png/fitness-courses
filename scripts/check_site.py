@@ -1333,8 +1333,8 @@ for fragment, label in (
 
 # Exercise library search and filters must work together and offer a reset on empty results.
 exercise_home_html = (ROOT / "index.html").read_text(encoding="utf-8")
-exercise_library_start = exercise_home_html.find("function renderExerciseLibrary(query=\\\"\\\")")
-exercise_library_end = exercise_home_html.find('document.getElementById("exerciseShowAll")', exercise_library_start)
+exercise_library_start = exercise_home_html.find('function renderExerciseLibrary(query="")')
+exercise_library_end = exercise_home_html.find('document.getElementById("exerciseShowAll").addEventListener("click"', exercise_library_start)
 if exercise_library_start < 0 or exercise_library_end < 0:
     fail("Exercise library: search and filter renderer could not be located.")
 else:
