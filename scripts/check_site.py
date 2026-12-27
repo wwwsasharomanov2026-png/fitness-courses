@@ -844,7 +844,7 @@ for analytics_fragment, label in (
     ('id="diaryWorkoutComparison"', "previous workout comparison"),
     ("function renderLatestWorkoutInsights(rows)", "workout analytics renderer"),
     ("sessionKey(row)!==activeWorkoutSession?.id", "exclude an in-progress workout from completed-workout analytics using either session identifier"),
-    ("activeWorkoutSession=result.data||null;renderWorkoutSessionPanel();if(workoutDiaryRows.length)renderDiaryAnalytics();", "refresh completed-workout analytics after active-session restoration"),
+    ("activeWorkoutSession=result.data||null;renderWorkoutSessionPanel();renderDiaryPlanDayWorkspace();if(workoutDiaryRows.length)renderDiaryAnalytics();", "refresh active-session and day-plan workspace after restoration"),
     ("sessionKey(row)!==current.id&&sessionKey(row)!==activeWorkoutSession?.id", "exclude both current and active sessions from prior record baseline using either session identifier"),
     ("item.first.program_name===current.first.program_name", "compare same training program"),
     ("const draftSnapshot=JSON.stringify({exercise,program:", "capture the workout form before saving"),
