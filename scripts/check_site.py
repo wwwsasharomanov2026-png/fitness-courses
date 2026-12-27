@@ -1334,8 +1334,8 @@ for fragment, label in (
 # Exercise library adaptation guidance must have visible card styling too.
 library_css = (ROOT / "site-visual-continuation.css").read_text(encoding="utf-8")
 for fragment, label in (
-    ("#exercise-library .exercise-instructions .exercise-tip", "library adaptation cards"),
-    ("#exercise-library .exercise-instructions .exercise-tip .exercise-detail-label", "library adaptation labels"),
+    ("#exercise-library .exercise-instructions .exercise-adaptation-tip", "library adaptation cards"),
+    ("#exercise-library .exercise-instructions .exercise-adaptation-tip .exercise-detail-label", "library adaptation labels"),
 ):
     if fragment not in library_css:
         fail(f"Exercise library adaptation styling is missing {label}: {fragment!r}.")
