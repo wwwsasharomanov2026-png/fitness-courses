@@ -2,7 +2,7 @@
 :root{--form-screen-ease:cubic-bezier(.18,.78,.22,1)}
 /* Give screen changes a little spatial continuity without a heavy blur or layout shift. */
 .screen-enter{
-  animation:formCinematicScreenEnter .58s var(--form-screen-ease) both!important;
+  animation:formCinematicScreenEnter .38s var(--form-screen-ease) both!important;
   transform-origin:50% 10%;
   backface-visibility:hidden;
 }
