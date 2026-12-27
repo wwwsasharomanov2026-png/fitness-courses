@@ -1478,6 +1478,36 @@ else:
 if "visual-navigation-chapter.css?v=20261227-1" not in depth_home:
     fail("Homepage is missing the versioned navigation transition stylesheet.")
 
+
+# Program catalogue and workout workspace visual layer: responsive and accessible.
+workspace_css = ROOT / "program-workspace-chapter.css"
+if not workspace_css.is_file():
+    fail("Program/workout workspace stylesheet must be present.")
+else:
+    workspace_source = workspace_css.read_text(encoding="utf-8")
+    for fragment, label in (
+        ("#cards .program-card", "program card styling"),
+        ("#cards .program-includes[open]", "expandable program inclusions"),
+        ("#programFinder .finder-option[aria-pressed=true]", "selected program finder option"),
+        ("#progressOverview .progress-overview-card", "progress metric cards"),
+        ("#progress .workout-calendar-day:focus-visible", "keyboard-accessible workout calendar"),
+        ("#workoutDiary .diary-session-panel", "active workout session panel"),
+        ("@media(max-width:700px)", "mobile workspace layout"),
+        ("prefers-reduced-motion:reduce", "reduced-motion fallback"),
+    ):
+        if fragment not in workspace_source:
+            fail(f"Program/workout workspace stylesheet is missing {label}.")
+if "program-workspace-chapter.css?v=20261227-1" not in depth_home:
+    fail("Homepage is missing the versioned program/workout workspace stylesheet.")
+for fragment, label in (
+    ('id="cards"', "program catalogue"),
+    ('id="programFinder"', "program finder"),
+    ('id="progressOverview"', "progress overview"),
+    ('id="workoutDiary"', "workout diary"),
+):
+    if fragment not in depth_home:
+        fail(f"Homepage is missing the {label} anchor.")
+
 if failures:
     print(f"\nSite checks failed: {failures} issue(s).")
     sys.exit(1)
