@@ -3623,7 +3623,8 @@ function applyDiaryPlanExercise(){
  const exercise=diaryPlanCurrent?.[weekIndex]?.days?.[dayIndex]?.exercises?.[exerciseIndex];
  if(!exercise)return;
  const current=document.getElementById("diaryExercise").value.trim();
- const hasEnteredData=current||document.getElementById("diaryNotes").value.trim()||[...document.querySelectorAll("#diarySetRows [data-set-weight]")].some(input=>input.value!=="");
+ const currentRows=[...document.querySelectorAll("#diarySetRows .diary-set-row")];
+ const hasEnteredData=current||document.getElementById("diaryNotes").value.trim()||currentRows.length!==3||currentRows.some(row=>row.querySelector("[data-set-reps]").value!=="10"||row.querySelector("[data-set-weight]").value!=="");
  if(hasEnteredData&&!confirm("Заменить текущее упражнение и подходы данными из программы?"))return;
  document.getElementById("diaryExercise").value=exercise.name;renderDiarySetRows(exercise.sets);
  document.querySelectorAll("#diarySetRows [data-set-reps]").forEach(input=>input.value=String(exercise.reps));
