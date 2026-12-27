@@ -1331,6 +1331,26 @@ for fragment, label in (
     if fragment not in training_diary_css:
         fail(f"Workout history styling is missing {label}: {fragment!r}.")
 
+# Exercise adaptation guidance must be present and responsive on the detail page.
+exercise_page_html = (ROOT / "exercise.html").read_text(encoding="utf-8")
+exercise_page_js = (ROOT / "exercise-page.js").read_text(encoding="utf-8")
+exercise_page_css = (ROOT / "exercise-page-visual.css").read_text(encoding="utf-8")
+for fragment, label in (
+    ("exercise-page-visual.css", "exercise detail stylesheet link"),
+    ("exercise-page-adaptation-grid", "two-card adaptation layout"),
+    ("Если нет оборудования", "equipment substitution label"),
+):
+    source = exercise_page_html + exercise_page_js
+    if fragment not in source:
+        fail(f"Exercise adaptation UI is missing {label}: {fragment!r}.")
+for fragment, label in (
+    (".exercise-page-adaptation-card", "adaptation card styling"),
+    ("@media(max-width:600px)", "mobile adaptation layout"),
+    ("grid-template-columns:1fr", "single-column mobile cards"),
+):
+    if fragment not in exercise_page_css:
+        fail(f"Exercise adaptation CSS is missing {label}: {fragment!r}.")
+
 if failures:
     print(f"\nSite checks failed: {failures} issue(s).")
     sys.exit(1)
