@@ -1,0 +1,52 @@
+/* SASHA ROMANOV × FORM — visual depth chapter: dashboard, nutrition and account */
+:where(#progress .progress-overview-card,#progress .progress-overview-trend,#progress .progress-overview-empty,
+#account .account-flow-step,#nutrition .supplement-card,#nutrition .weekly-average-grid>div,
+#progress .diary-trend,#progress .diary-entry){
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  transform:translateZ(0);
+  transition:transform .32s cubic-bezier(.2,.75,.25,1),border-color .28s ease,box-shadow .32s ease,background .28s ease;
+}
+:where(#progress .progress-overview-card,#account .account-flow-step,#nutrition .supplement-card,#nutrition .weekly-average-grid>div){
+  transform-style:preserve-3d;
+  box-shadow:inset 0 1px rgba(255,255,255,.055),0 12px 28px rgba(0,0,0,.16);
+}
+:where(#progress .progress-overview-card,#account .account-flow-step,#nutrition .supplement-card,#nutrition .weekly-average-grid>div)::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:0;
+  background:radial-gradient(280px circle at var(--surface-glow-x,50%) var(--surface-glow-y,0%),rgba(113,190,255,.16),transparent 68%);
+  transition:opacity .3s ease;
+}
+@media(hover:hover) and (pointer:fine){
+  :where(#progress .progress-overview-card,#account .account-flow-step,#nutrition .supplement-card,#nutrition .weekly-average-grid>div):hover{
+    transform:translateY(-4px) translateZ(8px);
+    border-color:rgba(133,199,255,.42);
+    box-shadow:inset 0 1px rgba(255,255,255,.08),0 22px 42px rgba(0,0,0,.28),0 0 24px rgba(72,157,226,.08);
+  }
+  :where(#progress .progress-overview-card,#account .account-flow-step,#nutrition .supplement-card,#nutrition .weekly-average-grid>div):hover::after{opacity:1}
+  #progress .progress-overview-trend:hover,#progress .diary-trend:hover,#progress .diary-entry:hover{
+    transform:translateX(3px);
+    border-color:rgba(133,199,255,.34);
+    box-shadow:0 10px 24px rgba(0,0,0,.18);
+  }
+}
+#progress .progress-overview-card strong{position:relative;z-index:1;text-shadow:0 0 22px rgba(108,183,246,.12)}
+#account .account-flow-step{box-shadow:inset 0 1px rgba(255,255,255,.05),0 12px 26px rgba(0,0,0,.14)}
+#nutrition .supplement-primary{box-shadow:inset 0 1px rgba(255,255,255,.08),0 18px 38px rgba(0,0,0,.22),0 0 28px rgba(70,151,220,.07)}
+#nutrition .weekly-average-grid>div{min-height:86px}
+#nutrition .weekly-average-grid strong{font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(106,181,244,.12)}
+#progress .progress-overview-empty{box-shadow:inset 0 1px rgba(255,255,255,.035),0 12px 28px rgba(0,0,0,.13)}
+@media(max-width:700px){
+  :where(#progress .progress-overview-card,#account .account-flow-step,#nutrition .supplement-card,#nutrition .weekly-average-grid>div){transition:border-color .2s ease,box-shadow .2s ease}
+  #nutrition .weekly-average-grid>div{min-height:78px;padding:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  :where(#progress .progress-overview-card,#progress .progress-overview-trend,#progress .progress-overview-empty,
+  #account .account-flow-step,#nutrition .supplement-card,#nutrition .weekly-average-grid>div,
+  #progress .diary-trend,#progress .diary-entry){transition:none!important;transform:none!important}
+}
