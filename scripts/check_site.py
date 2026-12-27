@@ -1331,6 +1331,21 @@ for fragment, label in (
     if fragment not in training_diary_css:
         fail(f"Workout history styling is missing {label}: {fragment!r}.")
 
+# Exercise library search and filters must work together and offer a reset on empty results.
+exercise_home_html = (ROOT / "index.html").read_text(encoding="utf-8")
+exercise_library_start = exercise_home_html.find("function renderExerciseLibrary(query=\\\"\\\")")
+exercise_library_end = exercise_home_html.find('document.getElementById("exerciseShowAll")', exercise_library_start)
+if exercise_library_start < 0 or exercise_library_end < 0:
+    fail("Exercise library: search and filter renderer could not be located.")
+else:
+    exercise_library_logic = exercise_home_html[exercise_library_start:exercise_library_end]
+    if 'if(q&&activeExerciseMuscle!=="all")' in exercise_library_logic:
+        fail("Exercise library: typing a query must not silently clear the selected muscle filter.")
+    if "data-clear-exercise-search" not in exercise_library_logic:
+        fail("Exercise library: empty results must offer a reset for search and filters.")
+    if 'activeExerciseMuscle="all"' not in exercise_library_logic:
+        fail("Exercise library: reset action must restore the all-muscles filter.")
+
 # Exercise library adaptation guidance must have visible card styling too.
 library_css = (ROOT / "site-visual-continuation.css").read_text(encoding="utf-8")
 for fragment, label in (
