@@ -1402,8 +1402,8 @@ depth_home = (ROOT / "index.html").read_text(encoding="utf-8")
 depth_css = (ROOT / "site-visual-continuation.css").read_text(encoding="utf-8")
 depth_motion = (ROOT / "motion.js").read_text(encoding="utf-8")
 for fragment, label in (
-    ("site-visual-continuation.css?v=20261227-3", "versioned depth stylesheet"),
-    ("motion.js?v=5", "versioned pointer motion script"),
+    ("site-visual-continuation.css?v=20261227-4", "versioned depth stylesheet"),
+    ("motion.js?v=6", "versioned pointer motion script"),
 ):
     if fragment not in depth_home:
         fail(f"3D visual layer is missing {label}.")
@@ -1441,6 +1441,23 @@ else:
     ):
         if fragment not in visual_chapter_source:
             fail(f"Homepage visual depth stylesheet is missing {label}.")
+
+
+for fragment, label in (
+    ('".account-flow-step"', "account step reveal"),
+    ('".diary-panel"', "training diary reveal"),
+    ('".nutrition-form"', "nutrition calculator reveal"),
+    ('".exercise-filters"', "exercise filter reveal"),
+):
+    if fragment not in depth_motion:
+        fail(f"Motion script is missing {label}.")
+for fragment, label in (
+    ("main>section:not(.hero)::after", "layered section separators"),
+    ("#account .account-flow-step", "depth-styled account steps"),
+    ("#workoutDiary .diary-entry", "training diary visual hierarchy"),
+):
+    if fragment not in depth_css:
+        fail(f"Visual system is missing {label}.")
 
 if failures:
     print(f"\nSite checks failed: {failures} issue(s).")
