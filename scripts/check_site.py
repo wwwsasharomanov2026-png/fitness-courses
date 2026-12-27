@@ -1331,6 +1331,15 @@ for fragment, label in (
     if fragment not in training_diary_css:
         fail(f"Workout history styling is missing {label}: {fragment!r}.")
 
+# Exercise library adaptation guidance must have visible card styling too.
+library_css = (ROOT / "site-visual-continuation.css").read_text(encoding="utf-8")
+for fragment, label in (
+    ("#exercise-library .exercise-instructions .exercise-tip", "library adaptation cards"),
+    ("#exercise-library .exercise-instructions .exercise-tip .exercise-detail-label", "library adaptation labels"),
+):
+    if fragment not in library_css:
+        fail(f"Exercise library adaptation styling is missing {label}: {fragment!r}.")
+
 # Exercise adaptation guidance must be present and responsive on the detail page.
 exercise_page_html = (ROOT / "exercise.html").read_text(encoding="utf-8")
 exercise_page_js = (ROOT / "exercise-page.js").read_text(encoding="utf-8")
