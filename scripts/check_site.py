@@ -1820,8 +1820,8 @@ else:
     program_mobile_source = program_mobile_css.read_text(encoding="utf-8")
     for fragment, label in (
         ("#cards .program-card-bottom", "compact purchase area"),
-        ("grid-template-columns:minmax(0,1fr) minmax(126px,1.05fr)", "price and CTA side-by-side layout"),
-        ("grid-row:1 / span 2", "CTA spanning the price and meta rows"),
+        ("grid-template-columns:minmax(0,1fr)", "single-column mobile catalogue"),
+        ("flex-direction:column", "stacked price, terms and CTA"),
         ("#cards .program-includes summary:focus-visible", "keyboard focus for program details"),
         ("#programFinder .finder-option[aria-pressed=true]", "visible selected finder option"),
         ("@media(max-width:360px)", "extra-narrow phone layout"),
@@ -1829,7 +1829,7 @@ else:
     ):
         if fragment not in program_mobile_source:
             fail(f"Mobile program catalogue stylesheet is missing {label}.")
-if "program-catalog-mobile-refinement.css?v=20261228-2" not in homepage:
+if "program-catalog-mobile-refinement.css?v=20261228-3" not in homepage:
     fail("Homepage must load the versioned mobile program catalogue stylesheet.")
 
 

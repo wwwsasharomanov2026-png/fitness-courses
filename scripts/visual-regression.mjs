@@ -129,6 +129,32 @@ try {
       const firstProgram = page.locator("#cards [data-program]").first();
       await firstProgram.waitFor({ state: "visible", timeout: 8000 });
       await firstProgram.scrollIntoViewIfNeeded();
+      if (viewport.width <= 700) {
+        const layoutErrors = await page.evaluate(() => {
+          const errors = [];
+          const grid = document.querySelector("#cards").getBoundingClientRect();
+          for (const card of document.querySelectorAll("#cards .program-card")) {
+            const terms = card.querySelector(".program-purchase-meta");
+            const button = card.querySelector(".program-cta");
+            const box = card.getBoundingClientRect();
+            if (box.width < grid.width * .9) errors.push("Narrow mobile program card");
+            if (!terms || terms.clientWidth < box.width * .75 ||
+                terms.scrollWidth > terms.clientWidth + 1 ||
+                terms.clientHeight > parseFloat(getComputedStyle(terms).lineHeight) * 4) {
+              errors.push("Payment text is compressed or overflows");
+            }
+            if (!button || button.clientHeight < 44 || button.scrollWidth > button.clientWidth + 1) {
+              errors.push("Unusable mobile program action");
+            }
+          }
+          const dock = document.querySelector("#mobileAppNav").getBoundingClientRect();
+          const player = document.querySelector("#formMusicPlayer").getBoundingClientRect();
+          if (dock.height && player.bottom > dock.top) errors.push("Music player overlaps navigation");
+          return errors;
+        });
+        localFailures.push(...layoutErrors);
+        await page.screenshot({ path: "artifacts/visual/program-price-" + viewport.name + ".png" });
+      }
       await firstProgram.click();
       const goToAccount = page.locator("#goToAccount");
       await goToAccount.waitFor({ state: "visible", timeout: 5000 });
