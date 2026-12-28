@@ -1024,6 +1024,11 @@ for required_session_feature in (
     'activeWorkoutSessionRestored?"Тренировка восстановлена":"Тренировка идёт"',
     'panel.classList.toggle("is-restored",active&&activeWorkoutSessionRestored)',
     "Продолжай начатое занятие · ",
+    "function workoutSessionElapsedLabel(session)",
+    "function updateWorkoutSessionStatus()",
+    "setInterval(updateWorkoutSessionStatus,30000)",
+    "clearInterval(workoutSessionTicker)",
+    "workoutSessionElapsedLabel(activeWorkoutSession)",
     "restoredDraft?.pendingSave?",
     "тот же ключ операции",
 
