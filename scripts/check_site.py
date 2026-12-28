@@ -1702,7 +1702,7 @@ else:
     ):
         if fragment not in account_source:
             fail(f"Account/nutrition/progress stylesheet is missing {label}.")
-if "account-nutrition-progress-chapter.css?v=20261228-1" not in depth_home:
+if "account-nutrition-progress-chapter.css?v=20261228-2" not in depth_home:
     fail("Homepage is missing the versioned account/nutrition/progress stylesheet.")
 
 # Workout diary gets a dedicated responsive layout for set entry and history actions.
