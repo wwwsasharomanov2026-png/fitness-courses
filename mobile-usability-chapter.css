@@ -1,0 +1,83 @@
+/* SASHA ROMANOV × FORM — mobile-first usability pass */
+:root{--form-touch:46px;--form-mobile-gutter:16px}
+html{scroll-padding-top:76px;scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+body{-webkit-tap-highlight-color:rgba(94,177,239,.16)}
+button,a,summary,[role="button"],input[type="checkbox"],input[type="radio"],select{touch-action:manipulation}
+button,.btn,a.btn,[role="button"]{min-height:var(--form-touch)}
+:where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid #9bd8ff;outline-offset:3px}
+img,svg,video,canvas{max-width:100%}
+@media(max-width:700px){
+  html{font-size:16px;scroll-padding-top:68px}
+  body{overflow-x:hidden;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  main,main>section{min-width:0;max-width:100%;overflow-wrap:anywhere}
+  main>section:not(.hero){scroll-margin-top:68px}
+  .container,.wrap,.section-inner{width:min(100% - 32px,100%);max-width:100%}
+  h1{font-size:clamp(34px,9vw,48px);line-height:1.04;letter-spacing:-.045em}
+  h2{font-size:clamp(25px,7vw,34px);line-height:1.12}
+  h3{line-height:1.2}
+  p{line-height:1.6}
+  .hero{gap:22px;padding-top:24px}
+  .hero-copy{min-width:0}
+  .hero-copy>p{font-size:15px;line-height:1.6}
+  .hero .actions{display:grid;grid-template-columns:1fr;gap:10px;width:100%}
+  .hero .actions .btn{width:100%;min-height:52px}
+  .hero .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:20px}
+  .hero .stat{min-width:0;min-height:76px;padding:12px}
+  .art.form-hero-preview{width:100%;max-width:100%;min-width:0}
+  #siteNav{display:none}
+  .mobile-app-nav{
+    position:fixed;z-index:1000;left:8px;right:8px;
+    bottom:calc(7px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:3px;padding:7px 5px;
+    border:1px solid rgba(133,197,242,.24);
+    background:rgba(7,17,29,.94);
+    box-shadow:0 12px 36px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.07);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)
+  }
+  .mobile-app-nav a{min-width:0;min-height:52px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:5px 2px;border-radius:11px}
+  .mobile-app-nav a span{font-size:19px;line-height:1}
+  .mobile-app-nav a small{font-size:9px;line-height:1.15;white-space:nowrap;letter-spacing:-.025em}
+  .mobile-app-nav a.active{background:linear-gradient(145deg,rgba(39,112,171,.32),rgba(17,48,75,.38))}
+  #cards{grid-template-columns:minmax(0,1fr);gap:12px}
+  #cards .program-card{min-width:0;padding:16px}
+  #cards .program-card-bottom .program-cta{min-height:52px}
+  #programFinder .finder-options,#programFinder .finder-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #programFinder .finder-option{min-width:0;min-height:48px;padding:10px 8px;line-height:1.3}
+  #progressOverview{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #progressOverview .progress-overview-card{min-width:0;min-height:94px;padding:12px}
+  #workoutDiary input,#workoutDiary select,#workoutDiary textarea,
+  #nutrition input,#nutrition select,#nutrition textarea,
+  #authForm input,#authForm select{min-height:48px;font-size:16px}
+  #workoutDiary .diary-set-row{grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) auto;gap:6px;padding:7px 4px}
+  #workoutDiary .diary-set-row input{width:100%;min-width:0;padding:8px 3px}
+  #workoutDiary .diary-save-actions{grid-template-columns:1fr}
+  #workoutDiary .diary-save-actions button{min-height:50px}
+  #workoutDiary .diary-day-exercise{grid-template-columns:28px minmax(0,1fr);gap:8px}
+  #workoutDiary .diary-day-exercise-action{grid-column:2;width:100%;min-height:46px}
+  #workoutDiary .diary-set-entry{gap:8px}
+  #workoutDiary .diary-set-entry [data-edit-diary],
+  #workoutDiary .diary-set-entry [data-delete-diary]{min-height:44px}
+  #workoutDiary .diary-exercise-group>[data-edit-diary-group]{width:100%;min-height:46px}
+  #account .aboutbox,#client-area .aboutbox,#workoutDiary .diary-panel{padding:14px!important}
+  #authForm .actions{grid-template-columns:1fr}
+  #authForm .actions .btn{min-height:48px}
+  .mobile-app-nav~*{scroll-margin-bottom:100px}
+}
+@media(max-width:380px){
+  :root{--form-mobile-gutter:13px}
+  .mobile-app-nav{left:5px;right:5px;gap:1px;padding:6px 3px}
+  .mobile-app-nav a{min-height:50px;padding-inline:0}
+  .mobile-app-nav a small{font-size:8px}
+  #progressOverview{gap:7px}
+  #progressOverview .progress-overview-card{padding:10px}
+  #workoutDiary .diary-set-row{grid-template-columns:23px minmax(0,1fr) minmax(0,1fr) 34px}
+}
+@media(hover:none) and (pointer:coarse){
+  #cards .program-card,.client-tile,.finder-entry-card,.exercise-card,.journey-tool,.review-example,.payment-info{transform:none!important}
+  button:active,.btn:active,.mobile-app-nav a:active{filter:brightness(1.12)}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .mobile-app-nav a,button,.btn{transition:none!important}
+}
