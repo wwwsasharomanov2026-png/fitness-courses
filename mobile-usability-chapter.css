@@ -28,7 +28,7 @@ img,svg,video,canvas{max-width:100%}
   .mobile-app-nav{
     position:fixed;z-index:1000;left:8px;right:8px;
     bottom:calc(7px + env(safe-area-inset-bottom));
-    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
     gap:3px;padding:7px 5px;
     border:1px solid rgba(133,197,242,.24);
     background:rgba(7,17,29,.94);
@@ -37,7 +37,7 @@ img,svg,video,canvas{max-width:100%}
   }
   .mobile-app-nav a{min-width:0;min-height:52px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:5px 2px;border-radius:11px}
   .mobile-app-nav a span{font-size:19px;line-height:1}
-  .mobile-app-nav a small{font-size:9px;line-height:1.15;white-space:nowrap;letter-spacing:-.025em}
+  .mobile-app-nav a small{font-size:8px;line-height:1.15;white-space:nowrap;letter-spacing:-.04em}
   .mobile-app-nav a.active{background:linear-gradient(145deg,rgba(39,112,171,.32),rgba(17,48,75,.38))}
   #cards{grid-template-columns:minmax(0,1fr);gap:12px}
   #cards .program-card{min-width:0;padding:16px}
