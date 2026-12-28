@@ -995,6 +995,11 @@ for required_session_feature in (
     'async function loadActiveWorkoutSession(owner)',
     'async function startWorkoutSession()',
     'async function finishWorkoutSession()',
+    'activeWorkoutSessionRestored?"Тренировка восстановлена":"Тренировка идёт"',
+    "Продолжай начатое занятие · ",
+    "restoredDraft?.pendingSave?",
+    "тот же ключ операции",
+
     'workout_session_id:activeWorkoutSession?.id||null',
     'row.workout_session_id||row.session_id||("legacy:"+row.id)',
     'Тренировка · "+exerciseCount+" упражн. · "+setCount+" подходов',
