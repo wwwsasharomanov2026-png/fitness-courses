@@ -1616,6 +1616,28 @@ for program_title in (
     if program_title not in depth_home:
         fail(f"Workout diary program selector is missing {program_title}.")
 
+# Mobile-first usability layer keeps navigation and primary touch targets comfortable.
+mobile_css = ROOT / "mobile-usability-chapter.css"
+if not mobile_css.is_file():
+    fail("Mobile usability stylesheet must be present.")
+else:
+    mobile_source = mobile_css.read_text(encoding="utf-8")
+    for fragment, label in (
+        ("--form-touch:46px", "minimum touch target token"),
+        ("env(safe-area-inset-bottom)", "safe-area spacing"),
+        (".mobile-app-nav", "mobile bottom navigation"),
+        ("grid-template-columns:repeat(5,minmax(0,1fr))", "five-column mobile navigation"),
+        ("#workoutDiary input", "large mobile diary inputs"),
+        ("font-size:16px", "prevent mobile input zoom"),
+        ("@media(max-width:380px)", "extra-small phone layout"),
+        ("@media(hover:none) and (pointer:coarse)", "touch-device interaction fallback"),
+        ("prefers-reduced-motion:reduce", "reduced-motion fallback"),
+    ):
+        if fragment not in mobile_source:
+            fail(f"Mobile usability stylesheet is missing {label}.")
+if "mobile-usability-chapter.css?v=20261228-1" not in depth_home:
+    fail("Homepage is missing the versioned mobile usability stylesheet.")
+
 if failures:
     print(f"\nSite checks failed: {failures} issue(s).")
     sys.exit(1)
