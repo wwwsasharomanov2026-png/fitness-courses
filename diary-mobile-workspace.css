@@ -78,3 +78,26 @@
  #workoutDiary .diary-set-row,#workoutDiary .diary-exercise-group button,
  #workoutDiary .diary-set-entry button,#workoutDiary .diary-rest button{transition:none!important}
 }
+
+/* Completed workout history: compact summary before the exercise details. */
+#workoutDiary .diary-entry.is-complete-workout{overflow:hidden;border-color:rgba(91,174,229,.24);background:linear-gradient(145deg,rgba(13,35,56,.94),rgba(7,20,34,.98));box-shadow:inset 0 1px rgba(255,255,255,.035),0 12px 30px rgba(0,0,0,.14)}
+#workoutDiary .diary-entry.is-complete-workout>.diary-entry-top{padding-bottom:12px;border-bottom:1px solid rgba(126,185,225,.12)}
+#workoutDiary .diary-entry-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+#workoutDiary .diary-entry-summary>div{min-width:0;padding:10px 12px;border:1px solid rgba(117,181,226,.15);border-radius:12px;background:linear-gradient(145deg,rgba(22,52,77,.72),rgba(8,24,40,.8))}
+#workoutDiary .diary-entry-summary strong{display:block;color:#e5f5ff;font-size:19px;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#workoutDiary .diary-entry-summary small{display:block;margin-top:4px;color:#91aec6;font-size:11px;line-height:1.3}
+#workoutDiary .diary-entry-volume-note{margin:5px 0 12px;color:#7794ad;font-size:10px;line-height:1.4}
+#workoutDiary .diary-entry.is-complete-workout .diary-exercise-group{padding:12px 0;border-top:1px solid rgba(126,185,225,.09)}
+#workoutDiary .diary-entry.is-complete-workout .diary-exercise-group:first-child{border-top:0}
+@media(max-width:700px){
+ #workoutDiary .diary-entry-summary{gap:6px}
+ #workoutDiary .diary-entry-summary>div{padding:9px 8px}
+ #workoutDiary .diary-entry-summary strong{font-size:17px}
+}
+@media(max-width:380px){
+ #workoutDiary .diary-entry-summary{gap:5px}
+ #workoutDiary .diary-entry-summary>div{padding:8px 6px}
+ #workoutDiary .diary-entry-summary strong{font-size:16px}
+ #workoutDiary .diary-entry-summary small{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#workoutDiary .diary-entry.is-complete-workout{scroll-behavior:auto}}
