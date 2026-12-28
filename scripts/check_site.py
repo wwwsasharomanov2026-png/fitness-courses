@@ -1330,7 +1330,7 @@ for fragment, label in (
         fail(f"Exercise progress comparison is missing {label}: {fragment!r}.")
 
 # Workout history entries must remain compact and scannable on small screens.
-training_diary_css = (ROOT / "training-diary-polish.css").read_text(encoding="utf-8")
+training_diary_css = (ROOT / "training-diary-polish.css").read_text(encoding="utf-8") + (ROOT / "workout-session-focus.css").read_text(encoding="utf-8")
 for fragment, label in (
     ("#workoutDiary .diary-entry{", "compact workout history card"),
     ("#workoutDiary .diary-exercise-group", "exercise grouping"),
