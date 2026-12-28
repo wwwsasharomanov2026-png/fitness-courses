@@ -1708,7 +1708,7 @@ else:
     ):
         if fragment not in diary_mobile_source:
             fail(f"Workout diary mobile stylesheet is missing {label}.")
-if "diary-mobile-workspace.css?v=20261228-1" not in depth_home:
+if "diary-mobile-workspace.css?v=20261228-2" not in depth_home:
     fail("Homepage is missing the versioned workout diary mobile stylesheet.")
 
 
