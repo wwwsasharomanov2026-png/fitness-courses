@@ -81,3 +81,10 @@ img,svg,video,canvas{max-width:100%}
   html{scroll-behavior:auto}
   .mobile-app-nav a,button,.btn{transition:none!important}
 }
+
+/* Accessible selected state for every mobile destination, including anchored tabs. */
+@media(max-width:700px){
+ .mobile-app-nav a[aria-current="page"]{color:#eaf7ff;background:linear-gradient(145deg,rgba(45,132,194,.38),rgba(17,54,83,.52));box-shadow:inset 0 0 0 1px rgba(125,211,252,.22),inset 0 1px rgba(255,255,255,.08)}
+ .mobile-app-nav a[aria-current="page"] small{color:#d8f1ff}
+ .mobile-app-nav a:focus-visible{outline:2px solid #9bd8ff;outline-offset:2px}
+}
