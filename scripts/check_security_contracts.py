@@ -510,7 +510,7 @@ require(app, 'if(!diaryUserId||editingDiaryRowId||editingDiaryRows)return;', "or
 # Saved workout set edits must update one owner-scoped row and never create a second log.
 require(app, 'update({weight_kg:sets[0].weight,reps:sets[0].reps,notes:note}).eq("id",rowId).eq("user_id",owner).select("id").maybeSingle()', "saved set edits are scoped to one row and its owner")
 require(app, 'if(error||!data)throw error||new Error("Запись не найдена или недоступна.")', "saved set edit requires a confirmed matching row")
-require(app, 'if(!diaryUserId||editingDiaryRowId)return;', "editing a saved set does not overwrite the ordinary pending draft")
+require(app, 'if(!diaryUserId||editingDiaryRowId||editingDiaryRows)return;', "editing saved sets or an exercise group does not overwrite the ordinary pending draft")
 require(app, 'if(!row||!row.session_id)return;', "legacy grouped records cannot enter single-set edit mode")
 
 # Per-set workout sessions extend diary metadata without weakening owner-only row security.
