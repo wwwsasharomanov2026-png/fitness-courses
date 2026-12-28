@@ -1702,6 +1702,9 @@ else:
         ("#workoutDiary .diary-history-filters", "workout history filter panel"),
         ("#workoutDiary .diary-history-filters input", "search input styling"),
         ("#workoutDiary #diaryHistoryReset", "history filter reset control"),
+        ("#workoutDiary .diary-compare-panel", "side-by-side exercise comparison panel"),
+        ("#workoutDiary .diary-compare-grid", "previous and latest workout columns"),
+        ("#workoutDiary .diary-compare-deltas", "exercise progress deltas"),
         ("[data-edit-diary-group]", "group edit action"),
         ("min-height:46px", "comfortable touch targets"),
         ("@media(max-width:700px)", "mobile diary layout"),
@@ -1711,7 +1714,7 @@ else:
     ):
         if fragment not in diary_mobile_source:
             fail(f"Workout diary mobile stylesheet is missing {label}.")
-if "diary-mobile-workspace.css?v=20261228-3" not in depth_home:
+if "diary-mobile-workspace.css?v=20261228-4" not in depth_home:
     fail("Homepage is missing the versioned workout diary mobile stylesheet.")
 if all(f'id="{control}"' not in depth_home for control in ("diaryHistoryPeriod", "diaryHistorySearch", "diaryHistoryReset")):
     fail("Workout history period, exercise search, or reset controls are missing.")
@@ -1720,6 +1723,9 @@ for fragment, label in (
     ("const cutoffKey=[cutoff.getFullYear()", "local calendar date boundary"),
     ('document.getElementById("diaryHistorySearch").addEventListener("input",renderWorkoutDiary)', "live exercise search"),
     ('document.getElementById("diaryHistoryReset").addEventListener("click"', "history filter reset action"),
+    ("const workoutMetric=(item)=>", "previous and latest workout metrics"),
+    ("diary-compare-deltas", "exercise comparison progress deltas"),
+    ("latestWeighted.estimate-previousWeighted.estimate", "estimated strength comparison"),
 ):
     if fragment not in depth_home:
         fail(f"Workout history is missing {label}.")
