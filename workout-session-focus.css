@@ -95,3 +95,16 @@
 @media(prefers-reduced-motion:reduce){
   #workoutDiary .diary-set-row,#workoutDiary .diary-remove-set,#workoutDiary #diarySaveBtn{transition:none!important}
 }
+
+#workoutDiary .diary-set-entry [data-edit-diary],
+#workoutDiary .diary-set-entry [data-delete-diary]{min-height:40px;padding:7px 11px;font-size:12px;white-space:nowrap}
+#workoutDiary .diary-set-entry [data-edit-diary]{border-color:rgba(105,190,242,.28);background:rgba(31,91,133,.25);color:#c7eaff}
+#workoutDiary .diary-save-actions{display:flex;flex-wrap:wrap;gap:9px}
+#workoutDiary .diary-save-actions button{min-height:44px}
+#workoutDiary .diary-edit-status{margin:0;padding:10px 12px;border:1px solid rgba(103,190,244,.28);border-radius:11px;background:rgba(25,77,112,.2);color:#c5eaff}
+@media(max-width:520px){
+ #workoutDiary .diary-set-entry [data-edit-diary],
+ #workoutDiary .diary-set-entry [data-delete-diary]{min-height:44px;padding:8px 10px}
+ #workoutDiary .diary-save-actions{display:grid;grid-template-columns:1fr 1fr}
+ #workoutDiary .diary-save-actions button{width:100%;min-width:0}
+}
