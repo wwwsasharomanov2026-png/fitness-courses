@@ -988,7 +988,7 @@ for required_workout_feature in (
     'id="diaryCancelEdit"',
     'editingDiaryRowId=null',
     'update({weight_kg:sets[0].weight,reps:sets[0].reps,notes:note}).eq("id",rowId).eq("user_id",owner).select("id").maybeSingle()',
-    'if(!diaryUserId||editingDiaryRowId)return;',
+    'if(!diaryUserId||editingDiaryRowId||editingDiaryRows)return;',
     'data-edit-diary-group="',
     'editingDiaryRows=null',
     'if(editingDiaryRows){',
