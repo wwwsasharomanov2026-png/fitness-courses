@@ -922,7 +922,7 @@ main>section{padding-block:36px}
 <link rel="stylesheet" href="./site-visual-refinement.css?v=2">
 <link rel="stylesheet" href="./mobile-usability-chapter.css?v=20261228-2">
 <link rel="stylesheet" href="./mobile-header-refinement.css?v=20261228-1">
-<link rel="stylesheet" href="./program-catalog-mobile-refinement.css?v=20261228-3">
+<link rel="stylesheet" href="./program-catalog-mobile-refinement.css?v=20261229-1">
 <link rel="stylesheet" href="./account-nutrition-progress-chapter.css?v=20261228-2">
 <style>
 #exercise-library .exercise-status{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:44px}
@@ -1077,14 +1077,14 @@ main>section{padding-block:36px}
  <p class="note">Редактор меняет только содержание программы. Цены, заказы, подтверждение оплаты и правила доступа остаются без изменений.</p>
 </div></div></section>
 <section id="trainer-story" aria-labelledby="trainerStoryTitle"><div class="wrap"><div class="trainer-story-shell"><div class="trainer-story-copy"><div class="eyebrow">МОЙ ПУТЬ · МОЙ ОПЫТ · МОЯ ФИЛОСОФИЯ</div><h2 id="trainerStoryTitle">Не просто тренировки. <em>Работа над собой.</em></h2><p>За 7+ лет практики я понял: устойчивая форма строится не на случайных рывках и громких обещаниях. Нужны понятный план, аккуратная техника, последовательность и уважение к собственному телу.</p><p>Я собрал FORM как пространство, где можно тренироваться осознанно: выбрать направление, разобраться в упражнениях, вести дневник и видеть свой путь — без гонки за чужими результатами.</p><div class="trainer-story-cta"><a class="btn" href="#programs">Посмотреть программы ↗</a><a class="btn alt" href="./mentorship/">Личное наставничество ↗</a><a class="btn alt" href="#contact">Задать вопрос</a></div><div class="trainer-story-signature"><div class="trainer-story-mark" aria-hidden="true">SR</div><div><strong>Саша Романов</strong><span>Тренер и наставник · SASHA ROMANOV × FORM</span></div></div></div><div class="trainer-story-principles" aria-label="Принципы работы"><article class="trainer-principle"><span>01</span><div><strong>Система вместо хаоса</strong><p>Планируй занятия заранее и понимай, что, зачем и в каком объёме выполняешь.</p></div></article><article class="trainer-principle"><span>02</span><div><strong>Техника прежде веса</strong><p>Осваивай движения, контролируй нагрузку и не пытайся перепрыгнуть этапы.</p></div></article><article class="trainer-principle"><span>03</span><div><strong>Прогресс в своём темпе</strong><p>Сравнивай себя с собой вчерашним. Регулярность важнее коротких рывков.</p></div></article></div></div></div></section>
-<section id="programs"><div class="wrap"><div class="head"><div><div class="eyebrow">ЧЕТЫРЕ НАПРАВЛЕНИЯ</div><h2>Выбери свою цель</h2></div><p>Каждая программа рассчитана на 4 недели. Выбери направление, которое ближе к твоей задаче сейчас. Если сомневаешься — пройди короткий подбор ниже.</p></div><div class="program-assurance" aria-label="Особенности программ"><span><b>01</b> Понятный план</span><span><b>02</b> Контроль нагрузки</span><span><b>03</b> Постепенный прогресс</span></div><div class="finder" id="programFinder">
- <div class="finder-top"><div><div class="eyebrow">Подбор за 30 секунд</div><h3>Не знаешь, с какой программы начать?</h3><p>Ответь на три коротких вопроса — подберём стартовый маршрут по твоей цели, опыту и расписанию.</p></div></div>
+<section id="programs"><div class="wrap"><div class="head"><div><div class="eyebrow">ПРОГРАММЫ НА 4 НЕДЕЛИ</div><h2>Выбери свою цель</h2></div><p>Ответь на три вопроса или сразу перейди к каталогу.</p></div><button class="catalog-jump" type="button" id="catalogJump">Все программы <span aria-hidden="true">↓</span></button><div class="finder" id="programFinder">
+ <div class="finder-top"><div><div class="eyebrow">Подбор за 30 секунд</div><h3>Подберём программу</h3><p>Учитываем цель, опыт и график.</p></div></div>
  <div class="finder-progress" aria-hidden="true"><span></span></div>
  <fieldset class="finder-step"><legend>1. Какая у тебя главная цель?</legend><div class="finder-options">
   <button class="finder-option" type="button" data-finder-group="goal" data-value="fat" aria-pressed="true">Снизить вес</button>
   <button class="finder-option" type="button" data-finder-group="goal" data-value="mass" aria-pressed="false">Набрать мышцы</button>
   <button class="finder-option" type="button" data-finder-group="goal" data-value="strength" aria-pressed="false">Стать сильнее</button>
-  <button class="finder-option" type="button" data-finder-group="goal" data-value="start" aria-pressed="false">Начать / вернуться</button>
+  <button class="finder-option" type="button" data-finder-group="goal" data-value="start" aria-pressed="false">Начать с нуля</button>
  </div></fieldset>
  <fieldset class="finder-step"><legend>2. Какой у тебя опыт?</legend><div class="finder-options">
   <button class="finder-option" type="button" data-finder-group="level" data-value="beginner" aria-pressed="true">Я новичок</button>
@@ -3326,7 +3326,14 @@ if ("serviceWorker" in navigator) {
  const back=document.getElementById("finderBack");
  const next=document.getElementById("finderNext");
  const count=document.getElementById("finderStepCount");
- function showStep(index){
+ const motion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth";
+ function reveal(element){
+  element.tabIndex=-1;
+  element.focus({preventScroll:true});
+  element.scrollIntoView({behavior:motion(),block:"start"});
+ }
+ document.getElementById("catalogJump").addEventListener("click",()=>reveal(document.getElementById("cards")));
+ function showStep(index,moveFocus=true){
   currentStep=Math.max(0,Math.min(2,index));
   steps.forEach((step,i)=>{step.hidden=i!==currentStep;});
   controls.hidden=false;
@@ -3336,8 +3343,9 @@ if ("serviceWorker" in navigator) {
   count.textContent="Шаг "+(currentStep+1)+" из 3";
   if(progress)progress.style.width=((currentStep+1)/3*100)+"%";
   result.classList.remove("open");
+  if(moveFocus)reveal(steps[currentStep].querySelector("legend"));
  }
- showStep(0);
+ showStep(0,false);
  back.addEventListener("click",()=>showStep(currentStep-1));
  next.addEventListener("click",()=>{
   const group=["goal","level","days"][currentStep];
@@ -3372,11 +3380,11 @@ if ("serviceWorker" in navigator) {
   result.classList.add("open");
   document.getElementById("openRecommendedProgram").addEventListener("click",()=>{if(typeof showProgram==="function")showProgram(id);});
   document.getElementById("secondaryFinderAction").addEventListener("click",()=>{
-   if(needsMassAdaptation){document.getElementById("consult").scrollIntoView({behavior:"smooth",block:"start"});return;}
+   if(needsMassAdaptation){reveal(document.getElementById("consult"));return;}
    showStep(0);
-   finder.scrollIntoView({behavior:"smooth",block:"start"});
+
   });
-  result.scrollIntoView({behavior:"smooth",block:"nearest"});
+  reveal(result);
  });
 })();
 </script>

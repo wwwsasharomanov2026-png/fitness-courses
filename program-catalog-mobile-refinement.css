@@ -221,3 +221,54 @@
   #programs #cards .program-includes li span{font-size:.875rem;line-height:1.45}
   #programs #cards .plan-cover ~ details.program-includes summary{font-size:1rem;min-height:48px}
 }
+
+#programs .catalog-jump{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:46px;
+  padding:0 4px;
+  margin:0 0 12px;
+  background:transparent;
+  border:none;
+  color:#99deff;
+  font:700 1rem/1.4 system-ui;
+  cursor:pointer;
+}
+#programs .catalog-jump:focus-visible,
+#programFinder legend:focus-visible{outline:2px solid #8cddff;outline-offset:3px}
+#programFinder .finder-step legend{font-size:1rem;line-height:1.35;margin-bottom:10px}
+#programFinder .finder-step-count{font-size:.875rem;letter-spacing:normal}
+#programFinder .finder-option[aria-pressed=true]{
+  background:#16446a;
+  color:#fff;
+  box-shadow:inset 0 0 0 2px #87d6ff;
+}
+@media(max-width:700px){
+  #main-content #programFinder .finder-step{min-width:0;min-height:0;margin:16px 0 0;padding:0}
+  #main-content #programFinder .finder-options{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));
+    gap:8px;
+  }
+  #main-content #programFinder .finder-options:has(> :nth-child(4)){
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,max(7rem,45%)),1fr));
+  }
+  #main-content #programFinder .finder-option,
+  #main-content #programFinder .btn{
+    min-width:0;
+    min-height:48px;
+    height:auto;
+    font-size:.9375rem;
+    line-height:1.35;
+    padding:10px 8px;
+    letter-spacing:normal;
+    text-align:center;
+    white-space:normal;
+    overflow-wrap:normal;
+  }
+  #programFinder .finder-top p,#programFinder .finder-result p{font-size:.9375rem;line-height:1.5}
+  #programFinder .finder-navigation{flex-wrap:wrap;margin-top:12px;gap:8px}
+  #programFinder .finder-navigation .btn{flex:1 0 4.5rem}
+  #programFinder .finder-step-count{flex:0 0 auto}
+}
