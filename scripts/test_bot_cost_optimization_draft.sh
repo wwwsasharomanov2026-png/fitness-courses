@@ -12,6 +12,9 @@ grep -q 'max_output_tokens: 850' "$SOURCE"
 grep -q 'function logAiUsage(responseData: any, attempt: number)' "$SOURCE"
 grep -q 'cached_input_tokens:' "$SOURCE"
 grep -q 'never log message text' "$SOURCE"
+grep -q 'Short social turns do not need a model call' "$SOURCE"
+grep -q 'Что хочешь разобрать по тренировкам' "$SOURCE"
+grep -q 'Если появится ещё вопрос' "$SOURCE"
 if grep -q 'retrying once' "$SOURCE"; then
   echo "Unbounded retry wording remains" >&2
   exit 1
