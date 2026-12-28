@@ -1729,7 +1729,7 @@ for fragment, label in (
     ("const workoutMetric=(item)=>", "previous and latest workout metrics"),
     ("diary-compare-deltas", "exercise comparison progress deltas"),
     ("const deltaMetric=(label,value,unit,digits=1,neutral=false)", "direction-aware comparison labels"),
-    ('"is-up":"is-down"', "positive and negative comparison states"),
+    ('value>0?"is-up":value<0?"is-down"', "positive and negative comparison states"),
     ('deltaMetric("Объём",deltaVolume,"кг",0,true)', "neutral volume comparison"),
     ("latestWeighted.estimate-previousWeighted.estimate", "estimated strength comparison"),
 ):
