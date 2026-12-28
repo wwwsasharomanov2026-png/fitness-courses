@@ -99,6 +99,12 @@
       });
     });
     document.addEventListener("click",event=>{
+      if(!nav.classList.contains("open"))return;
+      if(event.target.closest("#siteNav, #menuToggle"))return;
+      nav.classList.remove("open");
+      if(toggle)toggle.setAttribute("aria-expanded","false");
+    });
+    document.addEventListener("click",event=>{
       const link=event.target.closest('a[href^="#"]');
       if(!link||link.dataset.view)return;
       const id=(link.getAttribute("href")||"").slice(1);
