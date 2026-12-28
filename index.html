@@ -3977,7 +3977,24 @@ function renderDiaryAnalytics(){
  }else if(!latestWeighted){
   comparison="Для этого упражнения пока нет записей с рабочим весом.";
  }
- const summary='<div class="diary-history-summary"><strong>'+history.length+' тренировок в загруженной истории</strong><span>'+comparison+'</span></div>';
+ const formatHistoryDate=date=>new Date(date+"T12:00:00").toLocaleDateString("ru-RU",{day:"2-digit",month:"short",year:"numeric"});
+ const workoutMetric=(item)=>{
+  if(!item)return '<div class="diary-compare-empty">Нет данных</div>';
+  const topLabel=item.topSet?Number(item.topSet.weight_kg).toLocaleString("ru-RU")+" кг × "+Number(item.topSet.reps)+" повт.":"Вес не указан";
+  const estimateLabel=item.estimate===null?"—":"≈ "+item.estimate.toLocaleString("ru-RU",{maximumFractionDigits:1})+" кг";
+  return '<div class="diary-compare-metrics"><span><small>Лучший подход</small><strong>'+topLabel+'</strong></span><span><small>Подходы</small><strong>'+item.setCount+'</strong></span><span><small>Объём</small><strong>'+Math.round(item.volume).toLocaleString("ru-RU")+' кг</strong></span><span><small>Расчётный 1ПМ</small><strong>'+estimateLabel+'</strong></span></div>';
+ };
+ let comparisonPanel='<div class="diary-compare-panel"><strong>Сравнение тренировок</strong><p>'+comparison+'</p>';
+ if(latestWeighted&&previousWeighted){
+  const deltaWeight=Number(latestWeighted.topSet.weight_kg)-Number(previousWeighted.topSet.weight_kg);
+  const deltaReps=Number(latestWeighted.topSet.reps)-Number(previousWeighted.topSet.reps);
+  const deltaVolume=latestWeighted.volume-previousWeighted.volume;
+  const deltaEstimate=latestWeighted.estimate!==null&&previousWeighted.estimate!==null?latestWeighted.estimate-previousWeighted.estimate:null;
+  const deltaLabel=(value,unit,digits=1)=>(value>0?"+":"")+value.toLocaleString("ru-RU",{maximumFractionDigits:digits})+" "+unit;
+  comparisonPanel+='<div class="diary-compare-grid"><section><small>Предыдущая · '+formatHistoryDate(previousWeighted.date)+'</small>'+workoutMetric(previousWeighted)+'</section><section><small>Последняя · '+formatHistoryDate(latestWeighted.date)+'</small>'+workoutMetric(latestWeighted)+'</section></div><div class="diary-compare-deltas"><span>Вес: <strong>'+deltaLabel(deltaWeight,"кг")+'</strong></span><span>Повторения: <strong>'+deltaLabel(deltaReps,"повт.",0)+'</strong></span><span>Объём: <strong>'+deltaLabel(deltaVolume,"кг",0)+'</strong></span>'+(deltaEstimate===null?"":'<span>1ПМ: <strong>'+deltaLabel(deltaEstimate,"кг")+'</strong></span>')+'</div>';
+ }
+ comparisonPanel+='</div>';
+ const summary='<div class="diary-history-summary"><strong>'+history.length+' тренировок в загруженной истории</strong></div>'+comparisonPanel;
  const rowsMarkup=visibleHistory.slice().reverse().map(item=>{
   const weight=item.topSet?Number(item.topSet.weight_kg):null;
   const reps=item.topSet?Number(item.topSet.reps):null;
