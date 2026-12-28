@@ -7,8 +7,22 @@ button,.btn,a.btn,[role="button"]{min-height:var(--form-touch)}
 :where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid #9bd8ff;outline-offset:3px}
 img,svg,video,canvas{max-width:100%}
 @media(max-width:700px){
-  html{font-size:16px;scroll-padding-top:68px}
-  body{overflow-x:hidden;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  html{font-size:100%;--dock-space:calc(5rem + 48px + env(safe-area-inset-bottom));scroll-padding-top:68px;scroll-padding-bottom:var(--dock-space)}
+  #mobileAppNav{grid-template-columns:repeat(3,minmax(0,1fr));height:auto;max-height:none;box-sizing:border-box}
+  #mobileAppNav a{height:auto;min-height:44px;padding:4px 1px;box-sizing:border-box}
+  #mobileAppNav a span[aria-hidden]{display:none}
+  #mobileAppNav a small{font-size:.8125rem;line-height:1.25;white-space:normal;overflow-wrap:anywhere;letter-spacing:normal;text-align:center}
+  #main-content :is(.hero-primary-cta,.finder-option,.program-cta),
+  #workoutDiary .diary-save-actions button{white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:100%;height:auto;line-height:1.35;font-size:1rem}
+  #main-content #cards .program-card :is(h3,.tag,p),
+  #workoutDiary .diary-heading>div>*{max-width:100%;white-space:normal;overflow-wrap:anywhere;height:auto;line-height:1.35}
+  #main-content #cards .program-card .tag{font-size:.8125rem}
+  #main-content #cards .program-card p{font-size:.9375rem;line-height:1.5}
+  #main-content #programFinder .finder-options{grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}
+  #main-content .hero-copy h1{white-space:normal;overflow-wrap:anywhere;line-height:1.12}
+  #main-content #workoutDiary #diaryForm label{white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+  #main-content #workoutDiary #diaryForm :is(input,select,textarea){font-size:max(16px,1rem);box-sizing:border-box}
+  body{padding-bottom:var(--dock-space)}
   main,main>section{min-width:0;max-width:100%;overflow-wrap:anywhere}
   main>section:not(.hero){scroll-margin-top:68px}
   .container,.wrap,.section-inner{width:min(100% - 32px,100%);max-width:100%}
@@ -37,7 +51,6 @@ img,svg,video,canvas{max-width:100%}
   }
   .mobile-app-nav a{min-width:0;min-height:52px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:5px 2px;border-radius:11px}
   .mobile-app-nav a span{font-size:19px;line-height:1}
-  .mobile-app-nav a small{font-size:8px;line-height:1.15;white-space:nowrap;letter-spacing:-.04em}
   .mobile-app-nav a.active{background:linear-gradient(145deg,rgba(39,112,171,.32),rgba(17,48,75,.38))}
   #cards{grid-template-columns:minmax(0,1fr);gap:12px}
   #cards .program-card{min-width:0;padding:16px}
@@ -68,7 +81,6 @@ img,svg,video,canvas{max-width:100%}
   :root{--form-mobile-gutter:13px}
   .mobile-app-nav{left:5px;right:5px;gap:1px;padding:6px 3px}
   .mobile-app-nav a{min-height:50px;padding-inline:0}
-  .mobile-app-nav a small{font-size:8px}
   #progressOverview{gap:7px}
   #progressOverview .progress-overview-card{padding:10px}
   #workoutDiary .diary-set-row{grid-template-columns:23px minmax(0,1fr) minmax(0,1fr) 34px}
