@@ -1781,6 +1781,37 @@ if "mobile-usability-chapter.css?v=20261228-2" not in depth_home:
     fail("Homepage is missing the refreshed mobile navigation stylesheet version.")
 
 
+# Mobile header keeps the brand visible while social shortcuts stay on one swipeable row.
+mobile_header_css = ROOT / "mobile-header-refinement.css"
+if not mobile_header_css.is_file():
+    fail("Compact mobile header stylesheet must be present.")
+else:
+    mobile_header_source = mobile_header_css.read_text(encoding="utf-8")
+    for fragment, label in (
+        ("#top .nav", "stable mobile brand row"),
+        ("#top .header-socials-mobile", "mobile social shortcut row"),
+        ("flex-wrap:nowrap!important", "single-line social shortcuts"),
+        ("overflow-x:auto", "horizontal swipe access on narrow phones"),
+        ("scrollbar-width:none", "clean horizontal shortcut rail"),
+        ("env(safe-area-inset-top)", "top safe-area spacing"),
+        ("@media(max-width:380px)", "compact narrow-phone sizing"),
+        ("prefers-reduced-motion:reduce", "reduced-motion support"),
+    ):
+        if fragment not in mobile_header_source:
+            fail(f"Mobile header stylesheet is missing {label}.")
+if "mobile-header-refinement.css?v=20261228-1" not in homepage:
+    fail("Homepage must load the versioned compact mobile header stylesheet.")
+for fragment, label in (
+    ('id="top"', "sticky header root"),
+    ('class="header-socials-mobile"', "mobile social shortcuts"),
+    ('href="https://t.me/sanya_up"', "Telegram shortcut"),
+    ('href="https://instagram.com/sanya_up"', "Instagram shortcut"),
+    ('href="https://wa.me/375256302262"', "WhatsApp shortcut"),
+):
+    if fragment not in homepage:
+        fail(f"Mobile header markup is missing {label}.")
+
+
 if failures:
     print(f"\nSite checks failed: {failures} issue(s).")
     sys.exit(1)
