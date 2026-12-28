@@ -359,3 +359,14 @@
   #workoutDiary .diary-stat,
   #workoutDiary .diary-chart-block{transition:none!important}
 }
+
+/* Four-column layout for a set label, result and its two independent actions. */
+#workoutDiary .diary-set-entry{grid-template-columns:minmax(0,1fr) auto auto auto}
+@media(max-width:520px){#workoutDiary .diary-set-entry{grid-template-columns:minmax(0,1fr) auto auto auto}}
+@media(max-width:360px){
+ #workoutDiary .diary-set-entry{grid-template-columns:minmax(0,1fr) auto auto}
+ #workoutDiary .diary-set-entry small{grid-column:1/-1}
+ #workoutDiary .diary-set-entry strong{grid-column:1;grid-row:2}
+ #workoutDiary .diary-set-entry [data-edit-diary]{grid-column:2;grid-row:2}
+ #workoutDiary .diary-set-entry [data-delete-diary]{grid-column:3;grid-row:2}
+}
