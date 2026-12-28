@@ -1356,7 +1356,7 @@ for fragment, label in (
         fail(f"Exercise progress comparison is missing {label}: {fragment!r}.")
 
 # Workout history entries must remain compact and scannable on small screens.
-training_diary_css = (ROOT / "training-diary-polish.css").read_text(encoding="utf-8") + (ROOT / "workout-session-focus.css").read_text(encoding="utf-8")
+training_diary_css = (ROOT / "training-diary-polish.css").read_text(encoding="utf-8") + (ROOT / "workout-session-focus.css").read_text(encoding="utf-8") + (ROOT / "diary-mobile-workspace.css").read_text(encoding="utf-8")
 for fragment, label in (
     ("#workoutDiary .diary-entry{", "compact workout history card"),
     ("#workoutDiary .diary-exercise-group", "exercise grouping"),
@@ -1369,6 +1369,10 @@ for fragment, label in (
     ("[data-delete-diary]{grid-column:3;grid-row:2}", "small-screen delete action placement"),
     ("@media(max-width:520px)", "mobile workout history layout"),
     ("font-variant-numeric:tabular-nums", "aligned working weight values"),
+    ("#workoutDiary .diary-entry.is-complete-workout", "distinct completed workout card"),
+    ("#workoutDiary .diary-entry-summary", "completed workout summary metrics"),
+    ("кг объёма*", "clearly labelled completed workout volume"),
+    ("@media(max-width:380px)", "compact phone workout summary"),
 ):
     if fragment not in training_diary_css:
         fail(f"Workout history styling is missing {label}: {fragment!r}.")
