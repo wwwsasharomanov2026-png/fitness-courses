@@ -1626,7 +1626,7 @@ else:
         ("--form-touch:46px", "minimum touch target token"),
         ("env(safe-area-inset-bottom)", "safe-area spacing"),
         (".mobile-app-nav", "mobile bottom navigation"),
-        ("grid-template-columns:repeat(5,minmax(0,1fr))", "five-column mobile navigation"),
+        ("grid-template-columns:repeat(6,minmax(0,1fr))", "six-destination mobile navigation"),
         ("#workoutDiary input", "large mobile diary inputs"),
         ("font-size:16px", "prevent mobile input zoom"),
         ("@media(max-width:380px)", "extra-small phone layout"),
