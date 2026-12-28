@@ -1662,7 +1662,7 @@ else:
     ):
         if fragment not in mobile_source:
             fail(f"Mobile usability stylesheet is missing {label}.")
-if "mobile-usability-chapter.css?v=20261228-1" not in depth_home:
+if "mobile-usability-chapter.css?v=20261228-2" not in depth_home:
     fail("Homepage is missing the versioned mobile usability stylesheet.")
 
 # Account, nutrition and progress workspaces receive a dedicated responsive layout.
