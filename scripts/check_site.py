@@ -1575,6 +1575,9 @@ for fragment, label in (
     ("diaryPlanCache.clear()", "account-scoped plan cache reset"),
     ('id="diaryDayWorkspace"', "guided full-day workout checklist"),
     ("function renderDiaryPlanDayWorkspace", "day checklist renderer"),
+    ("const sessionRows=(workoutDiaryRows||[]).filter(row=>activeWorkoutSession&&row.workout_session_id===activeWorkoutSession.id);", "scope day checklist progress to the active workout session"),
+    ("const consumedByName=new Map(),progress=day.exercises.map", "allocate saved sets independently when an exercise appears more than once in a day"),
+    ("item.saved?item.saved+\" из \"+item.total+\" подходов записано\"", "show partial saved-set progress for each planned exercise"),
     ("data-diary-day-exercise", "day checklist exercise action"),
     ("renderDiaryPlanDayWorkspace();", "day checklist progress refresh"),
 ):
