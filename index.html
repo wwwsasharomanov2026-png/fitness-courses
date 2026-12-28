@@ -3364,8 +3364,9 @@ document.getElementById("diaryAddSet").addEventListener("click",()=>{
  const next=document.createElement("div");
  next.className="diary-set-row";
  const n=rows.length+1;
- next.innerHTML='<span data-set-index></span><input type="number" min="1" max="100" step="1" data-set-reps required><input type="number" min="0" max="2000" step="0.5" placeholder="Без веса" data-set-weight><button type="button" class="diary-remove-set" data-remove-set>×</button>';
+ next.innerHTML='<span data-set-index></span><input type="number" inputmode="numeric" enterkeyhint="next" autocomplete="off" min="1" max="100" step="1" data-set-reps required><input type="number" inputmode="decimal" enterkeyhint="next" autocomplete="off" min="0" max="2000" step="0.5" placeholder="Без веса" data-set-weight><button type="button" class="diary-remove-set" data-remove-set>×</button>';
  next.querySelector("[data-set-reps]").value=last.querySelector("[data-set-reps]").value||"10";
+ next.querySelector("[data-set-weight]").value=last.querySelector("[data-set-weight]").value;
  document.getElementById("diarySetRows").append(next);
  updateDiarySetNumbers();
  next.querySelector("[data-set-reps]").focus();
