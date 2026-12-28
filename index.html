@@ -2458,6 +2458,8 @@ function renderExerciseLibrary(query=""){
  const clearSearchButton=document.getElementById("exerciseSearchClear");
  clearSearchButton.hidden=!query.length;
  const showAllButton=document.getElementById("exerciseShowAll");
+ showAllButton.setAttribute("aria-controls","exerciseLibrary");
+ showAllButton.setAttribute("aria-expanded",String(showAllExercises||isFiltered));
  showAllButton.hidden=isFiltered||matches.length<=4;
  showAllButton.textContent=showAllExercises?"Свернуть список":"Смотреть все "+matches.length+" упражнений";
  document.getElementById("exerciseLibrary").innerHTML=visibleMatches.length?visibleMatches.map(key=>{
@@ -2477,7 +2479,19 @@ function resetExerciseLibrary(){
  renderExerciseLibrary();
 }
 document.getElementById("exerciseLibrary").addEventListener("click",e=>{if(!e.target.closest("[data-clear-exercise-search]"))return;resetExerciseLibrary();exerciseSearchInput.focus();});
-document.getElementById("exerciseShowAll").addEventListener("click",()=>{showAllExercises=!showAllExercises;renderExerciseLibrary(exerciseSearchInput.value);});
+document.getElementById("exerciseShowAll").addEventListener("click",e=>{
+ const grid=document.getElementById("exerciseLibrary");
+ const openCards=Array.from(grid.querySelectorAll("details"),card=>card.open);
+ showAllExercises=!showAllExercises;
+ renderExerciseLibrary(exerciseSearchInput.value);
+ const cards=grid.querySelectorAll("details");
+ cards.forEach((card,index)=>{card.open=!!openCards[index];});
+ const target=showAllExercises?cards[4]?.querySelector("summary"):e.currentTarget;
+ if(target){
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:"center",behavior:"instant"});
+ }
+});
 document.getElementById("exerciseReset").addEventListener("click",()=>{
  resetExerciseLibrary();
  document.querySelector('[data-muscle="all"]').focus({preventScroll:true});
