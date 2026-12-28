@@ -285,6 +285,15 @@ def check_exercise_catalog() -> None:
         if popstate_handler.find('modal?.classList.contains("open")') > popstate_handler.find("restoreLocation()"):
             fail("Navigation: browser Back must close the open program modal before changing tabs.")
 
+        for fragment, label in [
+            ('if(!nav.classList.contains("open"))return;', "outside click handler only runs for an open menu"),
+            ('event.target.closest("#siteNav, #menuToggle")', "clicks inside the menu or toggle keep the menu open"),
+            ('nav.classList.remove("open");', "outside click closes the navigation menu"),
+            ('toggle.setAttribute("aria-expanded","false")', "outside click resets the menu expanded state"),
+        ]:
+            if fragment not in navigation_source:
+                fail(f"Navigation: missing {label}.")
+
     catalog_script = page_source.find('<script src="./exercise-catalog.js"></script>')
     app_script = page_source.find("<script>\nconst exerciseCatalog=window.FORM_EXERCISE_CATALOG;")
     if catalog_script < 0 or app_script < 0 or catalog_script > app_script:
