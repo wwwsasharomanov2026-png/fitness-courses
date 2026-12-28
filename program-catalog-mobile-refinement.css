@@ -106,3 +106,114 @@
   #cards .program-card-bottom .program-cta,
   #programFinder .finder-option{transition:none!important}
 }
+
+/* Photo headers for the live catalogue */
+#programs #cards .program-card:has(.plan-cover){
+  --inset:16px;
+  padding:var(--inset)!important;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  overflow:hidden;
+}
+#programs #cards .plan-cover{
+  isolation:isolate;
+  overflow:hidden;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:68px;
+  margin:calc(-1 * var(--inset)) calc(-1 * var(--inset)) 12px;
+  padding:var(--inset);
+  background:#142d48;
+  border-bottom:1px solid #72caff44;
+}
+#programs #cards .plan-cover .program-photo{
+  position:absolute!important;
+  inset:0;
+  width:100%!important;
+  height:100%!important;
+  margin:0!important;
+  border-radius:0!important;
+  z-index:-2;
+}
+#programs #cards .plan-cover .program-photo::before,
+#programs #cards .plan-cover .program-photo::after{content:none!important}
+#programs #cards .plan-cover::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(#04112166,transparent 32%,#061222df 83%,#081424);
+}
+#programs #cards .plan-facts{display:flex;flex-wrap:wrap;gap:6px}
+#programs #cards .plan-facts > *{
+  margin:0!important;
+  padding:6px 10px!important;
+  border:1px solid #c7e6ff55;
+  background:#071626da;
+  color:white;
+  border-radius:24px;
+  font:700 10px/1.2 system-ui;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+#programs #cards .plan-facts .program-duration{background:#8cddff;color:#06182b}
+#programs #cards .plan-cover h3{
+  margin:0!important;
+  color:white;
+  font-size:clamp(24px,2vw,32px)!important;
+  line-height:1.08;
+  letter-spacing:-.035em;
+  overflow-wrap:anywhere;
+}
+#programs #cards .plan-cover ~ .program-description{margin:0 0 12px}
+#programs #cards .plan-cover ~ .program-audience{margin:0 0 8px}
+#programs #cards .plan-cover ~ details.program-includes{
+  display:block;
+  margin:0;
+  padding:0;
+  background:none;
+  border:0;
+  border-bottom:1px solid #90cfff33;
+  border-radius:0;
+}
+#programs #cards .plan-cover ~ details.program-includes summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0;
+  font-size:14px;
+  cursor:pointer;
+}
+#programs #cards .plan-cover ~ details.program-includes summary::after{
+  content:"+";
+  position:static!important;
+  transform:none!important;
+  display:grid;
+  place-items:center;
+  line-height:1;
+  color:#8cddff;
+  font-size:20px;
+}
+#programs #cards .plan-cover ~ details[open].program-includes summary::after{content:"−"}
+#programs #cards .plan-cover ~ .program-card-bottom{margin-top:auto}
+@media(max-width:700px){
+  #programs #cards{padding-inline:0!important;width:100%!important}
+}
+#programs #cards .plan-cover ~ .program-card-bottom{
+  display:flex!important;
+  flex-direction:column;
+  align-items:stretch;
+  gap:8px;
+  background:none;
+  padding:14px 0 0;
+}
+#programs #cards .program-card-bottom .program-purchase-meta{
+  margin:0;
+  max-width:none;
+  font-size:12px;
+  line-height:1.4;
+}
+#programs #cards .program-card-bottom .program-cta{width:100%;margin:0}

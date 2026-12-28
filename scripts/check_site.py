@@ -1829,7 +1829,7 @@ else:
     ):
         if fragment not in program_mobile_source:
             fail(f"Mobile program catalogue stylesheet is missing {label}.")
-if "program-catalog-mobile-refinement.css?v=20261228-1" not in homepage:
+if "program-catalog-mobile-refinement.css?v=20261228-2" not in homepage:
     fail("Homepage must load the versioned mobile program catalogue stylesheet.")
 
 
