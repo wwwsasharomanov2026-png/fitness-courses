@@ -1096,22 +1096,22 @@ if '<link rel="stylesheet" href="./home-base.min.css?v=1">' not in homepage:
 hero_preload = re.search(r'<link rel="preload" as="image"[^>]+>', homepage)
 hero_picture = re.search(r'<picture class="hero-picture">.*?</picture>', homepage, re.DOTALL)
 hero_image = re.search(r'<img class="hero-photo"[^>]+>', homepage)
-hero_base = "./assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E"
-hero_srcset = (
-    f"{hero_base}-768.webp 768w, {hero_base}-1152.webp 1152w, "
-    f"{hero_base}.webp 1536w"
-)
-hero_sizes = "(max-width: 720px) 94vw, 560px"
+hero_base = "assets/phone"
+hero_srcset = "assets/phone640.webp 640w, assets/phone.webp 1086w"
+hero_sizes = "(max-width: 720px) 85vw, 450px"
+for name in ("phone.webp","phone640.webp","telegram-form.jpg","trainer-form.webp"):
+    if not (ROOT / "assets" / name).is_file() or "assets/" + name not in homepage:
+        fail(f"Missing showcase asset {name}")
 if not hero_preload or not hero_picture or not hero_image:
     fail("Homepage hero must preload and render its responsive lead image.")
 else:
-    if f'href="{hero_base}.webp"' not in hero_preload.group(0) or f'src="{hero_base}.png"' not in hero_image.group(0):
-        fail("Homepage hero must preload WebP and retain the owner's PNG fallback.")
+    if f'href="{hero_base}.webp"' not in hero_preload.group(0) or f'src="{hero_base}.webp"' not in hero_image.group(0):
+        fail("Homepage hero must preload WebP and render the phone.")
     if f'imagesrcset="{hero_srcset}"' not in hero_preload.group(0) or f'imagesizes="{hero_sizes}"' not in hero_preload.group(0):
         fail("Homepage hero preload must match the responsive WebP source set and sizes.")
     if f'srcset="{hero_srcset}"' not in hero_picture.group(0) or f'sizes="{hero_sizes}"' not in hero_picture.group(0):
-        fail("Homepage hero picture must offer 768w, 1152w and full-size WebP variants.")
-    if 'width="1536"' not in hero_image.group(0) or 'height="1024"' not in hero_image.group(0):
+        fail("Homepage hero picture must offer 640w and full-size WebP variants.")
+    if 'width="1086"' not in hero_image.group(0) or 'height="1448"' not in hero_image.group(0):
         fail("Homepage hero must declare intrinsic dimensions to reduce layout shift.")
     if 'fetchpriority="high"' not in hero_preload.group(0) or 'fetchpriority="high"' not in hero_image.group(0):
         fail("Homepage hero preload and image must both use high fetch priority.")
@@ -1215,9 +1215,9 @@ for width, variant in ((768, hero_webp_768), (1152, hero_webp_1152)):
         fail(f"Homepage hero {width}w WebP variant must be smaller than the full-size WebP.")
 if not optimizer_script.is_file():
     fail("Homepage and trainer WebP build script is missing.")
-if '<picture class="trainer-picture"><source type="image/webp" srcset="./IMG_0042.webp">' not in trainer_homepage_source:
+if '<picture class="trainer-picture"><source type="image/webp" srcset="assets/trainer-form.webp">' not in trainer_homepage_source:
     fail("About portrait must prefer its generated WebP image.")
-if 'src="./IMG_0042.png"' not in trainer_homepage_source:
+if 'src="./assets/3F1897C3-EDB1-4762-A595-9F7E46CA180E.png"' not in trainer_homepage_source:
     fail("About portrait must retain the original PNG fallback.")
 for workflow_path in (".github/workflows/site-quality.yml", ".github/workflows/pages.yml"):
     workflow_file = ROOT / workflow_path
