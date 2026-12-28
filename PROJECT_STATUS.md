@@ -233,3 +233,18 @@ GitHub Actions для HEAD `838e7eaaa077f1ffbe81cfa9defdefb797735819`:
 **Статус:** production Edge Function version 58, ключи, таблицы и лимиты провайдера не менялись. Draft не развёрнут. CI на последнем коммите ожидает выполнения; PASS пока не подтверждён. Фактическую экономию в процентах нельзя заявлять до сбора usage-метрик после контролируемого rollout.
 
 Следующий шаг: дождаться CI, исправить возможные ошибки; затем отдельно проверить качество коротких/длинных ответов и реальное потребление токенов. Production deploy — только после отдельного подтверждения владельца.
+
+
+## Контроль расходов Telegram AI — продолжение, 28 декабря 2026
+
+Подтверждён предыдущий CI на коммите `4df81169c72d`: workflow Mini App quality завершился success; шаги `Test Telegram bot cost optimization draft contract` и `Type-check Telegram bot cost optimization draft` прошли. Site quality checks также success. Deploy job был cancelled после успешного build, поэтому факт новой публикации по этому run не заявляется.
+
+В draft `supabase/drafts/sasha-up-telegram-bot-cost-optimized/index.ts` добавлены локальные ответы на отдельные короткие приветствия, благодарности и прощания. Они не вызывают OpenAI и не загружают профиль/историю. Шаблоны привязаны к целой короткой реплике, поэтому фразы вроде «привет, хочу набрать массу» продолжают в AI-обработку.
+
+Добавлены соответствующие contract assertions. Запущен новый CI после этой правки:
+- `52267947835` — Mini App quality, in progress на момент checkpoint.
+- `52267947816` — Site quality checks, queued/in progress.
+- `52267984142` — Mini App quality на следующем документационном коммите, queued.
+Production не менялся; rollout требует отдельного подтверждения.
+
+Документация `docs/BOT_COST_OPTIMIZATION.md` переписана с корректной нумерацией и точным разделением подтверждённых проверок и ожидающего CI.
