@@ -1705,6 +1705,9 @@ else:
         ("#workoutDiary .diary-compare-panel", "side-by-side exercise comparison panel"),
         ("#workoutDiary .diary-compare-grid", "previous and latest workout columns"),
         ("#workoutDiary .diary-compare-deltas", "exercise progress deltas"),
+        ("#workoutDiary .diary-compare-delta.is-up", "positive comparison state"),
+        ("#workoutDiary .diary-compare-delta.is-down", "negative comparison state"),
+        ("#workoutDiary .diary-compare-delta.is-neutral", "neutral volume comparison state"),
         ("[data-edit-diary-group]", "group edit action"),
         ("min-height:46px", "comfortable touch targets"),
         ("@media(max-width:700px)", "mobile diary layout"),
@@ -1714,7 +1717,7 @@ else:
     ):
         if fragment not in diary_mobile_source:
             fail(f"Workout diary mobile stylesheet is missing {label}.")
-if "diary-mobile-workspace.css?v=20261228-4" not in depth_home:
+if "diary-mobile-workspace.css?v=20261228-5" not in depth_home:
     fail("Homepage is missing the versioned workout diary mobile stylesheet.")
 if all(f'id="{control}"' not in depth_home for control in ("diaryHistoryPeriod", "diaryHistorySearch", "diaryHistoryReset")):
     fail("Workout history period, exercise search, or reset controls are missing.")
@@ -1725,6 +1728,9 @@ for fragment, label in (
     ('document.getElementById("diaryHistoryReset").addEventListener("click"', "history filter reset action"),
     ("const workoutMetric=(item)=>", "previous and latest workout metrics"),
     ("diary-compare-deltas", "exercise comparison progress deltas"),
+    ("const deltaMetric=(label,value,unit,digits=1,neutral=false)", "direction-aware comparison labels"),
+    ('"is-up":"is-down"', "positive and negative comparison states"),
+    ('deltaMetric("Объём",deltaVolume,"кг",0,true)', "neutral volume comparison"),
     ("latestWeighted.estimate-previousWeighted.estimate", "estimated strength comparison"),
 ):
     if fragment not in depth_home:
