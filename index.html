@@ -4009,9 +4009,10 @@ function renderWorkoutDiary(){
  const period=document.getElementById("diaryHistoryPeriod")?.value||"30";
  const query=(document.getElementById("diaryHistorySearch")?.value||"").trim().toLocaleLowerCase("ru-RU");
  const cutoff=new Date();cutoff.setHours(0,0,0,0);if(period!=="all")cutoff.setDate(cutoff.getDate()-Math.max(0,Number(period)-1));
+ const cutoffKey=[cutoff.getFullYear(),String(cutoff.getMonth()+1).padStart(2,"0"),String(cutoff.getDate()).padStart(2,"0")].join("-");
  const filteredWorkouts=[...workouts.values()].filter(rows=>{
   const date=rows[0].workout_date;
-  const inPeriod=period==="all"||(date&&date>=cutoff.toISOString().slice(0,10));
+  const inPeriod=period==="all"||(date&&date>=cutoffKey);
   const matchesExercise=!query||rows.some(row=>String(row.exercise||"").toLocaleLowerCase("ru-RU").includes(query));
   return inPeriod&&matchesExercise;
  });
