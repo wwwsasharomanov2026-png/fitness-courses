@@ -4016,6 +4016,10 @@ document.getElementById("diaryForm").addEventListener("submit",async e=>{
  }
  if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
  const exercise=document.getElementById("diaryExercise").value.trim();
+ const planWeekIndex=Number(document.getElementById("diaryPlanWeek").value)||0,planDayIndex=Number(document.getElementById("diaryPlanDay").value)||0,planExerciseIndex=Number(document.getElementById("diaryPlanExercise").value)||0;
+ const selectedPlanDay=diaryPlanCurrent?.[planWeekIndex]?.days?.[planDayIndex];
+ const selectedPlanExercise=selectedPlanDay?.exercises?.[planExerciseIndex];
+ const planQueue=activeWorkoutSession&&selectedPlanExercise?.name===exercise?{week:planWeekIndex,day:planDayIndex,index:planExerciseIndex}:null;
  const setRows=[...document.querySelectorAll("#diarySetRows .diary-set-row")];
  const sets=setRows.map((row,index)=>({
   set_number:index+1,
@@ -4101,6 +4105,16 @@ document.getElementById("diaryForm").addEventListener("submit",async e=>{
   document.getElementById("diarySyncStatus").textContent="Синхронизировано";
   document.getElementById("diaryAccessHint").textContent=sets.length+" подхода сохранены отдельно в истории упражнения."+(draftUnchanged?"":" Новые изменения в форме оставлены — их ещё нужно сохранить.");
   await loadWorkoutDiary();
+  if(draftUnchanged&&planQueue&&activeWorkoutSession&&Number(document.getElementById("diaryPlanWeek").value)===planQueue.week&&Number(document.getElementById("diaryPlanDay").value)===planQueue.day){
+   const nextIndex=planQueue.index+1,nextExercise=diaryPlanCurrent?.[planQueue.week]?.days?.[planQueue.day]?.exercises?.[nextIndex];
+   if(nextExercise){
+    document.getElementById("diaryPlanExercise").value=String(nextIndex);
+    applyDiaryPlanExercise();
+    document.getElementById("diaryAccessHint").textContent="Упражнение сохранено. Следующее по плану загружено в форму: "+nextExercise.name+". Проверь рабочие веса и сохрани подходы.";
+   }else{
+    document.getElementById("diaryAccessHint").textContent="Все упражнения выбранного дня пройдены. Тренировка сохранена, можно завершить занятие или повторить упражнение.";
+   }
+  }
  }catch(error){
   if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
   btn.disabled=false;btn.textContent="Сохранить упражнение";
