@@ -984,6 +984,11 @@ for required_workout_feature in (
     'session_id:sessionId',
     'set_number:set.set_number',
     'data-delete-diary="',
+    'data-edit-diary="',
+    'id="diaryCancelEdit"',
+    'editingDiaryRowId=null',
+    'update({weight_kg:sets[0].weight,reps:sets[0].reps,notes:note}).eq("id",rowId).eq("user_id",owner).select("id").maybeSingle()',
+    'if(!diaryUserId||editingDiaryRowId)return;',
 ):
     if required_workout_feature not in diary_homepage:
         fail(f"Set-by-set workout diary is missing: {required_workout_feature!r}.")
@@ -1330,6 +1335,8 @@ for fragment, label in (
     ("#workoutDiary .diary-entry{", "compact workout history card"),
     ("#workoutDiary .diary-exercise-group", "exercise grouping"),
     ("#workoutDiary .diary-set-entry", "at-a-glance working set rows"),
+    ("[data-edit-diary]", "saved set edit action"),
+    (".diary-edit-status", "saved set edit mode guidance"),
     ("grid-template-columns:minmax(0,1fr) auto auto", "responsive set summary layout"),
     ("@media(max-width:520px)", "mobile workout history layout"),
     ("font-variant-numeric:tabular-nums", "aligned working weight values"),
