@@ -880,6 +880,14 @@ for quick_entry_fragment, label in (
     if quick_entry_fragment not in diary_homepage:
         fail(f"Workout diary quick-entry behavior is missing {label}.")
 
+# Deleting a diary row must return the deleted id; an empty result is not reported as success.
+for delete_fragment, label in (
+    ('.delete().eq("id",button.dataset.deleteDiary).eq("user_id",owner).select("id").maybeSingle()', "verify the deleted row belongs to the signed-in user"),
+    ('if(!deletedRow){button.disabled=false;', "handle a stale or already-missing diary row"),
+):
+    if delete_fragment not in diary_homepage:
+        fail(f"Workout diary deletion is missing {label}.")
+
 # Workout diary completion requires an explicit confirmation separate from autosaved sets.
 diary_completion = (ROOT / "index.html").read_text(encoding="utf-8")
 if 'if(!confirm("Завершить тренировку? Все сохранённые упражнения и подходы останутся в дневнике."))return;' not in diary_completion:
