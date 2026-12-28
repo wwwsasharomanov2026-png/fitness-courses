@@ -87,7 +87,15 @@
     document.querySelectorAll("[data-view]").forEach(link=>{
       link.addEventListener("click",event=>{
         event.preventDefault();
-        showScreen(link.dataset.view,true);
+        const anchor=link.dataset.anchor||null;
+        const previousScreen=activeScreen;
+        showScreen(link.dataset.view,true,anchor);
+        if(anchor){
+          window.setTimeout(()=>{
+            const target=byId(anchor);
+            if(target)target.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"start"});
+          },previousScreen===link.dataset.view?0:100);
+        }
       });
     });
     document.addEventListener("click",event=>{
