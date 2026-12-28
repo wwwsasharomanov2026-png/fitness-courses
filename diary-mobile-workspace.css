@@ -133,3 +133,16 @@
 #workoutDiary .diary-compare-empty{color:#819db4;font-size:12px}
 @media(max-width:700px){#workoutDiary .diary-compare-grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){#workoutDiary .diary-compare-panel{scroll-behavior:auto}}
+
+/* Readable direction cues for workout comparison metrics */
+#workoutDiary .diary-compare-deltas{align-items:stretch}
+#workoutDiary .diary-compare-delta{display:grid;gap:3px;min-width:94px;padding:7px 9px;border:1px solid rgba(117,181,226,.13);border-radius:9px;background:rgba(7,20,33,.52)}
+#workoutDiary .diary-compare-delta small{color:#8ea9bf;font-size:10px}
+#workoutDiary .diary-compare-delta strong{font-size:12px;font-variant-numeric:tabular-nums}
+#workoutDiary .diary-compare-delta.is-up{border-color:rgba(74,222,128,.22);background:rgba(20,83,45,.14)}
+#workoutDiary .diary-compare-delta.is-up strong{color:#86efac}
+#workoutDiary .diary-compare-delta.is-down{border-color:rgba(251,113,133,.2);background:rgba(127,29,29,.13)}
+#workoutDiary .diary-compare-delta.is-down strong{color:#fda4af}
+#workoutDiary .diary-compare-delta.is-even strong{color:#cbd5e1}
+#workoutDiary .diary-compare-delta.is-neutral strong{color:#bae6fd}
+@media(max-width:380px){#workoutDiary .diary-compare-delta{min-width:0;flex:1 1 calc(50% - 8px)}}
