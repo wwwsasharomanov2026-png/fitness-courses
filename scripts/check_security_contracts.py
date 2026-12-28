@@ -332,13 +332,13 @@ require(app, "escapeAdminText(row.id)", "workout diary delete attribute escaping
 require(app, "escapeAdminText(item.text)", "admin quality issue text escaping")
 
 # Workout diary mutations must not update a different account's UI after an account switch.
-require(app, "diaryMutationVersion=0,activeWorkoutSession=null;", "diary mutation request version")
+require(app, "diaryMutationVersion=0,activeWorkoutSession=null,activeWorkoutSessionRestored=false;", "diary mutation request version")
 require(app, "const owner=diaryUserId,mutationVersion=diaryMutationVersion;", "diary mutation owner/version snapshot")
 require(app, "if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;", "stale diary mutation response guard")
 require(app, "diaryMutationVersion++;diaryUserId=user.id;", "diary mutation invalidation on account switch")
 require(app, "workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingMore=false;renderWorkoutCalendar();renderWorkoutDiary();", "clear previous account diary before loading next account")
 require(app, "function resetWorkoutDiaryForm(){", "diary draft reset helper")
-require(app, "resetWorkoutDiaryForm();activeWorkoutSession=null;renderWorkoutSessionPanel();diaryUserId=null;", "clear diary draft on sign-out")
+require(app, "resetWorkoutDiaryForm();activeWorkoutSession=null;activeWorkoutSessionRestored=false;renderWorkoutSessionPanel();diaryUserId=null;", "clear diary draft on sign-out")
 require(app, "renderWorkoutDiary();resetWorkoutDiaryForm();", "clear diary draft on account switch")
 require(app, "saveButton.disabled=false;saveButton.textContent=\"Сохранить упражнение\";", "diary form reset on account switch")
 require(app, '.eq("id",button.dataset.deleteDiary).eq("user_id",owner)', "diary delete captured-owner filter")
@@ -385,7 +385,7 @@ require(app, "if(owner!==nutritionSyncUserId||loadVersion!==nutritionSyncRequest
 require(app, "progressSyncRequestVersion=0;", "progress request version")
 require(app, "const loadVersion=++progressSyncRequestVersion;", "progress request sequence")
 require(app, "if(progressSyncUserId!==owner||loadVersion!==progressSyncRequestVersion)return;", "stale progress response guard")
-require(app, "workoutDiaryLoadVersion=0,diaryMutationVersion=0,activeWorkoutSession=null;", "diary request and mutation versions")
+require(app, "workoutDiaryLoadVersion=0,diaryMutationVersion=0,activeWorkoutSession=null,activeWorkoutSessionRestored=false;", "diary request and mutation versions")
 require(app, "const loadVersion=++workoutDiaryLoadVersion;", "diary request sequence")
 require(app, "if(owner!==diaryUserId||loadVersion!==workoutDiaryLoadVersion)return;", "stale diary response guard")
 
