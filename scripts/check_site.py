@@ -1737,6 +1737,33 @@ for fragment, label in (
         fail(f"Workout history is missing {label}.")
 
 
+# Mobile navigation: anchored destinations must retain the correct active tab.
+mobile_reviews_link = '<a href="#reviews" data-view="about" data-anchor="reviews"'
+if mobile_reviews_link not in depth_home:
+    fail("Mobile navigation: reviews tab is not connected to the About screen anchor.")
+navigation_script = ROOT / "navigation-polish.js"
+if navigation_script.is_file():
+    navigation_logic = navigation_script.read_text(encoding="utf-8")
+    for fragment, label in (
+        ("const anchor=link.dataset.anchor||null;", "mobile anchor destination handling"),
+        ("showScreen(link.dataset.view,true,anchor);", "anchor-aware screen navigation"),
+        ("target.scrollIntoView({behavior:reduceMotion()?\"auto\":\"smooth\",block:\"start\"})", "scroll to the selected anchored destination"),
+    ):
+        if fragment not in navigation_logic:
+            fail(f"Mobile navigation: missing {label}.")
+mobile_nav_css = ROOT / "mobile-usability-chapter.css"
+if mobile_nav_css.is_file():
+    mobile_nav_source = mobile_nav_css.read_text(encoding="utf-8")
+    for fragment, label in (
+        ('.mobile-app-nav a[aria-current="page"]', "accessible active destination styling"),
+        (".mobile-app-nav a:focus-visible", "keyboard focus visibility"),
+    ):
+        if fragment not in mobile_nav_source:
+            fail(f"Mobile navigation: missing {label}.")
+if "mobile-usability-chapter.css?v=20261228-2" not in depth_home:
+    fail("Homepage is missing the refreshed mobile navigation stylesheet version.")
+
+
 if failures:
     print(f"\nSite checks failed: {failures} issue(s).")
     sys.exit(1)
