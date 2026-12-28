@@ -924,6 +924,21 @@ main>section{padding-block:36px}
 <link rel="stylesheet" href="./mobile-header-refinement.css?v=20261228-1">
 <link rel="stylesheet" href="./program-catalog-mobile-refinement.css?v=20261228-1">
 <link rel="stylesheet" href="./account-nutrition-progress-chapter.css?v=20261228-1">
+<style>
+#exercise-library .exercise-status{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:44px}
+#exerciseReset{background:transparent;color:#7dd3fc;border:0;font:inherit;font-weight:600;min-height:44px;padding:0 6px;cursor:pointer}
+#exercise-library [hidden]{display:none!important}
+@media(max-width:640px){
+#exercise-library .exercise-search{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+#exercise-library .exercise-search-control{min-width:0;width:100%}
+#exerciseSearch{font-size:16px;min-height:50px;padding-right:48px;width:100%;box-sizing:border-box}
+#exerciseSearch::-webkit-search-cancel-button{display:none}
+#exerciseSearchClear{width:44px;height:44px}
+#exerciseFilters{display:flex;flex-wrap:wrap;gap:6px;overflow:visible}
+#exerciseFilters button{min-height:44px;white-space:normal;flex:1 0 auto;padding:8px 12px}
+#exerciseFilters button[aria-pressed=true]{background:#7dd3fc;color:#081421;box-shadow:0 3px 14px #38bdf830}
+}
+</style>
 </head><body>
 <section id="formAnalyticsConsent" role="dialog" aria-modal="false" aria-labelledby="formAnalyticsTitle" aria-describedby="formAnalyticsDescription" hidden>
   <h2 class="fac-title" id="formAnalyticsTitle">Настройки аналитики</h2>
@@ -1030,7 +1045,7 @@ main>section{padding-block:36px}
 <article class="card program-card preview-card"><div class="tag">СТАРТ · 4 НЕДЕЛИ</div><h3>Тело с нуля</h3><p>Базовая программа для знакомства с силовыми тренировками и возвращения к занятиям.</p><details class="program-includes"><summary>Что входит</summary><ul><li>План тренировок на 4 недели</li><li>Техника выполнения упражнений</li><li>Личный дневник и контроль прогресса</li><li>Базовые рекомендации по питанию</li></ul></details><div class="program-card-bottom"><div class="program-card-price"><strong class="new-price">129 BYN</strong></div><p class="program-purchase-meta">Онлайн · доступ после подтверждения оплаты</p><a class="btn program-cta" href="#account">Оформить <span aria-hidden="true">↗</span></a></div></article>
 <article class="card program-card preview-card"><div class="tag">СИЛА И ВЫНОСЛИВОСТЬ · 4 НЕДЕЛИ</div><h3>Сила и выносливость</h3><p>Три тренировки в неделю для развития общей физической формы.</p><details class="program-includes"><summary>Что входит</summary><ul><li>План тренировок на 4 недели</li><li>Техника выполнения упражнений</li><li>Личный дневник и контроль прогресса</li><li>Базовые рекомендации по питанию</li></ul></details><div class="program-card-bottom"><div class="program-card-price"><strong class="new-price">149 BYN</strong></div><p class="program-purchase-meta">Онлайн · доступ после подтверждения оплаты</p><a class="btn program-cta" href="#account">Оформить <span aria-hidden="true">↗</span></a></div></article>
 </div><div class="programs-next-step"><div><span class="eyebrow">НЕ УВЕРЕН, ЧТО ВЫБРАТЬ?</span><strong>Подберу направление по твоей цели и опыту</strong><p>Три коротких вопроса — и станет понятнее, с чего начать.</p></div><a class="btn" href="#programFinder">Подобрать программу <span aria-hidden="true">↗</span></a></div></div></section>
-<section id="exercise-library"><div class="wrap"><div class="head"><div><div class="eyebrow">Техника без спешки</div><h2>Библиотека упражнений</h2></div><p>Фото, короткие подсказки по исходному положению и ключевым точкам контроля. Начинай с комфортного варианта и небольшого веса. Остановись, если появляется боль или головокружение.</p></div><div class="exercise-search"><div class="exercise-search-control"><input id="exerciseSearch" type="search" placeholder="Найти упражнение: присед, планка, тяга..." aria-label="Поиск упражнения" autocomplete="off"><button class="exercise-search-clear" id="exerciseSearchClear" type="button" aria-label="Очистить поиск" hidden>×</button></div><span class="note" id="exerciseCount" role="status" aria-live="polite">Загружаем упражнения…</span></div><div class="exercise-filters" id="exerciseFilters" aria-label="Фильтр по группам мышц"><button type="button" class="exercise-filter active" data-muscle="all" aria-pressed="true">Все</button><button type="button" class="exercise-filter" data-muscle="legs" aria-pressed="false">Ноги и ягодицы</button><button type="button" class="exercise-filter" data-muscle="chest" aria-pressed="false">Грудь</button><button type="button" class="exercise-filter" data-muscle="back" aria-pressed="false">Спина</button><button type="button" class="exercise-filter" data-muscle="shoulders" aria-pressed="false">Плечи</button><button type="button" class="exercise-filter" data-muscle="core" aria-pressed="false">Пресс и корпус</button><button type="button" class="exercise-filter" data-muscle="cardio" aria-pressed="false">Кардио</button></div><div class="exercise-grid" id="exerciseLibrary"></div><button class="btn alt exercise-show-all" id="exerciseShowAll" type="button" hidden>Смотреть все упражнения</button><p class="note">Подсказки помогают вспомнить основные ориентиры, но не заменяют индивидуальную оценку техники. Начинай с комфортного варианта и без дополнительного веса. При боли или головокружении остановись.</p></div></section>
+<section id="exercise-library"><div class="wrap"><div class="head"><div><div class="eyebrow">Техника без спешки</div><h2>Библиотека упражнений</h2></div><p>Фото, короткие подсказки по исходному положению и ключевым точкам контроля. Начинай с комфортного варианта и небольшого веса. Остановись, если появляется боль или головокружение.</p></div><div class="exercise-search"><div class="exercise-search-control"><input id="exerciseSearch" type="search" placeholder="Присед, планка, тяга…" aria-label="Поиск упражнения" autocomplete="off"><button class="exercise-search-clear" id="exerciseSearchClear" type="button" aria-label="Очистить поиск" hidden>×</button></div><div class="exercise-status"><span class="note" id="exerciseCount" role="status" aria-live="polite">Загружаем упражнения…</span><button type="button" id="exerciseReset" hidden>Сбросить всё</button></div></div><div class="exercise-filters" id="exerciseFilters" aria-label="Фильтр по группам мышц"><button type="button" class="exercise-filter active" data-muscle="all" aria-pressed="true">Все</button><button type="button" class="exercise-filter" data-muscle="legs" aria-pressed="false">Ноги и ягодицы</button><button type="button" class="exercise-filter" data-muscle="chest" aria-pressed="false">Грудь</button><button type="button" class="exercise-filter" data-muscle="back" aria-pressed="false">Спина</button><button type="button" class="exercise-filter" data-muscle="shoulders" aria-pressed="false">Плечи</button><button type="button" class="exercise-filter" data-muscle="core" aria-pressed="false">Пресс и корпус</button><button type="button" class="exercise-filter" data-muscle="cardio" aria-pressed="false">Кардио</button></div><div class="exercise-grid" id="exerciseLibrary"></div><button class="btn alt exercise-show-all" id="exerciseShowAll" type="button" hidden>Смотреть все упражнения</button><p class="note">Подсказки помогают вспомнить основные ориентиры, но не заменяют индивидуальную оценку техники. Начинай с комфортного варианта и без дополнительного веса. При боли или головокружении остановись.</p></div></section>
 <section id="nutrition"><div class="wrap">
 <div class="head"><div><div class="eyebrow">Питание без крайностей</div><h2>Питание без крайностей</h2></div><p>Понятные ориентиры КБЖУ, обычные доступные продукты и расчёт под твою цель — без жёстких диет и обязательных дорогих добавок.</p></div>
 <div class="nutrition-layout"><div class="aboutbox"><div class="eyebrow">Калькулятор</div><h3>Рассчитай ориентир</h3><div class="nutrition-form">
@@ -2360,19 +2375,28 @@ let activeExerciseMuscle="all";
 let showAllExercises=false;
 function renderExerciseLibrary(query=""){
  const q=normalizeSearchText(query);
+ const words=q.split(" ");
  const matches=exerciseKeys.filter(key=>{
   const item=exerciseCatalog[key];
   const muscleOk=activeExerciseMuscle==="all"||item.muscleGroup===activeExerciseMuscle;
   const catalogAliases=Object.entries(exerciseCatalogAliases).filter(([,target])=>target===key).map(([alias])=>alias);
   const searchable=normalizeSearchText([item.name,item.startingPosition,item.instructions,item.workoutHint,item.commonErrors,item.muscleGroup,...(item.aliases||[]),...catalogAliases].filter(Boolean).join(" "));
-  return muscleOk&&(!q||searchable.includes(q));
+  return muscleOk&&(!q||words.every(word=>searchable.includes(word)));
  });
  const isFiltered=Boolean(q)||activeExerciseMuscle!=="all";
+ if(q){
+  const rank=key=>{
+   const name=normalizeSearchText(exerciseCatalog[key].name);
+   return name===q?0:name.includes(q)?1:words.every(word=>name.includes(word))?2:3;
+  };
+  matches.sort((a,b)=>rank(a)-rank(b));
+ }
+ document.getElementById("exerciseReset").hidden=!isFiltered;
  const visibleMatches=isFiltered||showAllExercises?matches:matches.slice(0,4);
  const count=document.getElementById("exerciseCount");
- count.textContent=isFiltered?"Найдено: "+matches.length+" упражнений":showAllExercises?matches.length+" упражнений":"Показано "+visibleMatches.length+" из "+matches.length+" упражнений";
+ count.textContent=isFiltered?"Найдено: "+matches.length:showAllExercises?matches.length+" упражнений":"Показано "+visibleMatches.length+" из "+matches.length+" упражнений";
  const clearSearchButton=document.getElementById("exerciseSearchClear");
- clearSearchButton.hidden=!q;
+ clearSearchButton.hidden=!query.length;
  const showAllButton=document.getElementById("exerciseShowAll");
  showAllButton.hidden=isFiltered||matches.length<=4;
  showAllButton.textContent=showAllExercises?"Свернуть список":"Смотреть все "+matches.length+" упражнений";
@@ -2394,6 +2418,10 @@ function resetExerciseLibrary(){
 }
 document.getElementById("exerciseLibrary").addEventListener("click",e=>{if(!e.target.closest("[data-clear-exercise-search]"))return;resetExerciseLibrary();exerciseSearchInput.focus();});
 document.getElementById("exerciseShowAll").addEventListener("click",()=>{showAllExercises=!showAllExercises;renderExerciseLibrary(exerciseSearchInput.value);});
+document.getElementById("exerciseReset").addEventListener("click",()=>{
+ resetExerciseLibrary();
+ document.querySelector('[data-muscle="all"]').focus({preventScroll:true});
+});
 exerciseSearchInput.addEventListener("input",e=>renderExerciseLibrary(e.target.value));
 exerciseSearchClear.addEventListener("click",()=>{exerciseSearchInput.value="";renderExerciseLibrary();exerciseSearchInput.focus();});
 document.getElementById("exerciseFilters").addEventListener("click",e=>{
