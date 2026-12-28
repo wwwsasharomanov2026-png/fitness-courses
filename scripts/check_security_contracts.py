@@ -501,6 +501,12 @@ require(app, "if(verifyError||!verifyData.user||verifyData.user.id!==owner||diar
 require(app, "полная загруженная история дневника (до 20 000 записей; при превышении отчёт не создаётся).", "training report states full-history limit")
 
 
+# Whole-exercise editing keeps every set owner-scoped and restores completed writes if a later set fails.
+require(app, 'const rowsToUpdate=editingDiaryRows.slice(),updates=[]', "whole-exercise edit snapshots the selected set group")
+require(app, '.update({weight_kg:set.weight,reps:set.reps,notes:index===0?note:null}).eq("id",row.id).eq("user_id",owner).select("id").maybeSingle()', "each set update is scoped to its exact row and owner")
+require(app, 'for(let index=updates.length-1;index>=0;index--)', "whole-exercise edit attempts rollback after a partial failure")
+require(app, 'if(!diaryUserId||editingDiaryRowId||editingDiaryRows)return;', "ordinary draft saving is paused during either edit mode")
+
 # Saved workout set edits must update one owner-scoped row and never create a second log.
 require(app, 'update({weight_kg:sets[0].weight,reps:sets[0].reps,notes:note}).eq("id",rowId).eq("user_id",owner).select("id").maybeSingle()', "saved set edits are scoped to one row and its owner")
 require(app, 'if(error||!data)throw error||new Error("Запись не найдена или недоступна.")', "saved set edit requires a confirmed matching row")
