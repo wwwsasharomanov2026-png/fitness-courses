@@ -871,6 +871,15 @@ for required_diary_feature in (
     if required_diary_feature not in diary_homepage:
         fail(f"Workout diary strength analytics is missing: {required_diary_feature!r}.")
 
+# Dynamically added set rows use the right mobile keyboards and carry forward the last working weight.
+for quick_entry_fragment, label in (
+    ('inputmode="numeric" enterkeyhint="next" autocomplete="off" min="1" max="100"', "numeric repetition keyboard and next-field action"),
+    ('inputmode="decimal" enterkeyhint="next" autocomplete="off" min="0" max="2000"', "decimal weight keyboard and next-field action"),
+    ('next.querySelector("[data-set-weight]").value=last.querySelector("[data-set-weight]").value;', "copy previous set weight into a new set"),
+):
+    if quick_entry_fragment not in diary_homepage:
+        fail(f"Workout diary quick-entry behavior is missing {label}.")
+
 # Workout diary completion requires an explicit confirmation separate from autosaved sets.
 diary_completion = (ROOT / "index.html").read_text(encoding="utf-8")
 if 'if(!confirm("Завершить тренировку? Все сохранённые упражнения и подходы останутся в дневнике."))return;' not in diary_completion:
