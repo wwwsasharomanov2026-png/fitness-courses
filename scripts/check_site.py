@@ -989,6 +989,10 @@ for required_workout_feature in (
     'editingDiaryRowId=null',
     'update({weight_kg:sets[0].weight,reps:sets[0].reps,notes:note}).eq("id",rowId).eq("user_id",owner).select("id").maybeSingle()',
     'if(!diaryUserId||editingDiaryRowId)return;',
+    'data-edit-diary-group="',
+    'editingDiaryRows=null',
+    'if(editingDiaryRows){',
+    'All '+'updates.length',
 ):
     if required_workout_feature not in diary_homepage:
         fail(f"Set-by-set workout diary is missing: {required_workout_feature!r}.")
@@ -1336,6 +1340,7 @@ for fragment, label in (
     ("#workoutDiary .diary-exercise-group", "exercise grouping"),
     ("#workoutDiary .diary-set-entry", "at-a-glance working set rows"),
     ("[data-edit-diary]", "saved set edit action"),
+    ("[data-edit-diary-group]", "whole-exercise edit action"),
     (".diary-edit-status", "saved set edit mode guidance"),
     ("grid-template-columns:minmax(0,1fr) auto auto", "responsive set summary layout"),
     ("@media(max-width:520px)", "mobile workout history layout"),
