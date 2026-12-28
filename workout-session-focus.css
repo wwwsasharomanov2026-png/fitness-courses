@@ -108,3 +108,9 @@
  #workoutDiary .diary-save-actions{display:grid;grid-template-columns:1fr 1fr}
  #workoutDiary .diary-save-actions button{width:100%;min-width:0}
 }
+
+#workoutDiary .diary-exercise-group>[data-edit-diary-group]{min-height:42px;margin:8px 0 10px;padding:8px 13px;border:1px solid rgba(93,187,244,.3);border-radius:10px;background:linear-gradient(135deg,rgba(24,91,139,.34),rgba(17,34,54,.88));color:#d7efff;font-size:12px;font-weight:700}
+#workoutDiary .diary-exercise-group>[data-edit-diary-group]:hover{border-color:rgba(105,203,255,.62);box-shadow:0 7px 22px rgba(27,139,207,.14);transform:translateY(-1px)}
+#workoutDiary .diary-exercise-group>[data-edit-diary-group]:focus-visible{outline:2px solid #65c5ff;outline-offset:3px}
+@media(max-width:520px){#workoutDiary .diary-exercise-group>[data-edit-diary-group]{width:100%;min-height:44px}}
+@media(prefers-reduced-motion:reduce){#workoutDiary .diary-exercise-group>[data-edit-diary-group]{transition:none}}
