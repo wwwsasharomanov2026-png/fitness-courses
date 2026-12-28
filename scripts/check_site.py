@@ -1343,6 +1343,8 @@ for fragment, label in (
     ("[data-edit-diary-group]", "whole-exercise edit action"),
     (".diary-edit-status", "saved set edit mode guidance"),
     ("grid-template-columns:minmax(0,1fr) auto auto", "responsive set summary layout"),
+    ("grid-template-columns:minmax(0,1fr) auto auto auto", "four-column saved set actions"),
+    ("[data-delete-diary]{grid-column:3;grid-row:2}", "small-screen delete action placement"),
     ("@media(max-width:520px)", "mobile workout history layout"),
     ("font-variant-numeric:tabular-nums", "aligned working weight values"),
 ):
