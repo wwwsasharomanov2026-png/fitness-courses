@@ -996,6 +996,7 @@ for required_session_feature in (
     'async function startWorkoutSession()',
     'async function finishWorkoutSession()',
     'activeWorkoutSessionRestored?"Тренировка восстановлена":"Тренировка идёт"',
+    'panel.classList.toggle("is-restored",active&&activeWorkoutSessionRestored)',
     "Продолжай начатое занятие · ",
     "restoredDraft?.pendingSave?",
     "тот же ключ операции",
@@ -1522,6 +1523,7 @@ else:
     session_source = session_css.read_text(encoding="utf-8")
     for fragment, label in (
         ("#workoutDiary .diary-session-panel", "active session panel"),
+        ("#workoutDiary .diary-session-panel.is-restored", "restored active session visual state"),
         ("#workoutDiary .diary-set-row:focus-within", "focused set row"),
         ("#workoutDiary .diary-rest strong", "rest timer display"),
         ("#workoutDiary #diarySaveBtn", "save exercise action"),
@@ -1531,7 +1533,7 @@ else:
     ):
         if fragment not in session_source:
             fail(f"Workout session stylesheet is missing {label}.")
-if "workout-session-focus.css?v=20261227-1" not in depth_home:
+if "workout-session-focus.css?v=20261228-1" not in depth_home:
     fail("Homepage is missing the versioned workout session stylesheet.")
 for fragment, label in (
     ('id="diarySessionPanel"', "active workout session controls"),
