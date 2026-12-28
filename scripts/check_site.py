@@ -1371,7 +1371,6 @@ for fragment, label in (
     ("font-variant-numeric:tabular-nums", "aligned working weight values"),
     ("#workoutDiary .diary-entry.is-complete-workout", "distinct completed workout card"),
     ("#workoutDiary .diary-entry-summary", "completed workout summary metrics"),
-    ("кг объёма*", "clearly labelled completed workout volume"),
     ("@media(max-width:380px)", "compact phone workout summary"),
 ):
     if fragment not in training_diary_css:
@@ -1379,6 +1378,8 @@ for fragment, label in (
 
 # Exercise library search and filters must work together and offer a reset on empty results.
 exercise_home_html = (ROOT / "index.html").read_text(encoding="utf-8")
+if 'class="diary-entry-summary"' not in exercise_home_html or "diary-entry-volume-note" not in exercise_home_html or "workoutRows.reduce((sum,row)=>sum+Math.max(1,Number(row.sets)||1),0)" not in exercise_home_html:
+    fail("Workout history: completed workout summary metrics or set totals are missing.")
 exercise_library_start = exercise_home_html.find('function renderExerciseLibrary(query="")')
 exercise_library_end = exercise_home_html.find("const programGuides={", exercise_library_start)
 if exercise_library_start < 0 or exercise_library_end < 0:
