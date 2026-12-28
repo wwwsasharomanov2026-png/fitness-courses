@@ -3606,14 +3606,23 @@ function renderDiaryPlanDayWorkspace(){
  const day=diaryPlanCurrent?.[weekIndex]?.days?.[dayIndex];
  if(!panel||!list||!day?.exercises?.length){if(panel)panel.hidden=true;return;}
  panel.hidden=false;
- const savedNames=new Set((workoutDiaryRows||[]).filter(row=>activeWorkoutSession&&row.workout_session_id===activeWorkoutSession.id).map(row=>row.exercise));
- const completed=day.exercises.filter(exercise=>savedNames.has(exercise.name)).length;
+ const sessionRows=(workoutDiaryRows||[]).filter(row=>activeWorkoutSession&&row.workout_session_id===activeWorkoutSession.id);
+ const savedByName=new Map();
+ sessionRows.forEach(row=>{const key=String(row.exercise||"");if(!savedByName.has(key))savedByName.set(key,[]);savedByName.get(key).push(row);});
+ const consumedByName=new Map(),progress=day.exercises.map(exercise=>{
+  const key=String(exercise.name||""),consumed=consumedByName.get(key)||0,rows=savedByName.get(key)||[];
+  const saved=Math.min(Number(exercise.sets)||0,Math.max(0,rows.length-consumed));
+  consumedByName.set(key,consumed+(Number(exercise.sets)||0));
+  return {saved,total:Number(exercise.sets)||0,done:saved>=(Number(exercise.sets)||0)};
+ });
+ const completed=progress.filter(item=>item.done).length;
  document.getElementById("diaryDayWorkspaceTitle").textContent=(diaryPlanCurrent[weekIndex]?.title||"Неделя")+" · "+day.label;
  document.getElementById("diaryDayWorkspaceProgress").textContent=completed+" из "+day.exercises.length+" упражнений сохранено";
  document.getElementById("diaryDayProgressFill").style.width=(completed/day.exercises.length*100)+"%";
  list.innerHTML=day.exercises.map((exercise,index)=>{
-  const done=savedNames.has(exercise.name);
-  return '<article class="diary-day-exercise'+(done?' is-complete':'')+'"><span class="diary-day-exercise-state" aria-hidden="true">'+(done?"✓":String(index+1))+'</span><div class="diary-day-exercise-copy"><strong>'+escapeAdminText(exercise.name)+'</strong><small>'+exercise.sets+' подхода · '+escapeAdminText(exercise.range)+' повт. · отдых '+exercise.rest+' с</small></div><button type="button" class="diary-day-exercise-action" data-diary-day-exercise="'+index+'">'+(done?"Записать ещё":"Записать")+'</button></article>';
+  const item=progress[index];
+  const status=item.done?"Все подходы сохранены":item.saved?item.saved+" из "+item.total+" подходов записано":item.total+" подхода ожидают записи";
+  return '<article class="diary-day-exercise'+(item.done?' is-complete':'')+'"><span class="diary-day-exercise-state" aria-hidden="true">'+(item.done?"✓":String(index+1))+'</span><div class="diary-day-exercise-copy"><strong>'+escapeAdminText(exercise.name)+'</strong><small>'+exercise.sets+' подхода · '+escapeAdminText(exercise.range)+' повт. · отдых '+exercise.rest+' с</small><small class="diary-day-exercise-progress">'+status+'</small></div><button type="button" class="diary-day-exercise-action" data-diary-day-exercise="'+index+'">'+(item.done?"Записать ещё":"Записать")+'</button></article>';
  }).join("");
 }
 async function loadDiaryPlan(){
