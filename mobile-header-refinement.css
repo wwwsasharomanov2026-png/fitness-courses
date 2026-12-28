@@ -1,0 +1,74 @@
+/* SASHA ROMANOV × FORM — compact mobile header and social shortcuts */
+@media(max-width:700px){
+  #top{
+    position:sticky;
+    top:0;
+    z-index:120;
+    padding:calc(7px + env(safe-area-inset-top)) 0 6px;
+  }
+  #top .nav{
+    display:flex!important;
+    align-items:center;
+    justify-content:flex-start;
+    flex-wrap:nowrap;
+    gap:0;
+    min-width:0;
+  }
+  #top .logo{
+    display:block!important;
+    flex:1 1 auto;
+    min-width:0;
+    padding:1px 0 3px!important;
+    font-size:clamp(15px,4.2vw,18px);
+    line-height:1.2;
+    letter-spacing:.045em;
+    white-space:nowrap;
+  }
+  #top .header-socials-mobile{
+    display:flex!important;
+    align-items:center;
+    justify-content:flex-start;
+    flex-wrap:nowrap!important;
+    gap:7px;
+    width:100%;
+    max-width:100%;
+    padding:6px 0 1px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  #top .header-socials-mobile::-webkit-scrollbar{display:none}
+  #top .header-socials-mobile a{
+    display:inline-flex;
+    flex:0 0 auto;
+    align-items:center;
+    justify-content:center;
+    min-height:38px;
+    padding:7px 12px;
+    border:1px solid rgba(139,198,239,.22);
+    border-radius:999px;
+    background:linear-gradient(145deg,rgba(23,52,79,.62),rgba(9,24,39,.72));
+    color:#c8e3f8;
+    font-size:11px;
+    font-weight:750;
+    line-height:1;
+    white-space:nowrap;
+  }
+  #top .header-socials-mobile a:active{background:rgba(48,112,166,.48)}
+  #top .header-socials-mobile a:focus-visible{
+    outline:2px solid #9bd8ff;
+    outline-offset:2px;
+  }
+  html{scroll-padding-top:calc(104px + env(safe-area-inset-top))}
+  main>section{scroll-margin-top:calc(104px + env(safe-area-inset-top))}
+}
+@media(max-width:380px){
+  #top .header-socials-mobile{gap:6px}
+  #top .header-socials-mobile a{min-height:36px;padding:7px 10px;font-size:10px}
+  #top .logo{font-size:15px;letter-spacing:.025em}
+}
+@media(prefers-reduced-motion:reduce){
+  #top .header-socials-mobile a{transition:none!important}
+}
