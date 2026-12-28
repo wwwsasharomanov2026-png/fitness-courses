@@ -4224,7 +4224,7 @@ document.getElementById("diaryEntries").addEventListener("click",async e=>{
  button.disabled=true;
  let result;
  try{
-  result=await formSupabase.from("workout_logs").delete().eq("id",button.dataset.deleteDiary).eq("user_id",owner);
+  result=await formSupabase.from("workout_logs").delete().eq("id",button.dataset.deleteDiary).eq("user_id",owner).select("id").maybeSingle();
  }catch(error){
   if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
   button.disabled=false;
@@ -4232,8 +4232,9 @@ document.getElementById("diaryEntries").addEventListener("click",async e=>{
   console.warn("Workout diary delete:",error);return;
  }
  if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
- const {error}=result;
+ const {data:deletedRow,error}=result;
  if(error){button.disabled=false;document.getElementById("diaryAccessHint").textContent="Не удалось удалить запись: "+error.message;return}
+ if(!deletedRow){button.disabled=false;document.getElementById("diaryAccessHint").textContent="Эта запись уже отсутствует или больше недоступна. Обновляю историю дневника.";await loadWorkoutDiary();return}
  await loadWorkoutDiary();
 });
 
