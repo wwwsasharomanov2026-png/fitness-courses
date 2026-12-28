@@ -2750,7 +2750,7 @@ function closeModal(){
   history.back();
  }
 }
-document.getElementById("menuToggle").addEventListener("click",()=>{const nav=document.getElementById("siteNav");const open=nav.classList.toggle("open");document.getElementById("menuToggle").setAttribute("aria-expanded",String(open))});
+document.getElementById("menuToggle").addEventListener("click",event=>{const nav=document.getElementById("siteNav");const toggle=document.getElementById("menuToggle");const open=nav.classList.toggle("open");toggle.setAttribute("aria-expanded",String(open));if(open&&event.detail===0)requestAnimationFrame(()=>nav.querySelector("a[href]")?.focus())});
 document.querySelectorAll("#siteNav a").forEach(a=>a.addEventListener("click",()=>{document.getElementById("siteNav").classList.remove("open");document.getElementById("menuToggle").setAttribute("aria-expanded","false")}));
 document.addEventListener("keydown",e=>{
  const modal=document.getElementById("modal");
