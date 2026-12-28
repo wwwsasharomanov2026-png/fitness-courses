@@ -662,6 +662,20 @@ function logAiUsage(responseData: any, attempt: number) {
 }
 
 async function answerWithAI(chatId: number, userText: string) {
+  const quickText = userText.trim().toLowerCase().replace(/ё/g, "е");
+  // Short social turns do not need a model call or a database round-trip.
+  if (/^(привет|приветик|здравствуй|здравствуйте|доброе утро|добрый день|добрый вечер|хай|хеллоу)[!.?, ]*$/.test(quickText)) {
+    await answer(chatId, "Привет! Я на связи 🙂 Что хочешь разобрать по тренировкам?");
+    return;
+  }
+  if (/^(спасибо|спасибо большое|благодарю|пасиб|спс)[!.?, ]*$/.test(quickText)) {
+    await answer(chatId, "Пожалуйста! Если появится ещё вопрос — пиши 🙂");
+    return;
+  }
+  if (/^(пока|до свидания|до связи|бывай)[!.?, ]*$/.test(quickText)) {
+    await answer(chatId, "До связи! Удачи и без геройства через боль 💪");
+    return;
+  }
   if (!OPENAI_API_KEY) {
     await answer(chatId, "Сейчас AI-ответы ещё не подключены. Можешь выбрать раздел в меню или написать Саше: @sanya_up", keyboard);
     return;
