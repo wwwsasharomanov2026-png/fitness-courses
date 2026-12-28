@@ -1661,6 +1661,30 @@ else:
 if "account-nutrition-progress-chapter.css?v=20261228-1" not in depth_home:
     fail("Homepage is missing the versioned account/nutrition/progress stylesheet.")
 
+# Workout diary gets a dedicated responsive layout for set entry and history actions.
+diary_mobile_css = ROOT / "diary-mobile-workspace.css"
+if not diary_mobile_css.is_file():
+    fail("Workout diary mobile workspace stylesheet must be present.")
+else:
+    diary_mobile_source = diary_mobile_css.read_text(encoding="utf-8")
+    for fragment, label in (
+        ("#workoutDiary .diary-set-row", "set row layout"),
+        ("grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 46px", "desktop set input columns"),
+        ("#workoutDiary .diary-rest", "rest timer controls"),
+        ("#workoutDiary .diary-set-entry", "history set actions"),
+        ("[data-edit-diary-group]", "group edit action"),
+        ("min-height:46px", "comfortable touch targets"),
+        ("@media(max-width:700px)", "mobile diary layout"),
+        ("@media(max-width:380px)", "compact phone diary layout"),
+        ("@media(hover:none) and (pointer:coarse)", "touch-device interaction fallback"),
+        ("prefers-reduced-motion:reduce", "reduced-motion fallback"),
+    ):
+        if fragment not in diary_mobile_source:
+            fail(f"Workout diary mobile stylesheet is missing {label}.")
+if "diary-mobile-workspace.css?v=20261228-1" not in depth_home:
+    fail("Homepage is missing the versioned workout diary mobile stylesheet.")
+
+
 if failures:
     print(f"\nSite checks failed: {failures} issue(s).")
     sys.exit(1)
