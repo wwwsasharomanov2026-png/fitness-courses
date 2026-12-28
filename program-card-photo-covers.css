@@ -13,13 +13,94 @@
  content:"SASHA UP  /  TRAINING";position:absolute;z-index:1;left:15px;bottom:13px;
  color:rgba(231,244,255,.94);font-size:9px;font-weight:900;letter-spacing:2px;text-shadow:0 2px 12px rgba(0,0,0,.65);
 }
-#cards .program-photo-fat{background-image:url("https://images.unsplash.com/photo-1758875569118-ca98d110a1fa?auto=format&fit=crop&w=800&q=78");background-position:center 38%}
-#cards .program-photo-mass{background-image:url("https://images.unsplash.com/photo-1598268030450-7a476f602bf6?auto=format&fit=crop&w=800&q=78");background-position:center 42%}
-#cards .program-photo-start{background-image:url("https://images.unsplash.com/photo-1718633561231-864a4c466991?auto=format&fit=crop&w=800&q=78");background-position:center 42%}
-#cards .program-photo-strength{background-image:url("https://images.unsplash.com/photo-1654906546323-ceb7ee0d699b?auto=format&fit=crop&w=800&q=78");background-position:center 40%}
-#cards .program-photo-crossfit{background-image:url("https://images.unsplash.com/photo-1682530678019-d3482a8d8cff?auto=format&fit=crop&w=800&q=78");background-position:center 42%}
-#cards .program-photo-women_strength{background-image:url("https://images.unsplash.com/photo-1793393449286-589f2b68f98e?auto=format&fit=crop&w=800&q=78");background-position:center 42%}
+#cards .program-photo-fat,#modal .plan-intro.program-photo-fat{background-image:url("https://images.unsplash.com/photo-1758875569118-ca98d110a1fa?auto=format&fit=crop&w=800&q=78");background-position:center 38%}
+#cards .program-photo-mass,#modal .plan-intro.program-photo-mass{background-image:url("https://images.unsplash.com/photo-1598268030450-7a476f602bf6?auto=format&fit=crop&w=800&q=78");background-position:center 42%}
+#cards .program-photo-start,#modal .plan-intro.program-photo-start{background-image:url("https://images.unsplash.com/photo-1718633561231-864a4c466991?auto=format&fit=crop&w=800&q=78");background-position:center 42%}
+#cards .program-photo-strength,#modal .plan-intro.program-photo-strength{background-image:url("https://images.unsplash.com/photo-1654906546323-ceb7ee0d699b?auto=format&fit=crop&w=800&q=78");background-position:center 40%}
+#cards .program-photo-crossfit,#modal .plan-intro.program-photo-crossfit{background-image:url("https://images.unsplash.com/photo-1682530678019-d3482a8d8cff?auto=format&fit=crop&w=800&q=78");background-position:center 42%}
+#cards .program-photo-women_strength,#modal .plan-intro.program-photo-women_strength{background-image:url("https://images.unsplash.com/photo-1793393449286-589f2b68f98e?auto=format&fit=crop&w=800&q=78");background-position:center 42%}
 #cards .program-card{overflow:hidden}
 #cards .program-card .program-photo{margin-left:-18px;margin-right:-18px}
 @media(max-width:700px){#cards .program-photo{height:clamp(145px,42vw,185px);margin:-16px -16px 14px;border-radius:16px 16px 11px 11px}}
 @media(prefers-reduced-motion:reduce){#cards .program-photo{scroll-behavior:auto}}
+
+/* Public program preview, sharing the catalogue photography. */
+#modal .plan-intro{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:60px;
+  padding:18px;
+  border-radius:18px;
+  background-color:#153451;
+  background-size:cover;
+  box-shadow:inset 0 -98px 75px -28px #03101ffa,inset 0 0 0 100vw #07132233;
+}
+#modal .plan-intro span{
+  padding:6px 12px;
+  border-radius:20px;
+  color:#06182b;
+  background:#8cddff;
+  text-transform:uppercase;
+  font:750 11px system-ui;
+  letter-spacing:.06em;
+}
+#modal #modalContent .plan-intro h2{
+  border:0;
+  text-decoration:none;
+  margin:0;
+  padding:0;
+  max-width:22ch;
+  color:white;
+  font-size:clamp(24px,4vw,38px);
+  line-height:1.08;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+  text-shadow:0 2px 8px #000b;
+}
+#modal #modalContent .plan-schedule{
+  color:#90dbff;
+  font-size:11px;
+  font-weight:750;
+  letter-spacing:.04em;
+  margin:16px 0 8px;
+}
+#modal #modalContent .program-sample{
+  padding:clamp(12px,3vw,22px);
+  background:linear-gradient(145deg,#122a40,#0a1726);
+}
+#modal #modalContent .program-sample-head{display:block}
+#modal #modalContent .program-sample-head h3{margin:5px 0;font-size:22px}
+#modal #modalContent .program-sample-row{
+  display:grid;
+  grid-template-columns:30px minmax(0,1fr) auto;
+  align-items:center;
+  gap:4px 10px;
+  padding:12px 0;
+  border:0;
+  border-top:1px solid #92cbff30;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+}
+#modal #modalContent .program-sample-number{
+  grid-row:1/3;
+  color:#8cddff;
+  background:#133656;
+  border-radius:50%;
+  width:30px;height:30px;
+  display:grid;place-items:center;
+}
+#modal #modalContent .program-sample-row strong{font-size:15px;line-height:1.3}
+#modal #modalContent .program-sample-row small{grid-column:2;color:#aec5da;font-size:13px}
+#modal #modalContent .program-sample-row span:nth-of-type(2){
+  grid-column:3;grid-row:1/3;
+  font-size:14px;font-weight:750;color:#8cddff;
+}
+@media(max-width:560px){
+  #modal #modalContent .program-sample-row{grid-template-columns:30px minmax(0,1fr)}
+  #modal #modalContent .program-sample-number{grid-row:1/4;align-self:start}
+  #modal #modalContent .program-sample-row span:nth-of-type(2){grid-column:2;grid-row:2}
+}
+#modal #modalContent .plan-intro h2::after{content:none}
