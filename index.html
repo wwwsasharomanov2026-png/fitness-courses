@@ -4006,7 +4006,16 @@ function renderWorkoutDiary(){
   if(!workouts.has(key))workouts.set(key,[]);
   workouts.get(key).push(row);
  });
- list.innerHTML=[...workouts.values()].map(workoutRows=>{
+ const period=document.getElementById("diaryHistoryPeriod")?.value||"30";
+ const query=(document.getElementById("diaryHistorySearch")?.value||"").trim().toLocaleLowerCase("ru-RU");
+ const cutoff=new Date();cutoff.setHours(0,0,0,0);if(period!=="all")cutoff.setDate(cutoff.getDate()-Math.max(0,Number(period)-1));
+ const filteredWorkouts=[...workouts.values()].filter(rows=>{
+  const date=rows[0].workout_date;
+  const inPeriod=period==="all"||(date&&date>=cutoff.toISOString().slice(0,10));
+  const matchesExercise=!query||rows.some(row=>String(row.exercise||"").toLocaleLowerCase("ru-RU").includes(query));
+  return inPeriod&&matchesExercise;
+ });
+ list.innerHTML=filteredWorkouts.length?filteredWorkouts.map(workoutRows=>{
   const first=workoutRows[0],exerciseGroups=new Map();
   workoutRows.forEach(row=>{
    const key=row.workout_session_id?row.exercise:(row.session_id||("legacy:"+row.id));
@@ -4028,8 +4037,11 @@ function renderWorkoutDiary(){
   const kind=first.workout_session_id?"единое занятие":first.session_id?"упражнение":"запись";
   const sessionSummary=first.workout_session_id?'<div class="diary-entry-summary"><div><strong>'+exerciseCount+'</strong><small>упражнения</small></div><div><strong>'+setCount+'</strong><small>подходы</small></div><div><strong>'+Math.round(volume).toLocaleString("ru-RU")+'</strong><small>кг объёма*</small></div></div><p class="diary-entry-volume-note">*Сумма веса × повторения по подходам с указанным весом.</p>':"";
   return '<article class="diary-entry'+(first.workout_session_id?' is-complete-workout':'')+'"><div class="diary-entry-top"><div><strong>'+escapeAdminText(heading)+'</strong><small>'+escapeAdminText(first.program_name||"Тренировка")+' · '+new Date(first.workout_date+"T12:00:00").toLocaleDateString("ru-RU")+' · '+kind+'</small></div></div>'+sessionSummary+exerciseMarkup+'</article>';
- }).join("");
+ }).join(""):'<div class="diary-empty">По выбранным фильтрам тренировок не найдено. Измени период или название упражнения.</div>';
 }
+document.getElementById("diaryHistoryPeriod").addEventListener("change",renderWorkoutDiary);
+document.getElementById("diaryHistorySearch").addEventListener("input",renderWorkoutDiary);
+document.getElementById("diaryHistoryReset").addEventListener("click",()=>{document.getElementById("diaryHistoryPeriod").value="all";document.getElementById("diaryHistorySearch").value="";renderWorkoutDiary();});
 document.getElementById("diaryExerciseTrend").addEventListener("change",renderDiaryAnalytics);
 document.getElementById("diaryLoadMore").addEventListener("click",loadMoreWorkoutDiary);
 document.getElementById("diaryForm").addEventListener("submit",async e=>{
