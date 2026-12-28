@@ -112,3 +112,159 @@
  #account #memberProfilePanel{min-width:0;overflow-wrap:anywhere}
  #progress .progress-overview-card{min-width:0}
 }
+
+
+/* FORM — calendar, training rhythm and strength dashboard */
+#progress #progressWeeks{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px
+}
+#progress #progressWeeks>.week{
+ min-width:0;margin:0;padding:16px;border:1px solid rgba(125,190,238,.2);
+ border-radius:16px;background:linear-gradient(150deg,#162b40,#0b1725 82%);
+ box-shadow:inset 0 1px rgba(225,244,255,.06),0 10px 24px rgba(0,0,0,.18)
+}
+#progress #progressWeeks>.week>h4{
+ margin:0 0 9px;color:#dff2ff;font-size:16px;letter-spacing:-.02em
+}
+#progress #progressWeeks>.week>div:has([data-progress]){
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,1fr);
+ align-items:center;gap:4px 10px;padding:9px!important;
+ margin:7px 0;border:1px solid rgba(125,190,238,.13)!important;
+ border-radius:11px;background:#0b1928
+}
+#progress #progressWeeks>.week>div:has([data-progress]:checked){
+ border-color:rgba(103,206,172,.5)!important;
+ background:linear-gradient(120deg,rgba(25,91,81,.32),#0c1c29 80%)
+}
+#progress #progressWeeks .consent{
+ grid-row:1/3;display:flex;min-width:0;min-height:44px;align-items:center;
+ margin:0;color:#deedfa;cursor:pointer;gap:8px;overflow-wrap:anywhere
+}
+#progress #progressWeeks input[data-progress]{
+ flex:0 0 21px;inline-size:21px;block-size:21px;min-height:21px;
+ padding:0;margin:0;accent-color:#77dab5
+}
+#progress #progressWeeks .consent:has(input:checked){color:#b4f5d8}
+#progress #progressWeeks label.note{margin:0;color:#a9c1d5;font-size:11px}
+#progress #progressWeeks input[data-session-date]{
+ box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:46px;
+ font-size:16px;padding:8px 7px;margin:0;border-radius:9px;
+ border:1px solid rgba(125,190,238,.24);background:#081421;color:#edf7ff
+}
+#progress #progressWeeks>.week>p.note{margin-top:12px;line-height:1.5;color:#9fb6ca}
+#progress #progressWeeks :is(input,button):focus-visible,
+#progress .workout-calendar button:focus-visible{
+ outline:2px solid #a7e4ff;outline-offset:2px
+}
+#progress .workout-calendar{
+ min-width:0;padding:18px;border:1px solid rgba(125,190,238,.24);border-radius:18px;
+ background:radial-gradient(ellipse at 100% 0,rgba(56,189,248,.1),transparent 55%),linear-gradient(145deg,#13263a,#091523 80%);
+ box-shadow:inset 0 1px rgba(225,244,255,.065),0 14px 32px rgba(0,0,0,.2)
+}
+#progress .workout-calendar-head{margin-bottom:14px;align-items:center;gap:10px}
+#progress .workout-calendar-title{
+ color:#eff8ff;font-size:clamp(16px,2.5vw,21px);font-weight:800;text-transform:capitalize;line-height:1.3
+}
+#progress .workout-calendar-nav{display:grid;grid-template-columns:46px minmax(80px,1fr) 46px;gap:6px}
+#progress .workout-calendar-nav button{
+ width:100%;min-width:0;min-height:46px;padding:0 10px;border-radius:10px;
+ border-color:rgba(125,190,238,.26);background:#0d2032;color:#e4f5ff;font-weight:700
+}
+#progress .workout-calendar-nav button[data-calendar-nav="-1"],
+#progress .workout-calendar-nav button[data-calendar-nav="1"]{font-size:26px;line-height:1}
+#progress .workout-calendar-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+#progress .workout-calendar-weekday{color:#b6cde0;font-size:12px;font-weight:700}
+#progress .workout-calendar-day{
+ min-width:0;min-height:52px;padding:3px 0 8px;line-height:1;
+ border:1px solid rgba(125,190,238,.14);border-radius:11px;
+ background:linear-gradient(160deg,#172b40,#0c1a2b);color:#e2effb;
+ font:700 14px/1.2 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums
+}
+#progress .workout-calendar-day.outside{opacity:.48}
+#progress .workout-calendar-day.active{background:linear-gradient(160deg,#154639,#12303b);border-color:rgba(108,223,176,.42);color:#bff6dc}
+#progress .workout-calendar-day.active:after{background:#85e8bb;width:6px;height:6px;bottom:5px}
+#progress .workout-calendar-day.today{border-color:#83d7ff;box-shadow:inset 0 0 0 1px rgba(131,215,255,.3)}
+#progress .workout-calendar-day.selected{
+ opacity:1;background:linear-gradient(150deg,#b3e7ff,#65b9ee);
+ border-color:#c4eeff;color:#061727;box-shadow:0 3px 12px rgba(56,189,248,.22)
+}
+#progress .workout-calendar-day.selected.active:after{background:#176a55}
+#progress .workout-calendar-legend{font-size:12px;color:#b6cde0;line-height:1.5}
+#progress .workout-calendar-legend i{flex:0 0 8px;width:8px;height:8px;background:#85e8bb}
+#progress .workout-calendar-detail{
+ min-width:0;min-height:72px;margin-top:12px;padding:14px;border:1px solid rgba(125,190,238,.17);
+ border-radius:12px;background:#0b1b2a;color:#e6f4ff;overflow-wrap:anywhere
+}
+#progress .workout-calendar-detail p{font-size:13px;color:#b2c7da;line-height:1.55}
+#progress .activity-panel,#workoutDiary .diary-chart-block{
+ min-width:0;padding:17px;border:1px solid rgba(125,190,238,.19);border-radius:16px;
+ background:linear-gradient(145deg,#14283b,#0a1725 88%);
+ box-shadow:inset 0 1px rgba(225,244,255,.05)
+}
+#progress .activity-summary>div,#workoutDiary .diary-stat,
+#workoutDiary .diary-four-week-item,#workoutDiary .diary-workout-insights-grid>div{
+ min-width:0;padding:14px;border:1px solid rgba(125,190,238,.18);border-radius:12px;
+ background:radial-gradient(ellipse at 100% 0,rgba(56,189,248,.08),transparent 80%),#0b1a29
+}
+#progress .activity-summary strong,#workoutDiary .diary-stat strong,
+#workoutDiary .diary-four-week-item strong{color:#c6eaff;font-size:clamp(21px,3vw,30px);letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+#progress .activity-summary span,#workoutDiary .diary-stat span,
+#workoutDiary .diary-four-week-item span{color:#b3cadd;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+#workoutDiary .diary-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#workoutDiary .diary-stat-grid>.diary-stat:last-child{grid-column:span 2}
+#progress .activity-bars,#workoutDiary .diary-chart{
+ display:grid;min-width:0;grid-template-columns:repeat(8,minmax(0,1fr));
+ align-items:start;gap:6px;overflow:visible
+}
+#progress .activity-bars.months,#workoutDiary .diary-chart.months{grid-template-columns:repeat(6,minmax(0,1fr))}
+#progress .activity-bar-track,#workoutDiary .diary-chart-track{
+ height:104px;padding:4px;border-radius:9px;
+ background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),rgba(145,192,226,.12) calc(25% - 1px),rgba(145,192,226,.12) 25%),#0a1b2b
+}
+#progress .activity-bars.months .activity-bar-track{height:104px}
+#progress .activity-bar-fill,#workoutDiary .diary-chart-fill{
+ background:linear-gradient(180deg,#b1e7ff,#479ee3 55%,#2868af)!important;
+ border-radius:5px 5px 3px 3px;box-shadow:0 0 12px rgba(66,171,240,.16)
+}
+#progress .activity-bar strong,#workoutDiary .diary-chart-item strong{font-size:14px;color:#e6f4ff;font-variant-numeric:tabular-nums}
+#progress .activity-bar small,#workoutDiary .diary-chart-item small{
+ white-space:normal;overflow-wrap:anywhere;font-size:11px;line-height:1.35;color:#b3cadd
+}
+#workoutDiary .diary-chart-block h4{font-size:15px;color:#eff8ff;line-height:1.4}
+#workoutDiary .diary-record{min-width:0;border-color:rgba(125,190,238,.2);background:linear-gradient(150deg,#122941,#0a1928)}
+#workoutDiary .diary-record strong,#workoutDiary .diary-record span,#workoutDiary .diary-record small{overflow-wrap:anywhere}
+#workoutDiary .diary-record span{font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+#progress #progressNotes{min-height:112px;resize:vertical;box-sizing:border-box;font-size:16px}
+#progress #downloadProgress,#progress #clearProgress{min-height:48px}
+#progress #progressBar{background:linear-gradient(90deg,#347bc9,#8edbff)!important}
+@media(max-width:760px){
+ #progress #progressWeeks{grid-template-columns:minmax(0,1fr)}
+ #progress #progressWeeks>.week{padding:12px}
+ #progress .workout-calendar{padding:12px}
+ #progress .workout-calendar-head{display:grid;grid-template-columns:minmax(0,1fr)}
+ #progress .workout-calendar-nav{grid-template-columns:46px minmax(0,1fr) 46px}
+ #progress .workout-calendar-grid{gap:4px}
+ #progress .workout-calendar-day{min-height:44px;border-radius:8px;font-size:13px}
+ #progress .activity-panel,#workoutDiary .diary-chart-block{padding:12px}
+ #progress .activity-summary>div,#workoutDiary .diary-stat,#workoutDiary .diary-four-week-item,#workoutDiary .diary-workout-insights-grid>div{padding:10px}
+ #workoutDiary .diary-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #workoutDiary .diary-stat-grid>.diary-stat:last-child{grid-column:1/-1}
+ #progress .activity-bars,#workoutDiary .diary-chart{gap:4px}
+ #progress .activity-bar-track,#progress .activity-bars.months .activity-bar-track,#workoutDiary .diary-chart-track{height:86px;padding:3px}
+ #progress .activity-bar small,#workoutDiary .diary-chart-item small{font-size:10px}
+}
+@media(max-width:380px){
+ #progress #progressWeeks>.week>div:has([data-progress]){grid-template-columns:minmax(0,1fr);gap:5px}
+ #progress #progressWeeks .consent{grid-row:auto}
+ #progress .workout-calendar{padding:9px}
+ #progress .workout-calendar-grid{gap:3px}
+ #progress .workout-calendar-day{min-height:42px}
+ #progress .activity-panel,#workoutDiary .diary-chart-block{padding:9px}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ #progress .workout-calendar-day,#progress .workout-calendar-nav button{transition:background .18s,border-color .18s,box-shadow .18s}
+ #progress .workout-calendar-day:not(.selected):hover,#progress .workout-calendar-nav button:hover{border-color:#8bd9ff;box-shadow:0 0 14px rgba(56,189,248,.13)}
+}
+@media(prefers-reduced-motion:reduce){
+ #progress .workout-calendar-day,#progress .workout-calendar-nav button,#progress #progressBar{transition:none!important;animation:none!important}
+}
