@@ -1638,6 +1638,29 @@ else:
 if "mobile-usability-chapter.css?v=20261228-1" not in depth_home:
     fail("Homepage is missing the versioned mobile usability stylesheet.")
 
+# Account, nutrition and progress workspaces receive a dedicated responsive layout.
+account_css = ROOT / "account-nutrition-progress-chapter.css"
+if not account_css.is_file():
+    fail("Account/nutrition/progress stylesheet must be present.")
+else:
+    account_source = account_css.read_text(encoding="utf-8")
+    for fragment, label in (
+        ("#client-area .client-grid", "account destination cards"),
+        ("#account .account-flow", "account onboarding steps"),
+        ("#nutrition .nutrition-layout", "nutrition calculator/result layout"),
+        ("#nutrition .nutrition-form", "nutrition input grid"),
+        ("#nutrition .macro-list", "macro result cards"),
+        ("#progress .progress-overview-grid", "progress summary grid"),
+        ("#progress .history-stats", "workout history statistics"),
+        ("@media(max-width:700px)", "mobile-first screen layout"),
+        ("@media(max-width:380px)", "compact phone layout"),
+        ("prefers-reduced-motion:reduce", "reduced-motion fallback"),
+    ):
+        if fragment not in account_source:
+            fail(f"Account/nutrition/progress stylesheet is missing {label}.")
+if "account-nutrition-progress-chapter.css?v=20261228-1" not in depth_home:
+    fail("Homepage is missing the versioned account/nutrition/progress stylesheet.")
+
 if failures:
     print(f"\nSite checks failed: {failures} issue(s).")
     sys.exit(1)
