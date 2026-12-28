@@ -294,6 +294,14 @@ def check_exercise_catalog() -> None:
             if fragment not in navigation_source:
                 fail(f"Navigation: missing {label}.")
 
+        for fragment, label in [
+            ('if(open&&event.detail===0)requestAnimationFrame(()=>nav.querySelector("a[href]")?.focus())', "keyboard activation moves focus into the opened menu"),
+            ('const menuWasOpen=document.getElementById("siteNav").classList.contains("open");', "Escape detects whether the navigation menu was open"),
+            ('if(menuWasOpen)document.getElementById("menuToggle").focus();', "Escape restores focus to the navigation toggle"),
+        ]:
+            if fragment not in page_source:
+                fail(f"Accessibility: missing {label}.")
+
     catalog_script = page_source.find('<script src="./exercise-catalog.js"></script>')
     app_script = page_source.find("<script>\nconst exerciseCatalog=window.FORM_EXERCISE_CATALOG;")
     if catalog_script < 0 or app_script < 0 or catalog_script > app_script:
