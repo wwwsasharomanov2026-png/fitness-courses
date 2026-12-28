@@ -255,3 +255,6 @@ Read-only проверка схемы Supabase после внедрения ide
 - Подробности и порядок rollout — `WORKOUT_SYNC_AUDIT.md`.
 - Следующий шаг: дождаться CI и выполнить SQL review + integration test в изолированной Supabase branch/local Postgres. Не применять draft к production без отдельного подтверждения.
 
+
+## 2026-12-28 — Каталог программ
+Локальная ветка design/program-covers, коммит d09e7ac. Обложки и раскрывающиеся разделы. check_site.py прошёл после optimize_images.py. Chromium на тестовых данных, 320/390/768/1440 px. Следующий шаг — сверить с рабочими данными перед публикацией. CI не запускался.
