@@ -3387,7 +3387,7 @@ document.getElementById("diaryRestStart").addEventListener("click",()=>{
 document.getElementById("diaryRestReset").addEventListener("click",resetDiaryRest);
 
 /* Account-backed workout diary */
-var workoutDiaryLoadVersion=0,diaryMutationVersion=0,activeWorkoutSession=null;
+var workoutDiaryLoadVersion=0,diaryMutationVersion=0,activeWorkoutSession=null,activeWorkoutSessionRestored=false;
 let activeWorkoutSessionLoadVersion=0;
 function renderWorkoutSessionPanel(){
  const panel=document.getElementById("diarySessionPanel"),title=document.getElementById("diarySessionTitle"),status=document.getElementById("diarySessionStatus");
@@ -3396,10 +3396,10 @@ function renderWorkoutSessionPanel(){
  panel.hidden=!diaryUserId;
  const active=!!activeWorkoutSession;
  start.hidden=active;finish.hidden=!active;
- title.textContent=active?"Тренировка идёт":"Полноценная тренировка";
+ title.textContent=active?(activeWorkoutSessionRestored?"Тренировка восстановлена":"Тренировка идёт"):"Полноценная тренировка";
  if(active){
   const minutes=Math.max(0,Math.floor((Date.now()-Date.parse(activeWorkoutSession.started_at))/60000));
-  status.textContent=(activeWorkoutSession.program_name||"Тренировка")+" · начата "+new Date(activeWorkoutSession.started_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+" · "+minutes+" мин. Упражнения сохраняются в это занятие.";
+  status.textContent=(activeWorkoutSessionRestored?"Продолжай начатое занятие · ":"")+(activeWorkoutSession.program_name||"Тренировка")+" · начата "+new Date(activeWorkoutSession.started_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+" · "+minutes+" мин. Упражнения сохраняются в это занятие.";
   document.getElementById("diaryDate").value=activeWorkoutSession.workout_date;
   document.getElementById("diaryProgram").value=activeWorkoutSession.program_name;
  }else status.textContent="Начни занятие, затем добавляй упражнения по очереди — они сохранятся вместе.";
@@ -3420,7 +3420,7 @@ async function loadActiveWorkoutSession(owner){
   const result=await formSupabase.from("workout_sessions").select("id,user_id,program_name,workout_date,started_at,finished_at").eq("user_id",owner).is("finished_at",null).order("started_at",{ascending:false}).limit(1).maybeSingle();
   if(owner!==diaryUserId||loadVersion!==activeWorkoutSessionLoadVersion)return;
   if(result.error)throw result.error;
-  activeWorkoutSession=result.data||null;renderWorkoutSessionPanel();renderDiaryPlanDayWorkspace();if(workoutDiaryRows.length)renderDiaryAnalytics();
+  activeWorkoutSession=result.data||null;activeWorkoutSessionRestored=!!activeWorkoutSession;renderWorkoutSessionPanel();renderDiaryPlanDayWorkspace();if(workoutDiaryRows.length)renderDiaryAnalytics();
  }catch(error){
   if(owner!==diaryUserId||loadVersion!==activeWorkoutSessionLoadVersion)return;
   document.getElementById("diaryAccessHint").textContent="Не удалось проверить активную тренировку. Обнови дневник и попробуй снова.";
@@ -3441,7 +3441,7 @@ async function startWorkoutSession(){
   const result=await formSupabase.from("workout_sessions").insert({user_id:owner,program_name:program,workout_date:date}).select("id,user_id,program_name,workout_date,started_at,finished_at").single();
   if(owner!==diaryUserId)return;
   if(result.error)throw result.error;
-  activeWorkoutSession=result.data;renderWorkoutSessionPanel();renderDiaryPlanDayWorkspace();
+  activeWorkoutSession=result.data;activeWorkoutSessionRestored=false;renderWorkoutSessionPanel();renderDiaryPlanDayWorkspace();
   document.getElementById("diaryAccessHint").textContent="Тренировка началась. Добавляй упражнения — они будут объединены в одно занятие.";
  }catch(error){
   if(owner!==diaryUserId)return;
@@ -3711,15 +3711,15 @@ function setWorkoutDiaryUser(user){
  if(!user){
   diaryPlanCache.clear();diaryPlanCurrent=null;
   workoutDiaryLoadVersion++;activeWorkoutSessionLoadVersion++;diaryMutationVersion++;resetDiaryActionButtons();
-  resetWorkoutDiaryForm();activeWorkoutSession=null;renderWorkoutSessionPanel();diaryUserId=null;workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingMore=false;renderWorkoutCalendar();form.hidden=true;hint.textContent="Войди в аккаунт выше, чтобы сохранять результаты тренировок в своём профиле.";status.textContent="Нужен вход";renderWorkoutDiary();renderWorkoutHistory();return;
+  resetWorkoutDiaryForm();activeWorkoutSession=null;activeWorkoutSessionRestored=false;renderWorkoutSessionPanel();diaryUserId=null;workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingMore=false;renderWorkoutCalendar();form.hidden=true;hint.textContent="Войди в аккаунт выше, чтобы сохранять результаты тренировок в своём профиле.";status.textContent="Нужен вход";renderWorkoutDiary();renderWorkoutHistory();return;
  }
  if(diaryUserId===user.id)return;
  diaryPlanCache.clear();diaryPlanCurrent=null;
  diaryMutationVersion++;diaryUserId=user.id;workoutDiaryLoadVersion++;activeWorkoutSessionLoadVersion++;resetDiaryActionButtons();
  workoutDiaryRows=[];workoutDiaryHasMore=false;workoutDiaryLoadingMore=false;renderWorkoutCalendar();renderWorkoutDiary();resetWorkoutDiaryForm();renderWorkoutHistory();
  const draftRestored=restoreWorkoutDiaryDraft(user.id);
- const saveButton=document.getElementById("diarySaveBtn");saveButton.disabled=false;saveButton.textContent="Сохранить упражнение";form.hidden=false;hint.textContent=draftRestored?"Черновик восстановлен на этом устройстве. После сохранения запись появится в истории и синхронизируется с аккаунтом.":"Каждая запись сохранится в твоём аккаунте и будет доступна после входа с другого устройства.";status.textContent="Загружаем…";
- activeWorkoutSession=null;renderWorkoutSessionPanel();loadActiveWorkoutSession(user.id);
+ const saveButton=document.getElementById("diarySaveBtn");saveButton.disabled=false;saveButton.textContent="Сохранить упражнение";form.hidden=false;const restoredDraft=draftRestored?readWorkoutDiaryDraft(user.id):null;hint.textContent=draftRestored?(restoredDraft?.pendingSave?"Черновик восстановлен. Предыдущая отправка могла завершиться без ответа: при повторном сохранении дневник проверит тот же ключ операции, чтобы не создать дубликат.":"Черновик восстановлен на этом устройстве. После сохранения запись появится в истории и синхронизируется с аккаунтом."):"Каждая запись сохранится в твоём аккаунте и будет доступна после входа с другого устройства.";status.textContent="Загружаем…";
+ activeWorkoutSession=null;activeWorkoutSessionRestored=false;renderWorkoutSessionPanel();loadActiveWorkoutSession(user.id);
  loadWorkoutDiary();
 }
 async function loadWorkoutDiary(){
