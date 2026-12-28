@@ -1,0 +1,80 @@
+/* SASHA ROMANOV × FORM — mobile-first workout diary workspace */
+#workoutDiary{min-width:0}
+#workoutDiary .diary-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#workoutDiary .diary-heading>div{min-width:0}
+#workoutDiary .diary-sync-status,#workoutDiary #diarySyncStatus{max-width:100%;overflow-wrap:anywhere}
+#workoutDiary #diaryForm{min-width:0;gap:13px}
+#workoutDiary #diaryForm>label{min-width:0}
+#workoutDiary #diaryForm input,#workoutDiary #diaryForm select,#workoutDiary #diaryForm textarea{width:100%;max-width:100%;min-width:0}
+#workoutDiary .diary-set-builder{min-width:0;padding:clamp(12px,2vw,18px);border-radius:16px}
+#workoutDiary .diary-set-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#workoutDiary .diary-set-heading .btn{min-height:46px;white-space:normal}
+#workoutDiary .diary-set-labels,#workoutDiary .diary-set-row{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 46px;align-items:center;gap:9px}
+#workoutDiary .diary-set-labels{padding-inline:7px}
+#workoutDiary .diary-set-row{min-width:0;min-height:62px;padding:8px 7px}
+#workoutDiary .diary-set-row>span{display:grid;place-items:center;margin:auto}
+#workoutDiary .diary-set-row input{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:8px 6px;border-radius:10px}
+#workoutDiary .diary-set-row .diary-remove-set{width:44px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;font-size:21px}
+#workoutDiary .diary-rest{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(88px,.7fr) minmax(110px,1fr) minmax(80px,.7fr);align-items:end;gap:9px;padding:12px;border-radius:13px}
+#workoutDiary .diary-rest>div{display:grid;gap:7px;min-width:0}
+#workoutDiary .diary-rest label{font-size:12px;line-height:1.35}
+#workoutDiary .diary-rest select{width:100%;min-width:0;min-height:46px;padding:8px;border-radius:10px}
+#workoutDiary .diary-rest strong{min-width:0;align-self:end}
+#workoutDiary .diary-rest button{min-width:0;min-height:46px;padding:8px 10px;white-space:normal}
+#workoutDiary .diary-save-actions{display:flex;gap:10px;flex-wrap:wrap}
+#workoutDiary .diary-save-actions button{min-height:50px;flex:1 1 180px}
+#workoutDiary .diary-entry{min-width:0;overflow:hidden}
+#workoutDiary .diary-entry-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#workoutDiary .diary-entry-top>div{min-width:0}
+#workoutDiary .diary-entry-top strong{overflow-wrap:anywhere}
+#workoutDiary .diary-exercise-group{min-width:0;display:grid;gap:8px}
+#workoutDiary .diary-exercise-group>strong{overflow-wrap:anywhere;line-height:1.4}
+#workoutDiary .diary-exercise-group>[data-edit-diary-group]{width:max-content;max-width:100%;min-height:46px;white-space:normal}
+#workoutDiary .diary-set-entry{min-width:0;display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 0}
+#workoutDiary .diary-set-entry>strong{min-width:0;flex:1 1 140px;overflow-wrap:anywhere}
+#workoutDiary .diary-set-entry [data-edit-diary],#workoutDiary .diary-set-entry [data-delete-diary]{min-width:76px;min-height:46px;padding:9px 11px}
+#workoutDiary .diary-empty{padding:18px;border:1px dashed rgba(125,185,232,.24);border-radius:14px;background:rgba(7,22,37,.45);line-height:1.55}
+#workoutDiary .diary-day-exercise-action{min-width:88px;min-height:44px}
+@media(max-width:760px){
+ #workoutDiary .diary-rest{grid-template-columns:minmax(0,1fr) minmax(96px,.7fr)}
+ #workoutDiary .diary-rest>div{grid-column:1/-1}
+ #workoutDiary .diary-rest button{width:100%}
+}
+@media(max-width:700px){
+ #workoutDiary .diary-heading{align-items:flex-start}
+ #workoutDiary .diary-set-builder{padding:12px}
+ #workoutDiary .diary-set-heading{align-items:stretch}
+ #workoutDiary .diary-set-heading>strong{align-self:center}
+ #workoutDiary .diary-set-heading .btn{width:100%}
+ #workoutDiary .diary-set-labels,#workoutDiary .diary-set-row{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 44px;gap:6px}
+ #workoutDiary .diary-set-row{min-height:60px;padding:7px 4px}
+ #workoutDiary .diary-set-row input{min-height:48px;padding-inline:3px}
+ #workoutDiary .diary-rest{grid-template-columns:minmax(0,1fr) minmax(92px,.75fr);gap:8px}
+ #workoutDiary .diary-rest>div{grid-column:1/-1}
+ #workoutDiary .diary-rest strong{justify-self:stretch;width:100%;font-size:25px}
+ #workoutDiary .diary-save-actions{display:grid;grid-template-columns:1fr}
+ #workoutDiary .diary-save-actions button{width:100%;min-width:0}
+ #workoutDiary .diary-exercise-group>[data-edit-diary-group]{width:100%}
+ #workoutDiary .diary-set-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(78px,auto) minmax(78px,auto);gap:7px}
+ #workoutDiary .diary-set-entry>strong{grid-column:1/-1}
+ #workoutDiary .diary-set-entry [data-edit-diary],#workoutDiary .diary-set-entry [data-delete-diary]{width:100%;min-width:0;min-height:46px}
+}
+@media(max-width:380px){
+ #workoutDiary .diary-set-builder{padding:9px}
+ #workoutDiary .diary-set-labels,#workoutDiary .diary-set-row{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) 40px;gap:4px}
+ #workoutDiary .diary-set-row input{padding-inline:2px;font-size:16px}
+ #workoutDiary .diary-set-row .diary-remove-set{width:40px;min-width:40px;min-height:44px}
+ #workoutDiary .diary-set-labels{font-size:10px}
+ #workoutDiary .diary-rest{padding:9px}
+ #workoutDiary .diary-set-entry{grid-template-columns:minmax(0,1fr) minmax(70px,auto) minmax(70px,auto);gap:5px}
+ #workoutDiary .diary-set-entry [data-edit-diary],#workoutDiary .diary-set-entry [data-delete-diary]{padding:7px 5px;font-size:11px}
+}
+@media(hover:none) and (pointer:coarse){
+ #workoutDiary .diary-exercise-group>[data-edit-diary-group]:active,
+ #workoutDiary .diary-set-entry button:active,
+ #workoutDiary .diary-set-row .diary-remove-set:active{transform:none;filter:brightness(1.12)}
+}
+@media(prefers-reduced-motion:reduce){
+ #workoutDiary .diary-set-row,#workoutDiary .diary-exercise-group button,
+ #workoutDiary .diary-set-entry button,#workoutDiary .diary-rest button{transition:none!important}
+}
