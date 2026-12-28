@@ -1142,7 +1142,7 @@ main>section{padding-block:36px}
   <p class="note">Каждый подход сохранится отдельно. Для каждого можно указать свои повторения и вес.</p>
  </div>
  <label class="wide" for="diaryNotes">Заметка к упражнению (необязательно)<input id="diaryNotes" maxlength="500" placeholder="Например: последний подход дался тяжело"></label>
- <div class="wide actions"><button class="btn" type="submit" id="diarySaveBtn">Сохранить упражнение</button></div>
+ <div class="wide actions diary-save-actions"><button class="btn" type="submit" id="diarySaveBtn">Сохранить упражнение</button><button class="btn alt" type="button" id="diaryCancelEdit" hidden>Отмена</button></div><p class="wide diary-edit-status" id="diaryEditStatus" role="status" aria-live="polite" hidden></p>
 </form><div class="diary-analytics" id="diaryAnalytics" hidden>
  <div class="eyebrow">СТАТИСТИКА ПО ЗАГРУЖЕННЫМ ЗАПИСЯМ</div>
  <h4 style="margin:5px 0 13px;color:#eaf3ff">Твой прогресс в цифрах</h4>
@@ -1204,7 +1204,7 @@ main>section{padding-block:36px}
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modalbox"><button class="close" id="modalCloseButton" type="button" aria-label="Закрыть программу" onclick="closeModal()">×</button><div id="modalContent"></div></div></div>
 <script src="./exercise-catalog.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script>var diaryUserId=null;</script>
+<script>var diaryUserId=null,editingDiaryRowId=null;</script>
 <script>
 const exerciseCatalog=window.FORM_EXERCISE_CATALOG;
 const exerciseKeys=window.FORM_EXERCISE_KEYS;
@@ -3505,6 +3505,10 @@ document.getElementById("sessionContent")?.addEventListener("click",event=>{
 document.getElementById("diaryStartWorkout").addEventListener("click",startWorkoutSession);
 document.getElementById("diaryFinishWorkout").addEventListener("click",finishWorkoutSession);
 function resetWorkoutDiaryForm(){
+ editingDiaryRowId=null;
+ ["diaryExercise","diaryProgram","diaryDate","diaryAddSet"].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=false;});
+ document.getElementById("diaryPlanImport").hidden=false;document.getElementById("diaryCancelEdit").hidden=true;document.getElementById("diaryEditStatus").hidden=true;
+ document.getElementById("diarySaveBtn").textContent="Сохранить упражнение";
  ["diaryExercise","diaryNotes"].forEach(id=>{document.getElementById(id).value="";});
  document.getElementById("diaryProgram").selectedIndex=0;
  document.getElementById("diaryDate").value=localDateString(new Date());
@@ -3528,7 +3532,7 @@ function readWorkoutDiaryDraft(userId){
  }catch(error){console.warn("Workout diary draft read:",error);return null;}
 }
 function saveWorkoutDiaryDraft(){
- if(!diaryUserId)return;
+ if(!diaryUserId||editingDiaryRowId)return;
  const form=document.getElementById("diaryForm");
  if(!form||form.hidden)return;
  const rows=[...document.querySelectorAll("#diarySetRows .diary-set-row")];
@@ -3993,7 +3997,7 @@ function renderWorkoutDiary(){
   const exerciseMarkup=[...exerciseGroups.values()].map(rows=>{
    rows.sort((a,b)=>(Number(a.set_number)||1)-(Number(b.set_number)||1));
    const item=rows[0],isSetSession=!!item.session_id;
-   const setMarkup=isSetSession?rows.map((row,index)=>'<div class="diary-set-entry"><small>Подход '+(row.set_number||index+1)+'</small><strong>'+(row.weight_kg===null?"Без веса":escapeAdminText(String(row.weight_kg))+" кг")+' × '+escapeAdminText(String(row.reps))+'</strong><button class="btn alt" type="button" data-delete-diary="'+escapeAdminText(row.id)+'" aria-label="Удалить подход '+(row.set_number||index+1)+'">Удалить</button></div>').join(""):'<div class="diary-set-entry"><small>Подходы</small><strong>'+(item.weight_kg===null?"Без веса":escapeAdminText(String(item.weight_kg))+" кг")+' · '+escapeAdminText(String(item.sets))+' × '+escapeAdminText(String(item.reps))+'</strong><button class="btn alt" type="button" data-delete-diary="'+escapeAdminText(item.id)+'" aria-label="Удалить запись">Удалить</button></div>';
+   const setMarkup=isSetSession?rows.map((row,index)=>'<div class="diary-set-entry"><small>Подход '+(row.set_number||index+1)+'</small><strong>'+(row.weight_kg===null?"Без веса":escapeAdminText(String(row.weight_kg))+" кг")+' × '+escapeAdminText(String(row.reps))+'</strong><button class="btn alt" type="button" data-edit-diary="'+escapeAdminText(row.id)+'" aria-label="Изменить подход '+(row.set_number||index+1)+'">Изменить</button><button class="btn alt" type="button" data-delete-diary="'+escapeAdminText(row.id)+'" aria-label="Удалить подход '+(row.set_number||index+1)+'">Удалить</button></div>').join(""):'<div class="diary-set-entry"><small>Подходы</small><strong>'+(item.weight_kg===null?"Без веса":escapeAdminText(String(item.weight_kg))+" кг")+' · '+escapeAdminText(String(item.sets))+' × '+escapeAdminText(String(item.reps))+'</strong><button class="btn alt" type="button" data-delete-diary="'+escapeAdminText(item.id)+'" aria-label="Удалить запись">Удалить</button></div>';
    const note=rows.find(row=>row.notes)?.notes;
    return '<section class="diary-exercise-group"><strong>'+escapeAdminText(item.exercise)+'</strong>'+setMarkup+(note?'<p class="note">'+escapeAdminText(note)+'</p>':"")+'</section>';
   }).join("");
@@ -4032,6 +4036,23 @@ document.getElementById("diaryForm").addEventListener("submit",async e=>{
   return;
  }
  const note=document.getElementById("diaryNotes").value.trim()||null;
+ if(editingDiaryRowId){
+  const rowId=editingDiaryRowId;btn.disabled=true;btn.textContent="Сохраняем изменения…";
+  try{
+   const {data,error}=await formSupabase.from("workout_logs").update({weight_kg:sets[0].weight,reps:sets[0].reps,notes:note}).eq("id",rowId).eq("user_id",owner).select("id").maybeSingle();
+   if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
+   if(error||!data)throw error||new Error("Запись не найдена или недоступна.");
+   editingDiaryRowId=null;
+   document.getElementById("diaryExercise").disabled=false;document.getElementById("diaryProgram").disabled=false;document.getElementById("diaryDate").disabled=false;document.getElementById("diaryAddSet").disabled=false;document.getElementById("diaryPlanImport").hidden=false;
+   document.getElementById("diaryCancelEdit").hidden=true;document.getElementById("diaryEditStatus").hidden=true;
+   btn.disabled=false;btn.textContent="Сохранить упражнение";resetWorkoutDiaryForm();
+   document.getElementById("diarySyncStatus").textContent="Синхронизировано";document.getElementById("diaryAccessHint").textContent="Сохранённый подход обновлён. Новая запись не создавалась.";
+   await loadWorkoutDiary();return;
+  }catch(error){
+   if(owner!==diaryUserId||mutationVersion!==diaryMutationVersion)return;
+   btn.disabled=false;btn.textContent="Сохранить изменения";document.getElementById("diaryAccessHint").textContent="Не удалось обновить подход. Данные остались в форме. "+(error?.message||"");return;
+  }
+ }
  const draftSnapshot=JSON.stringify({exercise,program:document.getElementById("diaryProgram").value,date:document.getElementById("diaryDate").value,notes:note,sets});
  const savedDraft=readWorkoutDiaryDraft(owner);
  const sessionId=savedDraft?.pendingSave?.snapshot===draftSnapshot?savedDraft.pendingSave.sessionId:createDiarySessionId();
@@ -4124,7 +4145,32 @@ document.getElementById("diaryForm").addEventListener("submit",async e=>{
   console.warn("Workout diary set insert:",error);
  }
 });
+document.getElementById("diaryCancelEdit").addEventListener("click",()=>{if(!editingDiaryRowId)return;editingDiaryRowId=null;document.getElementById("diaryExercise").disabled=false;document.getElementById("diaryProgram").disabled=false;document.getElementById("diaryDate").disabled=false;document.getElementById("diaryAddSet").disabled=false;document.getElementById("diaryPlanImport").hidden=false;document.getElementById("diaryCancelEdit").hidden=true;document.getElementById("diaryEditStatus").hidden=true;document.getElementById("diarySaveBtn").textContent="Сохранить упражнение";resetWorkoutDiaryForm();document.getElementById("diaryAccessHint").textContent="Редактирование отменено. Сохранённая запись не изменена.";});
 document.getElementById("diaryEntries").addEventListener("click",async e=>{
+ const editButton=e.target.closest("[data-edit-diary]");
+ if(editButton&&diaryUserId){
+  const row=workoutDiaryRows.find(item=>String(item.id)===String(editButton.dataset.editDiary));
+  if(!row||!row.session_id)return;
+  editingDiaryRowId=String(row.id);
+  document.getElementById("diaryExercise").value=row.exercise;
+  document.getElementById("diaryProgram").value=row.program_name||document.getElementById("diaryProgram").value;
+  document.getElementById("diaryDate").value=row.workout_date||document.getElementById("diaryDate").value;
+  document.getElementById("diaryNotes").value=row.notes||"";
+  renderDiarySetRows(1);
+  document.querySelector("#diarySetRows [data-set-reps]").value=String(row.reps);
+  document.querySelector("#diarySetRows [data-set-weight]").value=row.weight_kg===null?"":String(row.weight_kg);
+  document.getElementById("diaryExercise").disabled=true;
+  document.getElementById("diaryProgram").disabled=true;
+  document.getElementById("diaryDate").disabled=true;
+  document.getElementById("diaryAddSet").disabled=true;
+  document.getElementById("diaryPlanImport").hidden=true;
+  document.getElementById("diarySaveBtn").textContent="Сохранить изменения";
+  document.getElementById("diaryCancelEdit").hidden=false;
+  const status=document.getElementById("diaryEditStatus");status.hidden=false;status.textContent="Редактируется подход №"+(row.set_number||1)+". Дата, программа и упражнение останутся без изменений.";
+  document.getElementById("diaryForm").scrollIntoView({behavior:"smooth",block:"center"});
+  document.querySelector("#diarySetRows [data-set-reps]").focus({preventScroll:true});
+  return;
+ }
  const button=e.target.closest("[data-delete-diary]");if(!button||!diaryUserId)return;
  if(!confirm("Удалить эту запись из дневника?"))return;
  const owner=diaryUserId,mutationVersion=diaryMutationVersion;
