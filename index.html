@@ -3392,6 +3392,19 @@ document.getElementById("diaryRestReset").addEventListener("click",resetDiaryRes
 /* Account-backed workout diary */
 var workoutDiaryLoadVersion=0,diaryMutationVersion=0,activeWorkoutSession=null,activeWorkoutSessionRestored=false;
 let activeWorkoutSessionLoadVersion=0;
+let workoutSessionTicker=null;
+function workoutSessionElapsedLabel(session){
+ const started=Date.parse(session.started_at);
+ if(!Number.isFinite(started))return "время не определено";
+ const minutes=Math.max(0,Math.floor((Date.now()-started)/60000));
+ const hours=Math.floor(minutes/60),rest=minutes%60;
+ return hours?hours+" ч "+String(rest).padStart(2,"0")+" мин":minutes+" мин";
+}
+function updateWorkoutSessionStatus(){
+ const status=document.getElementById("diarySessionStatus");
+ if(!status||!activeWorkoutSession)return;
+ status.textContent=(activeWorkoutSessionRestored?"Продолжай начатое занятие · ":"")+(activeWorkoutSession.program_name||"Тренировка")+" · начата "+new Date(activeWorkoutSession.started_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+" · "+workoutSessionElapsedLabel(activeWorkoutSession)+". Упражнения сохраняются в это занятие.";
+}
 function renderWorkoutSessionPanel(){
  const panel=document.getElementById("diarySessionPanel"),title=document.getElementById("diarySessionTitle"),status=document.getElementById("diarySessionStatus");
  const start=document.getElementById("diaryStartWorkout"),finish=document.getElementById("diaryFinishWorkout");
@@ -3402,11 +3415,14 @@ function renderWorkoutSessionPanel(){
  start.hidden=active;finish.hidden=!active;
  title.textContent=active?(activeWorkoutSessionRestored?"Тренировка восстановлена":"Тренировка идёт"):"Полноценная тренировка";
  if(active){
-  const minutes=Math.max(0,Math.floor((Date.now()-Date.parse(activeWorkoutSession.started_at))/60000));
-  status.textContent=(activeWorkoutSessionRestored?"Продолжай начатое занятие · ":"")+(activeWorkoutSession.program_name||"Тренировка")+" · начата "+new Date(activeWorkoutSession.started_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+" · "+minutes+" мин. Упражнения сохраняются в это занятие.";
+  updateWorkoutSessionStatus();
+  if(workoutSessionTicker===null)workoutSessionTicker=setInterval(updateWorkoutSessionStatus,30000);
   document.getElementById("diaryDate").value=activeWorkoutSession.workout_date;
   document.getElementById("diaryProgram").value=activeWorkoutSession.program_name;
- }else status.textContent="Начни занятие, затем добавляй упражнения по очереди — они сохранятся вместе.";
+ }else{
+  if(workoutSessionTicker!==null){clearInterval(workoutSessionTicker);workoutSessionTicker=null;}
+  status.textContent="Начни занятие, затем добавляй упражнения по очереди — они сохранятся вместе.";
+ }
  document.getElementById("diaryDate").disabled=active;
  document.getElementById("diaryProgram").disabled=active;
 }
