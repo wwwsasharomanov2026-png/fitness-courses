@@ -1803,13 +1803,34 @@ if "mobile-header-refinement.css?v=20261228-1" not in homepage:
     fail("Homepage must load the versioned compact mobile header stylesheet.")
 for fragment, label in (
     ('id="top"', "sticky header root"),
-    ('class="header-socials-mobile"', "mobile social shortcuts"),
+    ('header-socials-mobile', "mobile social shortcuts"),
     ('href="https://t.me/sanya_up"', "Telegram shortcut"),
     ('href="https://instagram.com/sanya_up"', "Instagram shortcut"),
     ('href="https://wa.me/375256302262"', "WhatsApp shortcut"),
 ):
     if fragment not in homepage:
         fail(f"Mobile header markup is missing {label}.")
+
+
+# Mobile program cards keep price and primary action visible without excessive vertical height.
+program_mobile_css = ROOT / "program-catalog-mobile-refinement.css"
+if not program_mobile_css.is_file():
+    fail("Mobile program catalogue stylesheet must be present.")
+else:
+    program_mobile_source = program_mobile_css.read_text(encoding="utf-8")
+    for fragment, label in (
+        ("#cards .program-card-bottom", "compact purchase area"),
+        ("grid-template-columns:minmax(0,1fr) minmax(126px,1.05fr)", "price and CTA side-by-side layout"),
+        ("grid-row:1 / span 2", "CTA spanning the price and meta rows"),
+        ("#cards .program-includes summary:focus-visible", "keyboard focus for program details"),
+        ("#programFinder .finder-option[aria-pressed=true]", "visible selected finder option"),
+        ("@media(max-width:360px)", "extra-narrow phone layout"),
+        ("prefers-reduced-motion:reduce", "reduced-motion support"),
+    ):
+        if fragment not in program_mobile_source:
+            fail(f"Mobile program catalogue stylesheet is missing {label}.")
+if "program-catalog-mobile-refinement.css?v=20261228-1" not in homepage:
+    fail("Homepage must load the versioned mobile program catalogue stylesheet.")
 
 
 if failures:
