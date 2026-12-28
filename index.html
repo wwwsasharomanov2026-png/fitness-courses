@@ -2755,9 +2755,11 @@ document.querySelectorAll("#siteNav a").forEach(a=>a.addEventListener("click",()
 document.addEventListener("keydown",e=>{
  const modal=document.getElementById("modal");
  if(e.key==="Escape"){
+  const menuWasOpen=document.getElementById("siteNav").classList.contains("open");
   if(modal.classList.contains("open"))closeModal();
   document.getElementById("siteNav").classList.remove("open");
   document.getElementById("menuToggle").setAttribute("aria-expanded","false");
+  if(menuWasOpen)document.getElementById("menuToggle").focus();
   return;
  }
  if(!modal.classList.contains("open")||e.key!=="Tab")return;
