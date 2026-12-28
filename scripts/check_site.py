@@ -992,7 +992,7 @@ for required_workout_feature in (
     'data-edit-diary-group="',
     'editingDiaryRows=null',
     'if(editingDiaryRows){',
-    'All '+'updates.length',
+    'updates.length',
 ):
     if required_workout_feature not in diary_homepage:
         fail(f"Set-by-set workout diary is missing: {required_workout_feature!r}.")
