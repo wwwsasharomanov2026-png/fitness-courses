@@ -1580,6 +1580,11 @@ for fragment, label in (
     ("item.saved?item.saved+\" из \"+item.total+\" подходов записано\"", "show partial saved-set progress for each planned exercise"),
     ("data-diary-day-exercise", "day checklist exercise action"),
     ("renderDiaryPlanDayWorkspace();", "day checklist progress refresh"),
+    ("const planQueue=activeWorkoutSession&&selectedPlanExercise?.name===exercise?", "only advance when saving an exercise selected from the active plan"),
+    ("if(draftUnchanged&&planQueue&&activeWorkoutSession", "advance only after a confirmed save with an unchanged form and active session"),
+    ("const nextIndex=planQueue.index+1,nextExercise=diaryPlanCurrent?.[planQueue.week]?.days?.[planQueue.day]?.exercises?.[nextIndex];", "select the next exercise from the same planned day"),
+    ("Следующее по плану загружено в форму:", "tell the user when the next planned exercise is loaded"),
+    ("Все упражнения выбранного дня пройдены.", "show completion state after the final planned exercise"),
 ):
     if fragment not in depth_home:
         fail(f"Program-to-diary import is missing {label}.")
