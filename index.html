@@ -1199,11 +1199,18 @@ html:has(#formPhotos[open]){overflow:hidden}
 }
 @media(max-width:900px){
  #top #formContacts{display:none!important}
- #top #siteNav.open{max-height:clamp(100px,calc(100dvh - var(--dock-space,90px) - 84px - env(safe-area-inset-top)),65dvh);scroll-padding:8px}
+ #top #siteNav.open{max-height:clamp(100px,calc(100dvh - var(--dock-space,90px) - var(--form-header-height,72px) - 12px),65dvh);scroll-padding:8px}
  #top #siteNav.open .header-socials-mobile{display:flex!important;flex-wrap:wrap!important;gap:6px;width:100%;padding:10px 0 0;border-top:1px solid #29445c;overflow:visible}
  #top #siteNav.open .header-socials-mobile a{flex:1 1 7rem;min-width:0}
  #top .nav>.btn:not(#menuToggle){display:none!important}
  #top .logo{flex:1 1 auto}
+}
+</style><style id="form-scroll-clearance">
+@media(max-width:900px){
+ html:root{scroll-padding-top:calc(var(--form-header-height,72px) + 12px)}
+ #main-content>section[id],#main-content>.hero,#main-content #programFinder,#main-content #cards{scroll-margin-top:0}
+ #top #siteNav.open{scrollbar-gutter:stable;scroll-padding-block:8px}
+ #top #siteNav.open a:focus-visible{background:#193d5a;color:#f4fbff}
 }
 </style></head><body>
 <section id="formAnalyticsConsent" role="dialog" aria-modal="false" aria-labelledby="formAnalyticsTitle" aria-describedby="formAnalyticsDescription" hidden>
@@ -1213,7 +1220,7 @@ html:has(#formPhotos[open]){overflow:hidden}
 </section>
 <button type="button" id="formAnalyticsSettings" hidden aria-label="Изменить настройки аналитики">Настройки аналитики</button>
 
-<a class="skip-link" href="#main-content">Перейти к содержимому</a><header class="top" id="top"><div class="wrap nav"><a class="logo" href="#top">SASHA ROMANOV<span> × FORM</span></a><nav class="navlinks app-nav" id="siteNav" aria-label="Основная навигация"><a href="#top" data-view="home" class="compact-menu-link" aria-label="Главная"><small>Главная</small></a><a href="#programs" data-view="programs">Программы</a><a href="#progress" data-view="training">Тренировки</a><a href="#nutrition" data-view="nutrition">Питание</a><a href="#approach" data-view="about">Обо мне</a><a href="#reviews" data-view="about" data-anchor="reviews" class="compact-menu-link" aria-label="Отзывы"><small>Отзывы</small></a><a href="#client-area" data-view="profile">Кабинет</a><a class="compact-menu-link" href="https://t.me/SashaUpFitnessBot" target="_blank" rel="noopener noreferrer">Открыть FORM в Telegram ↗</a><div class="header-socials-mobile" role="group" aria-label="Связаться с Сашей"><a href="https://t.me/sanya_up" target="_blank" rel="noopener noreferrer">Telegram</a><a href="https://www.instagram.com/sasha_newup/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://wa.me/375256302262" target="_blank" rel="noopener noreferrer">WhatsApp</a></div></nav><button class="btn alt menu-toggle" id="menuToggle" type="button" aria-controls="siteNav" aria-expanded="false">Меню</button><details id="formContacts"><summary>Связаться</summary><div class="header-socials"><a href="https://t.me/sanya_up" target="_blank" rel="noopener noreferrer">Telegram</a><a href="https://www.instagram.com/sasha_newup/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://wa.me/375256302262" target="_blank" rel="noopener noreferrer">WhatsApp</a></div></details><a class="btn" href="https://t.me/SashaUpFitnessBot" target="_blank" rel="noopener noreferrer">Открыть FORM ⚡</a></div></header>
+<a class="skip-link" href="#main-content">Перейти к содержимому</a><header class="top" id="top"><div class="wrap nav"><a class="logo" href="#top">SASHA ROMANOV<span> × FORM</span></a><button class="btn alt menu-toggle" id="menuToggle" type="button" aria-controls="siteNav" aria-expanded="false">Меню</button><nav class="navlinks app-nav" id="siteNav" aria-label="Основная навигация"><a href="#top" data-view="home" class="compact-menu-link" aria-label="Главная"><small>Главная</small></a><a href="#programs" data-view="programs">Программы</a><a href="#progress" data-view="training">Тренировки</a><a href="#nutrition" data-view="nutrition">Питание</a><a href="#approach" data-view="about">Обо мне</a><a href="#reviews" data-view="about" data-anchor="reviews" class="compact-menu-link" aria-label="Отзывы"><small>Отзывы</small></a><a href="#client-area" data-view="profile">Кабинет</a><a class="compact-menu-link" href="https://t.me/SashaUpFitnessBot" target="_blank" rel="noopener noreferrer">Открыть FORM в Telegram ↗</a><div class="header-socials-mobile" role="group" aria-label="Связаться с Сашей"><a href="https://t.me/sanya_up" target="_blank" rel="noopener noreferrer">Telegram</a><a href="https://www.instagram.com/sasha_newup/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://wa.me/375256302262" target="_blank" rel="noopener noreferrer">WhatsApp</a></div></nav><details id="formContacts"><summary>Связаться</summary><div class="header-socials"><a href="https://t.me/sanya_up" target="_blank" rel="noopener noreferrer">Telegram</a><a href="https://www.instagram.com/sasha_newup/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://wa.me/375256302262" target="_blank" rel="noopener noreferrer">WhatsApp</a></div></details><a class="btn" href="https://t.me/SashaUpFitnessBot" target="_blank" rel="noopener noreferrer">Открыть FORM ⚡</a></div></header>
 <nav class="mobile-app-nav" id="mobileAppNav" aria-label="Нижняя навигация">
   <a href="#programs" data-view="programs" aria-label="Планы"><span aria-hidden="true">▦</span><small>Планы</small></a>
   <a href="#progress" data-view="training" aria-label="Тренировки"><span aria-hidden="true">↗</span><small>Тренировки</small></a>
@@ -5044,6 +5051,35 @@ document.getElementById("diaryEntries").addEventListener("click",async e=>{
   }
  });
  contacts.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{contacts.open=false;trigger.focus();}));
+})();
+</script>
+<script>
+(()=>{
+ const header=document.getElementById("top");
+ const nav=document.getElementById("siteNav");
+ const toggle=document.getElementById("menuToggle");
+ const compact=matchMedia("(max-width:900px)");
+ function measureHeader(){
+  const fixed=["fixed","sticky"].includes(getComputedStyle(header).position);
+  document.documentElement.style.setProperty("--form-header-height",(fixed?Math.ceil(header.getBoundingClientRect().height):0)+"px");
+ }
+ function collapse(){
+  nav.classList.remove("open");
+  toggle.setAttribute("aria-expanded","false");
+ }
+ measureHeader();
+ if(window.ResizeObserver)new ResizeObserver(measureHeader).observe(header);
+ else window.addEventListener("resize",measureHeader);
+ document.addEventListener("focusin",event=>{
+  if(compact.matches&&nav.classList.contains("open")&&!nav.contains(event.target)&&!toggle.contains(event.target))collapse();
+ });
+ compact.addEventListener("change",()=>{
+  const focus=document.activeElement;
+  collapse();
+  measureHeader();
+  if(compact.matches&&nav.contains(focus))toggle.focus();
+  else if(!compact.matches&&(focus===toggle||(nav.contains(focus)&&!focus.getClientRects().length)))nav.querySelector('a[href="#programs"]')?.focus();
+ });
 })();
 </script>
 </body></html>
