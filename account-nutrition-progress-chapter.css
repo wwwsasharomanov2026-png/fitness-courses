@@ -288,3 +288,40 @@
     height: auto;
   }
 }
+
+/* Mobile workout log */
+@media (max-width: 700px) {
+  #workoutDiary .diary-set-builder { container-type:inline-size }
+  @container (max-width:260px) {
+    #workoutDiary .diary-set-labels span { font-size:10px }
+  }
+  #workoutDiary .diary-set-heading {
+    display:flex; flex-wrap:wrap; gap:8px;
+  }
+  #workoutDiary .diary-set-heading #diaryAddSet {
+    min-height:46px; white-space:normal; height:auto;
+  }
+  #workoutDiary :is(.diary-set-labels,.diary-set-row) {
+    grid-template-columns:24px minmax(0,1fr) minmax(0,1.12fr) 44px;
+    column-gap:4px; padding-inline:4px; box-sizing:border-box;
+  }
+  #workoutDiary .diary-set-labels {
+    text-align:center; color:#bad5ec; font-size:12px; overflow-wrap:anywhere;
+  }
+  #workoutDiary .diary-set-row .diary-remove-set {
+    width:44px; min-width:44px; min-height:44px; box-sizing:border-box;
+  }
+  #workoutDiary .diary-set-row input {
+    font-size:16px; text-align:center; font-variant-numeric:tabular-nums;
+    color:#f1f8ff; background:#081a2b; appearance:textfield;
+  }
+  #workoutDiary .diary-set-row input::-webkit-inner-spin-button { appearance:none; margin:0 }
+  #workoutDiary .diary-set-row input::placeholder { font-size:13px; color:#a0b9cf }
+  #workoutDiary .diary-set-row:focus-within {
+    background:#102f4c; box-shadow:inset 3px 0 #50baff; border-radius:12px;
+  }
+  #workoutDiary .diary-set-row input:focus {
+    outline:2px solid #78ceff; outline-offset:-2px;
+  }
+  #workoutDiary .diary-set-row [data-set-index] { color:#95d7ff; font-weight:700 }
+}
