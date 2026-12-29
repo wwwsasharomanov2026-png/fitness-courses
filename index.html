@@ -1062,7 +1062,12 @@ main>section{padding-block:36px}
  #top #siteNav.open a{min-height:46px;font-size:1rem;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
 }
 @media(min-width:901px){#top #menuToggle{display:none!important}#top #siteNav{display:flex!important;flex-wrap:wrap}}
-</style><style>#exerciseVideoModal .exercise-video-frame{width:100%;aspect-ratio:16/9;height:auto;padding:0;position:relative}#exerciseVideoModal iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#exerciseVideoClose{min-width:44px;min-height:44px;flex:none}</style></head><body>
+</style><style>#exerciseVideoModal .exercise-video-frame{width:100%;aspect-ratio:16/9;height:auto;padding:0;position:relative}#exerciseVideoModal iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#exerciseVideoClose{min-width:44px;min-height:44px;flex:none}</style><style>
+#formVideoRetry{display:block;margin:10px auto;min-height:44px;max-width:100%;padding:10px 16px;border:1px solid #467393;border-radius:14px;background:#102b43;color:#daefff;font:600 1rem/1.35 system-ui;white-space:normal;cursor:pointer}
+#formVideoRetry:focus-visible{outline:3px solid #80ceff}
+#exerciseVideoModal .exercise-video-box{width:min(100%,900px);max-height:92dvh;margin:auto}
+#exerciseVideoModal .exercise-video-top{position:sticky;top:0;z-index:3;background:#0b1827}
+</style></head><body>
 <section id="formAnalyticsConsent" role="dialog" aria-modal="false" aria-labelledby="formAnalyticsTitle" aria-describedby="formAnalyticsDescription" hidden>
   <h2 class="fac-title" id="formAnalyticsTitle">Настройки аналитики</h2>
   <p class="fac-copy" id="formAnalyticsDescription">Необязательная аналитика помогает улучшать сайт. Пока она не подключена, события не отправляются. Подробнее — в <a href="./privacy.html" target="_blank" rel="noopener">политике конфиденциальности</a>.</p>
@@ -3455,6 +3460,17 @@ if ("serviceWorker" in navigator) {
  <div class="exercise-video-box">
   <div class="exercise-video-top"><div><div class="eyebrow">Техника упражнения</div><h3 id="exerciseVideoTitle">Видео упражнения</h3></div><button class="exercise-video-close" type="button" id="exerciseVideoClose" aria-label="Закрыть">×</button></div>
   <div id="exerciseVideoContent"></div>
+  <button id="formVideoRetry" type="button">Перезагрузить видео</button>
+  <script>
+  document.getElementById("formVideoRetry").addEventListener("click",function(){
+    const frame=document.getElementById("exerciseVideoContent").querySelector("iframe");
+    if(!frame)return;
+    const fresh=frame.cloneNode(false);
+    frame.replaceWith(fresh);
+    fresh.focus({preventScroll:true});
+    fresh.scrollIntoView({block:"nearest",behavior:"instant"});
+  });
+  </script>
   <p class="exercise-video-foot">Видео с YouTube. Если ролик недоступен, закрой окно и используй описание техники. Подбирай амплитуду и нагрузку под свой уровень; при боли остановись.</p>
  </div>
 </div>

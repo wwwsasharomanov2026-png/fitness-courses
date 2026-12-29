@@ -16,7 +16,12 @@
 
 
 <style>.exercise-page #exercisePageRoot{min-height:100vh}</style>
-</head>
+<style>
+#formVideoRetry{display:block;margin:10px auto;min-height:44px;max-width:100%;padding:10px 16px;border:1px solid #467393;border-radius:14px;background:#102b43;color:#daefff;font:600 1rem/1.35 system-ui;white-space:normal;cursor:pointer}
+#formVideoRetry:focus-visible{outline:3px solid #80ceff}
+#exerciseVideoModal .exercise-video-box{width:min(100%,900px);max-height:92dvh;margin:auto}
+#exerciseVideoModal .exercise-video-top{position:sticky;top:0;z-index:3;background:#0b1827}
+</style></head>
 <body class="exercise-page">
 <header class="exercise-page-header">
  <div class="exercise-page-wrap exercise-page-header-inner">
@@ -38,6 +43,17 @@
  <div class="exercise-page-video-box">
   <div class="exercise-page-video-head"><h2 id="exercisePageVideoTitle">Демонстрация упражнения</h2><button class="exercise-page-video-close" id="exercisePageVideoClose" type="button" aria-label="Закрыть видео">×</button></div>
   <div class="exercise-page-video-frame" id="exercisePageVideoFrame"></div>
+  <button id="formVideoRetry" type="button">Перезагрузить видео</button>
+  <script>
+  document.getElementById("formVideoRetry").addEventListener("click",function(){
+    const frame=document.getElementById("exercisePageVideoFrame").querySelector("iframe");
+    if(!frame)return;
+    const fresh=frame.cloneNode(false);
+    frame.replaceWith(fresh);
+    fresh.focus({preventScroll:true});
+    fresh.scrollIntoView({block:"nearest",behavior:"instant"});
+  });
+  </script>
   <p class="exercise-page-video-foot">Смотри демонстрацию без спешки. Подбирай амплитуду и нагрузку под свой уровень; при боли остановись.</p>
  </div>
 </div>
