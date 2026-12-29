@@ -268,3 +268,23 @@
 @media(prefers-reduced-motion:reduce){
  #progress .workout-calendar-day,#progress .workout-calendar-nav button,#progress #progressBar{transition:none!important;animation:none!important}
 }
+
+/* Keep long account addresses and recovery messages inside the mobile form. */
+@media (max-width: 760px) {
+  #account #authForm,
+  #account #authForm .actions {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  #account #authForm > *,
+  #account #authForm .actions button {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  #account #authForm .actions button {
+    white-space: normal;
+    height: auto;
+  }
+}
