@@ -1053,9 +1053,10 @@ body[data-program] .crumb a{
   text-underline-offset:4px;
 }
 body[data-program] .hero{
-  min-height:450px;
+  display:flex;flex-direction:column;align-items:flex-start;gap:0;
+  min-height:0;
   margin:10px 0 22px;
-  padding:clamp(28px,5.5vw,62px);
+  padding:clamp(24px,3.5vw,44px);
   border-radius:25px;
 }
 body[data-program] .hero:after{
@@ -1066,7 +1067,7 @@ body[data-program] .hero .eyebrow{
   display:inline-flex;align-items:center;gap:8px;
   padding:7px 10px;border:1px solid rgba(151,207,250,.24);
   border-radius:999px;background:rgba(5,19,33,.52);
-  color:#b5e1ff;font-size:9px;letter-spacing:.13em;
+  color:#b5e1ff;font-size:.75rem;letter-spacing:.06em;
 }
 body[data-program] .hero .duration{
   margin-top:13px;padding:7px 11px;
@@ -1075,8 +1076,8 @@ body[data-program] .hero .duration{
 }
 body[data-program] .hero h1{
   max-width:760px;margin:17px 0 12px;
-  font-size:clamp(34px,5.2vw,59px);
-  line-height:1.04;letter-spacing:-.052em;
+  font-size:clamp(2rem,4vw,3.25rem);
+  line-height:1.14;letter-spacing:-.052em;
   text-wrap:balance;
 }
 body[data-program] .hero>p{
@@ -1092,7 +1093,25 @@ body[data-program] .hero>.muted{
   max-width:650px;margin-top:14px;padding:10px 12px;
   border-left:2px solid rgba(151,207,250,.6);
   border-radius:0 9px 9px 0;background:rgba(4,16,28,.48);
-  color:#b2c7d9;font-size:11px;line-height:1.6;
+  display:block;width:100%;box-sizing:border-box;
+  color:#d7e6f4;font-size:.9375rem;line-height:1.5;
+  overflow-wrap:normal;word-break:normal;hyphens:auto;
+}
+body[data-program] .hero>.muted strong{
+  display:inline;width:auto;max-width:none;white-space:normal;
+  color:#fff;font-size:1em;overflow-wrap:normal;word-break:normal;hyphens:none;
+}
+body[data-program] .hero .actions .btn{
+  max-width:100%;height:auto;white-space:normal;font-size:.9375rem;
+  line-height:1.4;text-align:center;overflow-wrap:anywhere;
+}
+body[data-program] .hero>:is(h1,.eyebrow,.duration,.actions){
+  min-width:0;max-inline-size:min(100%,760px);white-space:normal;overflow-wrap:anywhere;
+}
+@media(max-width:800px){
+  body[data-program] .hero:before{background:rgba(4,16,29,.84)}
+  body[data-program] .hero>p:not(.muted){font-size:1rem;line-height:1.5}
+  body[data-program] .hero .actions{grid-template-columns:minmax(0,1fr)}
 }
 body[data-program] main>.panel,
 body[data-program] main>.program-cycle,
@@ -1236,7 +1255,7 @@ body[data-program] footer a{color:#9bd8ff;text-decoration:none}
 }
 @media(max-width:760px){
   body[data-program] .wrap{width:min(100% - 30px,620px)}
-  body[data-program] .hero{min-height:470px;padding:25px 20px;border-radius:20px}
+  body[data-program] .hero{padding:25px 20px;border-radius:20px}
   body[data-program] .hero h1{font-size:clamp(31px,8.5vw,45px)}
   body[data-program] .hero>p{font-size:14px}
   body[data-program] .hero .actions{display:grid;width:100%;grid-template-columns:1fr}
@@ -1253,8 +1272,8 @@ body[data-program] footer a{color:#9bd8ff;text-decoration:none}
 }
 @media(max-width:390px){
   body[data-program] .wrap{width:calc(100% - 24px)}
-  body[data-program] .hero{min-height:450px;padding:21px 16px}
-  body[data-program] .hero h1{font-size:30px}
+  body[data-program] .hero{padding:21px 16px}
+  body[data-program] .hero h1{font-size:1.875rem}
   body[data-program] .hero>p{font-size:13px}
 }
 @media(hover:none){
