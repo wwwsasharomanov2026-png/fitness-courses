@@ -1052,6 +1052,16 @@ main>section{padding-block:36px}
  body #formAnalyticsConsent{bottom:var(--dock-space,calc(140px + env(safe-area-inset-bottom)));max-height:min(46dvh,calc(100dvh - var(--dock-space,140px) - 12px));overflow-y:auto;box-sizing:border-box}
  body #formAnalyticsConsent :is(p,button){font-size:max(14px,.875rem);line-height:1.45;white-space:normal;overflow-wrap:anywhere}
 }
+</style><style id="form-menu-access">
+@media(max-width:900px){
+ #top #menuToggle{display:inline-flex!important;min-width:44px;min-height:44px;flex:none}
+ #top .nav{position:relative}
+ #top .logo{white-space:normal;overflow-wrap:anywhere;min-width:0}
+ #top #siteNav:not(.open){display:none!important}
+ #top #siteNav.open{display:grid!important;position:absolute;top:100%;left:0;right:0;width:100%;max-height:60vh;max-height:60dvh;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;grid-template-columns:minmax(0,1fr);padding:8px;gap:4px;z-index:130;background:#0a192a;border:1px solid #345b82;border-radius:16px}
+ #top #siteNav.open a{min-height:46px;font-size:1rem;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+}
+@media(min-width:901px){#top #menuToggle{display:none!important}#top #siteNav{display:flex!important;flex-wrap:wrap}}
 </style></head><body>
 <section id="formAnalyticsConsent" role="dialog" aria-modal="false" aria-labelledby="formAnalyticsTitle" aria-describedby="formAnalyticsDescription" hidden>
   <h2 class="fac-title" id="formAnalyticsTitle">Настройки аналитики</h2>
@@ -3456,12 +3466,28 @@ if ("serviceWorker" in navigator) {
  if(!modal||!content)return;
  let opener,previousOverflow;
  const blocked=[];
- function close(){
+ function close(fromHistory=false){
+  if(!modal.classList.contains("open"))return;
   modal.classList.remove("open");content.innerHTML="";document.body.style.overflow=previousOverflow;
   blocked.splice(0).forEach(el=>el.inert=false);
-  if(opener?.isConnected)opener.focus();
+  if(opener?.isConnected)opener.focus({preventScroll:true});
+  if(fromHistory!==true&&history.state?.formExerciseVideo){
+   window.__FORM_MODAL_SKIP_POPSTATE__=true;
+   history.back();
+  }
  }
+ window.addEventListener("popstate",()=>{
+  if(modal.classList.contains("open")){
+   window.__FORM_MODAL_SKIP_POPSTATE__=true;
+   close(true);
+  }else if(history.state?.formExerciseVideo&&opener?.isConnected&&opener.getClientRects().length){
+   window.__FORM_MODAL_SKIP_POPSTATE__=true;
+   open(opener.dataset.exerciseVideo,opener);
+  }
+ });
  function open(key,button){
+  if(modal.classList.contains("open"))return;
+  if(!history.state?.formExerciseVideo)history.pushState({...history.state,formExerciseVideo:true},"",location.href);
   opener=button;
   previousOverflow=document.body.style.overflow;
   for(const el of modal.parentElement.children){
