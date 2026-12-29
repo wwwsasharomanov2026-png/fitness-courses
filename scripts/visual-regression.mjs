@@ -362,10 +362,12 @@ try {
   // Exercise the real training controls at phone, tablet and desktop widths.
   for (const width of [320,375,390,430,768,1440]) {
     const page = await browser.newPage({ viewport:{width,height:844}, reducedMotion:"reduce" });
-    await page.route("**/*",r=>r.request().url().startsWith(base+"/")?r.continue():r.abort());
+    await page.route("**/*",r=>[base,"https://cdn.jsdelivr.net","https://fonts.googleapis.com","https://fonts.gstatic.com"].includes(new URL(r.request().url()).origin)?r.continue():r.abort());
     try {
       await page.goto(base+"/#exercise-library",{waitUntil:"load"});
       await page.locator("#exerciseSearch").waitFor({timeout:5000});
+      const reject=page.locator("#formAnalyticsReject");
+      if(await reject.isVisible())await reject.click();
       await page.locator("#exerciseSearch").fill("жим");
       await page.locator("#exerciseLibrary summary").first().click({timeout:3500});
       for (const size of [100,150]) {
@@ -386,8 +388,8 @@ try {
         await page.screenshot({path:"artifacts/visual/training-"+width+"-"+size+".png"});
       }
     } catch(error) {
-      failures.push("training/"+width+": "+error.message.slice(0,180));
-      console.log("FORM training error",width,error.message.slice(0,180));
+      failures.push("training/"+width+": "+error.message.slice(0,650));
+      console.log("FORM training error",width,error.message.slice(0,650));
     } finally { await page.close(); }
   }
   for (const route of routes) {
