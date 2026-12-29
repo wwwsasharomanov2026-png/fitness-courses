@@ -50,7 +50,17 @@
         });
       });
     };
+    let pendingScroll;
+    const scrollToSection=(id,delay=0)=>{
+      if(!id||id==="top"||id==="hero")return;
+      pendingScroll=window.setTimeout(()=>{
+        const target=byId(id);
+        if(target?.getClientRects().length)target.scrollIntoView({behavior:reduceMotion()?"instant":"smooth",block:"start"});
+      },delay);
+    };
+    const plainClick=event=>!event.defaultPrevented&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&event.button===0;
     const showScreen=(name,updateHash=false,hashTarget=null)=>{
+      clearTimeout(pendingScroll);
       const screen=groups[name]?name:"home";
       const ids=groups[screen];
       const changed=activeScreen!==screen;
@@ -86,16 +96,11 @@
     try{if("scrollRestoration" in history)history.scrollRestoration="manual"}catch(_){}
     document.querySelectorAll("[data-view]").forEach(link=>{
       link.addEventListener("click",event=>{
-        event.preventDefault();
-        const anchor=link.dataset.anchor||null;
-        const previousScreen=activeScreen;
+        if(!plainClick(event))return;
+        const anchor=link.dataset.anchor||link.hash?.slice(1)||null;
+        const changed=activeScreen!==link.dataset.view;
         showScreen(link.dataset.view,true,anchor);
-        if(anchor){
-          window.setTimeout(()=>{
-            const target=byId(anchor);
-            if(target)target.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"start"});
-          },previousScreen===link.dataset.view?0:100);
-        }
+        if(anchor!==groups[link.dataset.view]?.[0])scrollToSection(anchor,changed?100:0);
       });
     });
     document.addEventListener("click",event=>{
@@ -106,7 +111,7 @@
     });
     document.addEventListener("click",event=>{
       const link=event.target.closest('a[href^="#"]');
-      if(!link||link.dataset.view)return;
+      if(!plainClick(event)||!link||link.dataset.view)return;
       const id=(link.getAttribute("href")||"").slice(1);
       if(!id)return;
       const screen=screenForHash(id);
@@ -114,18 +119,13 @@
       event.preventDefault();
       const changed=activeScreen!==screen;
       showScreen(screen,true,id);
-      window.setTimeout(()=>{
-        const target=byId(id);
-        if(target&&id!=="hero"&&id!=="top")target.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"start"});
-      },changed?100:0);
+      scrollToSection(id,changed?100:0);
     });
     const restoreLocation=()=>{
       const id=(location.hash||"").replace(/^#/,"");
       const screen=screenForHash(id)||"home";
       showScreen(screen,false);
-      if(id&&id!=="top"&&id!=="hero"&&groups[screen]?.includes(id)){
-        window.setTimeout(()=>byId(id)?.scrollIntoView({behavior:reduceMotion()?"auto":"smooth",block:"start"}),100);
-      }
+      if(screenForHash(id)&&id!==groups[screen][0])scrollToSection(id,100);
     };
     window.addEventListener("hashchange",restoreLocation);
     window.addEventListener("popstate",()=>{
@@ -143,7 +143,7 @@
       restoreLocation();
     });
     window.addEventListener("pageshow",event=>{if(event.persisted)restoreLocation()});
-    showScreen(screenForHash(location.hash)||"home",false);
+    restoreLocation();
   };
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
   else init();
