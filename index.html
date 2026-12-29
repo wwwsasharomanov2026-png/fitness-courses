@@ -2566,20 +2566,31 @@ try{const savedNutrition=JSON.parse(localStorage.getItem("sashaFormNutritionProf
 
 let activeExerciseMuscle="all";
 let showAllExercises=false;
+let exerciseSearchIndex;
+let visibleExerciseKeys;
+function getExerciseSearchIndex(){
+ if(exerciseSearchIndex)return exerciseSearchIndex;
+ const aliases=new Map(exerciseKeys.map(key=>[key,[]]));
+ for(const [alias,key] of Object.entries(exerciseCatalogAliases))aliases.get(key)?.push(alias);
+ exerciseSearchIndex=new Map(exerciseKeys.map(key=>{
+  const item=exerciseCatalog[key];
+  const searchable=normalizeSearchText([item.name,item.startingPosition,item.instructions,item.workoutHint,item.commonErrors,item.muscleGroup,...(item.aliases||[]),...aliases.get(key)].filter(Boolean).join(" "));
+  return [key,{name:normalizeSearchText(item.name),searchable}];
+ }));
+ return exerciseSearchIndex;
+}
 function renderExerciseLibrary(query=""){
  const q=normalizeSearchText(query);
  const words=q.split(" ");
+ const index=q?getExerciseSearchIndex():null;
  const matches=exerciseKeys.filter(key=>{
-  const item=exerciseCatalog[key];
-  const muscleOk=activeExerciseMuscle==="all"||item.muscleGroup===activeExerciseMuscle;
-  const catalogAliases=Object.entries(exerciseCatalogAliases).filter(([,target])=>target===key).map(([alias])=>alias);
-  const searchable=normalizeSearchText([item.name,item.startingPosition,item.instructions,item.workoutHint,item.commonErrors,item.muscleGroup,...(item.aliases||[]),...catalogAliases].filter(Boolean).join(" "));
-  return muscleOk&&(!q||words.every(word=>searchable.includes(word)));
+  if(activeExerciseMuscle!=="all"&&exerciseCatalog[key].muscleGroup!==activeExerciseMuscle)return false;
+  return !q||words.every(word=>index.get(key).searchable.includes(word));
  });
  const isFiltered=Boolean(q)||activeExerciseMuscle!=="all";
  if(q){
   const rank=key=>{
-   const name=normalizeSearchText(exerciseCatalog[key].name);
+   const name=index.get(key).name;
    return name===q?0:name.includes(q)?1:words.every(word=>name.includes(word))?2:3;
   };
   matches.sort((a,b)=>rank(a)-rank(b));
@@ -2595,6 +2606,9 @@ function renderExerciseLibrary(query=""){
  showAllButton.setAttribute("aria-expanded",String(showAllExercises||isFiltered));
  showAllButton.hidden=isFiltered||matches.length<=4;
  showAllButton.textContent=showAllExercises?"Свернуть список":"Смотреть все "+matches.length+" упражнений";
+ // Keep expanded details and loaded media when typing leaves the same ordered results.
+ if(visibleExerciseKeys?.length===visibleMatches.length&&visibleMatches.every((key,i)=>key===visibleExerciseKeys[i]))return;
+ visibleExerciseKeys=visibleMatches;
  document.getElementById("exerciseLibrary").innerHTML=visibleMatches.length?visibleMatches.map(key=>{
   const item=exerciseCatalog[key];
   const visual=exerciseVisual(key);
@@ -2663,7 +2677,13 @@ renderExerciseLibrary();
  const grid=document.getElementById("exerciseLibrary");
  const key="form.exercise.return.v1";
  exerciseSearchInput.addEventListener("keydown",event=>{
-  if(event.isComposing||event.key!=="Enter")return;
+  if(event.isComposing)return;
+  if(event.key==="Escape"&&exerciseSearchInput.value){
+   event.preventDefault();
+   exerciseSearchClear.click();
+   return;
+  }
+  if(event.key!=="Enter")return;
   event.preventDefault();
   const target=grid.querySelector("summary, [data-clear-exercise-search]");
   if(target){
