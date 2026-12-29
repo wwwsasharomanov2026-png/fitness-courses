@@ -1762,9 +1762,9 @@ navigation_script = ROOT / "navigation-polish.js"
 if navigation_script.is_file():
     navigation_logic = navigation_script.read_text(encoding="utf-8")
     for fragment, label in (
-        ("const anchor=link.dataset.anchor||null;", "mobile anchor destination handling"),
+        ("const anchor=link.dataset.anchor||link.hash?.slice(1)||null;", "mobile anchor destination handling"),
         ("showScreen(link.dataset.view,true,anchor);", "anchor-aware screen navigation"),
-        ("target.scrollIntoView({behavior:reduceMotion()?\"auto\":\"smooth\",block:\"start\"})", "scroll to the selected anchored destination"),
+        ("target.scrollIntoView({behavior:reduceMotion()?\"instant\":\"smooth\",block:\"start\"})", "scroll to the selected anchored destination"),
     ):
         if fragment not in navigation_logic:
             fail(f"Mobile navigation: missing {label}.")
@@ -1805,7 +1805,7 @@ for fragment, label in (
     ('id="top"', "sticky header root"),
     ('header-socials-mobile', "mobile social shortcuts"),
     ('href="https://t.me/sanya_up"', "Telegram shortcut"),
-    ('href="https://instagram.com/sanya_up"', "Instagram shortcut"),
+    ('href="https://www.instagram.com/sasha_newup/"', "Instagram shortcut"),
     ('href="https://wa.me/375256302262"', "WhatsApp shortcut"),
 ):
     if fragment not in homepage:
