@@ -1097,9 +1097,11 @@ hero_preload = re.search(r'<link rel="preload" as="image"[^>]+>', homepage)
 hero_picture = re.search(r'<picture class="hero-picture">.*?</picture>', homepage, re.DOTALL)
 hero_image = re.search(r'<img class="hero-photo"[^>]+>', homepage)
 hero_base = "assets/phone"
-hero_srcset = "assets/phone640.webp 640w, assets/phone.webp 1086w"
-hero_sizes = "(max-width: 720px) 85vw, 450px"
-for name in ("phone.webp","phone640.webp","telegram-form.jpg","trainer-form.webp"):
+hero_srcset = "assets/phone400.webp 400w, assets/phone640.webp 640w, assets/phone.webp 1086w"
+hero_sizes = "(max-width: 1000px) 45vw, 320px"
+if 'srcset="assets/telegram432.webp 432w, assets/telegram864.webp 864w"' not in homepage:
+    fail("Telegram showcase must include both responsive WebP variants.")
+for name in ("phone.webp","phone400.webp","phone640.webp","telegram432.webp","telegram864.webp","telegram-form.jpg","trainer-form.webp"):
     if not (ROOT / "assets" / name).is_file() or "assets/" + name not in homepage:
         fail(f"Missing showcase asset {name}")
 if not hero_preload or not hero_picture or not hero_image:
