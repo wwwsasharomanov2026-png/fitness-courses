@@ -424,8 +424,8 @@ if (keys.filter(id => typeof catalog[id].breathing === "string" && catalog[id].b
 if (keys.filter(id => catalog[id].media && catalog[id].media.alt && catalog[id].media.source &&
     (catalog[id].media.id || (Array.isArray(catalog[id].media.images) && catalog[id].media.images.length))).length !== 48)
   throw new Error("Every exercise must have a photo source in the catalog");
-if (keys.filter(id => catalog[id].hasVerifiedVideo).length !== 0)
-  throw new Error("Unverified exercise catalog must not claim verified videos");
+if (keys.filter(id => catalog[id].hasVerifiedVideo).length !== 48)
+  throw new Error("All 48 exercises must have a mapped demonstration");
 if (keys.filter(id => catalog[id].adaptations && catalog[id].adaptations.easier && catalog[id].adaptations.alternative).length !== 48)
   throw new Error("Every exercise must include an easier variation and a practical substitution");
 const allowedImageHosts = new Set([
@@ -462,7 +462,7 @@ if (!window.FORM_EXERCISE_VISUAL("squat").includes("Приседание"))
         if result.returncode:
             fail("exercise catalog runtime smoke check failed: " + (result.stderr or result.stdout).strip())
         else:
-            print("Exercise catalog integrity passed: 48 canonical records, metadata, aliases, media, visuals, 0 verified video flags, and frozen exports.")
+            print("Exercise catalog integrity passed: 48 canonical records, metadata, aliases, media, visuals, 48 mapped video flags, and frozen exports.")
 
 
 # Keep the exercise catalog, detail-page videos, and in-workout controls synchronized.

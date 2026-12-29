@@ -4,7 +4,7 @@ const root=document.getElementById("exercisePageRoot");
 const catalog=window.FORM_EXERCISE_CATALOG;
 const keys=window.FORM_EXERCISE_KEYS;
 const visual=window.FORM_EXERCISE_VISUAL;
-const videos={};
+const videos={"squat":"C_VtOYc6j5c","push":"E--Ls5QtFqI","bridge":"wPM8icPu6H8","row":"WkNuYbWZ8g8","lunge":"sc-dej-TmEs","hinge":"hQgFixeXdZo","bench":"CayG6UYqL8g","inclinePress":"IP4oeKh1Sd4","cableFly":"XNf6TBErGys","pullup":"HRV5YKKaeVw","latPulldown":"JUruRn5Y6Zc","cableRow":"xQNrFHEMhI4","barbellRow":"vT2GjY_Umpw","lateralRaise":"XPPfnSEATJA","militaryPress":"Y0Bxr57uPbk","facePull":"0Po47vvj9g4","plank":"mH5Sfb_KTGg","dead":"g_BYB0R-4Ws","bird":"LaLKNS7mxrk","calf":"K_jsGgztcGU","press":"HzIiNhHhhtA","walk":"z3l-nIMIbPk","treadmillRun":"aKfJJ1TuyE4","bike":"MaI2Y9pLDJc","elliptical":"sHMemwz_HPU","rowingMachine":"4zWu1yuJ0_g","stairClimber":"ST-5lD69XqU","gobletSquat":"Elx2y-Qb1nM","legPress":"p5dCqF7wWUw","machineChestPress":"CIykDiF4sfg","seatedLegCurl":"_2Kd0d-JEUM","dumbbellBench":"SidmT09GXz8","barbellGluteBridge":"Zp26q4BY5HE","legExtension":"4ZDm5EbiFI8","splitSquat":"bwhl_9jN_3o","tricepsPushdown":"03RVTmYUMrU","dumbbellCurl":"avsdF7Wtqj8","seatedCalfRaise":"3ZRe_QpvRPg","hipAbduction":"zlqBk6xFO_8","cableCrunch":"NJQROeaBiVE","hyperextension":"7Z-FQ_yA7uM","farmersWalk":"nqGfgIVteoM","oneArmRow":"AL4AqxZNN0U","squatOrHack":"scs5XcsZuc8","benchOrMachine":"P8Hx90LdGH4","neutralLatPulldown":"kVB6SlEyjQM","legCurlLying":"vl5nUdE9mWM","cardioChoice":"sHMemwz_HPU"};
 const videoOptions={};
 const groups={
  legs:"Ноги и ягодицы",chest:"Грудь",back:"Спина",
