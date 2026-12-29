@@ -359,6 +359,39 @@ try {
     await context.close();
   }
 
+  // Exercise the real training controls at phone, tablet and desktop widths.
+  for (const width of [320,375,390,430,768,1440]) {
+    const page = await browser.newPage({ viewport:{width,height:844}, reducedMotion:"reduce" });
+    await page.route("**/*",r=>[base,"https://cdn.jsdelivr.net","https://fonts.googleapis.com","https://fonts.gstatic.com"].includes(new URL(r.request().url()).origin)?r.continue():r.abort());
+    try {
+      await page.goto(base+"/#exercise-library",{waitUntil:"load"});
+      await page.locator("#exerciseSearch").waitFor({timeout:5000});
+      const reject=page.locator("#formAnalyticsReject");
+      if(await reject.isVisible())await reject.click();
+      await page.locator("#exerciseSearch").fill("жим");
+      await page.locator("#exerciseLibrary summary").first().click({timeout:3500});
+      for (const size of [100,150]) {
+        const issues = await page.evaluate(scale=>{
+          document.documentElement.style.setProperty("font-size",scale+"%","important");
+          const problems=[];
+          if(document.documentElement.scrollWidth>innerWidth+1) problems.push("page width");
+          for(const el of document.querySelectorAll("#mobileAppNav a, #top .logo, #exerciseFilters button, .training-switch a, #exerciseLibrary summary, #exerciseLibrary button, #exerciseLibrary .move-heading, #workoutDiary h3, #progress .head h2, #exercise-library .head h2")){
+            const r=el.getBoundingClientRect();
+            if(!r.width||!r.height)continue;
+            if(r.left < -1 || r.right>innerWidth+1 || el.scrollWidth>el.clientWidth+2 || el.scrollHeight>el.clientHeight+2)
+              problems.push(el.innerText.trim().slice(0,42)+" "+el.clientWidth+"/"+el.scrollWidth);
+          }
+          return [...new Set(problems)];
+        },size);
+        console.log("FORM layout",width,size,JSON.stringify(issues));
+        failures.push(...issues.map(x=>"training/"+width+"/"+size+": "+x));
+        await page.screenshot({path:"artifacts/visual/training-"+width+"-"+size+".png"});
+      }
+    } catch(error) {
+      failures.push("training/"+width+": "+error.message.slice(0,650));
+      console.log("FORM training error",width,error.message.slice(0,650));
+    } finally { await page.close(); }
+  }
   for (const route of routes) {
     await capture(route, { name: "desktop", width: 1440, height: 1000 });
     await capture(route, { name: "mobile", width: 390, height: 844 });
