@@ -180,7 +180,10 @@
  background:linear-gradient(160deg,#172b40,#0c1a2b);color:#e2effb;
  font:700 14px/1.2 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums
 }
-#progress .workout-calendar-day.outside{opacity:.48}
+#progress .workout-calendar-day.outside{
+ opacity:1;background:#091827;color:#b3c9dd;border-style:dashed
+}
+#progress .workout-calendar-day:focus-visible{outline:2px solid #a4e2ff;outline-offset:2px}
 #progress .workout-calendar-day.active{background:linear-gradient(160deg,#154639,#12303b);border-color:rgba(108,223,176,.42);color:#bff6dc}
 #progress .workout-calendar-day.active:after{background:#85e8bb;width:6px;height:6px;bottom:5px}
 #progress .workout-calendar-day.today{border-color:#83d7ff;box-shadow:inset 0 0 0 1px rgba(131,215,255,.3)}
