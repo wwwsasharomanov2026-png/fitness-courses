@@ -1178,6 +1178,33 @@ html:has(#formPhotos[open]){overflow:hidden}
  #formPhotos .photo-bar:last-child{flex-wrap:wrap;align-self:center}
  #formPhotos .photo-title{order:-1;flex-basis:100%}
 }
+</style><style id="form-contact-menu">
+#top #formContacts{position:relative;flex:none;margin:0;padding:0;border:0;background:none;overflow:visible}
+#top #formContacts summary,#top #formContacts a,#top #siteNav .header-socials-mobile a{
+ display:flex;align-items:center;justify-content:center;min-height:46px;margin:0;padding:9px 12px;box-sizing:border-box;
+ font:600 .9375rem/1.35 Inter,system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;
+ border:1px solid #34516a;border-radius:12px;color:#daf0ff;background:#102539;cursor:pointer;text-decoration:none
+}
+#top #formContacts summary{gap:10px;list-style:none}
+#top #formContacts summary::-webkit-details-marker{display:none}
+#top #formContacts summary::after{content:"";width:7px;height:7px;border:solid #91d8ff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#top #formContacts[open] summary::after{transform:rotate(225deg)}
+#top #formContacts[open] .header-socials{display:grid!important;position:absolute;top:calc(100% + 8px);right:0;z-index:140;width:13rem;max-width:85vw;padding:8px;gap:6px;background:#081828;border:1px solid #34516a;border-radius:16px;box-shadow:0 14px 36px #0007}
+#top #formContacts a:hover,#top #formContacts summary:hover{background:#204662}
+#top :is(#formContacts,#siteNav) :is(summary,a):focus-visible{outline:2px solid #93dfff;outline-offset:-3px}
+@media(min-width:901px){
+ #top #siteNav .header-socials-mobile{display:none!important}
+ #top .nav{gap:clamp(8px,1.2vw,20px);overflow:visible}
+ #top #siteNav{gap:clamp(4px,.7vw,12px);min-width:0}
+}
+@media(max-width:900px){
+ #top #formContacts{display:none!important}
+ #top #siteNav.open{max-height:clamp(100px,calc(100dvh - var(--dock-space,90px) - 84px - env(safe-area-inset-top)),65dvh);scroll-padding:8px}
+ #top #siteNav.open .header-socials-mobile{display:flex!important;flex-wrap:wrap!important;gap:6px;width:100%;padding:10px 0 0;border-top:1px solid #29445c;overflow:visible}
+ #top #siteNav.open .header-socials-mobile a{flex:1 1 7rem;min-width:0}
+ #top .nav>.btn:not(#menuToggle){display:none!important}
+ #top .logo{flex:1 1 auto}
+}
 </style></head><body>
 <section id="formAnalyticsConsent" role="dialog" aria-modal="false" aria-labelledby="formAnalyticsTitle" aria-describedby="formAnalyticsDescription" hidden>
   <h2 class="fac-title" id="formAnalyticsTitle">Настройки аналитики</h2>
@@ -1186,7 +1213,7 @@ html:has(#formPhotos[open]){overflow:hidden}
 </section>
 <button type="button" id="formAnalyticsSettings" hidden aria-label="Изменить настройки аналитики">Настройки аналитики</button>
 
-<a class="skip-link" href="#main-content">Перейти к содержимому</a><header class="top" id="top"><div class="wrap nav"><a class="logo" href="#top">SASHA ROMANOV<span> × FORM</span></a><nav class="navlinks app-nav" id="siteNav" aria-label="Основная навигация"><a href="#top" data-view="home" class="compact-menu-link" aria-label="Главная"><small>Главная</small></a><a href="#programs" data-view="programs">Программы</a><a href="#progress" data-view="training">Тренировки</a><a href="#nutrition" data-view="nutrition">Питание</a><a href="#approach" data-view="about">Обо мне</a><a href="#reviews" data-view="about" data-anchor="reviews" class="compact-menu-link" aria-label="Отзывы"><small>Отзывы</small></a><a href="#client-area" data-view="profile">Кабинет</a></nav><button class="btn alt menu-toggle" id="menuToggle" type="button" aria-controls="siteNav" aria-expanded="false">Меню</button><div class="header-socials"><a href="https://t.me/sanya_up" target="_blank" rel="noopener noreferrer">Telegram</a><a href="https://www.instagram.com/sasha_newup/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://wa.me/375256302262" target="_blank" rel="noopener noreferrer">WhatsApp</a></div><a class="btn" href="https://t.me/SashaUpFitnessBot" target="_blank" rel="noopener noreferrer">Открыть FORM ⚡</a></div><div class="wrap header-socials-mobile"><a href="https://t.me/sanya_up" target="_blank" rel="noopener noreferrer">Telegram</a><a href="https://www.instagram.com/sasha_newup/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://wa.me/375256302262" target="_blank" rel="noopener noreferrer">WhatsApp</a></div></header>
+<a class="skip-link" href="#main-content">Перейти к содержимому</a><header class="top" id="top"><div class="wrap nav"><a class="logo" href="#top">SASHA ROMANOV<span> × FORM</span></a><nav class="navlinks app-nav" id="siteNav" aria-label="Основная навигация"><a href="#top" data-view="home" class="compact-menu-link" aria-label="Главная"><small>Главная</small></a><a href="#programs" data-view="programs">Программы</a><a href="#progress" data-view="training">Тренировки</a><a href="#nutrition" data-view="nutrition">Питание</a><a href="#approach" data-view="about">Обо мне</a><a href="#reviews" data-view="about" data-anchor="reviews" class="compact-menu-link" aria-label="Отзывы"><small>Отзывы</small></a><a href="#client-area" data-view="profile">Кабинет</a><a class="compact-menu-link" href="https://t.me/SashaUpFitnessBot" target="_blank" rel="noopener noreferrer">Открыть FORM в Telegram ↗</a><div class="header-socials-mobile" role="group" aria-label="Связаться с Сашей"><a href="https://t.me/sanya_up" target="_blank" rel="noopener noreferrer">Telegram</a><a href="https://www.instagram.com/sasha_newup/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://wa.me/375256302262" target="_blank" rel="noopener noreferrer">WhatsApp</a></div></nav><button class="btn alt menu-toggle" id="menuToggle" type="button" aria-controls="siteNav" aria-expanded="false">Меню</button><details id="formContacts"><summary>Связаться</summary><div class="header-socials"><a href="https://t.me/sanya_up" target="_blank" rel="noopener noreferrer">Telegram</a><a href="https://www.instagram.com/sasha_newup/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://wa.me/375256302262" target="_blank" rel="noopener noreferrer">WhatsApp</a></div></details><a class="btn" href="https://t.me/SashaUpFitnessBot" target="_blank" rel="noopener noreferrer">Открыть FORM ⚡</a></div></header>
 <nav class="mobile-app-nav" id="mobileAppNav" aria-label="Нижняя навигация">
   <a href="#programs" data-view="programs" aria-label="Планы"><span aria-hidden="true">▦</span><small>Планы</small></a>
   <a href="#progress" data-view="training" aria-label="Тренировки"><span aria-hidden="true">↗</span><small>Тренировки</small></a>
@@ -4998,6 +5025,25 @@ document.getElementById("diaryEntries").addEventListener("click",async e=>{
   const end=e.changedTouches[0],dx=end.clientX-start.clientX;
   if(Math.abs(dx)>45&&Math.abs(dx)>1.5*Math.abs(end.clientY-start.clientY))show(current+(dx<0?1:-1));
  };
+})();
+</script>
+<script>
+(()=>{
+ const contacts=document.getElementById("formContacts");
+ const trigger=contacts.querySelector("summary");
+ function dismiss(event){
+  if(contacts.open&&!contacts.contains(event.target))contacts.open=false;
+ }
+ document.addEventListener("click",dismiss);
+ document.addEventListener("focusin",dismiss);
+ contacts.addEventListener("keydown",event=>{
+  if(contacts.open&&event.key==="Escape"){
+   event.preventDefault();
+   contacts.open=false;
+   trigger.focus();
+  }
+ });
+ contacts.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{contacts.open=false;trigger.focus();}));
 })();
 </script>
 </body></html>
