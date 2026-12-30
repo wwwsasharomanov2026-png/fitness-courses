@@ -88,7 +88,7 @@
   display:flex;
   flex-direction:column;
   justify-content:space-between;
-  gap:68px;
+  gap:clamp(3.75rem,6vw,5.5rem);
   margin:calc(-1 * var(--inset)) calc(-1 * var(--inset)) 12px;
   padding:var(--inset);
   background:#142d48;
@@ -110,7 +110,7 @@
   position:absolute;
   inset:0;
   z-index:-1;
-  background:linear-gradient(#04112166,transparent 32%,#061222df 83%,#081424);
+  background:linear-gradient(180deg,#03132666, #03132622 24%, #041121cf 62%, #061322 100%);
 }
 #programs #cards .plan-facts{display:flex;flex-wrap:wrap;gap:6px}
 #programs #cards .plan-facts > *{
@@ -120,7 +120,10 @@
   background:#071626da;
   color:white;
   border-radius:24px;
-  font:700 10px/1.2 system-ui;
+  font:700 .75rem/1.35 Inter,system-ui,sans-serif;
+  max-width:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
   letter-spacing:.06em;
   text-transform:uppercase;
 }
@@ -128,8 +131,11 @@
 #programs #cards .plan-cover h3{
   margin:0!important;
   color:white;
-  font-size:clamp(24px,2vw,32px)!important;
-  line-height:1.08;
+  font-family:Unbounded,Inter,system-ui,sans-serif;
+  font-size:clamp(1.25rem,1rem + .66vw,1.75rem)!important;
+  line-height:1.23;
+  text-wrap:balance;
+  text-shadow:0 2px 10px #031020a8;
   letter-spacing:-.035em;
   overflow-wrap:anywhere;
 }
@@ -149,11 +155,18 @@
   align-items:center;
   justify-content:space-between;
   padding:0;
-  font-size:14px;
+  min-height:48px;
+  font:600 .9375rem/1.45 Inter,system-ui,sans-serif;
+  gap:10px;
   cursor:pointer;
 }
 #programs #cards .plan-cover ~ details.program-includes summary::after{
   content:"+";
+  flex:none;
+  width:26px;
+  height:26px;
+  border-radius:50%;
+  background:#14324c;
   position:static!important;
   transform:none!important;
   display:grid;
@@ -162,7 +175,7 @@
   color:#8cddff;
   font-size:20px;
 }
-#programs #cards .plan-cover ~ details[open].program-includes summary::after{content:"−"}
+#programs #cards .plan-cover ~ details[open].program-includes summary::after{rotate:45deg;background:#93ddff;color:#06223a}
 
 @media(max-width:700px){
   #programs #cards{padding-inline:0!important;width:100%!important}
@@ -188,7 +201,7 @@
   font-size:.9375rem;
   line-height:1.45;
   letter-spacing:normal;
-  overflow-wrap:normal;
+  overflow-wrap:anywhere;
   word-break:normal;
   text-wrap:pretty;
   color:#c3d2e2;
@@ -205,7 +218,7 @@
   line-height:1.35;
   letter-spacing:normal;
   white-space:normal;
-  overflow-wrap:normal;
+  overflow-wrap:anywhere;
 }
 @media(max-width:700px){
   #main-content #programs #cards{
@@ -215,7 +228,6 @@
     padding-inline:0;
   }
   #main-content #programs #cards .program-card{width:100%;max-width:none}
-  #programs #cards .plan-facts > *{font-size:.75rem}
   #programs #cards .program-audience strong,
   #programs #cards .program-includes li,
   #programs #cards .program-includes li span{font-size:.875rem;line-height:1.45}
@@ -232,7 +244,7 @@
   background:transparent;
   border:none;
   color:#99deff;
-  font:700 1rem/1.4 system-ui;
+  font:700 1rem/1.4 Inter,system-ui,sans-serif;
   cursor:pointer;
 }
 #programs .catalog-jump:focus-visible,
@@ -252,7 +264,10 @@
     gap:8px;
   }
   #main-content #programFinder .finder-options:has(> :nth-child(4)){
-    grid-template-columns:repeat(auto-fit,minmax(min(100%,max(7rem,45%)),1fr));
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8.75rem,45%)),1fr));
+  }
+  #main-content #programFinder .finder-option:is([data-value="crossfit"],[data-value="women_strength"]){
+    grid-column:1/-1;
   }
   #main-content #programFinder .finder-option,
   #main-content #programFinder .btn{
@@ -265,10 +280,54 @@
     letter-spacing:normal;
     text-align:center;
     white-space:normal;
-    overflow-wrap:normal;
+    overflow-wrap:anywhere;
   }
   #programFinder .finder-top p,#programFinder .finder-result p{font-size:.9375rem;line-height:1.5}
   #programFinder .finder-navigation{flex-wrap:wrap;margin-top:12px;gap:8px}
   #programFinder .finder-navigation .btn{flex:1 0 4.5rem}
   #programFinder .finder-step-count{flex:0 0 auto}
+}
+
+#programs #cards .program-card-price .new-price{
+  font:700 clamp(1.375rem,1rem + 1vw,1.875rem)/1.25 Unbounded,Inter,sans-serif;
+  letter-spacing:-.035em;
+  color:#b0e6ff;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
+#programs #cards .plan-question{
+  background:#10273b;
+  border:1px solid #315471;
+  border-radius:14px;
+  text-decoration:none;
+  min-height:48px;
+  padding:8px 12px;
+  box-sizing:border-box;
+}
+#programs #programFinder .finder-option{
+  font-family:Inter,system-ui,sans-serif;
+  text-wrap:balance;
+  touch-action:manipulation;
+}
+#programs #cards :is(summary,.program-cta,.plan-question):focus-visible,
+#programs #programFinder .finder-option:focus-visible{
+  outline:3px solid #a5e5ff;
+  outline-offset:3px;
+}
+@media(prefers-reduced-motion:no-preference){
+  #programs #cards .plan-cover ~ details.program-includes summary::after{
+    transition:rotate .23s ease,background-color .2s,color .2s;
+  }
+  #programs #cards :is(.program-cta,.plan-question),
+  #programs #programFinder .finder-option{
+    transition:scale .16s ease-out,background-color .2s,border-color .2s,box-shadow .2s;
+  }
+  #programs #cards :is(.program-cta,.plan-question):active,
+  #programs #programFinder .finder-option:active{scale:.975}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  #programs #cards .plan-cover .program-photo{transition:scale .55s cubic-bezier(.2,.65,.2,1)}
+  #programs #cards .program-card:hover .plan-cover .program-photo{scale:1.045}
+  #programs #cards .plan-question:hover{background:#183c58;border-color:#70cfff}
 }
