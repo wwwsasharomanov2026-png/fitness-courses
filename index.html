@@ -1135,6 +1135,9 @@ main>section{padding-block:36px}
 #form .request-field :is(input,select,textarea){width:100%;min-width:0;max-width:100%;min-height:48px;margin:0;box-sizing:border-box;font-size:max(16px,1rem);line-height:1.4}
 #form .request-field textarea{min-height:7em;resize:vertical}
 #form .request-field:focus-within label{color:#8fdcff}
+#form #manualDraft[hidden]{display:none}
+#form #copyDraft{min-height:48px;white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+#form #copyDraft:focus-visible{outline:2px solid #94dcff;outline-offset:3px}
 #form #msg{font-size:.9375rem;line-height:1.5;overflow-wrap:anywhere}
 #modalContent #modalTitle{overflow-wrap:anywhere;line-height:1.2}
 </style><style id="form-editorial">
@@ -1546,7 +1549,7 @@ html:has(#formPhotos[open]){overflow:hidden}
 <details><summary>Есть ли поддержка во время прохождения программы?</summary><p>Базовый формат — самостоятельное прохождение по готовому плану. Если возник вопрос по упражнению, нагрузке или организации занятий, можно написать мне и обсудить его. Постоянное индивидуальное сопровождение и регулярный разбор прогресса относятся к отдельному формату наставничества.</p></details>
 <details><summary>Что если программа не подойдёт?</summary><p>До оформления заказа можно задать вопросы и обсудить уровень, цель и оборудование. Если сомневаешься, напиши мне заранее. Условия возврата и решения спорных ситуаций согласуем до оплаты; конкретный результат программа не гарантирует.</p></details>
 </div></div></section>
-<section id="contact"><div class="wrap"><div class="contact"><div><div class="eyebrow">Первый шаг</div><h2>Расскажи, к чему хочешь прийти.</h2><p>Оставь заявку — сайт подготовит текст, который можно отправить тренеру.</p><p><a class="btn" href="#programs">Выбрать программу <span aria-hidden="true">↗</span></a></p><p><a class="btn alt" href="https://t.me/sanya_up" target="_blank" rel="noopener">Telegram @sanya_up</a> <a class="btn alt" href="https://wa.me/375256302262" target="_blank" rel="noopener">WhatsApp</a></p><p class="note">Email: <a href="mailto:www.sasharomanov2026@gmail.com">www.sasharomanov2026@gmail.com</a></p><div class="payment-info"><div class="eyebrow">Удобный способ оплаты</div><h3>Как можно оплатить</h3><div class="payment-methods"><div class="payment-method"><strong>Банковский перевод</strong><span>Белорусские рубли (BYN)</span></div></div><p class="note">После согласования программы и стоимости я лично отправлю актуальные реквизиты и инструкцию. Не переводите деньги до подтверждения заказа. Оплата на сайте не производится.</p><a class="btn alt" href="https://wa.me/375256302262?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%83%D0%B7%D0%BD%D0%B0%D1%82%D1%8C%20%D1%81%D1%82%D0%BE%D0%B8%D0%BC%D0%BE%D1%81%D1%82%D1%8C%20%D0%B8%20%D1%80%D0%B5%D0%BA%D0%B2%D0%B8%D0%B7%D0%B8%D1%82%D1%8B%20%D0%B4%D0%BB%D1%8F%20%D0%BE%D0%BF%D0%BB%D0%B0%D1%82%D1%8B." target="_blank" rel="noopener">Запросить реквизиты в WhatsApp ↗</a></div><p class="note">Заявка не является оплатой или подтверждением записи. Ответ на заявку и детали консультации согласуем лично.</p></div><form id="form"><div class="request-field"><label for="name">Как к тебе обращаться *</label><input id="name" required autocomplete="name" placeholder="Например, Саша"></div><div class="request-field"><label for="way">Контакт для связи *</label><input id="way" required autocomplete="tel" placeholder="@username или номер телефона"></div><div class="request-field"><label for="service">Какая услуга тебя интересует?</label><select id="service"><option>Пока не определился</option><option data-plan="fat">Похудение — 4 недели</option><option data-plan="mass">Набор мышечной массы — 4 недели</option><option data-plan="start">Тело с нуля — 4 недели</option><option data-plan="strength">Сила и выносливость — 4 недели</option><option data-plan="crossfit">Функциональный тренинг — 4 недели</option><option data-plan="women_strength">Силовая программа для девушек — 4 недели</option><option>Персональная консультация</option><option>Персональное наставничество</option><option>Разбор плана и прогресса</option></select><div id="requestPlan" role="status" aria-atomic="true"></div></div><div class="request-field"><label for="level">Твой уровень подготовки</label><select id="level"><option>Уровень: не определился</option><option>Новичок</option><option>Средний</option><option>Продвинутый</option></select></div><div class="request-field"><label for="format">Формат тренировок</label><select id="format"><option>Формат: не определился</option><option>Самостоятельно в тренажёрном зале</option></select></div><div class="request-field"><label for="goal">Цель и пожелания</label><textarea id="goal" placeholder="Что хочешь изменить? Сколько раз в неделю можешь тренироваться?"></textarea></div><label class="consent"><input id="privacyConsent" type="checkbox" required><span>Я даю согласие на обработку данных, указанных в заявке, для ответа на обращение и ознакомился(лась) с <a href="./privacy.html" target="_blank" rel="noopener">политикой обработки персональных данных</a>.</span></label><button class="btn" type="submit">Подготовить заявку ↗</button><div class="note" id="msg" role="status" aria-atomic="true">Откроется WhatsApp. Проверь текст и нажми «Отправить», чтобы я получил заявку.</div></form></div></div></section><script>
+<section id="contact"><div class="wrap"><div class="contact"><div><div class="eyebrow">Первый шаг</div><h2>Расскажи, к чему хочешь прийти.</h2><p>Оставь заявку — сайт подготовит текст, который можно отправить тренеру.</p><p><a class="btn" href="#programs">Выбрать программу <span aria-hidden="true">↗</span></a></p><p><a class="btn alt" href="https://t.me/sanya_up" target="_blank" rel="noopener">Telegram @sanya_up</a> <a class="btn alt" href="https://wa.me/375256302262" target="_blank" rel="noopener">WhatsApp</a></p><p class="note">Email: <a href="mailto:www.sasharomanov2026@gmail.com">www.sasharomanov2026@gmail.com</a></p><div class="payment-info"><div class="eyebrow">Удобный способ оплаты</div><h3>Как можно оплатить</h3><div class="payment-methods"><div class="payment-method"><strong>Банковский перевод</strong><span>Белорусские рубли (BYN)</span></div></div><p class="note">После согласования программы и стоимости я лично отправлю актуальные реквизиты и инструкцию. Не переводите деньги до подтверждения заказа. Оплата на сайте не производится.</p><a class="btn alt" href="https://wa.me/375256302262?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%83%D0%B7%D0%BD%D0%B0%D1%82%D1%8C%20%D1%81%D1%82%D0%BE%D0%B8%D0%BC%D0%BE%D1%81%D1%82%D1%8C%20%D0%B8%20%D1%80%D0%B5%D0%BA%D0%B2%D0%B8%D0%B7%D0%B8%D1%82%D1%8B%20%D0%B4%D0%BB%D1%8F%20%D0%BE%D0%BF%D0%BB%D0%B0%D1%82%D1%8B." target="_blank" rel="noopener">Запросить реквизиты в WhatsApp ↗</a></div><p class="note">Заявка не является оплатой или подтверждением записи. Ответ на заявку и детали консультации согласуем лично.</p></div><form id="form"><div class="request-field"><label for="name">Как к тебе обращаться *</label><input id="name" required autocomplete="name" placeholder="Например, Саша"></div><div class="request-field"><label for="way">Контакт для связи *</label><input id="way" required autocomplete="tel" placeholder="@username или номер телефона"></div><div class="request-field"><label for="service">Какая услуга тебя интересует?</label><select id="service"><option>Пока не определился</option><option data-plan="fat">Похудение — 4 недели</option><option data-plan="mass">Набор мышечной массы — 4 недели</option><option data-plan="start">Тело с нуля — 4 недели</option><option data-plan="strength">Сила и выносливость — 4 недели</option><option data-plan="crossfit">Функциональный тренинг — 4 недели</option><option data-plan="women_strength">Силовая программа для девушек — 4 недели</option><option>Персональная консультация</option><option>Персональное наставничество</option><option>Разбор плана и прогресса</option></select><div id="requestPlan" role="status" aria-atomic="true"></div></div><div class="request-field"><label for="level">Твой уровень подготовки</label><select id="level"><option>Уровень: не определился</option><option>Новичок</option><option>Средний</option><option>Продвинутый</option></select></div><div class="request-field"><label for="format">Формат тренировок</label><select id="format"><option>Формат: не определился</option><option>Самостоятельно в тренажёрном зале</option></select></div><div class="request-field"><label for="goal">Цель и пожелания</label><textarea id="goal" placeholder="Что хочешь изменить? Сколько раз в неделю можешь тренироваться?"></textarea></div><label class="consent"><input id="privacyConsent" type="checkbox" required><span>Я даю согласие на обработку данных, указанных в заявке, для ответа на обращение и ознакомился(лась) с <a href="./privacy.html" target="_blank" rel="noopener">политикой обработки персональных данных</a>.</span></label><button class="btn" type="submit">Подготовить заявку ↗</button><button class="btn alt" type="button" id="copyDraft">Скопировать заявку</button><div id="manualDraft" hidden><div class="request-field"><label for="draftText">Текст заявки для копирования</label><textarea id="draftText" readonly rows="7" autocomplete="off"></textarea></div></div><div class="note" id="msg" role="status" aria-atomic="true">Откроется WhatsApp. Проверь текст и нажми «Отправить», чтобы я получил заявку.</div></form></div></div></section><script>
 /* Keep the trainer story after the programme/system journey and before honest feedback. */
 (()=>{
  const trainer=document.getElementById("trainer-story");
@@ -2318,7 +2321,7 @@ function renderProgramCards(){
  document.querySelectorAll("#cards [data-inquiry]").forEach(link=>link.addEventListener("click",()=>{
    const service=document.getElementById("service");
    const option=Array.from(service.options).find(o=>o.dataset.plan===link.dataset.inquiry);
-   if(option){service.value=option.value;updateRequestPlan()}
+   if(option){service.value=option.value;service.dispatchEvent(new Event("input",{bubbles:true}));updateRequestPlan()}
  }));
  document.querySelectorAll("#cards [data-program]").forEach(b=>b.addEventListener("click",()=>showProgram(b.dataset.program)));
 }
@@ -3673,9 +3676,62 @@ function updateRequestPlan(){
 document.getElementById("service").addEventListener("change",updateRequestPlan);
 document.querySelectorAll("[data-service]").forEach(b=>b.addEventListener("click",()=>{
  document.getElementById("service").value=b.dataset.service;
+ document.getElementById("service").dispatchEvent(new Event("input",{bubbles:true}));
  updateRequestPlan();
 }));
-document.getElementById("form").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("name").value.trim();const way=document.getElementById("way").value.trim();const text="Здравствуйте! Хочу оставить заявку на тренировки.\nИмя: "+name+"\nМой контакт: "+way+"\nУслуга: "+updateRequestPlan()+"\nУровень: "+document.getElementById("level").value+"\nФормат: "+document.getElementById("format").value+"\nЦель и пожелания: "+document.getElementById("goal").value.trim();document.getElementById("msg").textContent="Открываем WhatsApp с подготовленной заявкой. Проверь сообщение и нажми «Отправить».";window.open("https://wa.me/375256302262?text="+encodeURIComponent(text),"_blank","noopener");});
+function requestDraft(){
+ const value=id=>document.getElementById(id).value.trim();
+ const goal=value("goal");
+ return [
+  "Здравствуйте! Хочу оставить заявку на тренировки.",
+  "Имя: "+value("name"),
+  "Мой контакт: "+value("way"),
+  "Услуга: "+updateRequestPlan(),
+  "Уровень: "+value("level").replace(/^Уровень:\s*/,""),
+  "Формат: "+value("format").replace(/^Формат:\s*/,""),
+  goal&&"Цель и пожелания: "+goal
+ ].filter(Boolean).join("\n");
+}
+(function(){
+ const form=document.getElementById("form");
+ const msg=document.getElementById("msg");
+ const hint=msg.textContent;
+ const fallback=document.getElementById("manualDraft");
+ const field=document.getElementById("draftText");
+ let version=0;
+ function resetDraft(){
+  version++;
+  fallback.hidden=true;
+  field.value="";
+  if(msg.textContent!==hint)msg.textContent=hint;
+ }
+ form.addEventListener("input",resetDraft);
+ form.addEventListener("reset",resetDraft);
+ form.addEventListener("submit",event=>{
+  event.preventDefault();
+  resetDraft();
+  const text=requestDraft();
+  msg.textContent="Проверь текст в WhatsApp. Если приложение не открылось, нажми «Скопировать заявку».";
+  window.open("https://wa.me/375256302262?text="+encodeURIComponent(text),"_blank","noopener");
+ });
+ document.getElementById("copyDraft").addEventListener("click",async()=>{
+  if(!form.reportValidity())return;
+  resetDraft();
+  const text=requestDraft();
+  const current=version;
+  try{
+   await navigator.clipboard.writeText(text);
+   if(version===current)msg.textContent="Заявка скопирована. Вставь её в чат с тренером и проверь перед отправкой.";
+  }catch{
+   if(version!==current)return;
+   field.value=text;
+   fallback.hidden=false;
+   field.focus();
+   field.select();
+   msg.textContent="Скопируй выделенный текст вручную и вставь его в чат с тренером.";
+  }
+ });
+})();
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(error => console.warn("FORM offline setup:", error));
