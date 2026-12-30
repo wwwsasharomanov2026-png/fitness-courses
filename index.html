@@ -1217,6 +1217,19 @@ html:has(#formPhotos[open]){overflow:hidden}
  #top #siteNav.open a:focus-visible{background:#193d5a;color:#f4fbff}
 }
 </style><style id="form-program-preview">
+#modal #modalContent .preview-jump{
+ display:flex;align-items:center;justify-content:space-between;gap:.6rem;
+ width:100%;min-height:48px;box-sizing:border-box;padding:.7rem 1rem;
+ border:1px solid #427493;border-radius:14px;background:#10283e;color:#bceaff;
+ font:650 1rem/1.4 Inter,system-ui,sans-serif;text-align:left;overflow-wrap:anywhere;cursor:pointer
+}
+#modal #modalContent .preview-jump::after{content:"↓";font-size:1.25em}
+#modal #modalContent .preview-jump:is(:hover,:focus-visible){background:#173954;border-color:#88d9ff}
+#modal #modalContent :is(.preview-jump,#previewWorkout):focus-visible{outline:2px solid #8cdeff;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+ #modal #modalContent .preview-jump{transition:background-color .18s,border-color .18s}
+}
+
 #form .request-field[hidden]{display:none!important}
 #modal #modalContent .plan-guide h3{margin:1.15rem 0 .35rem;font:650 1.0625rem/1.4 Unbounded,Inter,sans-serif;color:#eff8ff;overflow-wrap:anywhere}
 #modal #modalContent .plan-guide p{margin:0;color:#c8d9eb;font:450 1rem/1.55 Inter,system-ui,sans-serif;text-wrap:pretty}
@@ -2935,6 +2948,16 @@ function getWorkoutDays(text){
  return found.map((m,i)=>({label:({Пн:"Понедельник",Вт:"Вторник",Ср:"Среда",Чт:"Четверг",Пт:"Пятница",Сб:"Суббота",Вс:"Воскресенье"})[m[1]],day:({Пн:1,Вт:2,Ср:3,Чт:4,Пт:5,Сб:6,Вс:7})[m[1]],text:text.slice(m.index+m[0].length,found[i+1]?.index??text.length).trim().replace(/[.;]\s*$/,"")}));
 }
 let formModalOpener=null;
+function bindWorkoutJump(content){
+ const sample=content.querySelector("#previewWorkout");
+ const jump=content.querySelector(".preview-jump");
+ if(!sample || !jump)return;
+ jump.onclick=()=>{
+  sample.focus({preventScroll:true});
+  const top=content.scrollTop+sample.getBoundingClientRect().top-content.getBoundingClientRect().top-12;
+  content.scrollTo({top,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+ };
+}
 function openFormModal(){
  const modal=document.getElementById("modal");
  if(!modal.classList.contains("open")){
@@ -2953,6 +2976,7 @@ function openFormModal(){
  price.textContent=amount||"";
  content.parentElement.classList.toggle("has-preview",preview);
  if(preview){
+  bindWorkoutJump(content);
   content.tabIndex=0;
   content.setAttribute("role","region");
   content.setAttribute("aria-label","Описание и пример занятия");
@@ -2994,8 +3018,10 @@ function renderPlanIntro(p){
  const guide=Object.hasOwn(planGuide,p.id)?planGuide[p.id]:null;
  const intro=guide ? '<div class="plan-guide"><h3>Кому подойдёт</h3><p>'+escapeAdminText(guide[0])+'</p><h3>Как заниматься</h3><p>'+escapeAdminText(guide[1])+'</p><p class="plan-mode">Ты занимаешься самостоятельно. Личный разбор тренировок и корректировки со мной входят в отдельный формат — онлайн-наставничество.</p></div>' : '<p>'+escapeAdminText(p.desc)+'</p>';
  const cover=Object.hasOwn(programCardInfo,p.id)?"program-photo-"+p.id:"";
+ const sample=renderProgramSample(p.id);
+ const jump=sample && guide ? '<button class="preview-jump" type="button" aria-controls="previewWorkout">К первому занятию</button>' : '';
  return '<div class="plan-intro '+cover+'"><span>4 недели</span><h2 id="modalTitle">'+escapeAdminText(p.name)+'</h2></div>'+
-  '<p class="plan-schedule">'+escapeAdminText(p.tag||"")+'</p>'+intro+renderProgramSample(p.id);
+  '<p class="plan-schedule">'+escapeAdminText(p.tag||"")+'</p>'+jump+intro+sample;
 }
 function renderProgramSample(id){
  const samples={
@@ -3008,7 +3034,7 @@ function renderProgramSample(id){
  };
  const sample=samples[id];
  if(!sample)return "";
- return '<section class="program-sample" aria-label="Ознакомительный фрагмент программы"><div class="program-sample-head"><span class="program-sample-kicker">ПРИМЕР ТРЕНИРОВКИ</span><h3>Первое занятие</h3></div><p class="program-sample-note">'+escapeAdminText(sample.goal)+'</p><div class="program-sample-list">'+sample.items.map((item,index)=>'<div class="program-sample-row"><span class="program-sample-number">'+String(index+1).padStart(2,"0")+'</span><strong>'+escapeAdminText(item[0])+'</strong><span>'+escapeAdminText(item[1])+'</span><small>Отдых '+escapeAdminText(item[2])+'</small></div>').join("")+'</div><p class="program-sample-foot">В полной программе есть рекомендации по увеличению нагрузки и восстановлению.</p></section>';
+ return '<section id="previewWorkout" tabindex="-1" class="program-sample" aria-label="Ознакомительный фрагмент программы"><div class="program-sample-head"><span class="program-sample-kicker">ПРИМЕР ТРЕНИРОВКИ</span><h3>Первое занятие</h3></div><p class="program-sample-note">'+escapeAdminText(sample.goal)+'</p><div class="program-sample-list">'+sample.items.map((item,index)=>'<div class="program-sample-row"><span class="program-sample-number">'+String(index+1).padStart(2,"0")+'</span><strong>'+escapeAdminText(item[0])+'</strong><span>'+escapeAdminText(item[1])+'</span><small>Отдых '+escapeAdminText(item[2])+'</small></div>').join("")+'</div><p class="program-sample-foot">В полной программе есть рекомендации по увеличению нагрузки и восстановлению.</p></section>';
 }
 async function showProgram(id,ownedOrderId=null){
  const p=data.find(x=>x.id===id);if(!p)return;
