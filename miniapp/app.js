@@ -5,6 +5,8 @@ let initData = "";
 let profile = null;
 let activeSession = null;
 let savedSets = [];
+let dashboardSetTotal = null;
+let recentWorkoutRequest = 0;
 let pendingSet = null;
 let pendingSetStorageKey = "";
 let pendingMeasurementStorageKey = "";
@@ -80,9 +82,31 @@ function hapticFeedback(kind="light"){
   }catch(error){console.debug("Haptic feedback unavailable:",error);}
 }
 function formatTime(seconds) { return String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0"); }
+function applyDashboardStats(stats = {}) {
+  stats = stats && typeof stats === "object" ? stats : {};
+  const integerOrNull = value => value != null && value !== "" && Number.isSafeInteger(Number(value)) && Number(value) >= 0 ? Number(value) : null;
+  const sessions = integerOrNull(stats.sessions);
+  dashboardSetTotal = integerOrNull(stats.sets);
+  const weekSessions = integerOrNull(stats.week_sessions);
+  const volume = stats.week_volume_kg != null && stats.week_volume_kg !== "" && Number.isFinite(Number(stats.week_volume_kg)) && Number(stats.week_volume_kg) >= 0 ? Number(stats.week_volume_kg) : null;
+  $("statSessions").textContent = sessions ?? "—";
+  $("statSets").textContent = dashboardSetTotal ?? "—";
+  $("weekSessions").textContent = weekSessions ?? "—";
+  $("weekVolume").textContent = volume === null ? "—" : volume.toLocaleString("ru-RU") + " кг";
+  // Unknown totals must not imply a first workout has never been completed.
+  $("starterGuide").hidden = sessions === null || sessions > 0;
+}
+function applyConfirmedSetList(next) {
+  const previousCount = savedSets.length;
+  savedSets = Array.isArray(next) ? next : savedSets;
+  if (dashboardSetTotal !== null) {
+    dashboardSetTotal = Math.max(0, dashboardSetTotal + savedSets.length - previousCount);
+    $("statSets").textContent = dashboardSetTotal;
+  }
+}
 function renderSets() {
+  // The home card is the server's all-time set total. This count is session-local.
   $("setCount").textContent = savedSets.length + " подходов";
-  $("statSets").textContent = savedSets.length;
   $("setList").innerHTML = savedSets.length ? savedSets.map(set=>'<div class="set-row"><span><strong>'+escapeHtml(set.exercise)+'</strong><br><small>Подход '+set.set_number+'</small></span><b>'+(set.weight_kg===null?"Без веса":set.weight_kg+" кг")+' × '+set.reps+'</b><button class="secondary set-delete" type="button" data-delete-set="'+escapeHtml(set.id)+'" aria-label="Удалить подход">Удалить</button></div>').join("") : '<p class="muted">Пока нет подходов.</p>';
   $("setList").querySelectorAll("[data-delete-set]").forEach(button=>button.addEventListener("click",()=>deleteSet(button.dataset.deleteSet,button)));
 }
@@ -130,8 +154,7 @@ async function bootstrap() {
   pendingMeasurementStorageKey = "sasha_up_pending_measurement_v1:" + String(user.id || "");
   $("firstName").textContent = user.first_name || "спортсмен";
   $("avatar").textContent = (user.first_name || "S").slice(0,1).toUpperCase();
-  $("statSessions").textContent = data.stats?.sessions ?? "0";
-  $("statSets").textContent = data.stats?.sets ?? savedSets.length;
+  applyDashboardStats(data.stats);
   const goalLabels = {
     fat: "Похудение", mass: "Набор массы", start: "Старт", strength: "Сила",
     "Снижение жировой массы": "Похудение",
@@ -140,9 +163,7 @@ async function bootstrap() {
     "Тело с нуля": "Старт"
   };
   $("statGoal").textContent = goalLabels[profile.goal] || profile.goal || "Не задана";
-  $("starterGuide").hidden = Number(data.stats?.sessions ?? 0) > 0;
-  $("weekSessions").textContent = data.stats?.week_sessions ?? "—";
-  $("weekVolume").textContent = data.stats?.week_volume_kg !== undefined ? Number(data.stats.week_volume_kg).toLocaleString("ru-RU") + " кг" : "—";
+
   loadRecentWorkoutPreview();
   renderWeightProgress();
   setConnection(librarySynced?"Подключено · облачная синхронизация":"Подключено · данные сохранены локально",librarySynced);
@@ -178,6 +199,7 @@ async function startWorkout(programSlugOverride = null, programWeek = null, prog
       if (latest.active_session) {
         activeSession = latest.active_session;
         savedSets = latest.active_sets || [];
+        applyDashboardStats(latest.stats);
         renderSession();
         if (activeSession.program_slug && activeSession.program_week && activeSession.program_day) await restorePlannedWorkout();
         restorePendingSetForSession();
@@ -262,7 +284,7 @@ async function saveSet() {
   try{
     const data=await api("save_set",{...pendingSet.payload,client_set_id:pendingSet.client_set_id});
     pendingSet=null;persistPendingSet();
-    savedSets=data.sets||[...savedSets,data.set]; hapticFeedback("success");
+    applyConfirmedSetList(data.sets || (data.set ? [...savedSets,data.set] : savedSets)); hapticFeedback("success");
     renderSets(); $("saveHint").textContent="Подход сохранён. Можно переходить к следующему.";
     $("setNumber").value=Math.min(30,setNumber+1);
     $("reps").focus();
@@ -283,7 +305,7 @@ async function deleteSet(setId,button){
   button.disabled=true;button.textContent="Удаляем…";
   try{
     const result=await api("delete_set",{session_id:activeSession.id,set_id:setId});
-    savedSets=Array.isArray(result.sets)?result.sets:savedSets.filter(set=>set.id!==setId);
+    applyConfirmedSetList(Array.isArray(result.sets)?result.sets:savedSets.filter(set=>set.id!==setId));
     hapticFeedback("success");renderSets();$("saveHint").textContent="Подход удалён. Дневник обновлён.";
   }catch(error){
     button.disabled=false;button.textContent="Удалить";$("saveHint").textContent="Не удалось удалить подход: "+error.message;
@@ -300,10 +322,13 @@ async function finishWorkout() {
     hapticFeedback("success");activeSession=null;savedSets=[];plannedExercises=[];plannedExerciseIndex=0;plannedDayTitle="";$("plannedExerciseNav").hidden=true;stopRest();renderSession();
     $("sessionDescription").textContent="Занятие завершено. Отличная работа — прогресс сохранён.";
     $("activeWorkout").hidden=true;
-    try{
-      const data=await api("bootstrap");$("statSessions").textContent=data.stats?.sessions??"—";$("statSets").textContent=data.stats?.sets??"—";
-    }catch(refreshError){
-      console.warn("Workout finished; statistics refresh deferred:",refreshError);
+    // Completion is already confirmed: refresh the entire dashboard, not only the two counters.
+    const [statsResult] = await Promise.allSettled([
+      api("bootstrap").then(data => applyDashboardStats(data.stats)),
+      loadRecentWorkoutPreview(),
+    ]);
+    if (statsResult.status === "rejected") {
+      console.warn("Workout finished; statistics refresh deferred:", statsResult.reason);
       $("sessionDescription").textContent="Занятие завершено и сохранено. Статистика обновится при следующем запуске.";
     }
   }catch(error){alert("Не удалось завершить тренировку: "+error.message);}
@@ -583,8 +608,10 @@ async function loadProfile(){
 async function loadRecentWorkoutPreview(){
   const target=$("recentWorkoutRows");
   if(!target)return;
+  const requestId=++recentWorkoutRequest;
   try{
     const data=await api("history");
+    if(requestId!==recentWorkoutRequest)return;
     const sessions=Array.isArray(data.sessions)?data.sessions:[];
     historyCache=sessions;
     renderAchievements();
@@ -595,11 +622,12 @@ async function loadRecentWorkoutPreview(){
       target.innerHTML=latest.map(x=>'<article class="recent-workout-item"><span class="recent-workout-icon" aria-hidden="true">↗</span><span class="recent-workout-copy"><b>'+escapeHtml(x.program_name||"Тренировка")+'</b><small>'+(x.legacy?"Старая запись · ":"")+formatHistoryDate(x.workout_date)+'</small></span><span class="recent-workout-meta"><b>'+Number(x.set_count||0)+'</b><small>подходов</small></span></article>').join("");
     }
   }catch(error){
+    if(requestId!==recentWorkoutRequest)return;
     target.innerHTML='<p class="muted">История тренировок появится здесь после обновления данных.</p>';
     const achievements=$("achievementContent");
     if(achievements)achievements.innerHTML='<p class="muted">Не удалось загрузить достижения. Проверь подключение и открой приложение позже.</p>';
   }
-  $("openFullHistory")?.addEventListener("click",()=>openTab("history"),{once:true});
+
 }
 
 function renderAchievements(){
@@ -772,6 +800,7 @@ async function loadNotificationSettings(){
     try{await api("save_notifications",{settings});$("notificationStatus").textContent="Настройки сохранены.";}catch(e){$("notificationStatus").textContent="Не удалось сохранить: "+e.message;}
   });
 }
+$("openFullHistory")?.addEventListener("click",()=>openTab("history"));
 $("retry").addEventListener("click",()=>{ $("error").hidden=true;$("loading").hidden=false;bootstrap().catch(e=>showError(e.message));});
 $("starterWorkoutLink").addEventListener("click",()=>{
   $("todayWorkoutSection").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
