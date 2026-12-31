@@ -5142,11 +5142,8 @@ document.getElementById("diaryEntries").addEventListener("click",async e=>{
 </script>
 <script>
 (function(){
- const hero=document.querySelector("main>.hero");
- const programs=document.getElementById("programs");
  const reviews=document.getElementById("reviews");
  const trainerStory=document.getElementById("trainer-story");
- if(hero&&programs)hero.insertAdjacentElement("afterend",programs);
  if(reviews&&trainerStory)reviews.insertAdjacentElement("afterend",trainerStory);
  document.querySelectorAll("main img:not(.hero-photo,.form-trainer)").forEach(img=>{img.loading="lazy";img.decoding="async";});
 })();
