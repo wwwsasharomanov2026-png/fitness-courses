@@ -150,7 +150,18 @@ async function bootstrap() {
   await scopeLocalLibraryToAccount(user.id);
   const librarySynced=await initializeUserLibrary(data.user_library||{},data.library_available===true,data.library_revision||0);
   savedSets = data.active_sets || [];
-  pendingSetStorageKey = "sasha_up_pending_set_v1:" + String(user.id || "");
+  const nextSetKey = "sasha_up_pending_set_v1:" + String(user.id || "");
+  if(pendingSetStorageKey && pendingSetStorageKey!==nextSetKey){
+    // Leave the previous account's unconfirmed set in its own storage slot.
+    pendingSet=null;
+    exerciseHistoryRequest++;
+    $("exerciseHistoryHint").textContent="";
+    fillPendingSetFields({exercise:"",set_number:1,reps:10,weight_kg:null});
+    $("saveHint").textContent="";
+    $("saveSet").disabled=false;
+    $("saveSet").textContent="Сохранить подход";
+  }
+  pendingSetStorageKey = nextSetKey;
   pendingMeasurementStorageKey = "sasha_up_pending_measurement_v1:" + String(user.id || "");
   $("firstName").textContent = user.first_name || "спортсмен";
   $("avatar").textContent = (user.first_name || "S").slice(0,1).toUpperCase();
@@ -285,9 +296,11 @@ async function saveSet() {
   }
   if(!valid){$("saveHint").textContent="Проверь упражнение, номер подхода, повторения и вес.";return;}
   if(!pendingSet){pendingSet={client_set_id:createClientSetId(),payload:current};persistPendingSet();}
+  const requestKey=pendingSetStorageKey;
   button.disabled=true;button.textContent="Сохраняем…";
   try{
     const data=await api("save_set",{...pendingSet.payload,client_set_id:pendingSet.client_set_id});
+    if(requestKey!==pendingSetStorageKey)return;
     pendingSet=null;persistPendingSet();
     applyConfirmedSetList(data.sets || (data.set ? [...savedSets,data.set] : savedSets)); hapticFeedback("success");
     renderSets(); $("saveHint").textContent="Подход сохранён. Можно переходить к следующему.";
@@ -297,10 +310,13 @@ async function saveSet() {
     if(plannedItem && savedSets.filter(x=>x.exercise===plannedItem.name).length>=plannedItem.sets && plannedExerciseIndex<plannedExercises.length-1) loadPlannedExercise(plannedExerciseIndex+1);
     startRest(plannedItem?.rest || 90);
   }catch(error){
+    if(requestKey!==pendingSetStorageKey)return;
     $("saveHint").textContent="Не получилось получить подтверждение. Нажми «Повторить сохранение» с теми же данными — система проверит прежний запрос и не добавит дубль. "+error.message;
   }finally{
-    button.disabled=false;
-    button.textContent=pendingSet?"Повторить сохранение":"Сохранить подход";
+    if(requestKey===pendingSetStorageKey){
+      button.disabled=false;
+      button.textContent=pendingSet?"Повторить сохранение":"Сохранить подход";
+    }
   }
 }
 async function deleteSet(setId,button){

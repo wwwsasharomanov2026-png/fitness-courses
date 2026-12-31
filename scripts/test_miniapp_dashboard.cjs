@@ -26,6 +26,20 @@ const run=(s)=>vm.runInContext(s,ctx);
  if(variant==='original'){
    node('statSets').textContent='17';run('renderSets()');assert.equal(node('statSets').textContent,2);console.log('BASELINE: total 17 became current-session 2');return;
  }
+ // Reopen the diary for two accounts in the same WebView with shared storage.
+ const storage=new Map();
+ ctx.localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)};
+ Object.assign(ctx.window.Telegram.WebApp,{ready(){},expand(){},initData:'mock'});
+ const openDiary=async(id,workout)=>{
+   ctx.diaryApi=async(action,payload)=>{
+     if(action==='programs')return {programs:[]};
+     if(action==='bootstrap')return {telegram_user:{id},active_session:workout,active_sets:id===101?initialSets:[],stats:state.stats};
+     return ctx.fakeApi(action,payload);
+   };
+   await run('api=diaryApi; bootstrap()');
+ };
+ const initialSets=ctx.initial;
+ await openDiary(101,session);
  run('applyDashboardStats({sessions:0,sets:17,week_sessions:0,week_volume_kg:0}); renderSets()');
  assert.equal(node('statSets').textContent,17);assert.equal(node('setCount').textContent,'2 подходов');assert.equal(node('starterGuide').hidden,false);
  node('exercise').value='Жим гантелей лёжа';node('setNumber').value='3';node('reps').value='12';node('weight').value='25';
@@ -33,6 +47,14 @@ const run=(s)=>vm.runInContext(s,ctx);
  assert.equal(Number(node('setNumber').value),3);assert.equal(Number(node('reps').value),10);assert.equal(Number(node('weight').value),22);
  failNextSave=true;await run('saveSet()');
  assert.equal(saveRequests.length,1);assert.equal(node('saveSet').textContent,'Повторить сохранение');
+ await openDiary(202,{...session,id:'22222222-2222-4222-8222-222222222222'});
+ assert.equal(node('exercise').value,'');assert.equal(node('weight').value,'');
+ assert.equal(run('pendingSet'),null);assert.equal(node('saveSet').textContent,'Сохранить подход');
+ await openDiary(101,session);
+ assert.equal(node('exercise').value,saveRequests[0].exercise);
+ assert.equal(Number(node('setNumber').value),3);assert.equal(Number(node('weight').value),22);
+ assert.equal(run('pendingSet.client_set_id'),saveRequests[0].client_set_id);
+ run('api=fakeApi');
  // Invalid edits after a dropped request restore the pending values before any second request is made.
  node('exercise').value='';node('setNumber').value=0;node('weight').value='27';await run('saveSet()');
  assert.equal(saveRequests.length,1);assert.equal(node('exercise').value,'Жим гантелей лёжа');assert.equal(Number(node('setNumber').value),3);assert.equal(Number(node('weight').value),22);
