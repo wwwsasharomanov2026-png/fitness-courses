@@ -1030,6 +1030,7 @@ main>section{padding-block:36px}
 @media(max-width:900px){#top #siteNav.open a.compact-menu-link{display:flex;align-items:center}}
 @media(max-width:700px){
  html:root{scroll-padding-bottom:var(--dock-space,calc(140px + env(safe-area-inset-bottom)))}
+ html:root:has(#formAnalyticsConsent:not([hidden])){scroll-padding-bottom:calc(var(--dock-space,140px) + 46dvh)}
  html body{padding-bottom:var(--dock-space,calc(140px + env(safe-area-inset-bottom)))}
  #mobileAppNav{grid-template-columns:1fr 1.7fr 1.25fr 1.25fr;height:auto;gap:2px;padding:4px;container-type:inline-size}
  @container (width < 19rem){#mobileAppNav a{grid-column:span 2}}
