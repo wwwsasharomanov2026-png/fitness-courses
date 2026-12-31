@@ -324,7 +324,7 @@ async function finishWorkout() {
     $("activeWorkout").hidden=true;
     // Completion is already confirmed: refresh the entire dashboard, not only the two counters.
     const [statsResult] = await Promise.allSettled([
-      api("bootstrap").then(data => applyDashboardStats(data.stats)),
+      (async () => { const data = await api("bootstrap"); applyDashboardStats(data.stats); })(),
       loadRecentWorkoutPreview(),
     ]);
     if (statsResult.status === "rejected") {
