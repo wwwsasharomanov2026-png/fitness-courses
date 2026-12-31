@@ -337,7 +337,9 @@ try {
         if (!opened) localFailures.push("nutrition accordion did not open on mobile");
         await page.screenshot({ path: "artifacts/visual/home-nutrition-expanded-mobile.png", fullPage: false, animations: "disabled" });
       }
-      await page.locator('.mobile-app-nav a[data-view="home"]').click();
+      // The mobile dock has four tabs; the logo is the visible Home control.
+      await page.locator('#top a.logo[href="#top"]').click({ timeout: 5000 });
+      await page.waitForFunction(() => document.documentElement.dataset.activeScreen === "home" && location.hash === "#top", null, { timeout: 5000 });
       await page.evaluate(() => {
         document.documentElement.style.scrollBehavior = "auto";
         document.body.style.scrollBehavior = "auto";
