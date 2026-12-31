@@ -162,7 +162,12 @@ async function bootstrap() {
     $("saveSet").textContent="Сохранить подход";
   }
   pendingSetStorageKey = nextSetKey;
+  const previousMeasurementKey = pendingMeasurementStorageKey;
   pendingMeasurementStorageKey = "sasha_up_pending_measurement_v1:" + String(user.id || "");
+  if(previousMeasurementKey !== pendingMeasurementStorageKey && $("measureWeight")){
+    if($("tabPanel").hidden)$("tabContent").replaceChildren();
+    else openTab("profile");
+  }
   $("firstName").textContent = user.first_name || "спортсмен";
   $("avatar").textContent = (user.first_name || "S").slice(0,1).toUpperCase();
   applyDashboardStats(data.stats);
@@ -589,11 +594,25 @@ function renderMeasurements(){
   const latest=measurements[measurements.length-1];
   target.innerHTML='<div class="measurement-latest"><div><small>Последний вес</small><strong>'+Number(latest.weight_kg).toLocaleString("ru-RU")+' кг</strong></div><div><small>Записей</small><strong>'+measurements.length+'</strong></div></div><div class="measurement-chart">'+bars+'</div><div class="measurement-list">'+measurements.slice().reverse().slice(0,6).map(x=>'<div><span>'+formatHistoryDate(x.date)+'</span><b>'+Number(x.weight_kg).toLocaleString("ru-RU")+' кг</b><small>'+(x.height_cm?Number(x.height_cm)+' см':'')+'</small></div>').join("")+'</div>';
 }
+function readPendingMeasurement(key){
+  try{
+    const pending=JSON.parse(localStorage.getItem(key)||"null");
+    return pending?.client_operation_id ? pending : null;
+  }catch{return null;}
+}
 async function loadProfile(){
   const setSelectValue=(id,value)=>{const select=$(id),v=String(value||"");if(v&&!Array.from(select.options).some(option=>option.value===v)){const option=document.createElement("option");option.value=v;option.textContent=v;select.appendChild(option);}select.value=v;};
   setSelectValue("profileGoal",profile.goal);setSelectValue("profileExperience",profile.experience);setSelectValue("profilePlace",profile.training_place);
   $("profileDays").value=profile.preferred_days||"";$("profileNotes").value=profile.notes||"";
-  const latest=measurements[measurements.length-1];if(latest){$("measureWeight").value=latest.weight_kg;$("measureHeight").value=latest.height_cm||"";}
+  const measurementKey=pendingMeasurementStorageKey;
+  const draft=readPendingMeasurement(measurementKey);
+  const values=draft ?? measurements[measurements.length-1];
+  $("measureWeight").value=values?.weight_kg ?? "";
+  $("measureHeight").value=values?.height_cm ?? "";
+  if(draft){
+    $("measurementStatus").textContent="Сохранение замера не подтверждено. Проверь данные и повтори сохранение.";
+    $("saveMeasurement").textContent="Повторить сохранение";
+  }
   renderMeasurements();
   $("saveProfile").addEventListener("click",async()=>{
     const button=$("saveProfile");button.disabled=true;
@@ -602,11 +621,11 @@ async function loadProfile(){
     catch(e){$("profileStatus").textContent="Не удалось сохранить: "+e.message;}finally{button.disabled=false;}
   });
   $("saveMeasurement").addEventListener("click",async()=>{
+    if(measurementKey!==pendingMeasurementStorageKey)return;
     const button=$("saveMeasurement"),status=$("measurementStatus");button.disabled=true;
     try{
-      let pending=null;
-      try{pending=JSON.parse(localStorage.getItem(pendingMeasurementStorageKey)||"null");}catch{}
-      if(!pending||!pending.client_operation_id){
+      let pending=readPendingMeasurement(measurementKey);
+      if(!pending){
         pending={client_operation_id:createClientSetId(),weight_kg:$("measureWeight").value,height_cm:$("measureHeight").value};
         localStorage.setItem(pendingMeasurementStorageKey,JSON.stringify(pending));
       }else{
@@ -615,8 +634,10 @@ async function loadProfile(){
         status.textContent="Повторяю сохранение ранее начатого замера…";
       }
       const data=await api("save_measurement",pending);
-      const stored=JSON.parse(localStorage.getItem(pendingMeasurementStorageKey)||"null");
+      if(measurementKey!==pendingMeasurementStorageKey)return;
+      const stored=readPendingMeasurement(pendingMeasurementStorageKey);
       if(stored?.client_operation_id===pending.client_operation_id)localStorage.removeItem(pendingMeasurementStorageKey);
+      button.textContent="Добавить измерение";
       measurements=data.measurements||measurements;renderMeasurements();renderWeightProgress();
       status.textContent=data.atomic_sync===false
         ?"Измерение сохранено. Резервный режим пока не защищает от дублей при потере ответа."
