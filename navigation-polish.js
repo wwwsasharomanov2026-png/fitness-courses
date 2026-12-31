@@ -134,6 +134,15 @@
         return;
       }
       const modal=document.getElementById("modal");
+      // Forward returns to the public preview still mounted in this document.
+      // Reuse its history entry and never reopen an order or a paid workout.
+      if(history.state?.formModal==="open" && activeScreen==="programs" &&
+         modal?.querySelector("#goToAccount") && byId("authUser")?.hidden &&
+         typeof window.openFormModal==="function"){
+        window.__FORM_MODAL_HISTORY__=true;
+        window.openFormModal();
+        return;
+      }
       if(modal?.classList.contains("open")&&window.__FORM_MODAL_HISTORY__){
         window.__FORM_MODAL_HISTORY__=false;
         if(typeof window.closeModal==="function")window.closeModal();
