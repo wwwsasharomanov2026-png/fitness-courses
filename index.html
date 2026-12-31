@@ -1328,6 +1328,11 @@ html:has(#formPhotos[open]){overflow:hidden}
 @media(forced-colors:active){#main-content>.hero .hero-copy h1 em{color:CanvasText;-webkit-text-fill-color:CanvasText}}
 </style><style>
 #cards .plan-question{display:flex;align-items:center;justify-content:center;min-height:44px;color:#94dcff;font:600 .94rem/1.4 Inter,sans-serif;text-decoration:underline;text-underline-offset:4px;text-align:center}
+@media(max-width:700px){
+ #modalContent #goToAccount,#account :is(#signInBtn,#signUpBtn,#forgotPasswordBtn){
+  font-size:16px!important;line-height:1.3;white-space:normal
+ }
+}
 #cards .plan-question:focus-visible{outline:2px solid #94dcff;outline-offset:2px;border-radius:8px}
 #contact #form{scroll-margin-top:calc(var(--form-header-height,72px) + 12px)}
 @media(max-width:900px){#contact #form{scroll-margin-top:0}}
