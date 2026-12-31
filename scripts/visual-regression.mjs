@@ -370,6 +370,23 @@ try {
       await page.locator("#exerciseSearch").waitFor({timeout:5000});
       const reject=page.locator("#formAnalyticsReject");
       if(await reject.isVisible())await reject.click();
+      // Test the in-site video recovery action from the actual collapsed exercise card.
+      if ([320,390,1440].includes(width)) {
+        const card=page.locator("#exerciseLibrary .form-move").first();
+        await card.locator(":scope > button[data-exercise-video]").click({timeout:5000});
+        const modal=page.locator("#exerciseVideoModal");
+        await modal.locator("iframe").waitFor({state:"visible",timeout:5000});
+        const technique=page.locator("#formVideoTechnique");
+        await technique.waitFor({state:"visible",timeout:5000});
+        if (await technique.evaluate(el=>el.getBoundingClientRect().height < 44)) failures.push("video/"+width+": recovery button below 44px");
+        await technique.click({timeout:5000});
+        await modal.waitFor({state:"hidden",timeout:5000});
+        await page.waitForFunction(()=> {
+          const details=document.querySelector("#exerciseLibrary .form-move details");
+          return details?.open && document.activeElement===details.querySelector("summary") && location.hash==="#exercise-library";
+        },null,{timeout:5000});
+        console.log("FORM video recovery",width,"ok");
+      }
       await page.locator("#exerciseSearch").fill("жим");
       await page.locator("#exerciseLibrary summary").first().click({timeout:3500});
       for (const size of [100,150]) {
