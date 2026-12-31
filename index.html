@@ -1068,8 +1068,10 @@ main>section{padding-block:36px}
 }
 @media(min-width:901px){#top #menuToggle{display:none!important}#top #siteNav{display:flex!important;flex-wrap:wrap}}
 </style><style>#exerciseVideoModal .exercise-video-frame{width:100%;aspect-ratio:16/9;height:auto;padding:0;position:relative}#exerciseVideoModal iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#exerciseVideoClose{min-width:44px;min-height:44px;flex:none}</style><style>
-#formVideoRetry{display:block;margin:10px auto;min-height:44px;max-width:100%;padding:10px 16px;border:1px solid #467393;border-radius:14px;background:#102b43;color:#daefff;font:600 1rem/1.35 system-ui;white-space:normal;cursor:pointer}
-#formVideoRetry:focus-visible{outline:3px solid #80ceff}
+#exerciseVideoModal .exercise-video-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px auto}
+#exerciseVideoModal .exercise-video-actions button{min-height:44px;max-width:100%;padding:10px 16px;border:1px solid #467393;border-radius:14px;background:#102b43;color:#daefff;font:600 1rem/1.35 system-ui;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+#exerciseVideoModal .exercise-video-actions button[hidden]{display:none}
+#exerciseVideoModal .exercise-video-actions button:focus-visible{outline:3px solid #80ceff}
 #exerciseVideoModal .exercise-video-box{width:min(100%,900px);max-height:92dvh;margin:auto}
 #exerciseVideoModal .exercise-video-top{position:sticky;top:0;z-index:3;background:#0b1827}
 </style><style id="form-move-list">
@@ -3958,7 +3960,10 @@ if ("serviceWorker" in navigator) {
  <div class="exercise-video-box">
   <div class="exercise-video-top"><div><div class="eyebrow">Техника упражнения</div><h3 id="exerciseVideoTitle">Видео упражнения</h3></div><button class="exercise-video-close" type="button" id="exerciseVideoClose" aria-label="Закрыть">×</button></div>
   <div id="exerciseVideoContent"></div>
-  <button id="formVideoRetry" type="button">Перезагрузить видео</button>
+  <div class="exercise-video-actions">
+   <button id="formVideoRetry" type="button">Перезагрузить видео</button>
+   <button id="formVideoTechnique" type="button" hidden>К описанию техники</button>
+  </div>
   <script>
   document.getElementById("formVideoRetry").addEventListener("click",function(){
     const frame=document.getElementById("exerciseVideoContent").querySelector("iframe");
@@ -3969,7 +3974,7 @@ if ("serviceWorker" in navigator) {
     fresh.scrollIntoView({block:"nearest",behavior:"instant"});
   });
   </script>
-  <p class="exercise-video-foot">Видео с YouTube. Если ролик недоступен, закрой окно и используй описание техники. Подбирай амплитуду и нагрузку под свой уровень; при боли остановись.</p>
+  <p class="exercise-video-foot">Видео с YouTube. Если ролик недоступен, используй описание техники. Подбирай амплитуду и нагрузку под свой уровень; при боли остановись.</p>
  </div>
 </div>
 <script>
@@ -3979,6 +3984,8 @@ if ("serviceWorker" in navigator) {
  const modal=document.getElementById("exerciseVideoModal"),content=document.getElementById("exerciseVideoContent"),title=document.getElementById("exerciseVideoTitle");
  if(!modal||!content)return;
  let opener,previousOverflow;
+ const techniqueButton=document.getElementById("formVideoTechnique");
+ const techniqueCard=()=>opener?.closest("details")||opener?.closest(".form-move")?.querySelector("details");
  const blocked=[];
  function close(fromHistory=false){
   if(!modal.classList.contains("open"))return;
@@ -4003,6 +4010,7 @@ if ("serviceWorker" in navigator) {
   if(modal.classList.contains("open"))return;
   if(!history.state?.formExerciseVideo)history.pushState({...history.state,formExerciseVideo:true},"",location.href);
   opener=button;
+  techniqueButton.hidden=!techniqueCard();
   previousOverflow=document.body.style.overflow;
   for(const el of modal.parentElement.children){
    if(el!==modal&&!el.inert&&!el.matches("script,style,link")){el.inert=true;blocked.push(el);}
@@ -4020,6 +4028,15 @@ if ("serviceWorker" in navigator) {
  document.getElementById("exerciseLibrary").addEventListener("click",e=>{const b=e.target.closest("[data-exercise-video]");if(b)open(b.dataset.exerciseVideo,b);});
  const sessionContent=document.getElementById("sessionContent");
  if(sessionContent)sessionContent.addEventListener("click",e=>{const b=e.target.closest("[data-exercise-video]");if(b)open(b.dataset.exerciseVideo,b);});
+ techniqueButton.addEventListener("click",()=>{
+  const card=techniqueCard();
+  if(!card)return;
+  close();
+  card.open=true;
+  const summary=card.querySelector("summary");
+  summary?.focus({preventScroll:true});
+  summary?.scrollIntoView({block:"center",behavior:"instant"});
+ });
  document.getElementById("exerciseVideoClose").addEventListener("click",close);
  modal.addEventListener("click",e=>{if(e.target===modal)close();});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal.classList.contains("open"))close();});
