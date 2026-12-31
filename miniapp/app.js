@@ -233,8 +233,7 @@ async function loadExerciseHistory(){
     $("usePreviousSet")?.addEventListener("click",()=>{
       $("weight").value=weight===null?"":weight;
       $("reps").value=Number(latest.reps||10);
-      $("setNumber").value=1;
-      hint.textContent="Предыдущие значения подставлены. При необходимости измени их перед сохранением.";
+      hint.textContent="Вес и повторения подставлены. Номер подхода сохранён. При необходимости измени значения перед сохранением.";
     });
   }catch(error){if(requestId===exerciseHistoryRequest)hint.textContent="Не удалось загрузить прошлый результат."; }
 }
@@ -245,6 +244,12 @@ function persistPendingSet(){
     if(pendingSet)localStorage.setItem(pendingSetStorageKey,JSON.stringify(pendingSet));
     else localStorage.removeItem(pendingSetStorageKey);
   }catch(error){console.warn("Could not persist pending workout set:",error);}
+}
+function fillPendingSetFields(payload){
+  $("exercise").value=payload.exercise;
+  $("setNumber").value=payload.set_number;
+  $("reps").value=payload.reps;
+  $("weight").value=payload.weight_kg===null?"":payload.weight_kg;
 }
 function restorePendingSetForSession(){
   if(!pendingSetStorageKey)return;
@@ -258,10 +263,7 @@ function restorePendingSetForSession(){
       return;
     }
     pendingSet={client_set_id:candidate.client_set_id,payload};
-    $("exercise").value=payload.exercise;
-    $("setNumber").value=payload.set_number;
-    $("reps").value=payload.reps;
-    $("weight").value=payload.weight_kg===null?"":payload.weight_kg;
+    fillPendingSetFields(payload);
     $("saveHint").textContent="Есть подход, который не получил подтверждение. Повтори сохранение — система использует прежний ID и не создаст дубль.";
     $("saveSet").textContent="Повторить сохранение";
   }catch(error){
@@ -272,13 +274,16 @@ function restorePendingSetForSession(){
 async function saveSet() {
   if(!activeSession)return;
   const exercise=$("exercise").value.trim(), setNumber=Number($("setNumber").value), reps=Number($("reps").value), weight=$("weight").value===""?null:Number($("weight").value);
-  if(!exercise||!Number.isInteger(setNumber)||setNumber<1||setNumber>30||!Number.isInteger(reps)||reps<1||reps>100||(weight!==null&&(!Number.isFinite(weight)||weight<0||weight>2000))){$("saveHint").textContent="Проверь упражнение, номер подхода, повторения и вес.";return;}
+  const valid=!!exercise&&Number.isInteger(setNumber)&&setNumber>=1&&setNumber<=30&&Number.isInteger(reps)&&reps>=1&&reps<=100&&(weight===null||(Number.isFinite(weight)&&weight>=0&&weight<=2000));
   const button=$("saveSet");
   const current={session_id:activeSession.id,exercise,set_number:setNumber,reps,weight_kg:weight};
-  if(pendingSet && JSON.stringify(pendingSet.payload)!==JSON.stringify(current)){
-    $("saveHint").textContent="Предыдущий подход ещё не подтверждён. Повтори его с теми же данными — тогда дубликат не создастся.";
+  if(pendingSet && (!valid||JSON.stringify(pendingSet.payload)!==JSON.stringify(current))){
+    fillPendingSetFields(pendingSet.payload);
+    button.textContent="Повторить сохранение";
+    $("saveHint").textContent="Вернул данные неподтверждённого подхода. Проверь их и снова нажми «Повторить сохранение». Дубликат не появится.";
     return;
   }
+  if(!valid){$("saveHint").textContent="Проверь упражнение, номер подхода, повторения и вес.";return;}
   if(!pendingSet){pendingSet={client_set_id:createClientSetId(),payload:current};persistPendingSet();}
   button.disabled=true;button.textContent="Сохраняем…";
   try{
