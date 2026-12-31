@@ -1,0 +1,86 @@
+const { chromium } = require("playwright");
+const fs = require("node:fs");
+const path = require("node:path");
+const assert = require("node:assert/strict");
+const root = path.resolve(__dirname, "../miniapp");
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const width of [390, 1440]) {
+      const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: "reduce" });
+      const errors = [];
+      page.on("pageerror", error => errors.push(error.message));
+      // Synthetic state only. Never send a real request to Telegram or Supabase.
+      await page.addInitScript(() => {
+        window.Telegram = { WebApp: { initData: "synthetic-only", ready(){}, expand(){}, setHeaderColor(){}, setBackgroundColor(){}, showConfirm(_, cb){cb(true)}, HapticFeedback: { notificationOccurred(){}, impactOccurred(){} } } };
+        let sets = [
+          { id:"s1", exercise:"Жим гантелей лёжа", set_number:1, reps:10, weight_kg:20 },
+          { id:"s2", exercise:"Жим гантелей лёжа", set_number:2, reps:10, weight_kg:20 },
+        ];
+        let finished = false, sessions = 0, week = 0, volume = 0;
+        const active = { id:"11111111-1111-4111-8111-111111111111", program_name:"Тестовая тренировка", started_at:new Date().toISOString() };
+        window.fetch = async (url, options = {}) => {
+          const body = JSON.parse(options.body || "{}");
+          let result;
+          switch(body.action) {
+            case "bootstrap": result = { telegram_user:{id:42,first_name:"Тест"}, profile:{goal:"Сила и выносливость"}, measurements:[], active_session:finished?null:active, active_sets:finished?[]:sets, stats:{sessions,sets:15+sets.length,week_sessions:week,week_volume_kg:volume}, library_available:false }; break;
+            case "programs": result = { programs:[{title:"Тестовая программа",slug:"test",price:100,currency:"BYN",owned:true,description:"Тест"}] }; break;
+            case "history": result = { sessions:finished?[{program_name:"Тестовая тренировка",workout_date:"2026-12-31",set_count:sets.length,duration_minutes:20,volume_kg:volume,exercises:[]}]:[] }; break;
+            case "save_set": sets=[...sets,{id:"s3",exercise:body.exercise,set_number:body.set_number,reps:body.reps,weight_kg:body.weight_kg}]; result={sets}; break;
+            case "delete_set": sets=sets.filter(s=>s.id!==body.set_id);result={sets};break;
+            case "finish_workout": finished=true;sessions=1;week=1;volume=432;result={ok:true};break;
+            case "exercise_history": result={sets:[]};break;
+            default: throw Error("Unexpected synthetic API action: "+body.action);
+          }
+          return new Response(JSON.stringify(result),{status:200,headers:{"Content-Type":"application/json"}});
+        };
+      });
+      await page.route("**/*", route => {
+        const u = new URL(route.request().url());
+        if (u.hostname === "mock.local") {
+          const name = path.basename(u.pathname), file = path.join(root,name);
+          if (!["index.html","app.js","styles.css","comfort-motion.css","sound.js"].includes(name)) return route.fulfill({status:404,body:""});
+          const type = name.endsWith(".css") ? "text/css" : name.endsWith(".js") ? "application/javascript" : "text/html";
+          return route.fulfill({ contentType:type, body:fs.readFileSync(file) });
+        }
+        if (u.hostname === "telegram.org") return route.fulfill({ contentType:"application/javascript", body:"" });
+        return route.abort();
+      });
+      await page.goto("https://mock.local/index.html");
+      await page.locator("#app").waitFor({state:"visible"});
+      await page.waitForFunction(() => document.querySelector("#recentWorkoutRows").innerText.includes("Здесь появится"));
+      assert.equal(await page.locator("#statSets").innerText(),"17");
+      assert.equal(await page.locator("#setCount").innerText(),"2 подходов");
+      await page.locator("#exercise").fill("Жим гантелей лёжа");
+      await page.locator("#setNumber").fill("3");
+      await page.locator("#reps").fill("10");
+      await page.locator("#weight").fill("22");
+      await page.locator("#saveSet").click();
+      await page.waitForFunction(() => document.querySelector("#statSets").innerText==="18");
+      assert.equal(await page.locator("#setCount").innerText(),"3 подходов");
+      await page.locator('[data-delete-set="s3"]').click();
+      await page.waitForFunction(() => document.querySelector("#statSets").innerText==="17");
+      assert.equal(await page.locator("#setCount").innerText(),"2 подходов");
+      await page.locator("#finishWorkout").click();
+      await page.waitForFunction(() => document.querySelector("#statSessions").innerText==="1" && document.querySelector("#weekSessions").innerText==="1" && document.querySelector("#recentWorkoutRows").innerText.includes("Тестовая тренировка"));
+      assert.equal(await page.locator("#statSets").innerText(),"17");
+      assert.match(await page.locator("#weekVolume").innerText(),/432/);
+      assert.equal(await page.locator("#starterGuide").isVisible(),false);
+      assert.match(await page.locator("#achievementContent").innerText(),/Первый шаг/);
+      await page.locator("#openFullHistory").click();
+      await page.waitForFunction(() => document.querySelector("#historyRows")?.innerText.includes("Тестовая тренировка"));
+      assert.equal(await page.locator("#tabPanel").isVisible(),true);
+      await page.locator("#closeTab").click();
+      assert.equal(await page.locator("#tabPanel").isVisible(),false);
+      const sizes=await page.evaluate(() => ({scroll:document.documentElement.scrollWidth,viewport:innerWidth}));
+      assert.ok(sizes.scroll<=sizes.viewport+1,JSON.stringify(sizes));
+      assert.deepEqual(errors,[]);
+      fs.mkdirSync("artifacts/visual",{recursive:true});
+      await page.screenshot({path:"artifacts/visual/miniapp-dashboard-"+width+".png"});
+      console.log("PASS "+width+"px: initial total, save, delete, finish, weekly stats, recent workouts, achievement, diary, close and no overflow/errors.");
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {console.error(error);process.exit(1)});

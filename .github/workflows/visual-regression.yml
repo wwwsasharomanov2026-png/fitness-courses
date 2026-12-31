@@ -33,6 +33,8 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.58.2 lightningcss@1.30.1
           sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
           npx playwright install --with-deps chromium
+      - name: Test Mini App dashboard with mock data
+        run: node scripts/test_miniapp_dashboard_browser.cjs
       - name: Build minified homepage stylesheet
         run: node scripts/minify_home_css.mjs
       - name: Capture responsive screenshots and test layout
