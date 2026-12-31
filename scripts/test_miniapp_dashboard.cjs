@@ -3,14 +3,16 @@ const variant=process.argv[3]||'patched';
 const appPath=process.argv[2]||require('node:path').join(__dirname,'../miniapp/app.js');
 const source=fs.readFileSync(appPath,'utf8').replace(/\nbootstrap\(\)\.catch\(error=>\{setConnection\("Нет соединения",false\);showError\(error.message\);\}\);\s*$/,'\n');
 const elements=new Map();
-const node=(id)=>{if(!elements.has(id)) elements.set(id,{id,options:[],textContent:'',innerHTML:'',value:'',hidden:false,disabled:false,style:{},classList:{toggle(){},add(){},remove(){}},addEventListener(){},querySelectorAll(){return[]},focus(){},scrollIntoView(){},setAttribute(){},removeAttribute(){}});return elements.get(id)};
+const node=(id)=>{if(!elements.has(id)) elements.set(id,{id,options:[],textContent:'',innerHTML:'',value:'',hidden:false,disabled:false,style:{},classList:{toggle(){},add(){},remove(){}},listeners:{},addEventListener(type,callback){this.listeners[type]=callback},querySelectorAll(){return[]},focus(){},scrollIntoView(){},setAttribute(){},removeAttribute(){}});return elements.get(id)};
 const mockDocument={getElementById:node,querySelectorAll(){return[]},querySelector(){return null}};
+let failNextSave=false;const saveRequests=[];
 let state={sets:[],finished:false,stats:{sessions:0,sets:17,week_sessions:0,week_volume_kg:0}};
 const session={id:'11111111-1111-4111-8111-111111111111',program_name:'Тестовая тренировка',started_at:new Date().toISOString()};
 const ctx=vm.createContext({window:{Telegram:{WebApp:{showConfirm:(_,cb)=>cb(true),HapticFeedback:{notificationOccurred(){}}}},crypto:require('node:crypto').webcrypto,matchMedia:()=>({matches:true})},document:mockDocument,console,setInterval:()=>1,clearInterval(){},Date,alert(message){throw Error(message)},localStorage:{getItem(){return null},setItem(){},removeItem(){}},fetch:async()=>{throw Error('network forbidden')}});
 vm.runInContext(source,ctx);
 ctx.fakeApi=async(action,payload)=>{
- if(action==='save_set'){state.sets.push({id:'s3',exercise:payload.exercise,set_number:payload.set_number,reps:payload.reps,weight_kg:payload.weight_kg});state.stats.sets++;return {sets:[...state.sets]}}
+ if(action==='exercise_history')return {history:[{exercise:payload.exercise,weight_kg:22,reps:10,set_number:1}]};
+ if(action==='save_set'){saveRequests.push({...payload});if(failNextSave){failNextSave=false;throw Error('test lost connection');}state.sets.push({id:'s3',exercise:payload.exercise,set_number:payload.set_number,reps:payload.reps,weight_kg:payload.weight_kg});state.stats.sets++;return {sets:[...state.sets]}}
  if(action==='delete_set'){state.sets=state.sets.filter(x=>x.id!==payload.set_id);state.stats.sets--;return {sets:[...state.sets]}}
  if(action==='finish_workout'){state.finished=true;state.stats.sessions=1;state.stats.week_sessions=1;state.stats.week_volume_kg=432;return {ok:true}}
  if(action==='bootstrap')return {stats:{...state.stats}};
@@ -26,7 +28,16 @@ const run=(s)=>vm.runInContext(s,ctx);
  }
  run('applyDashboardStats({sessions:0,sets:17,week_sessions:0,week_volume_kg:0}); renderSets()');
  assert.equal(node('statSets').textContent,17);assert.equal(node('setCount').textContent,'2 подходов');assert.equal(node('starterGuide').hidden,false);
- node('exercise').value='Жим гантелей лёжа';node('setNumber').value='3';node('reps').value='10';node('weight').value='22';await run('saveSet()');
+ node('exercise').value='Жим гантелей лёжа';node('setNumber').value='3';node('reps').value='12';node('weight').value='25';
+ await run('loadExerciseHistory()');node('usePreviousSet').listeners.click();
+ assert.equal(Number(node('setNumber').value),3);assert.equal(Number(node('reps').value),10);assert.equal(Number(node('weight').value),22);
+ failNextSave=true;await run('saveSet()');
+ assert.equal(saveRequests.length,1);assert.equal(node('saveSet').textContent,'Повторить сохранение');
+ // Invalid edits after a dropped request restore the pending values before any second request is made.
+ node('exercise').value='';node('setNumber').value=0;node('weight').value='27';await run('saveSet()');
+ assert.equal(saveRequests.length,1);assert.equal(node('exercise').value,'Жим гантелей лёжа');assert.equal(Number(node('setNumber').value),3);assert.equal(Number(node('weight').value),22);
+ assert.match(node('saveHint').textContent,/Вернул данные/);
+ await run('saveSet()');assert.equal(saveRequests.length,2);assert.deepEqual(saveRequests[0],saveRequests[1]);
  assert.equal(node('statSets').textContent,18);assert.equal(node('setCount').textContent,'3 подходов');
  ctx.button=node('deleteButton');await run('deleteSet("s3",button)');assert.equal(node('statSets').textContent,17);assert.equal(node('setCount').textContent,'2 подходов');
  // Repeated identical set list must not add another count.
@@ -42,5 +53,5 @@ const run=(s)=>vm.runInContext(s,ctx);
  secondResolve({sessions:[{program_name:'Новая запись',workout_date:'2026-12-31',set_count:1}]});await second;
  firstResolve({sessions:[]});await first;
  assert.match(node('recentWorkoutRows').innerHTML,/Новая запись/);
- console.log('PASS: server total, session count, confirmed save/deletion, duplicate list, finish refresh, weekly stats, starter, recent, achievements and unknown data. No real network.');
+ console.log('PASS: server total, session count, confirmed save/deletion, duplicate list, failed-save restoration, exercise-history set number, finish refresh, weekly stats, starter, recent, achievements and unknown data. No real network.');
 })().catch(e=>{console.error(e);process.exit(1)});
