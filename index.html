@@ -1646,6 +1646,22 @@ const FORM_SUPABASE_URL="https://kkxfgdjzwtfcnkzdbawt.supabase.co";
 const FORM_SUPABASE_KEY="sb_publishable_0oUSqCTZLT5JIiqNJKepnA_IJQs9A3b";
 const formSupabase=window.supabase.createClient(FORM_SUPABASE_URL,FORM_SUPABASE_KEY);
 const authForm=document.getElementById("authForm");
+// A mobile keyboard can shrink the visible area after the field already has focus.
+function keepAuthFocusVisible(){
+ if(!matchMedia("(max-width:700px)").matches||!authForm.contains(document.activeElement))return;
+ requestAnimationFrame(()=>{
+  const field=document.activeElement,view=window.visualViewport;
+  if(!authForm.contains(field)||!field.getClientRects().length||view?.scale>1)return;
+  const top=Math.max(view?.offsetTop||0,document.getElementById("top").getBoundingClientRect().bottom);
+  const bottom=Math.min((view?.offsetTop||0)+(view?.height||innerHeight),document.getElementById("mobileAppNav").getBoundingClientRect().top||innerHeight);
+  const rect=field.getBoundingClientRect();
+  if(bottom>top&&(rect.top<top||rect.bottom>bottom)){
+   window.scrollBy({top:(rect.top+rect.bottom-top-bottom)/2,behavior:"instant"});
+  }
+ });
+}
+authForm.addEventListener("focusin",keepAuthFocusVisible);
+(window.visualViewport||window).addEventListener("resize",keepAuthFocusVisible);
 const authStatus=document.getElementById("authStatus");
 const authUser=document.getElementById("authUser");
 const signOutBtn=document.getElementById("signOutBtn");
