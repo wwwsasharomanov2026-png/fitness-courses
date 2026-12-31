@@ -954,6 +954,11 @@ main>section{padding-block:36px}
 #main-content>.hero .hero-primary-cta{width:100%;box-sizing:border-box;font-size:14px}
 #main-content>.hero .art.form-hero-preview{height:clamp(230px,68vw,350px);min-height:0}
 }
+@media(max-width:700px) and (max-height:640px){
+ /* Keep the primary action clear of the collapsed player above the mobile dock. */
+ #main-content>.hero .hero-copy .actions{padding-right:58px;box-sizing:border-box}
+ #main-content>.hero .hero-primary-cta{padding-inline:6px;gap:5px}
+}
 @media(prefers-reduced-motion:reduce){#main-content>.hero .hero-primary-cta{transition:none}}
 </style>
 <style id="form-cinematic-catalog-20261228">
