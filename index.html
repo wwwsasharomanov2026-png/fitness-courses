@@ -3196,7 +3196,19 @@ async function showProgram(id,ownedOrderId=null){
    const copy=document.createElement("button");copy.type="button";copy.className="btn alt checkout-copy";copy.textContent="Скопировать сообщение с номером заказа";copy.addEventListener("click",async()=>{const request=["Здравствуйте! Пришлите, пожалуйста, реквизиты для оплаты.","Номер заказа: "+order.id,"Программа: "+p.name,"Сумма: "+orderAmount+" "+orderCurrency,"После перевода отправлю подтверждение оплаты."].join("\n");try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(request);}else{throw new Error("Clipboard API unavailable");}copy.textContent="Сообщение скопировано ✓";}catch(error){const field=document.createElement("textarea");field.value=request;field.setAttribute("readonly","");field.style.position="fixed";field.style.opacity="0";field.style.pointerEvents="none";document.body.appendChild(field);field.select();field.setSelectionRange(0,field.value.length);let copied=false;try{copied=document.execCommand("copy");}catch(fallbackError){copied=false;}field.remove();copy.textContent=copied?"Сообщение скопировано ✓":"Скопируй текст из сообщения вручную";}});
    const step=document.createElement("p");step.className="checkout-payment-step";step.textContent="2. Скопируй запрос и напиши мне в Telegram или WhatsApp ДО перевода — я пришлю актуальные реквизиты.";
    const timing=document.createElement("p");timing.className="checkout-payment-timing";timing.textContent="3. После перевода отправь подтверждение оплаты в этом же чате. После проверки доступ обычно открывается в течение 15–30 минут.";
-   const contacts=document.createElement("div");contacts.className="actions";const wa=document.createElement("a");wa.className="btn";wa.href="https://wa.me/375256302262?text="+msg;wa.target="_blank";wa.rel="noopener";wa.textContent="Получить реквизиты · WhatsApp";const tg=document.createElement("a");tg.className="btn alt";tg.href="https://t.me/sanya_up";tg.target="_blank";tg.rel="noopener";tg.textContent="Получить реквизиты · Telegram";contacts.append(wa,tg);panel.append(title,price,method,step,copy,timing,contacts);panel.tabIndex=-1;panel.setAttribute("role","status");panel.setAttribute("aria-live","polite");btn.insertAdjacentElement("afterend",panel);panel.focus({preventScroll:false});panel.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
+   const contacts=document.createElement("div");contacts.className="actions";const wa=document.createElement("a");wa.className="btn";wa.href="https://wa.me/375256302262?text="+msg;wa.target="_blank";wa.rel="noopener";wa.textContent="Получить реквизиты · WhatsApp";const tg=document.createElement("a");tg.className="btn alt";tg.href="https://t.me/sanya_up";tg.target="_blank";tg.rel="noopener";tg.textContent="Получить реквизиты · Telegram";contacts.append(wa,tg);
+   const access=document.createElement("p");
+   access.textContent="Чтобы проверить статус, в личном кабинете нажми «Обновить мои заказы». После подтверждения оплаты рядом с заказом появится кнопка «Открыть программу».";
+   const ordersLink=document.createElement("a");
+   ordersLink.className="btn alt";ordersLink.href="#customerOrdersPanel";ordersLink.textContent="Мои заказы и программы";
+   ordersLink.addEventListener("click",event=>{
+    if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    // Replace the dialog history entry so Back returns to the previous screen.
+    history.replaceState({screen:"profile",anchor:"customerOrdersPanel"},"",ordersLink.hash);
+    closeModal();
+   });
+   panel.append(title,price,method,step,copy,timing,contacts,access,ordersLink);
+   panel.tabIndex=-1;panel.setAttribute("role","status");panel.setAttribute("aria-live","polite");btn.insertAdjacentElement("afterend",panel);panel.focus({preventScroll:false});panel.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
   });
   return;
  }
