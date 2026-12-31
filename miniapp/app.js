@@ -162,10 +162,9 @@ async function bootstrap() {
     $("saveSet").textContent="Сохранить подход";
   }
   pendingSetStorageKey = nextSetKey;
-  const nextMeasurementKey = "sasha_up_pending_measurement_v1:" + String(user.id || "");
-  const refreshProfile = pendingMeasurementStorageKey !== nextMeasurementKey && $("measureWeight");
-  pendingMeasurementStorageKey = nextMeasurementKey;
-  if(refreshProfile){
+  const previousMeasurementKey = pendingMeasurementStorageKey;
+  pendingMeasurementStorageKey = "sasha_up_pending_measurement_v1:" + String(user.id || "");
+  if(previousMeasurementKey !== pendingMeasurementStorageKey && $("measureWeight")){
     if($("tabPanel").hidden)$("tabContent").replaceChildren();
     else openTab("profile");
   }
@@ -622,12 +621,13 @@ async function loadProfile(){
     catch(e){$("profileStatus").textContent="Не удалось сохранить: "+e.message;}finally{button.disabled=false;}
   });
   $("saveMeasurement").addEventListener("click",async()=>{
+    if(measurementKey!==pendingMeasurementStorageKey)return;
     const button=$("saveMeasurement"),status=$("measurementStatus");button.disabled=true;
     try{
       let pending=readPendingMeasurement(measurementKey);
       if(!pending){
         pending={client_operation_id:createClientSetId(),weight_kg:$("measureWeight").value,height_cm:$("measureHeight").value};
-        localStorage.setItem(measurementKey,JSON.stringify(pending));
+        localStorage.setItem(pendingMeasurementStorageKey,JSON.stringify(pending));
       }else{
         $("measureWeight").value=pending.weight_kg;
         $("measureHeight").value=pending.height_cm;
@@ -635,7 +635,8 @@ async function loadProfile(){
       }
       const data=await api("save_measurement",pending);
       if(measurementKey!==pendingMeasurementStorageKey)return;
-      if(readPendingMeasurement(measurementKey)?.client_operation_id===pending.client_operation_id)localStorage.removeItem(measurementKey);
+      const stored=readPendingMeasurement(pendingMeasurementStorageKey);
+      if(stored?.client_operation_id===pending.client_operation_id)localStorage.removeItem(pendingMeasurementStorageKey);
       button.textContent="Добавить измерение";
       measurements=data.measurements||measurements;renderMeasurements();renderWeightProgress();
       status.textContent=data.atomic_sync===false
