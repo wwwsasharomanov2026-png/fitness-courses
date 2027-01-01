@@ -33,7 +33,7 @@ const run=(s)=>vm.runInContext(s,ctx);
  const openDiary=async(id,workout)=>{
    ctx.diaryApi=async(action,payload)=>{
      if(action==='programs')return {programs:[]};
-     if(action==='bootstrap')return {telegram_user:{id},active_session:workout,active_sets:id===101?initialSets:[],stats:state.stats};
+     if(action==='bootstrap')return {telegram_user:{id},capabilities:{delete_set:true},active_session:workout,active_sets:id===101?initialSets:[],stats:state.stats};
      return ctx.fakeApi(action,payload);
    };
    await run('api=diaryApi; bootstrap()');

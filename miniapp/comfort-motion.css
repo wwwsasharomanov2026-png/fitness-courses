@@ -27,7 +27,12 @@ main,#app,.section,.tab-panel,.workout-card,.exercise-form{min-width:0}
 .sound-toggle[aria-pressed="true"]{color:#071827;border-color:#91d4ff;background:linear-gradient(135deg,#b8e5ff,#4c9bd9);box-shadow:0 0 22px #4ba9ed33}
 .sound-toggle:active{transform:scale(.94)}
 .sound-toggle:focus-visible{outline:2px solid #c3e9ff;outline-offset:3px}
-.connection{white-space:nowrap;text-align:right}
+.connection{white-space:normal;text-align:center;line-height:1.2;text-wrap:balance}
+#activeWorkout{scroll-margin-top:80px}
+@media(max-width:420px){
+  #activeWorkout{scroll-margin-top:72px}
+  .topbar .brand{flex-shrink:0}
+}
 .welcome,.section-heading,.workout-card-top,.rest-card{min-width:0}
 .welcome-copy{min-width:0}
 .welcome h1,.section-heading h2,.workout-card h3{overflow-wrap:anywhere}
@@ -74,7 +79,7 @@ main,#app,.section,.tab-panel,.workout-card,.exercise-form{min-width:0}
 }
 @media(max-width:350px){
   .brand{font-size:13px;letter-spacing:-.04em}
-  .connection{max-width:72px;overflow:hidden;text-overflow:ellipsis}
+  .connection{padding:4px 6px}
   .welcome{align-items:flex-start}
   .stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .stat{min-width:0;padding:10px 7px}
