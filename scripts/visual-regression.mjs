@@ -186,6 +186,37 @@ try {
         fullPage: false,
         animations: "disabled"
       });
+      // Exercise the real preview before leaving the public catalog.
+      const sizes = viewport.width === 390 ? [375, 430, 768, 390] : [viewport.width];
+      for (const width of sizes) {
+        await page.setViewportSize({ width, height: viewport.height });
+        await page.locator(".preview-jump").press("Enter");
+        await page.waitForFunction(() => {
+          const target = document.querySelector("#previewWorkout");
+          const pane = document.querySelector("#modalContent");
+          return document.activeElement === target &&
+            target.getBoundingClientRect().top >= pane.getBoundingClientRect().top &&
+            target.getBoundingClientRect().top < pane.getBoundingClientRect().top + 80;
+        }, null, { timeout: 5000 });
+        const issues = await page.evaluate(() => {
+          const errors = [];
+          const header = document.querySelector("#previewPrice");
+          const close = document.querySelector("#modalCloseButton");
+          if (header.querySelector(".preview-name").textContent !== document.querySelector("#modalTitle").textContent ||
+              header.querySelector(".preview-amount").textContent !== "149 BYN") errors.push("Wrong program header");
+          if (header.getBoundingClientRect().right > close.getBoundingClientRect().left ||
+              close.getBoundingClientRect().right > innerWidth || close.clientHeight < 44) errors.push("Close button bounds");
+          const rows = document.querySelectorAll("#previewWorkout .program-sample-row");
+          if (!rows.length) errors.push("No exercises");
+          for (const el of [header, document.querySelector("#modalContent"), ...rows]) {
+            if (el.scrollWidth > el.clientWidth + 1) errors.push("Overflow " + (el.id || el.className));
+          }
+          return errors;
+        });
+        console.log("FORM preview", width, issues.length ? issues : "OK");
+        localFailures.push(...issues.map(issue => width + "px " + issue));
+        await page.screenshot({path: "artifacts/visual/workout-" + width + ".png", animations:"disabled"});
+      }
       // Follow the account handoff, but stop before authentication or payment.
       await goToAccount.click();
       await page.waitForTimeout(500);
