@@ -96,6 +96,22 @@ const root = path.resolve(__dirname, "../miniapp");
           window.mockFeatures={active_session:null,active_sets:[],profile:{},stats:{sessions:0,sets:0}};
           await bootstrap();
         });
+        // No active session: both entry points target the workout picker.
+        if(width===320)await page.setViewportSize({width,height:568});
+        const starters=width<=649 ? ["#starterWorkoutLink","[data-bottom-workout]"] : ["#starterWorkoutLink"];
+        for(const selector of starters){
+          await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
+          await page.click(selector);
+          await page.waitForFunction(()=>{
+            const box=s=>document.querySelector(s).getBoundingClientRect();
+            const header=box(".topbar"), title=box("#todayWorkoutSection h2");
+            const picker=box("#workoutProgram"), start=box("#startWorkout");
+            return title.top>=header.bottom && picker.height>0 && start.height>0 &&
+              start.bottom<=(box(".bottom-nav").top||innerHeight) &&
+              document.elementFromPoint(start.x+start.width/2,start.y+start.height/2)?.closest("#startWorkout");
+          },null,{timeout:3000});
+        }
+        if(width===320)await page.setViewportSize({width,height:844});
         await page.click(".quick-card[data-tab=history]");
         await page.waitForSelector("#historyRows");
         await page.click("#closeTab");
