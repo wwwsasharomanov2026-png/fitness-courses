@@ -372,7 +372,9 @@ async function finishWorkout() {
 function startRest(seconds=90){stopRest();restDeadline=Date.now()+Math.max(1,Number(seconds)||90)*1000;tickRest();restInterval=setInterval(tickRest,250);}
 function tickRest(){const remaining=Math.max(0,Math.ceil((restDeadline-Date.now())/1000));$("restDisplay").textContent=formatTime(remaining);if(remaining===0)stopRest();}
 function stopRest(){if(restInterval)clearInterval(restInterval);restInterval=null;restDeadline=0;}
-function openTab(tab){
+let tabReturn = null;
+function openTab(tab, trigger){
+  tabReturn = trigger ? {trigger, top:window.scrollY} : null;
   const panel=$("tabPanel"),title=$("tabTitle"),content=$("tabContent");panel.hidden=false;
   document.querySelectorAll(".bottom-nav-item").forEach(item=>{item.classList.remove("is-active");item.removeAttribute("aria-current");});
   const matchingNav=document.querySelector('[data-bottom-tab="'+tab+'"]');
@@ -851,7 +853,7 @@ async function loadNotificationSettings(){
     try{await api("save_notifications",{settings});$("notificationStatus").textContent="Настройки сохранены.";}catch(e){$("notificationStatus").textContent="Не удалось сохранить: "+e.message;}
   });
 }
-$("openFullHistory")?.addEventListener("click",()=>openTab("history"));
+$("openFullHistory")?.addEventListener("click",event=>openTab("history",event.currentTarget));
 $("retry").addEventListener("click",()=>{ $("error").hidden=true;$("loading").hidden=false;bootstrap().catch(e=>showError(e.message));});
 $("starterWorkoutLink").addEventListener("click",()=>{
   $("todayWorkoutSection").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
@@ -863,14 +865,27 @@ $("plannedExerciseNav").addEventListener("click",()=>loadPlannedExercise(planned
 $("finishWorkout").addEventListener("click",finishWorkout);
 $("restStart").addEventListener("click",startRest);
 $("restReset").addEventListener("click",()=>{stopRest();$("restDisplay").textContent="01:30";});
-document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>openTab(button.dataset.tab)));
+document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>openTab(button.dataset.tab,button)));
 $("closeTab").addEventListener("click",()=>{
   $("tabPanel").hidden=true;
   document.querySelectorAll(".bottom-nav-item").forEach(item=>{item.classList.remove("is-active");item.removeAttribute("aria-current");});
   const home=document.querySelector("[data-bottom-home]");
   home?.classList.add("is-active");home?.setAttribute("aria-current","page");
+  const origin = tabReturn;
+  tabReturn = null;
+  if(origin?.trigger.isConnected){
+    window.scrollTo({top:origin.top,behavior:"instant"});
+    origin.trigger.focus({preventScroll:true});
+    return;
+  }
   window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
   home?.focus({preventScroll:true});
+});
+$("tabPanel").addEventListener("keydown",event=>{
+  if(event.key!=="Escape" || event.defaultPrevented || event.isComposing)return;
+  if(event.target.type==="search" && event.target.value)return;
+  event.preventDefault();
+  ($("backToPrograms") || $("closeTab")).click();
 });
 document.querySelectorAll("[data-bottom-tab]").forEach(button=>button.addEventListener("click",()=>{
   document.querySelectorAll(".bottom-nav-item").forEach(item=>{item.classList.remove("is-active");item.removeAttribute("aria-current");});
