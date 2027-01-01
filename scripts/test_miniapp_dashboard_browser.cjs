@@ -27,7 +27,7 @@ const root = path.resolve(__dirname, "../miniapp");
             case "bootstrap": result = { telegram_user:{id:42,first_name:"Тест"}, profile:{goal:"Сила и выносливость"}, measurements:[], active_session:finished?null:active, active_sets:finished?[]:sets, stats:{sessions,sets:15+sets.length,week_sessions:week,week_volume_kg:volume}, ...window.mockFeatures }; break;
             case "get_notifications": result={settings:{}};break;
             case "program_detail": result={program:{title:"Тест"},owned:false};break;
-            case "programs": result = { programs:[{title:"Тестовая программа",slug:"test",price:100,currency:"BYN",owned:true,description:"Тест"}] }; break;
+            case "programs": result = { programs:Array.from({length:6},(_,i)=>({title:"План "+i,slug:"plan"+i,price:100,currency:"BYN",owned:true,description:"Тест"})) }; break;
             case "history": result = { sessions:finished?[{program_name:"Тестовая тренировка",workout_date:"2026-12-31",set_count:sets.length,duration_minutes:20,volume_kg:volume,exercises:[]}]:[] }; break;
             case "save_set": sets=[...sets,{id:"s3",exercise:body.exercise,set_number:body.set_number,reps:body.reps,weight_kg:body.weight_kg}]; result={sets}; break;
             case "delete_set": window.deleteRequests++; sets=sets.filter(s=>s.id!==body.set_id);result={sets};break;
@@ -115,6 +115,22 @@ const root = path.resolve(__dirname, "../miniapp");
         await page.keyboard.press("Escape");
         assert.ok(await firstMeasurement.evaluate(el=>document.activeElement===el));
         assert.ok(Math.abs(await page.evaluate(()=>scrollY)-origin)<=1);
+        await page.click(".quick-card[data-tab=programs]");
+        const lastProgram=page.locator('[data-open-program="plan5"]');
+        await lastProgram.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+        const listTop=await page.evaluate(()=>scrollY);
+        await lastProgram.click();
+        await page.waitForSelector("#backToPrograms");
+        assert.equal(await page.evaluate(()=>document.activeElement.id),"backToPrograms");
+        await page.keyboard.press("Escape");
+        await lastProgram.waitFor();
+        assert.ok(await lastProgram.evaluate(el=>{
+          const r=el.getBoundingClientRect();
+          return document.activeElement===el && r.top>=document.querySelector(".topbar").getBoundingClientRect().bottom &&
+            r.bottom<=(document.querySelector(".bottom-nav").getBoundingClientRect().top||innerHeight);
+        }));
+        assert.ok(Math.abs(await page.evaluate(()=>scrollY)-listTop)<=1);
+        await page.click("#closeTab");
         const starters=width<=649 ? ["#starterWorkoutLink","[data-bottom-workout]"] : ["#starterWorkoutLink"];
         for(const selector of starters){
           await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
