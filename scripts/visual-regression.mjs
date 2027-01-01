@@ -199,6 +199,12 @@ try {
         localFailures.push("Program order entry is missing its active account destination, form, or manual-payment steps: " + JSON.stringify(orderEntry));
       }
       await page.screenshot({ path: "artifacts/visual/order-entry-" + viewport.name + ".png", fullPage: true, animations: "disabled" });
+      await page.goBack();
+      await page.waitForFunction(()=>location.hash==="#programs" && document.documentElement.dataset.activeScreen==="programs",null,{timeout:5000});
+      if(!await firstProgram.isVisible() || await modal.isVisible()) localFailures.push("Back from account must restore the catalog without a dialog");
+      await page.goForward();
+      await page.waitForFunction(()=>location.hash==="#account" && document.documentElement.dataset.activeScreen==="profile",null,{timeout:5000});
+      if(!await page.locator("#authEmail").isVisible()) localFailures.push("Forward must restore account sign-in");
       await page.goto(base + route.path, { waitUntil: "domcontentloaded", timeout: 45000 });
       await page.waitForTimeout(700);
     }
