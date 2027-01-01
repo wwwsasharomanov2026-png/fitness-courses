@@ -114,6 +114,14 @@
       if(!plainClick(event)||!link||link.dataset.view)return;
       const id=(link.getAttribute("href")||"").slice(1);
       if(!id)return;
+      // Skip the navigation without replacing the current screen's URL fragment.
+      if(id==="main-content" && link.classList.contains("skip-link")){
+        event.preventDefault();
+        clearTimeout(pendingScroll);
+        byId(id).focus({preventScroll:true});
+        window.scrollTo({top:0,behavior:"instant"});
+        return;
+      }
       const screen=screenForHash(id);
       if(!screen)return;
       event.preventDefault();
