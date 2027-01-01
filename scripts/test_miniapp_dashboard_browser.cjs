@@ -12,7 +12,7 @@ const root = path.resolve(__dirname, "../miniapp");
       page.on("pageerror", error => errors.push(error.message));
       // Synthetic state only. Never send a real request to Telegram or Supabase.
       await page.addInitScript(() => {
-        window.Telegram = { WebApp: { initData: "synthetic-only", ready(){}, expand(){}, setHeaderColor(){}, setBackgroundColor(){}, showConfirm(_, cb){cb(true)}, HapticFeedback: { notificationOccurred(){}, impactOccurred(){} } } };
+        window.Telegram = { WebApp: { initData: "synthetic-only", ready(){}, expand(){}, setHeaderColor(){}, setBackgroundColor(){}, showConfirm(_, cb){cb(!window.cancelConfirm)}, HapticFeedback: { notificationOccurred(){}, impactOccurred(){} } } };
         let sets = [
           { id:"s1", exercise:"Жим гантелей лёжа", set_number:1, reps:10, weight_kg:20 },
           { id:"s2", exercise:"Жим гантелей лёжа", set_number:2, reps:10, weight_kg:20 },
@@ -25,6 +25,8 @@ const root = path.resolve(__dirname, "../miniapp");
           let result;
           switch(body.action) {
             case "bootstrap": result = { telegram_user:{id:42,first_name:"Тест"}, profile:{goal:"Сила и выносливость"}, measurements:[], active_session:finished?null:active, active_sets:finished?[]:sets, stats:{sessions,sets:15+sets.length,week_sessions:week,week_volume_kg:volume}, ...window.mockFeatures }; break;
+            case "get_notifications": result={settings:{}};break;
+            case "program_detail": result={program:{title:"Тест"},owned:false};break;
             case "programs": result = { programs:[{title:"Тестовая программа",slug:"test",price:100,currency:"BYN",owned:true,description:"Тест"}] }; break;
             case "history": result = { sessions:finished?[{program_name:"Тестовая тренировка",workout_date:"2026-12-31",set_count:sets.length,duration_minutes:20,volume_kg:volume,exercises:[]}]:[] }; break;
             case "save_set": sets=[...sets,{id:"s3",exercise:body.exercise,set_number:body.set_number,reps:body.reps,weight_kg:body.weight_kg}]; result={sets}; break;
@@ -49,6 +51,42 @@ const root = path.resolve(__dirname, "../miniapp");
       });
       await page.goto("https://mock.local/index.html");
       await page.locator("#app").waitFor({state:"visible"});
+      for(const tab of ["builder","templates","library","history","programs","profile","notifications"]){
+        const card = page.locator(`.quick-card[data-tab="${tab}"]`);
+        await card.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+        const top = await page.evaluate(()=>scrollY);
+        await card.click();
+        assert.ok(await page.locator("#tabTitle").evaluate(el=>document.activeElement===el));
+        await page.waitForFunction(()=>["tabTitle","closeTab"].every(id=>{
+          const rect=document.getElementById(id).getBoundingClientRect();
+          return rect.top>=document.querySelector(".topbar").getBoundingClientRect().bottom && rect.bottom<=innerHeight;
+        }),null,{timeout:2500});
+        if(tab==="library"){
+          await page.fill("#exerciseSearch","присед");
+          assert.ok(await page.locator("[data-library-use]").count()>0);
+          await page.keyboard.press("Escape");
+          assert.equal(await page.inputValue("#exerciseSearch"),"");
+          await page.keyboard.press("Escape");
+        }else{
+          if(tab==="programs"){
+            await page.click("[data-open-program]");
+            await page.click("#backToPrograms");
+            await page.waitForSelector("[data-open-program]");
+          }
+          await page.click("#closeTab");
+        }
+        assert.ok(await page.isHidden("#tabPanel"));
+        assert.ok(await card.evaluate(el=>document.activeElement===el));
+        assert.ok(Math.abs(await page.evaluate(()=>scrollY)-top)<=1);
+      }
+      assert.equal(await page.isVisible(".bottom-nav"),width<=649);
+      if(width<=649){
+        for(const target of ["[data-bottom-workout]", "[data-bottom-tab=history]", "[data-bottom-tab=profile]", "[data-bottom-home]"]){
+          await page.click(target);
+          assert.equal(await page.getAttribute(target,"aria-current"),"page");
+          assert.equal(await page.isVisible("#tabPanel"),target.includes("bottom-tab"));
+        }
+      }
       // v6 returns server stats and sets without library or deletion support.
       assert.equal(await page.textContent("#connection"), "Подключено · планы и избранное на устройстве");
       assert.equal(await page.locator("[data-delete-set]").count(), 0);
@@ -84,6 +122,12 @@ const root = path.resolve(__dirname, "../miniapp");
       await page.locator("#saveSet").click();
       await page.waitForFunction(() => document.querySelector("#statSets").innerText==="18");
       assert.equal(await page.locator("#setCount").innerText(),"3 подходов");
+      await page.evaluate(()=>{window.cancelConfirm=true;});
+      await page.locator('[data-delete-set="s3"]').click();
+      await page.click("#finishWorkout");
+      assert.equal(await page.evaluate(()=>window.deleteRequests),0);
+      assert.ok(await page.isVisible("#activeWorkout"));
+      await page.evaluate(()=>{window.cancelConfirm=false;});
       await page.locator('[data-delete-set="s3"]').click();
       await page.waitForFunction(() => document.querySelector("#statSets").innerText==="17");
       assert.equal(await page.locator("#setCount").innerText(),"2 подходов");
