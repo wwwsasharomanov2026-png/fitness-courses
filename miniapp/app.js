@@ -397,8 +397,10 @@ function openTab(tab, trigger){
   if(tab==="programs")loadPrograms();
   if(tab==="notifications")loadNotificationSettings();
   const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  panel.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});
   title.focus({preventScroll:true});
+  const headerBottom=document.querySelector(".topbar").getBoundingClientRect().bottom;
+  const top=window.scrollY+panel.getBoundingClientRect().top-headerBottom-12;
+  window.scrollTo({top,behavior:reduceMotion?"instant":"smooth"});
 }
 
 

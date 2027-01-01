@@ -40,6 +40,8 @@ const root = path.resolve(__dirname, "../miniapp");
       });
       await page.route("**/*", route => {
         const u = new URL(route.request().url());
+        if (u.hostname === "host.mock.local") return route.fulfill({contentType:"text/html",
+          body:'<style>body{margin:0}iframe{border:0;display:block}</style><iframe name="telegram" width="480" height="640" src="https://mock.local/index.html"></iframe>'});
         if (u.hostname === "mock.local") {
           const name = path.basename(u.pathname), file = path.join(root,name);
           if (!["index.html","app.js","styles.css","comfort-motion.css","sound.js"].includes(name)) return route.fulfill({status:404,body:""});
@@ -49,6 +51,44 @@ const root = path.resolve(__dirname, "../miniapp");
         if (u.hostname === "telegram.org") return route.fulfill({ contentType:"application/javascript", body:"" });
         return route.abort();
       });
+      if(width===480){
+        // Different origins, same site so Chromium permits the mock's localStorage.
+        await page.emulateMedia({reducedMotion:"no-preference"});
+        await page.goto("https://host.mock.local/");
+        const frame=page.frame({name:"telegram"});
+        await frame.waitForSelector("#activeWorkout");
+        const trigger=frame.locator('.quick-card[data-tab="library"]');
+        await frame.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished)));
+        await trigger.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+        await trigger.evaluate(el=>el.addEventListener("click",()=>{window.beforeOpen=scrollY;},{capture:true,once:true}));
+        await trigger.click();
+        // Telegram may resize the webview during the opening transition.
+        await page.locator("iframe").evaluate(el=>{el.height=600;});
+        await frame.waitForFunction(()=>innerHeight===600);
+        await page.locator("iframe").evaluate(el=>{el.height=640;});
+        await frame.waitForFunction(()=>innerHeight===640);
+        // Wait past both entry animation and smooth scrolling, not just the
+        // first frame in which the moving button crosses the visible area.
+        await frame.evaluate(()=>Promise.all(document.querySelector("#tabPanel").getAnimations().map(a=>a.finished)));
+        await frame.waitForFunction(()=> {
+          const y=scrollY;
+          return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(scrollY===y))));
+        });
+        const hit=await frame.evaluate(()=>{
+          const button=document.querySelector("#closeTab"), r=button.getBoundingClientRect();
+          return {header:document.querySelector(".topbar").getBoundingClientRect().bottom,
+            panel:document.querySelector("#tabPanel").getBoundingClientRect().top, top:r.top,
+            focused:document.activeElement.id, clickable:button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+        });
+        console.log("Animated iframe 480x640",hit);
+        assert.equal(hit.header,68);
+        assert.equal(hit.focused,"tabTitle");
+        assert.ok(hit.panel>=hit.header && hit.top>=hit.header && hit.clickable);
+        await frame.click("#closeTab");
+        assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+        assert.ok(Math.abs(await frame.evaluate(()=>scrollY-window.beforeOpen))<=1);
+        await page.emulateMedia({reducedMotion:"reduce"});
+      }
       await page.goto("https://mock.local/index.html");
       await page.locator("#app").waitFor({state:"visible"});
       for(const tab of ["builder","templates","library","history","programs","profile","notifications"]){

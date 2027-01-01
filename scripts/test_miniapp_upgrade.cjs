@@ -38,6 +38,7 @@ const assert = require("node:assert/strict");
       localStorage.setItem("draft","keep");
     });
     await page.click("a");
+    await page.waitForURL(entry+"miniapp/",{waitUntil:"load"});
     assert.equal(await page.evaluate(()=>window.oldBundle),true);
     await page.goto(entry);
     old = false;

@@ -3,12 +3,12 @@ const variant=process.argv[3]||'patched';
 const appPath=process.argv[2]||require('node:path').join(__dirname,'../miniapp/app.js');
 const source=fs.readFileSync(appPath,'utf8').replace(/\nbootstrap\(\)\.catch\(error=>\{setConnection\("Нет соединения",false\);showError\(error.message\);\}\);\s*$/,'\n');
 const elements=new Map();
-const node=(id)=>{if(!elements.has(id)) elements.set(id,{id,options:[],textContent:'',innerHTML:'',value:'',hidden:false,disabled:false,style:{},classList:{toggle(){},add(){},remove(){}},listeners:{},addEventListener(type,callback){this.listeners[type]=callback},querySelectorAll(){return[]},focus(){},scrollIntoView(){},setAttribute(){},removeAttribute(){}});return elements.get(id)};
-const mockDocument={getElementById:node,querySelectorAll(){return[]},querySelector(){return null}};
+const node=(id)=>{if(!elements.has(id)) elements.set(id,{id,options:[],textContent:'',innerHTML:'',value:'',hidden:false,disabled:false,style:{},classList:{toggle(){},add(){},remove(){}},listeners:{},addEventListener(type,callback){this.listeners[type]=callback},querySelectorAll(){return[]},getBoundingClientRect(){return {top:0,bottom:68}},focus(){},scrollIntoView(){},setAttribute(){},removeAttribute(){}});return elements.get(id)};
+const mockDocument={getElementById:node,querySelectorAll(){return[]},querySelector(selector){return selector===".topbar"?node("topbar"):null}};
 let failNextSave=false;const saveRequests=[];
 let state={sets:[],finished:false,stats:{sessions:0,sets:17,week_sessions:0,week_volume_kg:0}};
 const session={id:'11111111-1111-4111-8111-111111111111',program_name:'Тестовая тренировка',started_at:new Date().toISOString()};
-const ctx=vm.createContext({window:{Telegram:{WebApp:{showConfirm:(_,cb)=>cb(true),HapticFeedback:{notificationOccurred(){}}}},crypto:require('node:crypto').webcrypto,matchMedia:()=>({matches:true})},document:mockDocument,console,setInterval:()=>1,clearInterval(){},Date,alert(message){throw Error(message)},localStorage:{getItem(){return null},setItem(){},removeItem(){}},fetch:async()=>{throw Error('network forbidden')}});
+const ctx=vm.createContext({window:{scrollY:0,scrollTo(){},Telegram:{WebApp:{showConfirm:(_,cb)=>cb(true),HapticFeedback:{notificationOccurred(){}}}},crypto:require('node:crypto').webcrypto,matchMedia:()=>({matches:true})},document:mockDocument,console,setInterval:()=>1,clearInterval(){},Date,alert(message){throw Error(message)},localStorage:{getItem(){return null},setItem(){},removeItem(){}},fetch:async()=>{throw Error('network forbidden')}});
 vm.runInContext(source,ctx);
 ctx.fakeApi=async(action,payload)=>{
  if(action==='exercise_history')return {history:[{exercise:payload.exercise,weight_kg:22,reps:10,set_number:1}]};
