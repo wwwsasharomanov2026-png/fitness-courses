@@ -192,8 +192,18 @@ const root = path.resolve(__dirname, "../miniapp");
       await page.waitForFunction(() => document.querySelector("#recentWorkoutRows").innerText.includes("Здесь появится"));
       assert.equal(await page.locator("#statSets").innerText(),"17");
       assert.equal(await page.locator("#setCount").innerText(),"2 подходов");
-      await page.locator("#exercise").fill("Жим гантелей лёжа");
-      await page.locator("#setNumber").fill("3");
+      // Resume an exercise with two sets already logged in this session.
+      await page.click(".quick-card[data-tab=library]");
+      const exerciseName="Жим гантелей лёжа";
+      await page.fill("#exerciseSearch",exerciseName);
+      await page.click("#exerciseLibraryRows [data-library-use]");
+      assert.equal(await page.inputValue("#exercise"),exerciseName);
+      assert.equal(await page.inputValue("#setNumber"),"3");
+      assert.ok(await page.isHidden("#tabPanel"));
+      if(width<=649)assert.equal(await page.getAttribute("[data-bottom-workout]","aria-current"),"page");
+      assert.ok(await page.locator("#activeWorkout h2").evaluate(el=>el===document.activeElement));
+      await page.waitForFunction(()=>document.querySelector("#activeWorkout h2").getBoundingClientRect().top>=document.querySelector(".topbar").getBoundingClientRect().bottom &&
+        document.querySelector("#elapsed").getBoundingClientRect().bottom<=innerHeight,null,{timeout:3000});
       await page.locator("#reps").fill("10");
       await page.locator("#weight").fill("22");
       await page.locator("#saveSet").click();
