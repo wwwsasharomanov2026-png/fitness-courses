@@ -235,6 +235,39 @@ const root = path.resolve(__dirname, "../miniapp");
       assert.deepEqual(errors,[]);
       fs.mkdirSync("artifacts/visual",{recursive:true});
       await page.screenshot({path:"artifacts/visual/miniapp-dashboard-"+width+".png"});
+      if(width!==480){
+        await page.reload();
+        await page.waitForSelector("#app");
+        const builder=page.locator(".quick-card[data-tab=builder]");
+        for(const [name,index] of [["План А","0"],["План Б","1"]]){
+          await builder.click();
+          await page.fill("#builderName",name);
+          await page.selectOption("#builderExercise",index);
+          await page.click("#builderAdd");
+          await page.click("#builderSave");
+          await page.click("#closeTab");
+        }
+        await builder.click();
+        const plans=()=>page.evaluate(()=>readCustomPlans());
+        const before=await plans();
+        assert.equal(before.length,2);
+        const original=before.find(p=>p.name==="План А");
+        await page.click('[data-edit-plan="'+original.id+'"]');
+        await page.fill("#builderName","План Б");
+        await page.click("#builderSave");
+        assert.deepEqual(await plans(),before);
+        assert.match(await page.innerText("#builderStatus"),/таким названием уже есть/);
+        await page.fill("#builderName","План В");
+        await page.click("#builderSave");
+        await page.click("#closeTab");
+        await builder.click();
+        const after=await plans();
+        assert.equal(after.length,2);
+        assert.equal(after.find(p=>p.id===original.id).name,"План В");
+        assert.deepEqual(after.find(p=>p.name==="План Б"),before.find(p=>p.name==="План Б"));
+        await page.click("#closeTab");
+        assert.deepEqual(errors,[]);
+      }
       console.log("PASS "+width+"px: initial total, save, delete, finish, weekly stats, recent workouts, achievement, diary, close and no overflow/errors.");
       await page.close();
     }
