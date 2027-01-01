@@ -5,6 +5,7 @@ let initData = "";
 let profile = null;
 let activeSession = null;
 let savedSets = [];
+let canDeleteSet = false;
 let dashboardSetTotal = null;
 let recentWorkoutRequest = 0;
 let pendingSet = null;
@@ -107,7 +108,7 @@ function applyConfirmedSetList(next) {
 function renderSets() {
   // The home card is the server's all-time set total. This count is session-local.
   $("setCount").textContent = savedSets.length + " подходов";
-  $("setList").innerHTML = savedSets.length ? savedSets.map(set=>'<div class="set-row"><span><strong>'+escapeHtml(set.exercise)+'</strong><br><small>Подход '+set.set_number+'</small></span><b>'+(set.weight_kg===null?"Без веса":set.weight_kg+" кг")+' × '+set.reps+'</b><button class="secondary set-delete" type="button" data-delete-set="'+escapeHtml(set.id)+'" aria-label="Удалить подход">Удалить</button></div>').join("") : '<p class="muted">Пока нет подходов.</p>';
+  $("setList").innerHTML = savedSets.length ? savedSets.map(set=>'<div class="set-row"><span><strong>'+escapeHtml(set.exercise)+'</strong><br><small>Подход '+set.set_number+'</small></span><b>'+(set.weight_kg===null?"Без веса":set.weight_kg+" кг")+' × '+set.reps+'</b>'+(canDeleteSet?'<button class="secondary set-delete" type="button" data-delete-set="'+escapeHtml(set.id)+'" aria-label="Удалить подход">Удалить</button>':'')+'</div>').join("") : '<p class="muted">Пока нет подходов.</p>';
   $("setList").querySelectorAll("[data-delete-set]").forEach(button=>button.addEventListener("click",()=>deleteSet(button.dataset.deleteSet,button)));
 }
 function escapeHtml(value) { return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
@@ -145,6 +146,7 @@ async function bootstrap() {
   availablePrograms = programData.programs || [];
   profile = data.profile || {};
   measurements = Array.isArray(data.measurements) ? data.measurements : [];
+  canDeleteSet = data.capabilities?.delete_set===true;
   activeSession = data.active_session || null;
   const user = data.telegram_user || {};
   await scopeLocalLibraryToAccount(user.id);
@@ -182,7 +184,9 @@ async function bootstrap() {
 
   loadRecentWorkoutPreview();
   renderWeightProgress();
-  setConnection(librarySynced?"Подключено · облачная синхронизация":"Подключено · данные сохранены локально",librarySynced);
+  if(!cloudLibraryConflict){
+    setConnection(librarySynced?"Подключено · планы и избранное в облаке":"Подключено · планы и избранное на устройстве");
+  }
   $("loading").hidden = true; $("error").hidden = true; $("app").hidden = false;
   renderSession();
   if(activeSession?.program_slug && activeSession?.program_week && activeSession?.program_day) await restorePlannedWorkout();
@@ -329,9 +333,10 @@ async function saveSet() {
   }
 }
 async function deleteSet(setId,button){
-  if(!activeSession||!setId)return;
+  if(!canDeleteSet||!activeSession||!setId)return;
+  const session=activeSession;
   const confirmDelete=await (tg.showConfirm?new Promise(resolve=>tg.showConfirm("Удалить этот подход из тренировки? Он исчезнет и из дневника на сайте.",resolve)):Promise.resolve(confirm("Удалить этот подход из тренировки? Он исчезнет и из дневника на сайте.")));
-  if(!confirmDelete)return;
+  if(!confirmDelete||!canDeleteSet||session!==activeSession)return;
   button.disabled=true;button.textContent="Удаляем…";
   try{
     const result=await api("delete_set",{session_id:activeSession.id,set_id:setId});

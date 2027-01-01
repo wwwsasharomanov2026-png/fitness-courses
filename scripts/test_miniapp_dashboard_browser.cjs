@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, "../miniapp");
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
-    for (const width of [390, 1440]) {
+    for (const width of [320, 390, 1440]) {
       const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: "reduce" });
       const errors = [];
       page.on("pageerror", error => errors.push(error.message));
@@ -19,15 +19,16 @@ const root = path.resolve(__dirname, "../miniapp");
         ];
         let finished = false, sessions = 0, week = 0, volume = 0;
         const active = { id:"11111111-1111-4111-8111-111111111111", program_name:"Тестовая тренировка", started_at:new Date().toISOString() };
+        window.deleteRequests = 0;
         window.fetch = async (url, options = {}) => {
           const body = JSON.parse(options.body || "{}");
           let result;
           switch(body.action) {
-            case "bootstrap": result = { telegram_user:{id:42,first_name:"Тест"}, profile:{goal:"Сила и выносливость"}, measurements:[], active_session:finished?null:active, active_sets:finished?[]:sets, stats:{sessions,sets:15+sets.length,week_sessions:week,week_volume_kg:volume}, library_available:false }; break;
+            case "bootstrap": result = { telegram_user:{id:42,first_name:"Тест"}, profile:{goal:"Сила и выносливость"}, measurements:[], active_session:finished?null:active, active_sets:finished?[]:sets, stats:{sessions,sets:15+sets.length,week_sessions:week,week_volume_kg:volume}, ...window.mockFeatures }; break;
             case "programs": result = { programs:[{title:"Тестовая программа",slug:"test",price:100,currency:"BYN",owned:true,description:"Тест"}] }; break;
             case "history": result = { sessions:finished?[{program_name:"Тестовая тренировка",workout_date:"2026-12-31",set_count:sets.length,duration_minutes:20,volume_kg:volume,exercises:[]}]:[] }; break;
             case "save_set": sets=[...sets,{id:"s3",exercise:body.exercise,set_number:body.set_number,reps:body.reps,weight_kg:body.weight_kg}]; result={sets}; break;
-            case "delete_set": sets=sets.filter(s=>s.id!==body.set_id);result={sets};break;
+            case "delete_set": window.deleteRequests++; sets=sets.filter(s=>s.id!==body.set_id);result={sets};break;
             case "finish_workout": finished=true;sessions=1;week=1;volume=432;result={ok:true};break;
             case "exercise_history": result={sets:[]};break;
             default: throw Error("Unexpected synthetic API action: "+body.action);
@@ -48,6 +49,31 @@ const root = path.resolve(__dirname, "../miniapp");
       });
       await page.goto("https://mock.local/index.html");
       await page.locator("#app").waitFor({state:"visible"});
+      // v6 returns server stats and sets without library or deletion support.
+      assert.equal(await page.textContent("#connection"), "Подключено · планы и избранное на устройстве");
+      assert.equal(await page.locator("[data-delete-set]").count(), 0);
+      await page.evaluate(() => deleteSet("s1", document.createElement("button")));
+      assert.equal(await page.evaluate(() => window.deleteRequests), 0);
+      if (width <= 390) {
+        for (const selector of ["#resumeWorkout", "[data-bottom-workout]"]) {
+          await page.click(selector);
+          await page.waitForFunction(() => {
+            const rect = selector => document.querySelector(selector).getBoundingClientRect();
+            const header = rect(".topbar"), timer = rect("#elapsed");
+            const status = document.querySelector("#connection");
+            return rect("#activeWorkout").top >= header.bottom && timer.top >= header.bottom &&
+              timer.bottom <= innerHeight && status.scrollWidth <= status.clientWidth + 1 &&
+              rect("#connection").bottom <= header.bottom && document.documentElement.scrollWidth <= innerWidth;
+          }, null, {timeout:3000});
+        }
+      }
+      await page.evaluate(async () => {
+        window.mockFeatures = { capabilities:{delete_set:true}, library_available:true,
+          user_library:{custom_workout_plans:[], favorite_exercises:[]}, library_revision:1 };
+        await bootstrap();
+      });
+      assert.equal(await page.textContent("#connection"), "Подключено · планы и избранное в облаке");
+      assert.equal(await page.locator("[data-delete-set]").count(), 2);
       await page.waitForFunction(() => document.querySelector("#recentWorkoutRows").innerText.includes("Здесь появится"));
       assert.equal(await page.locator("#statSets").innerText(),"17");
       assert.equal(await page.locator("#setCount").innerText(),"2 подходов");
@@ -61,6 +87,7 @@ const root = path.resolve(__dirname, "../miniapp");
       await page.locator('[data-delete-set="s3"]').click();
       await page.waitForFunction(() => document.querySelector("#statSets").innerText==="17");
       assert.equal(await page.locator("#setCount").innerText(),"2 подходов");
+      assert.equal(await page.evaluate(() => window.deleteRequests), 1);
       await page.locator("#finishWorkout").click();
       await page.waitForFunction(() => document.querySelector("#statSessions").innerText==="1" && document.querySelector("#weekSessions").innerText==="1" && document.querySelector("#recentWorkoutRows").innerText.includes("Тестовая тренировка"));
       assert.equal(await page.locator("#statSets").innerText(),"17");
