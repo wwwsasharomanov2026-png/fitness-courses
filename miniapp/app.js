@@ -588,7 +588,16 @@ function loadExerciseLibrary(){
         button.scrollIntoView({block:"center",behavior:"instant"});
         return;
       }
-      $("exercise").value=item.name;$("setNumber").value=1;loadExerciseHistory();$("tabPanel").hidden=true;$("activeWorkout").scrollIntoView({behavior:"smooth"});
+      const lastSet=savedSets.reduce((last,set)=>
+        set.exercise.trim().toLowerCase()===item.name.toLowerCase()
+          ? Math.max(last,Number(set.set_number)||0) : last,0);
+      $("exercise").value=item.name;
+      $("setNumber").value=Math.min(30,lastSet+1);
+      loadExerciseHistory();
+      showWorkout();
+      const heading=$("activeWorkout").querySelector("h2");
+      heading.tabIndex=-1;
+      heading.focus({preventScroll:true});
     }));
     categoriesEl.querySelectorAll("[data-library-category]").forEach(button=>button.addEventListener("click",()=>{activeCategory=button.dataset.libraryCategory;render();}));
   };
@@ -912,11 +921,12 @@ document.querySelector("[data-bottom-home]")?.addEventListener("click",()=>{
   $("tabPanel").hidden=true;
   window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 });
-document.querySelector("[data-bottom-workout]")?.addEventListener("click",()=>{
+function showWorkout(){
   document.querySelectorAll(".bottom-nav-item").forEach(item=>{item.classList.remove("is-active");item.removeAttribute("aria-current");});
   document.querySelector("[data-bottom-workout]").classList.add("is-active");document.querySelector("[data-bottom-workout]").setAttribute("aria-current","page");
   $("tabPanel").hidden=true;
   (activeSession?$("activeWorkout"):$("startWorkout")?.closest(".section"))?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
-});
+}
+document.querySelector("[data-bottom-workout]")?.addEventListener("click",showWorkout);
 
 bootstrap().catch(error=>{setConnection("Нет соединения",false);showError(error.message);});
