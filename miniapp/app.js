@@ -575,7 +575,19 @@ function loadExerciseLibrary(){
     rowsEl.querySelectorAll("[data-library-use]").forEach(button=>button.addEventListener("click",()=>{
       const item=EXERCISE_LIBRARY[Number(button.dataset.libraryUse)];
       if(!item)return;
-      if(!activeSession){$("exerciseSearch").focus();$("tabContent").insertAdjacentHTML("afterbegin",'<p class="library-prompt" id="libraryPrompt">Чтобы добавить упражнение в занятие, сначала начни тренировку на главном экране.</p>');return;}
+      if(!activeSession){
+        let prompt=$("libraryPrompt");
+        if(!prompt){
+          prompt=document.createElement("p");
+          prompt.id="libraryPrompt";
+          prompt.className="library-prompt";
+          prompt.setAttribute("role","status");
+        }
+        button.after(prompt);
+        prompt.textContent="Сначала начни тренировку на главном экране. Затем выбери упражнение здесь.";
+        button.scrollIntoView({block:"center",behavior:"instant"});
+        return;
+      }
       $("exercise").value=item.name;$("setNumber").value=1;loadExerciseHistory();$("tabPanel").hidden=true;$("activeWorkout").scrollIntoView({behavior:"smooth"});
     }));
     categoriesEl.querySelectorAll("[data-library-category]").forEach(button=>button.addEventListener("click",()=>{activeCategory=button.dataset.libraryCategory;render();}));

@@ -91,6 +91,32 @@ const root = path.resolve(__dirname, "../miniapp");
       }
       await page.goto("https://mock.local/index.html");
       await page.locator("#app").waitFor({state:"visible"});
+      if(width!==480){
+        await page.evaluate(async()=>{
+          window.mockFeatures={active_session:null,active_sets:[],profile:{},stats:{sessions:0,sets:0}};
+          await bootstrap();
+        });
+        await page.click(".quick-card[data-tab=history]");
+        await page.waitForSelector("#historyRows");
+        await page.click("#closeTab");
+        await page.click(".quick-card[data-tab=library]");
+        await page.click('[data-library-category="Избранное"]');
+        await page.waitForSelector("#exerciseLibraryRows .empty-state");
+        await page.click('[data-library-category="Все"]');
+        const use=page.locator("[data-library-use]").last();
+        await use.click({timeout:3000});
+        assert.equal(await page.locator("#libraryPrompt").count(),1);
+        await use.press("Enter");
+        assert.equal(await page.locator("#libraryPrompt").count(),1);
+        assert.ok(await use.evaluate(el=>el===document.activeElement));
+        await page.waitForFunction(()=>{
+          const r=document.querySelector("#libraryPrompt").getBoundingClientRect();
+          return r.top>=document.querySelector(".topbar").getBoundingClientRect().bottom &&
+            r.bottom<=(document.querySelector(".bottom-nav").getBoundingClientRect().top||innerHeight);
+        },null,{timeout:2500});
+        await page.reload();
+        await page.waitForSelector("#app");
+      }
       for(const tab of ["builder","templates","library","history","programs","profile","notifications"]){
         const card = page.locator(`.quick-card[data-tab="${tab}"]`);
         await card.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
