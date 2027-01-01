@@ -768,12 +768,20 @@ async function loadHistory(){
     renderHistory("all");
   }catch(e){target.textContent=e.message;}
 }
-async function loadPrograms(){
+async function loadPrograms(origin){
   const target=$("programRows");if(!target)return;target.innerHTML='<p class="muted">Загружаем…</p>';
   try{
     const data=await api("programs");
     target.innerHTML=(data.programs||[]).map(x=>'<article class="program-item"><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(x.description||"")+' · '+escapeHtml(x.price)+' '+escapeHtml(x.currency)+'</small><p class="muted">'+(x.owned?'Доступ открытый':'Доступ после покупки и подтверждения оплаты')+'</p><button class="secondary full" data-open-program="'+escapeHtml(x.slug)+'">'+(x.owned?'Открыть программу':'Подробнее')+' →</button></article>').join("")||'<p class="muted">Программы пока не найдены.</p>';
-    target.querySelectorAll("[data-open-program]").forEach(button=>button.addEventListener("click",()=>openProgram(button.dataset.openProgram)));
+    const buttons=Array.from(target.querySelectorAll("[data-open-program]"));
+    buttons.forEach(button=>button.addEventListener("click",()=>openProgram(button.dataset.openProgram)));
+    if(origin && target.isConnected && !$("tabPanel").hidden){
+      const selected=buttons.find(button=>button.dataset.openProgram===origin.slug);
+      if(selected){
+        selected.focus({preventScroll:true});
+        window.scrollTo({top:origin.top,behavior:"instant"});
+      }
+    }
   }catch(e){target.textContent=e.message;}
 }
 function parseWeekDays(text) {
@@ -855,6 +863,7 @@ function renderProgramWeeks(content, slug) {
   }).join("");
 }
 async function openProgram(slug){
+  const top=window.scrollY;
   const target=$("programRows");if(!target)return;target.innerHTML='<p class="muted">Загружаем программу…</p>';
   try{
     const data=await api("program_detail",{slug});
@@ -875,7 +884,11 @@ async function openProgram(slug){
       if(Array.isArray(content.bullets) && content.bullets.length)html += '<section class="history-item"><strong>Важно помнить</strong><ul>' + content.bullets.map(x=>'<li>'+escapeHtml(x)+'</li>').join("") + '</ul></section>';
     }
     target.innerHTML=html+'</article>';
-    $("backToPrograms").addEventListener("click",loadPrograms);
+    if(!target.isConnected || $("tabPanel").hidden)return;
+    const back=target.querySelector("#backToPrograms");
+    back.addEventListener("click",()=>loadPrograms({slug,top}));
+    back.focus({preventScroll:true});
+    back.scrollIntoView({block:"center",behavior:"instant"});
     target.querySelectorAll("[data-start-day]").forEach(button => button.addEventListener("click", () => {
       let exercises=[];try{exercises=JSON.parse(decodeURIComponent(button.dataset.exercises));}catch{}
       startPlannedDay(button.dataset.startDay, Number(button.dataset.week)+1, button.dataset.day, exercises);
