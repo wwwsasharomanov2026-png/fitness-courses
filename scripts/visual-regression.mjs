@@ -155,6 +155,20 @@ try {
         localFailures.push(...layoutErrors);
         await page.screenshot({ path: "artifacts/visual/program-price-" + viewport.name + ".png" });
       }
+      // A two-day schedule needs adaptation of the four-day mass plan.
+      for(const value of ["mass","experienced","2"]){
+        await page.click('.finder-option[data-value="'+value+'"]');
+        await page.click(value==="2" ? "#findMyProgram" : "#finderNext");
+      }
+      await page.click("#secondaryFinderAction");
+      await page.waitForFunction(()=>{
+        const section=document.getElementById("consult");
+        const rect=section.getBoundingClientRect();
+        return location.hash==="#consult" && document.documentElement.dataset.activeScreen==="contact" &&
+          document.activeElement===section && rect.height>0 && rect.top>=-20 && rect.top<innerHeight/2;
+      },null,{timeout:5000});
+      await page.goBack();
+      await page.waitForSelector("#finderResult.open #secondaryFinderAction",{timeout:5000});
       await firstProgram.click();
       const goToAccount = page.locator("#goToAccount");
       await goToAccount.waitFor({ state: "visible", timeout: 5000 });
