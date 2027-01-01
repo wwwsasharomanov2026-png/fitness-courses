@@ -4007,7 +4007,11 @@ if ("serviceWorker" in navigator) {
   result.classList.add("open");
   document.getElementById("openRecommendedProgram").addEventListener("click",()=>{if(typeof showProgram==="function"&&data.some(p=>p.id===id)){showProgram(id);return;}const button=document.getElementById("openRecommendedProgram");button.textContent="Повторить открытие";if(!result.querySelector(".finder-load-note"))button.parentElement.insertAdjacentHTML("beforebegin",'<p class="finder-load-note" role="status">Программа пока не загрузилась. Проверь соединение и попробуй ещё раз.</p>');});
   document.getElementById("secondaryFinderAction").addEventListener("click",()=>{
-   if(needsMassAdaptation){reveal(document.getElementById("consult"));return;}
+   if(needsMassAdaptation){
+    window.__FORM_NAVIGATE_TO?.("contact","consult");
+    reveal(document.getElementById("consult"));
+    return;
+   }
    showStep(0);
 
   });
