@@ -28,9 +28,9 @@ main,#app,.section,.tab-panel,.workout-card,.exercise-form{min-width:0}
 .sound-toggle:active{transform:scale(.94)}
 .sound-toggle:focus-visible{outline:2px solid #c3e9ff;outline-offset:3px}
 .connection{white-space:normal;text-align:center;line-height:1.2;text-wrap:balance}
-#activeWorkout,#tabPanel{scroll-margin-top:80px}
+#activeWorkout{scroll-margin-top:80px}
 @media(max-width:420px){
-  #activeWorkout,#tabPanel{scroll-margin-top:72px}
+  #activeWorkout{scroll-margin-top:72px}
   .topbar .brand{flex-shrink:0}
 }
 .welcome,.section-heading,.workout-card-top,.rest-card{min-width:0}
@@ -64,6 +64,11 @@ main,#app,.section,.tab-panel,.workout-card,.exercise-form{min-width:0}
   .primary:not(:disabled):hover{transform:translateY(-1px);filter:brightness(1.04);box-shadow:0 13px 30px #258bd044}
   .quick-card:hover{transform:translateY(-2px)}
 }
+/* Scaling a tall panel around its center moves its scroll target. */
+@media(prefers-reduced-motion:no-preference){
+  #app:not([hidden])>#tabPanel{animation-name:su-panel-fade}
+}
+@keyframes su-panel-fade{from{opacity:0}to{opacity:1}}
 @keyframes su-soft-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @keyframes su-rise-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:420px){
