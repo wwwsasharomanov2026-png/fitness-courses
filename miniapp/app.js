@@ -373,7 +373,7 @@ function startRest(seconds=90){stopRest();restDeadline=Date.now()+Math.max(1,Num
 function tickRest(){const remaining=Math.max(0,Math.ceil((restDeadline-Date.now())/1000));$("restDisplay").textContent=formatTime(remaining);if(remaining===0)stopRest();}
 function stopRest(){if(restInterval)clearInterval(restInterval);restInterval=null;restDeadline=0;}
 let tabReturn = null;
-function openTab(tab, trigger){
+function openTab(tab, trigger, targetId){
   tabReturn = trigger ? {trigger, top:window.scrollY} : null;
   const panel=$("tabPanel"),title=$("tabTitle"),content=$("tabContent");panel.hidden=false;
   document.querySelectorAll(".bottom-nav-item").forEach(item=>{item.classList.remove("is-active");item.removeAttribute("aria-current");});
@@ -385,7 +385,7 @@ function openTab(tab, trigger){
     library:["Библиотека упражнений",'<p class="muted">Подсказки по технике, мышцам и оборудованию. Выбирай упражнение под свой уровень.</p><div class="library-tools"><input id="exerciseSearch" type="search" placeholder="Найти упражнение или мышцу…"><div id="libraryCategories" class="library-categories"></div></div><div id="exerciseLibraryRows" class="exercise-library-list"></div>'],
     history:["Дневник",'<p class="muted">Все завершённые занятия и нагрузка — из общего дневника SASHA UP.</p><div class="history-filters"><button class="filter-chip active" data-history-filter="all">Всё время</button><button class="filter-chip" data-history-filter="30">30 дней</button></div><div id="historySummary" class="history-summary"></div><div id="historyRows" class="tab-content-list"></div>'],
     programs:["Программы",'<p class="muted">Доступные и купленные программы SASHA UP.</p><div id="programRows" class="tab-content-list"></div>'],
-    profile:["Профиль",'<p class="muted">Заполни основные данные — они помогут точнее подбирать нагрузку и отслеживать изменения.</p><div class="profile-form"><label>Моя цель<select id="profileGoal"><option value="">Выбери цель</option><option>Похудение</option><option>Набор мышечной массы</option><option>Сила и выносливость</option><option>Поддержание формы</option><option>Общее здоровье</option></select></label><label>Опыт тренировок<select id="profileExperience"><option value="">Выбери опыт</option><option>Новичок</option><option>До 1 года</option><option>1–3 года</option><option>3+ лет</option></select></label><label>Где тренируюсь<select id="profilePlace"><option value="">Выбери место</option><option>Тренажёрный зал</option><option>Дома</option><option>Уличная площадка</option><option>Зал и дом</option></select></label><label>Удобные дни<input id="profileDays" maxlength="120" placeholder="Например: Пн, Ср, Пт"></label><label>Заметка о себе<textarea id="profileNotes" rows="3" maxlength="1000" placeholder="Ограничения, предпочтения, что важно учесть…"></textarea></label><button class="primary full" id="saveProfile">Сохранить профиль</button><p class="muted" id="profileStatus"></p></div><div class="profile-measurements"><div class="section-heading"><div><p class="eyebrow">ДИНАМИКА</p><h3>Параметры тела</h3></div></div><p class="muted">Записывай вес и при желании рост. Измерения видны только в твоём профиле.</p><div class="measurement-inputs"><label>Вес, кг<input id="measureWeight" type="number" min="25" max="350" step="0.1" placeholder="Например, 78.5"></label><label>Рост, см<input id="measureHeight" type="number" min="100" max="250" step="0.5" placeholder="Необязательно"></label></div><button class="secondary full" id="saveMeasurement">Добавить измерение</button><p id="measurementStatus" class="muted"></p><div id="measurementHistory" class="measurement-history"></div></div>'],
+    profile:["Профиль",'<p class="muted">Заполни основные данные — они помогут точнее подбирать нагрузку и отслеживать изменения.</p><div class="profile-form"><label>Моя цель<select id="profileGoal"><option value="">Выбери цель</option><option>Похудение</option><option>Набор мышечной массы</option><option>Сила и выносливость</option><option>Поддержание формы</option><option>Общее здоровье</option></select></label><label>Опыт тренировок<select id="profileExperience"><option value="">Выбери опыт</option><option>Новичок</option><option>До 1 года</option><option>1–3 года</option><option>3+ лет</option></select></label><label>Где тренируюсь<select id="profilePlace"><option value="">Выбери место</option><option>Тренажёрный зал</option><option>Дома</option><option>Уличная площадка</option><option>Зал и дом</option></select></label><label>Удобные дни<input id="profileDays" maxlength="120" placeholder="Например: Пн, Ср, Пт"></label><label>Заметка о себе<textarea id="profileNotes" rows="3" maxlength="1000" placeholder="Ограничения, предпочтения, что важно учесть…"></textarea></label><button class="primary full" id="saveProfile">Сохранить профиль</button><p class="muted" id="profileStatus"></p></div><div class="profile-measurements"><div class="section-heading"><div><p class="eyebrow">ДИНАМИКА</p><h3 id="measurementTitle" tabindex="-1">Параметры тела</h3></div></div><p class="muted">Записывай вес и при желании рост. Измерения видны только в твоём профиле.</p><div class="measurement-inputs"><label>Вес, кг<input id="measureWeight" type="number" min="25" max="350" step="0.1" placeholder="Например, 78.5"></label><label>Рост, см<input id="measureHeight" type="number" min="100" max="250" step="0.5" placeholder="Необязательно"></label></div><button class="secondary full" id="saveMeasurement">Добавить измерение</button><p id="measurementStatus" class="muted"></p><div id="measurementHistory" class="measurement-history"></div></div>'],
     notifications:["Уведомления",'<p class="muted">Выбери, какие напоминания хочешь получать в Telegram.</p>'+["Тренировки","Достижения","Привычки","Сообщения"].map((x,i)=>'<label class="setting-row"><span>'+x+'<small>Настройка категории уведомлений</small></span><input type="checkbox" data-notification="'+["training","achievements","habits","messages"][i]+'" checked></label>').join("")+'<button class="primary full" id="saveNotifications">Сохранить настройки</button><p id="notificationStatus" class="muted"></p>']
   };
   title.textContent=views[tab][0];content.innerHTML=views[tab][1];
@@ -397,9 +397,10 @@ function openTab(tab, trigger){
   if(tab==="programs")loadPrograms();
   if(tab==="notifications")loadNotificationSettings();
   const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  title.focus({preventScroll:true});
+  const target=targetId && $(targetId);
+  (target || title).focus({preventScroll:true});
   const headerBottom=document.querySelector(".topbar").getBoundingClientRect().bottom;
-  const top=window.scrollY+panel.getBoundingClientRect().top-headerBottom-12;
+  const top=window.scrollY+(target || panel).getBoundingClientRect().top-headerBottom-12;
   window.scrollTo({top,behavior:reduceMotion?"instant":"smooth"});
 }
 
@@ -622,7 +623,7 @@ function renderWeightProgress(){
   const valid=measurements.filter(item=>Number.isFinite(Number(item.weight_kg))&&Number(item.weight_kg)>0);
   if(!valid.length){
     target.innerHTML='<div class="weight-progress-empty"><strong>Пока нет записей о весе</strong><p>Добавь первое измерение, чтобы отслеживать изменения со временем. Вес — только один из показателей прогресса.</p><button type="button" class="secondary" id="addFirstMeasurement">Добавить измерение</button></div>';
-    $("addFirstMeasurement")?.addEventListener("click",()=>openTab("profile"));
+    $("addFirstMeasurement")?.addEventListener("click",event=>openTab("profile",event.currentTarget,"measurementTitle"));
     return;
   }
   const latest=valid[valid.length-1],previous=valid.length>1?valid[valid.length-2]:null;

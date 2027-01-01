@@ -98,6 +98,23 @@ const root = path.resolve(__dirname, "../miniapp");
         });
         // No active session: both entry points target the workout picker.
         if(width===320)await page.setViewportSize({width,height:568});
+        const firstMeasurement=page.locator("#addFirstMeasurement");
+        await firstMeasurement.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+        const origin=await page.evaluate(()=>scrollY);
+        await firstMeasurement.click();
+        await page.waitForFunction(()=>{
+          const box=s=>document.querySelector(s).getBoundingClientRect();
+          const weight=box("#measureWeight"), save=box("#saveMeasurement");
+          return document.activeElement.id==="measurementTitle" &&
+            box("#measurementTitle").top>=box(".topbar").bottom &&
+            weight.height>0 && save.bottom<=(box(".bottom-nav").top||innerHeight) &&
+            document.elementFromPoint(weight.x+weight.width/2,weight.y+weight.height/2)?.id==="measureWeight";
+        },null,{timeout:3000});
+        await page.keyboard.press("Tab");
+        assert.equal(await page.evaluate(()=>document.activeElement.id),"measureWeight");
+        await page.keyboard.press("Escape");
+        assert.ok(await firstMeasurement.evaluate(el=>document.activeElement===el));
+        assert.ok(Math.abs(await page.evaluate(()=>scrollY)-origin)<=1);
         const starters=width<=649 ? ["#starterWorkoutLink","[data-bottom-workout]"] : ["#starterWorkoutLink"];
         for(const selector of starters){
           await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
