@@ -287,8 +287,10 @@ function restorePendingSetForSession(){
     try{localStorage.removeItem(pendingSetStorageKey);}catch{}
   }
 }
+// A fast response advances the set number before the second tap of a double tap.
+let lastConfirmedSetSession=null, nextSetAllowedAt=0;
 async function saveSet() {
-  if(!activeSession)return;
+  if(!activeSession || (activeSession===lastConfirmedSetSession && Date.now()<nextSetAllowedAt))return;
   const exercise=$("exercise").value.trim(), setNumber=Number($("setNumber").value), reps=Number($("reps").value), weight=$("weight").value===""?null:Number($("weight").value);
   const valid=!!exercise&&Number.isInteger(setNumber)&&setNumber>=1&&setNumber<=30&&Number.isInteger(reps)&&reps>=1&&reps<=100&&(weight===null||(Number.isFinite(weight)&&weight>=0&&weight<=2000));
   const button=$("saveSet");
@@ -306,6 +308,8 @@ async function saveSet() {
   try{
     const data=await api("save_set",{...pendingSet.payload,client_set_id:pendingSet.client_set_id});
     if(requestKey!==pendingSetStorageKey)return;
+    lastConfirmedSetSession=activeSession;
+    nextSetAllowedAt=Date.now()+400;
     pendingSet=null;persistPendingSet();
     applyConfirmedSetList(data.sets || (data.set ? [...savedSets,data.set] : savedSets)); hapticFeedback("success");
     renderSets(); $("saveHint").textContent="Подход сохранён. Можно переходить к следующему.";
