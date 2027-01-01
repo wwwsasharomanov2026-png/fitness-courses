@@ -6,8 +6,8 @@ const root = path.resolve(__dirname, "../miniapp");
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
-    for (const width of [320, 390, 1440]) {
-      const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: "reduce" });
+    for (const width of [320, 390, 480, 1440]) {
+      const page = await browser.newPage({ viewport: { width, height: width===480 ? 640 : 844 }, reducedMotion: "reduce" });
       const errors = [];
       page.on("pageerror", error => errors.push(error.message));
       // Synthetic state only. Never send a real request to Telegram or Supabase.
@@ -61,7 +61,18 @@ const root = path.resolve(__dirname, "../miniapp");
           const rect=document.getElementById(id).getBoundingClientRect();
           return rect.top>=document.querySelector(".topbar").getBoundingClientRect().bottom && rect.bottom<=innerHeight;
         }),null,{timeout:2500});
-        if(tab==="library"){
+        if(width===480 && tab==="library"){
+          const hit = await page.evaluate(()=>{
+            const button = document.querySelector("#closeTab");
+            const r = button.getBoundingClientRect();
+            return {header:document.querySelector(".topbar").getBoundingClientRect().bottom,
+              top:r.top, clickable:button.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+          });
+          console.log("480x640",hit);
+          assert.equal(hit.header,68);
+          assert.ok(hit.top>=hit.header && hit.clickable);
+          await page.click("#closeTab");
+        }else if(tab==="library"){
           await page.fill("#exerciseSearch","присед");
           assert.ok(await page.locator("[data-library-use]").count()>0);
           await page.keyboard.press("Escape");

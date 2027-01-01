@@ -60,7 +60,13 @@ self.addEventListener("fetch", event => {
     const timeout = setTimeout(() => controller.abort(), NETWORK_TIMEOUT_MS);
 
     try {
-      const response = await fetch(request, { signal: controller.signal });
+      // Revalidate the Mini App entry even while its HTTP cache is fresh.
+      // Keep the existing offline fallback and versioned asset caches intact.
+      const options = { signal: controller.signal };
+      if (isDocument && requestUrl.pathname.startsWith(APP_SCOPE.pathname + "miniapp/")) {
+        options.cache = "no-cache";
+      }
+      const response = await fetch(request, options);
       clearTimeout(timeout);
       if (response && response.ok) {
         const copy = response.clone();
