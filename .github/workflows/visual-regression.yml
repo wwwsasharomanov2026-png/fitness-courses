@@ -37,6 +37,8 @@ jobs:
         run: node scripts/test_miniapp_dashboard_browser.cjs
       - name: Test account startup with local auth mocks
         run: node scripts/test_auth_startup.cjs
+      - name: Test shared diary between mobile and desktop
+        run: node scripts/test_shared_diary_browser.cjs
       - name: Check cached Mini App upgrade
         run: node scripts/test_miniapp_upgrade.cjs
       - name: Build minified homepage stylesheet
