@@ -28,7 +28,13 @@ const root = path.resolve(__dirname, "../miniapp");
             case "get_notifications": result={settings:{}};break;
             case "program_detail": result={program:{title:"Тест"},owned:false};break;
             case "programs": result = { programs:Array.from({length:6},(_,i)=>({title:"План "+i,slug:"plan"+i,price:100,currency:"BYN",owned:true,description:"Тест"})) }; break;
-            case "history": result = { sessions:finished?[{program_name:"Тестовая тренировка",workout_date:"2026-12-31",set_count:sets.length,duration_minutes:20,volume_kg:volume,exercises:[]}]:[] }; break;
+            case "history":
+              if(window.holdDiary){
+                await new Promise(resolve=>{window.releaseDiary=resolve;});
+                result={sessions:[{program_name:"Старая запись",workout_date:"2020-01-01",exercises:[]}]};
+                break;
+              }
+              result = { sessions:finished?[{program_name:"Тестовая тренировка",workout_date:"2026-12-31",set_count:sets.length,duration_minutes:20,volume_kg:volume,exercises:[]}]:[] }; break;
             case "save_set": sets=[...sets,{id:"s3",exercise:body.exercise,set_number:body.set_number,reps:body.reps,weight_kg:body.weight_kg}]; result={sets}; break;
             case "delete_set": window.deleteRequests++; sets=sets.filter(s=>s.id!==body.set_id);result={sets};break;
             case "finish_workout": finished=true;sessions=1;week=1;volume=432;result={ok:true};break;
@@ -144,6 +150,17 @@ const root = path.resolve(__dirname, "../miniapp");
               document.elementFromPoint(start.x+start.width/2,start.y+start.height/2)?.closest("#startWorkout");
           },null,{timeout:3000});
         }
+        await page.evaluate(()=>{window.holdDiary=true;});
+        await page.click(".quick-card[data-tab=history]");
+        await page.click('[data-history-filter="30"]');
+        assert.equal(await page.getAttribute('[data-history-filter="30"]',"aria-pressed"),"true");
+        await page.evaluate(()=>{window.holdDiary=false;window.releaseDiary();});
+        await page.waitForSelector("#historySummary strong");
+        assert.equal(await page.locator("#historySummary strong").first().innerText(),"0");
+        assert.match(await page.innerText("#historyRows"),/За последние 30 дней записей нет/);
+        await page.click('[data-history-filter="all"]');
+        assert.match(await page.innerText("#historyRows"),/Старая запись/);
+        await page.click("#closeTab");
         if(width===320)await page.setViewportSize({width,height:844});
         await page.click(".quick-card[data-tab=history]");
         await page.waitForSelector("#historyRows");
