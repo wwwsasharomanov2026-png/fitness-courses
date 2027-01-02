@@ -44,9 +44,117 @@ async function checkChat(page,width){
   await page.setViewportSize({width,height:844});
   await page.emulateMedia({reducedMotion:"reduce"});
 }
+async function checkConcurrentProfileSettings(browser){
+  const storedProfile={goal:"Сила и выносливость",experience:"Новичок",training_place:"Тренажёрный зал",preferred_days:"Пн, Ср",notes:"Старая заметка"};
+  const storedSettings={training:false,achievements:true,habits:false,messages:true};
+  const writes=[],gates=[];
+  let held=null,failWrite=null,failReadAfterSave=null,failRead=null;
+  function holdNext(label,action){
+    let entered,release;
+    const gate={label,action,started:new Promise(resolve=>entered=resolve),finished:new Promise(resolve=>release=resolve),entered:()=>entered(),release:()=>release()};
+    held=gate;gates.push(gate);return gate;
+  }
+  async function backend(label,body){
+    const action=body.action;
+    if(action==="bootstrap")return {telegram_user:{id:42,first_name:"Тест"},profile:{...storedProfile},measurements:[],active_session:null,active_sets:[],stats:{sessions:0,sets:0,week_sessions:0,week_volume_kg:0}};
+    if(action==="programs")return {programs:[]};
+    if(action==="history")return {sessions:[]};
+    if(action==="exercise_history")return {history:[]};
+    if(action==="get_notifications"){
+      if(failRead===label){failRead=null;return {error:"offline read"};}
+      return {settings:{...storedSettings}};
+    }
+    if(!["save_profile","save_notifications"].includes(action))throw Error("Unexpected synthetic action: "+action);
+    const patch=action==="save_profile"?body.profile:body.settings;
+    writes.push({label,action,patch});
+    if(held?.label===label&&held.action===action){const gate=held;held=null;gate.entered();await gate.finished;}
+    if(failWrite===label+":"+action){failWrite=null;return {error:"offline write"};}
+    if(action==="save_profile"){
+      for(const [key,value] of Object.entries(patch)){assert.ok(Object.hasOwn(storedProfile,key));storedProfile[key]=value.trim()||null;}
+      return {ok:true,profile:{...storedProfile}};
+    }
+    for(const [key,value] of Object.entries(patch)){assert.ok(Object.hasOwn(storedSettings,key));assert.equal(typeof value,"boolean");storedSettings[key]=value;}
+    if(failReadAfterSave===label){failReadAfterSave=null;failRead=label;}
+    return {ok:true};
+  }
+  async function client(label,viewport){
+    const page=await browser.newPage({viewport,reducedMotion:"reduce",serviceWorkers:"block"}),errors=[];
+    page.on("pageerror",error=>errors.push(error.message));page.errors=errors;
+    await page.exposeFunction("mockSettingsBackend",body=>backend(label,body));
+    await page.addInitScript(()=>{
+      window.Telegram={WebApp:{initData:"synthetic-profile-only",ready(){},expand(){},setHeaderColor(){},setBackgroundColor(){},showConfirm(_,cb){cb(true)}}};
+      window.fetch=async(_,options={})=>new Response(JSON.stringify(await window.mockSettingsBackend(JSON.parse(options.body||"{}"))),{status:200,headers:{"Content-Type":"application/json"}});
+    });
+    await page.route("**/*",route=>{
+      const u=new URL(route.request().url()),name=path.basename(u.pathname);
+      if(u.hostname==="mock.local"&&["index.html","app.js","styles.css","comfort-motion.css","sound.js"].includes(name)){
+        return route.fulfill({contentType:name.endsWith(".css")?"text/css":name.endsWith(".js")?"application/javascript":"text/html",body:fs.readFileSync(path.join(root,name))});
+      }
+      if(u.hostname==="telegram.org")return route.fulfill({contentType:"application/javascript",body:""});
+      return route.abort();
+    });
+    await page.goto("https://mock.local/index.html");await page.locator("#app").waitFor({state:"visible"});
+    return page;
+  }
+  const a=await client("a",{width:390,height:844}),b=await client("b",{width:1440,height:900});
+  const waitText=(page,id,part)=>page.waitForFunction(([id,part])=>document.getElementById(id)?.textContent.includes(part),[id,part]);
+  const open=(page,tab)=>page.locator('.quick-card[data-tab="'+tab+'"]').click();
+  const close=page=>page.locator("#closeTab").click();
+  const lastPatch=(client,action,patch)=>assert.deepEqual(writes.at(-1),{label:client,action,patch});
+  const savedProfile=async page=>{await page.locator("#saveProfile").click();await page.waitForSelector("#saveProfile:enabled");await waitText(page,"profileStatus","Профиль сохранён.");};
+  const savedSettings=async page=>{await page.locator("#saveNotifications").click();await page.waitForSelector("#saveNotifications:enabled");await waitText(page,"notificationStatus","Настройки сохранены.");};
+  try{
+    await open(a,"profile");await open(b,"profile");
+    assert.equal(await a.locator("#profileExperience").inputValue(),"Новичок");
+    await b.selectOption("#profileExperience","1–3 года");await savedProfile(b);lastPatch("b","save_profile",{experience:"1–3 года"});
+    await a.selectOption("#profileGoal","Похудение");await savedProfile(a);lastPatch("a","save_profile",{goal:"Похудение"});
+    assert.equal(storedProfile.experience,"1–3 года");assert.equal(await a.locator("#profileExperience").inputValue(),"1–3 года");
+    let count=writes.length;await a.locator("#saveProfile").click();await waitText(a,"profileStatus","Нет изменений");assert.equal(writes.length,count);
+    await a.fill("#profileNotes","");await savedProfile(a);lastPatch("a","save_profile",{notes:""});assert.equal(storedProfile.notes,null);
+    assert.equal(await a.locator("#profileNotes").inputValue(),"");
+    const profileGate=holdNext("a","save_profile");
+    await a.fill("#profileDays","Вт, Чт");await a.locator("#saveProfile").click();await profileGate.started;
+    assert.equal(await a.locator(".profile-form input:disabled,.profile-form select:disabled,.profile-form textarea:disabled").count(),5);
+    await close(a);await open(a,"profile");
+    assert.equal(await a.locator("#saveProfile").isDisabled(),true,"Reopening pending save must keep controls locked");
+    await b.selectOption("#profilePlace","Дома");await savedProfile(b);lastPatch("b","save_profile",{training_place:"Дома"});
+    profileGate.release();
+    await a.waitForSelector("#saveProfile:enabled");await waitText(a,"profileStatus","Профиль сохранён.");
+    assert.equal(await a.locator("#profileDays").inputValue(),"Вт, Чт");assert.equal(await a.locator("#profilePlace").inputValue(),"Дома");
+    assert.equal(storedProfile.preferred_days,"Вт, Чт");
+    failWrite="a:save_profile";await a.selectOption("#profileGoal","Поддержание формы");await a.locator("#saveProfile").click();
+    await waitText(a,"profileStatus","Не удалось сохранить");await a.waitForSelector("#saveProfile:enabled");
+    assert.equal(await a.locator("#profileGoal").inputValue(),"Поддержание формы");assert.equal(storedProfile.goal,"Похудение");
+    await savedProfile(a);lastPatch("a","save_profile",{goal:"Поддержание формы"});
+    await close(a);await close(b);await open(a,"notifications");await open(b,"notifications");
+    await a.waitForSelector("#saveNotifications:enabled");await b.waitForSelector("#saveNotifications:enabled");
+    await b.check('[data-notification=training]');await savedSettings(b);lastPatch("b","save_notifications",{training:true});
+    await a.uncheck('[data-notification=messages]');await savedSettings(a);lastPatch("a","save_notifications",{messages:false});
+    assert.equal(storedSettings.training,true);assert.equal(await a.locator('[data-notification=training]').isChecked(),true);
+    count=writes.length;await a.locator("#saveNotifications").click();await waitText(a,"notificationStatus","Нет изменений");assert.equal(writes.length,count);
+    const notificationGate=holdNext("a","save_notifications");
+    await a.check('[data-notification=habits]');await a.locator("#saveNotifications").click();await notificationGate.started;
+    assert.equal(await a.locator("[data-notification]:disabled").count(),4);
+    await close(a);await open(a,"notifications");assert.ok(await a.locator("#saveNotifications").isDisabled());
+    await b.uncheck('[data-notification=achievements]');await savedSettings(b);lastPatch("b","save_notifications",{achievements:false});
+    notificationGate.release();await a.waitForSelector("#saveNotifications:enabled");
+    assert.equal(await a.locator('[data-notification=habits]').isChecked(),true);assert.equal(await a.locator('[data-notification=achievements]').isChecked(),false);
+    failWrite="a:save_notifications";await a.uncheck('[data-notification=training]');await a.locator("#saveNotifications").click();
+    await waitText(a,"notificationStatus","Не удалось сохранить");await a.waitForSelector("#saveNotifications:enabled");
+    assert.equal(await a.locator('[data-notification=training]').isChecked(),false);assert.equal(storedSettings.training,true);
+    await savedSettings(a);lastPatch("a","save_notifications",{training:false});
+    failReadAfterSave="a";await a.check('[data-notification=messages]');await a.locator("#saveNotifications").click();
+    await a.waitForSelector("#saveNotifications:enabled");await waitText(a,"notificationStatus","Настройки сохранены. Не удалось обновить");
+    lastPatch("a","save_notifications",{messages:true});assert.equal(storedSettings.messages,true);
+    count=writes.length;await a.locator("#saveNotifications").click();await waitText(a,"notificationStatus","Нет изменений");assert.equal(writes.length,count);
+    assert.deepEqual(a.errors,[]);assert.deepEqual(b.errors,[]);
+    console.log("PASS concurrent profile/settings: two clients, partial writes preserve other fields, explicit clear, no-op, blocked in-flight/reopen, error/retry and post-save read failure.");
+  }finally{gates.forEach(g=>g.release());await a.close();await b.close();}
+}
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
+    await checkConcurrentProfileSettings(browser);
     for (const width of [320, 390, 480, 1440]) {
       const page = await browser.newPage({ hasTouch:true, viewport: { width, height: width===480 ? 640 : 844 }, reducedMotion: "reduce" });
       const errors = [];
@@ -82,6 +190,7 @@ async function checkChat(page,width){
         let finished = false, sessions = 0, week = 0, volume = 0;
         const active = { id:"11111111-1111-4111-8111-111111111111", program_name:"Тестовая тренировка", started_at:new Date(Date.now()-(elapsedTest?991*60000:0)).toISOString() };
         window.deleteRequests = 0;
+        let notificationSettings={training:false,achievements:true,habits:false,messages:true};
         window.fetch = async (url, options = {}) => {
           const body = JSON.parse(options.body || "{}");
           if((elapsedTest||chat) && !["bootstrap","programs","history","exercise_history"].includes(body.action))window.writes.push(body.action);
@@ -89,11 +198,11 @@ async function checkChat(page,width){
           switch(body.action) {
             case "bootstrap": result = { telegram_user:{id:42,first_name:"Тест"}, profile:{goal:"Сила и выносливость"}, measurements:[], active_session:finished?null:active, active_sets:finished?[]:sets, stats:{sessions,sets:15+sets.length,week_sessions:week,week_volume_kg:volume}, ...window.mockFeatures }; break;
             case "get_notifications":
-              result=window.failNotifications ? {error:"offline"} : {settings:{training:false,habits:false}};
+              result=window.failNotifications ? {error:"offline"} : {settings:{...notificationSettings}};
               break;
             case "save_notifications":
               (window.savedNotifications??=[]).push(body.settings);
-              result={};
+              Object.assign(notificationSettings,body.settings);result={ok:true};
               break;
             case "program_detail": result={program:{title:"Тест"},owned:false};break;
             case "programs": result = { programs:Array.from({length:6},(_,i)=>({title:"План "+i,slug:"plan"+i,price:100,currency:"BYN",owned:true,description:"Тест"})) }; break;
@@ -236,9 +345,8 @@ async function checkChat(page,width){
         assert.equal(await page.evaluate(()=>window.savedNotifications?.length||0),0);
         await page.uncheck('[data-notification="messages"]');
         await save.click();
-        assert.deepEqual(await page.evaluate(()=>window.savedNotifications),[
-          {training:false,achievements:true,habits:false,messages:false}
-        ]);
+        await page.waitForSelector("#saveNotifications:enabled");
+        assert.deepEqual(await page.evaluate(()=>window.savedNotifications),[{messages:false}]);
         await page.click("#closeTab");
         const firstMeasurement=page.locator("#addFirstMeasurement");
         await firstMeasurement.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
