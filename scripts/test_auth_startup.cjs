@@ -6,16 +6,24 @@ function mock(mode){
   const signed={user:{id:"mock-id",email:"mock@example.invalid"}};
   const guest={data:{session:null},error:null};
   window.programReads=[];window.programWrites=0;
+  window.catalogReads=0;window.catalogResolvers=[];window.catalogOffline=mode==="finder-offline";window.holdCatalog=mode==="finder-pending";
   const programs=[
     {id:"11111111-1111-4111-8111-111111111111",slug:"fat",title:"План А",description:"Тест А",price:149,currency:"BYN",is_published:true},
     {id:"22222222-2222-4222-8222-222222222222",slug:"mass",title:"План Б",description:"Тест Б",price:169,currency:"BYN",is_published:true},
   ];
-  function query(rows=[]){const q=new Proxy({}, {get(_,key){
-    if(key==="then")return resolve=>resolve({data:rows,error:null});
+  function query(rows=[],error=null,held=false){const q=new Proxy({}, {get(_,key){
+    if(key==="then")return resolve=>{if(held)window.catalogResolvers.push(()=>resolve({data:rows,error}));else resolve({data:rows,error});};
     return ()=>{if(["insert","update","delete","upsert"].includes(key))window.programWrites++;return q;};
   }});return q;}
+  function tableQuery(table){
+    if(table==="programs"&&(mode==="finder-offline"||mode==="finder-pending")){
+      window.catalogReads++;
+      return query(window.catalogOffline?[]:programs,window.catalogOffline?{message:"offline"}:null,window.holdCatalog);
+    }
+    return query(mode==="program-race"&&table==="programs"?programs:[]);
+  }
   window.reads=0;
-  window.supabase={createClient:()=>({from:table=>query(mode==="program-race"&&table==="programs"?programs:[]),rpc:()=>query(),auth:{
+  window.supabase={createClient:()=>({from:tableQuery,rpc:()=>query(),auth:{
     onAuthStateChange(fn){
       window.emit=fn;
       if(mode==="recovery")fn("PASSWORD_RECOVERY",signed);
@@ -132,6 +140,59 @@ async function checkProgramOpening(page){
   assert.equal(await page.evaluate(()=>window.programWrites),0);
   console.log("PASS cancellable program opening: loading, close/focus, latest selection, late rejection, Escape and Back",page.viewportSize().width);
 }
+async function finderAnswers(page,goal,level,days){
+  for(const [group,value] of [["goal",goal],["level",level],["days",days]]){
+    await page.click('[data-finder-group="'+group+'"][data-value="'+value+'"]');
+    await page.click(group==="days"?"#findMyProgram":"#finderNext");
+  }
+  await page.waitForSelector("#finderResult.open #openRecommendedProgram");
+}
+async function checkFinderRetry(page,mode){
+  await page.goto("https://form.invalid/?case="+mode+"#programs",{waitUntil:"domcontentloaded"});
+  if(await page.isVisible("#formAnalyticsReject"))await page.click("#formAnalyticsReject");
+  await page.waitForFunction(()=>document.getElementById("diarySyncStatus").textContent==="Нужен вход");
+  if(mode==="finder-offline"){
+    await page.waitForSelector("#retryPrograms:visible");
+    assert.equal(await page.evaluate(()=>window.catalogReads),2,"Initial failed catalog performs its automatic retry");
+  }else{
+    await page.waitForFunction(()=>window.catalogReads===1&&window.catalogResolvers.length===1);
+  }
+  await finderAnswers(page,"mass","experienced","4");
+  const button=page.locator("#openRecommendedProgram"),modal=page.locator("#modal"),title=page.locator("#modalTitle");
+  await button.click();
+  if(mode==="finder-offline"){
+    await page.waitForFunction(()=>document.getElementById("openRecommendedProgram").textContent==="Повторить открытие");
+    assert.equal(await button.isEnabled(),true);
+    assert.equal(await page.evaluate(()=>window.catalogReads),4,"Retry must perform two bounded catalog reads, not change only the label");
+    assert.match(await page.locator(".finder-load-note").textContent(),/не удалось открыть/);
+    await page.evaluate(()=>window.catalogOffline=false);
+    await button.click();await page.waitForSelector("#goToAccount:visible");
+    assert.equal(await title.textContent(),"План Б");
+    assert.equal(await page.evaluate(()=>window.catalogReads),5,"Recovery must open the program with one fresh read");
+  }else{
+    assert.equal(await button.isDisabled(),true,"Pending catalog disables duplicate clicks");
+    assert.match(await button.textContent(),/Загружаем/);
+    assert.equal(await page.evaluate(()=>window.catalogReads),1,"Finder joins the initial pending request");
+    const nav=page.viewportSize().width<=700?"#mobileAppNav":"#siteNav";
+    await page.locator(nav+' a[data-view="training"]').click();
+    await page.waitForFunction(()=>document.documentElement.dataset.activeScreen==="training");
+    await page.locator(nav+' a[data-view="programs"]').click();
+    await page.waitForSelector("#finderResult.open #openRecommendedProgram");
+    await page.evaluate(()=>{window.holdCatalog=false;window.catalogResolvers[0]();});
+    await page.waitForSelector("#cards [data-program=mass]:visible");
+    await page.waitForFunction(()=>!document.getElementById("openRecommendedProgram").disabled);
+    assert.equal(await modal.isVisible(),false,"Late catalog response must not open modal after leaving and returning");
+    assert.equal(await button.textContent(),"Посмотреть программу");
+    assert.equal(await page.evaluate(()=>window.catalogReads),1);
+    await page.click("#secondaryFinderAction");
+    await finderAnswers(page,"fat","beginner","3");
+    await page.click("#openRecommendedProgram");await page.waitForSelector("#goToAccount:visible");
+    assert.equal(await title.textContent(),"План А","New answers must open the new recommendation without another catalog request");
+    assert.equal(await page.evaluate(()=>window.catalogReads),1);
+  }
+  assert.equal(await page.evaluate(()=>window.programWrites),0);
+  console.log("PASS recommendation "+mode+": real retry, bounded requests, current navigation, correct program",page.viewportSize().width);
+}
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
  try{
@@ -188,6 +249,7 @@ async function checkProgramOpening(page){
    }
    mode="program-race";logs=[];await checkProgramOpening(page);
    assert.ok(!logs.some(x=>/uncaught|ReferenceError/.test(x)),logs.join("\n"));
+   for(mode of ["finder-offline","finder-pending"]){logs=[];await checkFinderRetry(page,mode);assert.ok(!logs.some(x=>/uncaught|ReferenceError/.test(x)),logs.join("\n"));}
    console.log("PASS",width,reducedMotion);
    await context.close();
   }
