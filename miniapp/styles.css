@@ -1273,6 +1273,9 @@ footer{border-color:rgba(133,187,226,.13)}
 
 
 /* Direct bridge from Mini App to the existing conversational fitness assistant */
+#assistantCard{margin:18px 0}
+#assistantCard .assistant-shortcut{margin:0}
+#chatHelp{margin:8px 2px 0;font-size:13px;line-height:1.45;color:#bdd1e2;overflow-wrap:anywhere;scroll-margin-block:100px}
 .assistant-shortcut{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0;padding:18px;border:1px solid rgba(91,190,255,.26);border-radius:22px;background:radial-gradient(ellipse at 92% 0,rgba(73,174,255,.16),transparent 48%),linear-gradient(135deg,rgba(20,43,68,.96),rgba(10,22,38,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 12px 28px rgba(0,0,0,.18);overflow:hidden}
 .assistant-shortcut-copy{min-width:0;max-width:68%}
 .assistant-shortcut-copy .eyebrow{margin:0 0 7px;color:#8edcff;font-size:9px;letter-spacing:.16em}

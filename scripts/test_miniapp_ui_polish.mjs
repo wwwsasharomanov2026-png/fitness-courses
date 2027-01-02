@@ -10,9 +10,9 @@ const [html, css, sound, appStyles] = await Promise.all([
 ]);
 
 assert.match(html, /id="soundToggle"/);
-assert.match(html, /styles\.css\?v=assistant-shortcut-20261225/);
+assert.match(html, /styles\.css\?v=chat-20270102/);
 assert.match(html, /aria-label="AI-фитнес-ассистент"/);
-assert.match(html, /https:\/\/t\.me\/SashaUpFitnessBot\?start=miniapp_assistant/);
+assert.match(html, /href="https:\/\/t\.me\/SashaUpFitnessBot"/);
 assert.match(html, /Нужен совет по тренировкам/);
 assert.match(html, /href="\.\/comfort-motion\.css\?v=/);
 assert.match(html, /src="\.\/sound\.js\?v=/);

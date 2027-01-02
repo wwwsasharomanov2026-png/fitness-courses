@@ -3,11 +3,49 @@ const fs = require("node:fs");
 const path = require("node:path");
 const assert = require("node:assert/strict");
 const root = path.resolve(__dirname, "../miniapp");
+async function checkChat(page,width){
+  await page.setViewportSize({width,height:width===320?568:844});
+  for(const motion of ["reduce","no-preference"]){
+    await page.emulateMedia({reducedMotion:motion});
+    for(const mode of ["native","throw","missing","empty","outside"]){
+      await page.goto("https://mock.local/index.html?chat="+mode);
+      const link=page.locator(".assistant-shortcut-action");
+      await link.waitFor({timeout:3000});
+      await link.evaluate(el=>{
+        el.closest("section").scrollIntoView({block:"center",behavior:"instant"});
+        document.addEventListener("click",event=>{
+          if(!el.contains(event.target))return;
+          window.taps.push([event.defaultPrevented,window.calls.length]);
+          event.preventDefault(); // never follow the external fallback
+        });
+      });
+      await link.tap();
+      await link.focus();
+      await page.keyboard.press("Enter");
+      const native=mode==="native", attempts=native||mode==="throw";
+      assert.deepEqual(await page.evaluate(()=>window.taps),[[native,+attempts],[native,2*attempts]],mode);
+      const url="https://t.me/SashaUpFitnessBot";
+      assert.equal(await link.getAttribute("href"),url);
+      assert.deepEqual(await page.evaluate(()=>window.calls),attempts?[url,url]:[]);
+      assert.deepEqual(await page.evaluate(()=>window.writes),[]);
+      assert.ok(await page.evaluate(()=>{
+        const hint=document.getElementById("chatHelp");
+        return hint.textContent.includes("@SashaUpFitnessBot") && document.documentElement.scrollWidth<=innerWidth &&
+          [hint,document.querySelector(".assistant-shortcut-action")].every(el=>{
+            const r=el.getBoundingClientRect();
+            return r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+          });
+      }),[width,motion,mode].join(" "));
+    }
+  }
+  await page.setViewportSize({width,height:844});
+  await page.emulateMedia({reducedMotion:"reduce"});
+}
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
     for (const width of [320, 390, 480, 1440]) {
-      const page = await browser.newPage({ viewport: { width, height: width===480 ? 640 : 844 }, reducedMotion: "reduce" });
+      const page = await browser.newPage({ hasTouch:true, viewport: { width, height: width===480 ? 640 : 844 }, reducedMotion: "reduce" });
       const errors = [];
       page.on("pageerror", error => errors.push(error.message));
       // Synthetic state only. Never send a real request to Telegram or Supabase.
@@ -16,6 +54,19 @@ const root = path.resolve(__dirname, "../miniapp");
         const elapsedTest=location.search==="?elapsed";
         if(elapsedTest)Date.now=()=>Date.UTC(2026,11,31,18);
         window.writes=[];
+        const chat=new URLSearchParams(location.search).get("chat");
+        if(chat){
+          window.calls=[];window.taps=[];
+          const sdk=window.Telegram.WebApp;
+          sdk.platform="ios";
+          if(chat!=="missing")sdk.openTelegramLink=url=>{
+            window.calls.push(url);
+            if(chat==="throw")throw Error("bridge unavailable");
+          };
+          sdk.close=sdk.sendData=sdk.switchInlineQuery=()=>window.writes.push("unexpected bridge action");
+          if(chat==="empty")sdk.initData="";
+          if(chat==="outside")delete window.Telegram;
+        }
         let sets = [
           { id:"s1", exercise:"Жим гантелей лёжа", set_number:1, reps:10, weight_kg:20 },
           { id:"s2", exercise:"Жим гантелей лёжа", set_number:2, reps:10, weight_kg:20 },
@@ -25,7 +76,7 @@ const root = path.resolve(__dirname, "../miniapp");
         window.deleteRequests = 0;
         window.fetch = async (url, options = {}) => {
           const body = JSON.parse(options.body || "{}");
-          if(elapsedTest && !["bootstrap","programs","history","exercise_history"].includes(body.action))window.writes.push(body.action);
+          if((elapsedTest||chat) && !["bootstrap","programs","history","exercise_history"].includes(body.action))window.writes.push(body.action);
           let result;
           switch(body.action) {
             case "bootstrap": result = { telegram_user:{id:42,first_name:"Тест"}, profile:{goal:"Сила и выносливость"}, measurements:[], active_session:finished?null:active, active_sets:finished?[]:sets, stats:{sessions,sets:15+sets.length,week_sessions:week,week_volume_kg:volume}, ...window.mockFeatures }; break;
@@ -69,6 +120,7 @@ const root = path.resolve(__dirname, "../miniapp");
         if (u.hostname === "telegram.org") return route.fulfill({ contentType:"application/javascript", body:"" });
         return route.abort();
       });
+      if(width!==480)await checkChat(page,width);
       if(width===480){
         // Different origins, same site so Chromium permits the mock's localStorage.
         await page.emulateMedia({reducedMotion:"no-preference"});

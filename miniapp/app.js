@@ -63,6 +63,7 @@ const EXERCISE_LIBRARY = [
 function showError(message) {
   $("loading").hidden = true; $("app").hidden = true; $("error").hidden = false;
   $("errorText").textContent = message;
+  if(!tg?.initData)$("error").after($("assistantCard"));
 }
 async function api(action, payload = {}) {
   const response = await fetch(API_URL, {
@@ -150,6 +151,7 @@ async function bootstrap() {
   tg.setHeaderColor?.("#081321"); tg.setBackgroundColor?.("#081321");
   initData = tg.initData || "";
   if(!initData) throw new Error("Telegram не передал данные авторизации. Закрой приложение и открой его заново через бота.");
+  if($("error").nextElementSibling===$("assistantCard"))$("app").querySelector(".welcome").after($("assistantCard"));
   const [data,programData] = await Promise.all([
     api("bootstrap"),
     api("programs").catch(error=>{
@@ -972,6 +974,13 @@ async function loadNotificationSettings(){
   });
 }
 $("openFullHistory")?.addEventListener("click",event=>openTab("history",event.currentTarget));
+$("chatLink").addEventListener("click",event=>{
+  if(!tg?.initData?.trim() || typeof tg.openTelegramLink!=="function")return;
+  try{tg.openTelegramLink(event.currentTarget.href);}
+  catch{return;} // Keep the plain link usable when the bridge fails.
+  event.preventDefault();
+  $("chatHelp").focus();
+});
 $("retry").addEventListener("click",()=>{ $("error").hidden=true;$("loading").hidden=false;bootstrap().catch(e=>showError(e.message));});
 $("starterWorkoutLink").addEventListener("click",()=>{
   $("todayWorkoutSection").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
