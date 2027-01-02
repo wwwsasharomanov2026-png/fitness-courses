@@ -5261,7 +5261,7 @@ document.getElementById("diaryEntries").addEventListener("click",async e=>{
 
 <!-- FORM music player: user-initiated playback only -->
 <style id="form-music-player-styles">
-#formMusicPlayer{position:fixed;z-index:10020;right:20px;bottom:20px;width:min(292px,calc(100vw - 28px));padding:12px 13px;border:1px solid rgba(133,198,244,.28);border-radius:18px;background:linear-gradient(145deg,rgba(17,35,55,.96),rgba(6,16,28,.96));color:#edf7ff;box-shadow:0 16px 42px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.07);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font:inherit}
+#formMusicPlayer{position:fixed;z-index:10020;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));width:min(292px,calc(100vw - 28px));max-width:calc(100vw - 28px);padding:12px 13px;border:1px solid rgba(133,198,244,.28);border-radius:18px;background:linear-gradient(145deg,rgba(17,35,55,.96),rgba(6,16,28,.96));color:#edf7ff;box-shadow:0 16px 42px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.07);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font:inherit}
 #formMusicPlayer .fmp-top{display:flex;align-items:center;gap:11px;min-width:0}
 #formMusicPlayer .fmp-disc{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid rgba(132,197,245,.25);border-radius:12px;background:linear-gradient(145deg,rgba(71,153,216,.25),rgba(19,54,83,.4));color:#9bd5ff;font-size:19px}
 #formMusicPlayer .fmp-copy{min-width:0;flex:1}
@@ -5287,7 +5287,7 @@ document.getElementById("diaryEntries").addEventListener("click",async e=>{
 #formMusicPlayer button:focus-visible,#formMusicPlayer input:focus-visible{outline:2px solid #b1e0ff;outline-offset:3px}
 #formMusicPlayer.is-playing .fmp-disc{animation:fmp-pulse 2.8s ease-in-out infinite}
 @keyframes fmp-pulse{0%,100%{box-shadow:0 0 0 0 rgba(92,174,238,0)}50%{box-shadow:0 0 0 6px rgba(92,174,238,.10)}}
-@media(max-width:700px){#formMusicPlayer{right:10px;bottom:var(--dock-space,calc(128px + env(safe-area-inset-bottom)));width:min(252px,calc(100vw - 20px));padding:10px 11px;border-radius:15px}#formMusicPlayer .fmp-disc{width:34px;height:34px;flex-basis:34px}#formMusicPlayer .fmp-play{width:36px;height:36px;flex-basis:36px}}
+@media(max-width:700px){#formMusicPlayer{right:max(10px,env(safe-area-inset-right));bottom:calc(var(--dock-space,128px) + env(safe-area-inset-bottom));width:min(252px,calc(100vw - 20px));max-width:calc(100vw - 20px);padding:10px 11px;border-radius:15px}#formMusicPlayer .fmp-disc{width:34px;height:34px;flex-basis:34px}#formMusicPlayer .fmp-play{width:36px;height:36px;flex-basis:36px}}
 @media(max-width:370px){#formMusicPlayer{width:calc(100vw - 20px)}}
 @media(prefers-reduced-motion:reduce){#formMusicPlayer *,#formMusicPlayer:before{animation:none!important;transition:none!important}}
 </style>
