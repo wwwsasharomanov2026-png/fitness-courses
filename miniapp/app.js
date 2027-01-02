@@ -234,8 +234,18 @@ async function startWorkout(programSlugOverride = null, programWeek = null, prog
   finally { if ($("startWorkout")) $("startWorkout").disabled = false; }
 }
 
+// Only untouched values copied from history belong to the old exercise.
+const historyFieldSources=new Map();
+for(const field of ["weight","reps"]){
+  $(field).addEventListener("input",()=>historyFieldSources.delete(field));
+}
 async function loadExerciseHistory(){
   const name=$("exercise").value.trim(),hint=$("exerciseHistoryHint"),requestId=++exerciseHistoryRequest;
+  for(const [field,source] of historyFieldSources){
+    if(source===name.toLowerCase())continue;
+    $(field).value=$(field).defaultValue;
+    historyFieldSources.delete(field);
+  }
   if(!name||!activeSession){hint.textContent="";return;}
   hint.textContent="Ищем предыдущий результат…";
   try{
@@ -251,6 +261,9 @@ async function loadExerciseHistory(){
     const bestVolume=rows.reduce((best,row)=>{const volume=Number(row.weight_kg||0)*Number(row.reps||0);return !best||volume>best.volume?{row,volume}:best;},null);
     hint.innerHTML='<div class="exercise-history-latest">Последний раз ('+escapeHtml(date)+'): <b>'+(weight===null?"без веса":weight+" кг")+' × '+Number(latest.reps||0)+'</b> · подход '+Number(latest.set_number||1)+' <button type="button" class="history-use-button" id="usePreviousSet">Подставить</button></div><div class="exercise-record-grid"><div><small>Лучший вес</small><b>'+(bestWeight?Number(bestWeight.weight_kg).toLocaleString("ru-RU")+" кг":"—")+'</b></div><div><small>Больше повторений</small><b>'+(bestReps?Number(bestReps.reps||0):"—")+'</b></div><div><small>Лучший объём за подход</small><b>'+(bestVolume&&bestVolume.volume>0?Math.round(bestVolume.volume).toLocaleString("ru-RU")+" кг":"—")+'</b></div></div>';
     $("usePreviousSet")?.addEventListener("click",()=>{
+      if(requestId!==exerciseHistoryRequest || $("exercise").value.trim()!==name)return;
+      historyFieldSources.set("weight",name.toLowerCase());
+      historyFieldSources.set("reps",name.toLowerCase());
       $("weight").value=weight===null?"":weight;
       $("reps").value=Number(latest.reps||10);
       hint.textContent="Вес и повторения подставлены. Номер подхода сохранён. При необходимости измени значения перед сохранением.";
@@ -266,6 +279,7 @@ function persistPendingSet(){
   }catch(error){console.warn("Could not persist pending workout set:",error);}
 }
 function fillPendingSetFields(payload){
+  historyFieldSources.clear();
   $("exercise").value=payload.exercise;
   $("setNumber").value=payload.set_number;
   $("reps").value=payload.reps;
