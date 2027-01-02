@@ -105,13 +105,12 @@
       ".account-flow-step",
       ".supplement-card",
       ".weekly-average-grid > div",
-      ".diary-panel",
       ".nutrition-form",
       ".history-panel",
       ".diary-four-week-report"
     ].join(",");
     document.querySelectorAll(selector).forEach(card => {
-      if (card.dataset.depthReady === "true") return;
+      if (card.closest("#workoutDiary") || card.dataset.depthReady === "true") return;
       card.dataset.depthReady = "true";
       card.classList.add("depth-tilt");
       let frame = 0;
