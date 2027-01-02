@@ -140,8 +140,38 @@ async function checkProgramOpening(page){
   assert.equal(await page.evaluate(()=>window.programWrites),0);
   console.log("PASS cancellable program opening: loading, close/focus, latest selection, late rejection, Escape and Back",page.viewportSize().width);
 }
+async function checkFinderLayout(page,group){
+  const options=page.locator('.finder-option[data-finder-group="'+group+'"]');
+  await options.first().waitFor({state:"visible"});
+  // Wait for the existing step-enter transition before measuring the layout.
+  await page.waitForFunction(g=>[...document.querySelectorAll('.finder-option[data-finder-group="'+g+'"]')].every(e=>getComputedStyle(e.closest("fieldset")).opacity==="1"),group);
+  const metrics=await options.evaluateAll(elements=>{
+    const row=elements[0].parentElement, box=row.getBoundingClientRect();
+    return {display:getComputedStyle(row).display,width:box.width,overflow:document.documentElement.scrollWidth>innerWidth,
+      buttons:elements.map(e=>{
+        const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+        return {x:r.x,y:r.y,w:r.width,h:r.height,font:parseFloat(s.fontSize),
+          clipped:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1||r.x<box.x-1||r.right>box.right+1};
+      })};
+  });
+  assert.equal(metrics.overflow,false);
+  assert.ok(metrics.buttons.every(b=>b.font>=15&&b.h>=48&&!b.clipped),JSON.stringify(metrics));
+  if(page.viewportSize().width>=1200){
+    assert.equal(metrics.display,"grid");
+    const rows=[...new Set(metrics.buttons.map(b=>Math.round(b.y)))];
+    assert.equal(rows.length,group==="goal"?2:1,JSON.stringify(metrics));
+    for(const y of rows){
+      const row=metrics.buttons.filter(b=>Math.round(b.y)===y);
+      assert.equal(row.length,3,JSON.stringify(metrics));
+      assert.ok(Math.max(...row.map(b=>b.w))-Math.min(...row.map(b=>b.w))<2,JSON.stringify(metrics));
+      assert.ok(row.reduce((total,b)=>total+b.w,0)>=metrics.width*.94,JSON.stringify(metrics));
+    }
+  }
+  console.log("PASS finder layout", page.viewportSize().width,group,JSON.stringify(metrics));
+}
 async function finderAnswers(page,goal,level,days){
   for(const [group,value] of [["goal",goal],["level",level],["days",days]]){
+    await checkFinderLayout(page,group);
     await page.click('[data-finder-group="'+group+'"][data-value="'+value+'"]');
     await page.click(group==="days"?"#findMyProgram":"#finderNext");
   }
