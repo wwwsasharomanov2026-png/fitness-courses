@@ -2450,6 +2450,7 @@ document.getElementById("exportAccountDataBtn").addEventListener("click",async()
 
 
 let data=[],programsLoadVersion=0;
+let programsLoadPending=null;
 const programCardInfo={
  fat:{tag:"ТРЕНАЖЁРНЫЙ ЗАЛ · 3 ТРЕНИРОВКИ В НЕДЕЛЮ",level:"Начальный и средний · можно вернуться после перерыва",levelBadge:"Средний",desc:"Силовая основа для снижения жировой массы с сохранением мышц, дозированное кардио и понятная система питания. Без жёстких запретов.",sample:[["Жим ногами","3 × 10–12"],["Жим от груди в тренажёре","3 × 8–12"],["Тяга верхнего блока","3 × 8–12"],["Румынская тяга с гантелями","2 × 10–12"]],bullets:["План на 4 недели","Техника упражнений с фото/видео","Дневник прогресса","Рекомендации по питанию"]},
  mass:{tag:"ТРЕНАЖЁРНЫЙ ЗАЛ · 4 ТРЕНИРОВКИ В НЕДЕЛЮ",level:"Средний и продвинутый · опыт силовых тренировок",levelBadge:"Продвинутый",desc:"Четырёхдневный сплит верх/низ с рабочими подходами, диапазонами повторений и плановой прогрессией нагрузки.",sample:[["Жим штанги лёжа","3 × 6–8"],["Тяга верхнего блока","3 × 8–10"],["Жим гантелей на наклонной скамье","2 × 8–12"],["Горизонтальная тяга блока","2 × 8–12"]],bullets:["План на 4 недели","Техника упражнений с фото/видео","Дневник прогресса","Рекомендации по питанию"]},
@@ -2475,6 +2476,11 @@ function renderProgramCards(){
 }
 async function loadPrograms(){
  const loadVersion=++programsLoadVersion;
+ const operation=loadProgramsResult(loadVersion);
+ programsLoadPending=operation;
+ try{return await operation;}finally{if(programsLoadPending===operation)programsLoadPending=null;}
+}
+async function loadProgramsResult(loadVersion){
  const cards=document.getElementById("cards");
  if(!data.length)cards.innerHTML='<p class="note" role="status" aria-live="polite">Секунду, подбираем программу…</p>';
  let result=null,lastError=null;
@@ -4004,7 +4010,7 @@ if ("serviceWorker" in navigator) {
  const result=document.getElementById("finderResult");
  const submit=document.getElementById("findMyProgram");
  if(steps.length!==3||!footer||!submit||!result)return;
- let currentStep=0;
+ let currentStep=0,finderIntent=0;
  const controls=document.createElement("div");
  controls.className="finder-navigation";
  controls.innerHTML='<button class="btn alt" type="button" id="finderBack">Назад</button><span class="finder-step-count" id="finderStepCount" aria-live="polite">Шаг 1 из 3</span><button class="btn" type="button" id="finderNext">Далее</button>';
@@ -4018,8 +4024,10 @@ if ("serviceWorker" in navigator) {
   element.focus({preventScroll:true});
   element.scrollIntoView({behavior:motion(),block:"start"});
  }
- document.getElementById("catalogJump").addEventListener("click",()=>reveal(document.getElementById("cards")));
+ document.getElementById("catalogJump").addEventListener("click",()=>{finderIntent++;reveal(document.getElementById("cards"));});
+ window.addEventListener("form:screen-change",event=>{if(event.detail?.screen!=="programs")finderIntent++;});
  function showStep(index,moveFocus=true){
+  finderIntent++;
   currentStep=Math.max(0,Math.min(2,index));
   steps.forEach((step,i)=>{step.hidden=i!==currentStep;});
   controls.hidden=false;
@@ -4043,6 +4051,7 @@ if ("serviceWorker" in navigator) {
   button.addEventListener("click",()=>{
    const group=button.dataset.finderGroup;
    choices[group]=button.dataset.value;
+   finderIntent++;
    finder.querySelectorAll('[data-finder-group="'+group+'"]').forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
    result.classList.remove("open");
   });
@@ -4066,7 +4075,28 @@ if ("serviceWorker" in navigator) {
   const scheduleNote=needsMassAdaptation?"В выбранной программе четыре тренировки. При графике в два или три дня не объединяй занятия и не сокращай их наугад — сначала согласуй подходящий вариант.":days==="2"?"Ты указал(а) две тренировки в неделю. В выбранной программе три занятия: проходи их по порядку, не пытаясь уместить всё за одну неделю.":days==="4"&&id!=="mass"?"Ты готов(а) к четырём и более занятиям. В этой программе заложено три основных занятия — дополнительный день лучше оставить под восстановление или лёгкую активность.":"Выбранная частота соответствует структуре программы.";
   result.innerHTML='<div class="eyebrow">Твой рекомендуемый маршрут</div><h4>'+((program&&program.name)||names[id])+'</h4><p>'+reason+'</p><p>'+scheduleNote+'</p><p class="note">Учтено: '+labels.goal[goal]+' · '+labels.level[level]+' · '+labels.days[days]+'. Это ориентир по структуре программ, а не медицинская рекомендация.</p><div class="actions"><button class="btn" type="button" id="openRecommendedProgram">Посмотреть программу</button><button class="btn alt" type="button" id="secondaryFinderAction">'+(needsMassAdaptation?"Обсудить адаптацию":"Изменить ответы")+'</button></div>';
   result.classList.add("open");
-  document.getElementById("openRecommendedProgram").addEventListener("click",()=>{if(typeof showProgram==="function"&&data.some(p=>p.id===id)){showProgram(id);return;}const button=document.getElementById("openRecommendedProgram");button.textContent="Повторить открытие";if(!result.querySelector(".finder-load-note"))button.parentElement.insertAdjacentHTML("beforebegin",'<p class="finder-load-note" role="status">Программа пока не загрузилась. Проверь соединение и попробуй ещё раз.</p>');});
+  document.getElementById("openRecommendedProgram").addEventListener("click",async event=>{
+   const button=event.currentTarget,request=++finderIntent;
+   const available=()=>typeof showProgram==="function"&&data.some(p=>p.id===id);
+   if(available()){showProgram(id);return;}
+   button.disabled=true;button.textContent="Загружаем программу…";
+   let note=result.querySelector(".finder-load-note");
+   if(!note){note=document.createElement("p");note.className="finder-load-note";note.setAttribute("role","status");button.parentElement.before(note);}
+   note.textContent="Проверяем каталог программ…";
+   try{
+    // Join an existing catalog request rather than starting another identical fetch.
+    if(programsLoadPending)await programsLoadPending;else await loadPrograms();
+   }catch(error){console.warn("Recommended program load:",error);}
+   if(!button.isConnected)return;
+   const ready=available();
+   button.disabled=false;button.textContent=ready?"Посмотреть программу":"Повторить открытие";
+   if(ready)note.remove();
+   else note.textContent="Программу пока не удалось открыть. Проверь соединение и повтори попытку или измени ответы.";
+   // Do not open an old recommendation after the visitor changes answers or leaves the catalog.
+   if(request!==finderIntent||!result.classList.contains("open")||!finder.getClientRects().length)return;
+   button.focus({preventScroll:true});
+   if(ready)showProgram(id);
+  });
   document.getElementById("secondaryFinderAction").addEventListener("click",()=>{
    if(needsMassAdaptation){
     window.__FORM_NAVIGATE_TO?.("contact","consult");
