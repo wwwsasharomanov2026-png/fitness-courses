@@ -2,6 +2,10 @@ const {chromium}=require("playwright");
 const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict"),{randomUUID}=require("node:crypto");
 const root=path.resolve(__dirname,".."), uid="11111111-1111-4111-8111-111111111111",other="22222222-2222-4222-8222-222222222222";
 const day=()=>new Date().toISOString().slice(0,10),stamp=()=>new Date().toISOString();
+let includePaidProgram=false;
+const syntheticProgram={id:"33333333-3333-4333-8333-333333333333",slug:"mass",title:"Набор мышечной массы",description:"Тестовый план",price:169,currency:"BYN",is_published:true};
+const syntheticOrder={id:"44444444-4444-4444-8444-444444444444",user_id:uid,program_id:syntheticProgram.id,status:"paid",archived_at:null,created_at:stamp(),confirmed_at:stamp(),amount:169,currency:"BYN"};
+const syntheticContent={content:{tag:"Тест",weeks:Array.from({length:4},(_,i)=>["Неделя "+(i+1),"Пн: Жим штанги лёжа 3 × 10–12 · отдых 90 с; Планка 2 × 30–40 с"])}};
 const logs=[{id:randomUUID(),user_id:other,exercise:"ЧУЖАЯ ЗАПИСЬ",workout_date:day(),sets:1,reps:9,weight_kg:99,created_at:stamp()}],sessions=[];
 const active=()=>sessions.find(s=>s.user_id===uid&&!s.finished_at)||null;
 const own=()=>logs.filter(l=>l.user_id===uid);
@@ -18,6 +22,11 @@ function webQuery(q){
   if(q.action==="insert"){data=(Array.isArray(q.body)?q.body:[q.body]).map(v=>q.table==="workout_logs"?addLog(v):start(v.program_name))}
   else if(q.action==="update"){selected.forEach(x=>Object.assign(x,q.body));data=selected;}
   else data=[...selected].reverse();
+ }
+ if(includePaidProgram){
+  if(q.table==="programs")data=[syntheticProgram];
+  if(q.table==="orders")data=[syntheticOrder].filter(x=>q.filters.every(([k,v])=>(x[k]??null)===v));
+  if(q.table==="program_content"&&q.filters.some(([k,v])=>k==="program_id"&&v===syntheticProgram.id))data=[syntheticContent];
  }
  if(q.single)data=data[0]??null;
  return {data,error:null};
@@ -94,5 +103,42 @@ function miniQuery(b){
   assert.equal(own().length,5);assert.equal(sessions.length,2);assert.ok(sessions.every(s=>s.finished_at));
   await waitText(phone,"#recentWorkoutRows","Набор мышечной массы");
   console.log("PASS: phone→desktop and desktop→phone start, save, resume and finish; 5 sets, exactly 2 sessions, no duplicate, isolated other user.");
+  // Exercise buttons are inserted only after the user opens a purchased program.
+  // No real orders, training rows or external video requests are made.
+  includePaidProgram=true;
+  for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
+   await pc.setViewportSize(viewport);
+   await pc.goto("https://form.invalid/#programs",{waitUntil:"domcontentloaded"});
+   await pc.reload({waitUntil:"domcontentloaded"});
+   await waitText(pc,"#diarySyncStatus","Синхронизировано");
+   assert.equal(await pc.locator("#sessionContent").count(),0,"Workout must be mounted lazily");
+   await pc.locator("#cards [data-program=mass]").click();
+   const prefill=pc.locator("#sessionContent [data-diary-prefill]");
+   await prefill.first().waitFor({state:"visible"});
+   assert.equal(await prefill.count(),1,"Time-based exercise must not become fake repetitions");
+   assert.equal(await prefill.getAttribute("data-diary-count"),"3");
+   assert.equal(await prefill.getAttribute("data-diary-reps"),"10","Use lower repetition target, not set count");
+   await pc.locator("#sessionContent .session-exercise-guide summary").first().click();
+   const video=pc.locator("#sessionContent [data-exercise-video]").first();
+   await video.click();
+   await pc.locator("#exerciseVideoModal.open").waitFor({state:"visible"});
+   await pc.locator("#exerciseVideoClose").click();
+   await pc.locator("#exerciseVideoModal").waitFor({state:"hidden"});
+   await pc.waitForFunction(()=>history.state?.formModal==="open"&&!history.state?.formExerciseVideo);
+   assert.equal(await pc.locator("#modal.open").count(),1,"Closing technique video must leave training open");
+   await prefill.click();
+   await pc.locator("#modal").waitFor({state:"hidden"});
+   await pc.locator("#workoutDiary").waitFor({state:"visible"});
+   assert.equal(new URL(pc.url()).hash,"#workoutDiary");
+   assert.equal(await pc.locator("#diaryExercise").inputValue(),"Жим штанги лёжа");
+   assert.equal(await pc.locator("#diaryProgram").inputValue(),syntheticProgram.title);
+   assert.deepEqual(await pc.locator("#diarySetRows [data-set-reps]").evaluateAll(rows=>rows.map(r=>r.value)),["10","10","10"]);
+   assert.deepEqual(await pc.locator("#diarySetRows [data-set-weight]").evaluateAll(rows=>rows.map(r=>r.value)),["","",""]);
+   assert.equal(own().length,5,"Prefill must never save an exercise by itself");
+   await pc.goBack({waitUntil:"domcontentloaded"});
+   await pc.locator("#programs").waitFor({state:"visible"});
+   assert.equal(new URL(pc.url()).hash,"#programs","Back must return to the program list");
+   console.log(`PASS: paid program→technique→diary transfer at ${viewport.width}×${viewport.height}; correct repetitions, no writes.`);
+  }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
