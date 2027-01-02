@@ -127,7 +127,7 @@ function renderSession() {
   $("sessionBadge").textContent = active ? "В процессе" : "Не начата";
   $("sessionBadge").classList.toggle("active",active);
   $("sessionTitle").textContent = active ? (activeSession.program_name || "Тренировка") : "Готов начать?";
-  if(!active)$("sessionDescription").textContent = "Выбери план или начни свободно. Подходы сохраняются в дневнике.";
+  if(!active)$("sessionDescription").textContent = "Выбери программу или начни свободно.";
   $("sessionActions").innerHTML = active
     ? '<button class="secondary full" id="resumeWorkout">Продолжить тренировку ↓</button>'
     : '<label class="program-picker">План тренировки<select id="workoutProgram"><option value="">Свободная тренировка</option></select></label><button id="startWorkout" class="primary full">Начать тренировку <span>→</span></button>';

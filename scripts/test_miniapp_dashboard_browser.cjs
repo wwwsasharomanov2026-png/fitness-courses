@@ -183,7 +183,7 @@ async function checkWorkoutFirstLayout(browser) {
       if(u.hostname==="mock.local"&&["index.html","app.js","styles.css","comfort-motion.css","sound.js"].includes(name)){
         let body=fs.readFileSync(path.join(root,name),"utf8");
         if(before&&name==="comfort-motion.css")body=body.split(marker)[0];
-        if(before&&name==="index.html")body=body.replace("Выбери план или начни свободно. Подходы сохраняются в дневнике.","Запусти занятие, добавляй упражнения и сохраняй каждый подход по мере выполнения.");
+        if(before&&name==="index.html")body=body.replace("Выбери программу или начни свободно.","Запусти занятие, добавляй упражнения и сохраняй каждый подход по мере выполнения.");
         return route.fulfill({contentType:name.endsWith(".css")?"text/css":name.endsWith(".js")?"application/javascript":"text/html",body});
       }
       if(u.hostname==="telegram.org")return route.fulfill({contentType:"application/javascript",body:""});

@@ -158,8 +158,13 @@ main,#app,.section,.tab-panel,.workout-card,.exercise-form{min-width:0}
   #statGoal{grid-column:2;grid-row:1/3;text-align:right;font-size:17px;margin:0;line-height:1.2}
 }
 @media(max-width:380px){
+  main{padding-top:10px}
+  .welcome{min-height:96px;padding:12px 13px;margin-bottom:12px}
+  #todayWorkoutSection{margin-top:12px}
+  #todayWorkoutSection>.section-heading{margin-bottom:8px}
   #todayWorkoutSection .workout-card{padding:12px}
-  #todayWorkoutSection .workout-card p{margin-bottom:9px}
+  #todayWorkoutSection .workout-card h3{margin:8px 0 4px}
+  #todayWorkoutSection .workout-card p{margin-bottom:7px;line-height:1.35}
   #activeWorkout .set-row:has(.set-delete){grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}
   #activeWorkout .set-row:has(.set-delete)>span{grid-column:1/-1}
   #activeWorkout .set-row:has(.set-delete)>b{text-align:left}
