@@ -104,3 +104,6 @@ main,#app,.section,.tab-panel,.workout-card,.exercise-form{min-width:0}
 /* Keep the mouse target stationary on long exercise lists. */
 .exercise-library-card:hover{transform:none}
 .exercise-library-card .library-prompt{font-size:14px;line-height:1.4;margin:10px 0 0}
+#activeWorkout>.section-heading{flex-wrap:wrap}
+#elapsed{white-space:nowrap;max-width:100%;font-size:clamp(16px,4.6vw,20px)}
+#elapsedHint{margin:0 0 14px;line-height:1.4}

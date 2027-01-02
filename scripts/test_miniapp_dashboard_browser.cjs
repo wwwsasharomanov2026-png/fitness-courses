@@ -13,15 +13,19 @@ const root = path.resolve(__dirname, "../miniapp");
       // Synthetic state only. Never send a real request to Telegram or Supabase.
       await page.addInitScript(() => {
         window.Telegram = { WebApp: { initData: "synthetic-only", ready(){}, expand(){}, setHeaderColor(){}, setBackgroundColor(){}, showConfirm(_, cb){cb(!window.cancelConfirm)}, HapticFeedback: { notificationOccurred(){}, impactOccurred(){} } } };
+        const elapsedTest=location.search==="?elapsed";
+        if(elapsedTest)Date.now=()=>Date.UTC(2026,11,31,18);
+        window.writes=[];
         let sets = [
           { id:"s1", exercise:"Жим гантелей лёжа", set_number:1, reps:10, weight_kg:20 },
           { id:"s2", exercise:"Жим гантелей лёжа", set_number:2, reps:10, weight_kg:20 },
         ];
         let finished = false, sessions = 0, week = 0, volume = 0;
-        const active = { id:"11111111-1111-4111-8111-111111111111", program_name:"Тестовая тренировка", started_at:new Date().toISOString() };
+        const active = { id:"11111111-1111-4111-8111-111111111111", program_name:"Тестовая тренировка", started_at:new Date(Date.now()-(elapsedTest?991*60000:0)).toISOString() };
         window.deleteRequests = 0;
         window.fetch = async (url, options = {}) => {
           const body = JSON.parse(options.body || "{}");
+          if(elapsedTest && !["bootstrap","programs","history","exercise_history"].includes(body.action))window.writes.push(body.action);
           let result;
           switch(body.action) {
             case "bootstrap": result = { telegram_user:{id:42,first_name:"Тест"}, profile:{goal:"Сила и выносливость"}, measurements:[], active_session:finished?null:active, active_sets:finished?[]:sets, stats:{sessions,sets:15+sets.length,week_sessions:week,week_volume_kg:volume}, ...window.mockFeatures }; break;
@@ -102,6 +106,54 @@ const root = path.resolve(__dirname, "../miniapp");
         assert.ok(await trigger.evaluate(el=>document.activeElement===el));
         assert.ok(Math.abs(await frame.evaluate(()=>scrollY-window.beforeOpen))<=1);
         await page.emulateMedia({reducedMotion:"reduce"});
+      }
+      if(width!==480){
+        const height=width===320?568:844;
+        await page.setViewportSize({width,height});
+        for(const reducedMotion of ["no-preference","reduce"]){
+          await page.emulateMedia({reducedMotion});
+          await page.goto("https://mock.local/index.html?elapsed");
+          await page.waitForSelector("#resumeWorkout");
+          assert.equal(await page.textContent("#elapsed"),"16:31:00");
+          assert.match(await page.textContent("#sessionDescription"),/началась давно/);
+          assert.match(await page.textContent("#elapsedHint"),/включая паузы/);
+          await page.click("#resumeWorkout");
+          await page.waitForFunction(()=>{
+            const box=s=>document.querySelector(s).getBoundingClientRect();
+            return box("#activeWorkout").top>=box(".topbar").bottom &&
+              box("#elapsedHint").bottom<innerHeight && box("#elapsed").top>=box(".topbar").bottom;
+          },null,{timeout:3000});
+          assert.ok(await page.evaluate(()=>{
+            const timer=document.querySelector("#elapsed"), r=timer.getBoundingClientRect();
+            const title=document.querySelector("#activeWorkout h2").getBoundingClientRect();
+            return timer.scrollWidth<=timer.clientWidth+1 && (r.left>=title.right || r.top>=title.bottom) &&
+              document.documentElement.scrollWidth<=innerWidth;
+          }));
+          for(const selector of ["#saveSet","#finishWorkout"]){
+            await page.locator(selector).evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+            await page.locator(selector).click({trial:true,timeout:3000});
+          }
+          const samples=await page.evaluate(async()=>{
+            const original=activeSession;
+            const results=[];
+            for(const age of [3599,3600,5400,21600,21601,null,"bad"]){
+              const started_at=typeof age==="number"?new Date(Date.now()-age*1000).toISOString():age??undefined;
+              window.mockFeatures={active_session:{...original,started_at}};
+              await bootstrap();
+              results.push([$("elapsed").textContent,$("sessionDescription").textContent,activeSession.id===original.id]);
+            }
+            return results;
+          });
+          assert.deepEqual(samples.map(x=>x[0]),["59:59","1:00:00","1:30:00","6:00:00","6:00:01","—","—"]);
+          assert.ok(samples.every(x=>x[2]));
+          assert.ok(samples.slice(0,4).every(x=>!x[1].includes("давно")));
+          assert.match(samples[4][1],/началась давно/);
+          assert.ok(samples.slice(5).every(x=>x[1].includes("неизвестно")));
+          assert.equal(await page.textContent("#restDisplay"),"01:30");
+          assert.deepEqual(await page.evaluate(()=>window.writes),[]);
+          console.log("PASS elapsed",width,height,reducedMotion);
+        }
+        await page.setViewportSize({width,height:844});
       }
       await page.goto("https://mock.local/index.html");
       await page.locator("#app").waitFor({state:"visible"});

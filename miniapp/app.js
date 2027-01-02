@@ -118,16 +118,30 @@ function renderSession() {
   $("sessionBadge").textContent = active ? "В процессе" : "Не начата";
   $("sessionBadge").classList.toggle("active",active);
   $("sessionTitle").textContent = active ? (activeSession.program_name || "Тренировка") : "Готов начать?";
-  $("sessionDescription").textContent = active ? "Тренировка уже идёт. Каждый сохранённый подход останется в дневнике." : "Запусти занятие, добавляй упражнения и сохраняй каждый подход по мере выполнения.";
+  if(!active)$("sessionDescription").textContent = "Запусти занятие, добавляй упражнения и сохраняй каждый подход по мере выполнения.";
   $("sessionActions").innerHTML = active
     ? '<button class="secondary full" id="resumeWorkout">Продолжить тренировку ↓</button>'
     : '<label class="program-picker">План тренировки<select id="workoutProgram"><option value="">Свободная тренировка</option></select></label><button id="startWorkout" class="primary full">Начать тренировку <span>→</span></button>';
   $("startWorkout")?.addEventListener("click",()=>startWorkout());
   populateProgramPicker();
-  $("resumeWorkout")?.addEventListener("click",()=>$("activeWorkout").scrollIntoView({behavior:"smooth"}));
+  $("resumeWorkout")?.addEventListener("click",()=>$("activeWorkout").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"}));
   if(active){startElapsedTicker();renderSets();}else stopElapsedTicker();
 }
-function updateElapsed(){if(!activeSession)return;const seconds=Math.max(0,Math.floor((Date.now()-sessionStartedAt)/1000));$("elapsed").textContent=formatTime(seconds);}
+const LONG_SESSION_SECONDS=6*60*60;
+function updateElapsed(){
+  if(!activeSession)return;
+  const seconds=Math.floor((Date.now()-sessionStartedAt)/1000);
+  const valid=Number.isFinite(seconds)&&seconds>=0;
+  const hours=Math.floor(seconds/3600);
+  const time=valid ? (hours ? hours+":" : "")+formatTime(seconds%3600) : "—";
+  const hint=!valid ? "Время начала неизвестно. Можно продолжить или завершить тренировку."
+    : seconds>LONG_SESSION_SECONDS ? "Тренировка началась давно. Продолжи или заверши её. Сохранённые подходы останутся в дневнике."
+    : "Тренировка уже идёт. Каждый сохранённый подход останется в дневнике.";
+  const caption=valid ? "Время с начала тренировки, включая паузы." : "Время начала неизвестно.";
+  for(const [id,text] of [["elapsed",time],["elapsedHint",caption],["sessionDescription",hint]]){
+    if($(id).textContent!==text)$(id).textContent=text;
+  }
+}
 function startElapsedTicker(){stopElapsedTicker();sessionStartedAt=Date.parse(activeSession.started_at);updateElapsed();elapsedInterval=setInterval(updateElapsed,1000);}
 function stopElapsedTicker(){if(elapsedInterval)clearInterval(elapsedInterval);elapsedInterval=null;}
 async function bootstrap() {
