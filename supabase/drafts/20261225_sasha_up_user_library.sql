@@ -1,5 +1,5 @@
 -- SASHA UP per-account Mini App library.
--- Draft only: apply after review; never run automatically against production.
+-- Coordinated v2 client rollout; server-only cloud library.
 
 create table if not exists public.sasha_up_user_library (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -12,7 +12,7 @@ create table if not exists public.sasha_up_user_library (
   constraint sasha_up_user_library_favorites_array
     check (jsonb_typeof(favorite_exercises) = 'array'),
   constraint sasha_up_user_library_payload_size
-    check (octet_length(custom_workout_plans::text) + octet_length(favorite_exercises::text) <= 100000),
+    check (octet_length(custom_workout_plans::text) + octet_length(favorite_exercises::text) <= 150000),
   constraint sasha_up_user_library_plans_count
     check (case when jsonb_typeof(custom_workout_plans) = 'array' then jsonb_array_length(custom_workout_plans) <= 50 else false end),
   constraint sasha_up_user_library_favorites_count
@@ -23,8 +23,8 @@ alter table public.sasha_up_user_library enable row level security;
 
 -- This table is accessed only through the Telegram-authenticated Edge Function.
 -- The service role bypasses RLS; no browser role receives table privileges.
-revoke all on table public.sasha_up_user_library from public, anon, authenticated;
-grant select, insert, update, delete on table public.sasha_up_user_library to service_role;
+revoke all on table public.sasha_up_user_library from public, anon, authenticated, service_role;
+grant select, insert, update on table public.sasha_up_user_library to service_role;
 
 comment on table public.sasha_up_user_library is
   'Private per-account Mini App plans and exercise favorites; access via Telegram-validated Edge Function only.';
@@ -39,7 +39,7 @@ create or replace function public.sasha_up_save_user_library(
   p_favorite_exercises jsonb
 ) returns jsonb
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 declare
@@ -49,11 +49,12 @@ begin
   if p_user_id is null or p_expected_revision is null or p_expected_revision < 0 then
     raise exception 'Invalid library revision';
   end if;
-  if pg_catalog.jsonb_typeof(p_custom_workout_plans) <> 'array'
+  if p_custom_workout_plans is null or p_favorite_exercises is null
+     or pg_catalog.jsonb_typeof(p_custom_workout_plans) <> 'array'
      or pg_catalog.jsonb_typeof(p_favorite_exercises) <> 'array'
      or pg_catalog.jsonb_array_length(p_custom_workout_plans) > 50
      or pg_catalog.jsonb_array_length(p_favorite_exercises) > 100
-     or pg_catalog.octet_length(p_custom_workout_plans::text) + pg_catalog.octet_length(p_favorite_exercises::text) > 100000 then
+     or pg_catalog.octet_length(p_custom_workout_plans::text) + pg_catalog.octet_length(p_favorite_exercises::text) > 150000 then
     raise exception 'Invalid library payload';
   end if;
 
@@ -72,12 +73,17 @@ begin
     get diagnostics v_inserted = row_count;
     if v_inserted = 1 then
       select * into v_row from public.sasha_up_user_library where user_id = p_user_id;
-      return pg_catalog.jsonb_build_object('ok', true, 'revision', v_row.revision, 'updated_at', v_row.updated_at);
+      return pg_catalog.jsonb_build_object('ok', true, 'revision', v_row.revision, 'updated_at', v_row.updated_at, 'user_library', pg_catalog.jsonb_build_object('custom_workout_plans', v_row.custom_workout_plans, 'favorite_exercises', v_row.favorite_exercises));
     end if;
     select * into v_row
     from public.sasha_up_user_library
     where user_id = p_user_id
     for update;
+  end if;
+
+  -- A lost success response can be replayed without incrementing revision.
+  if found and p_expected_revision <= v_row.revision and v_row.custom_workout_plans = p_custom_workout_plans and v_row.favorite_exercises = p_favorite_exercises then
+    return pg_catalog.jsonb_build_object('ok', true, 'revision', v_row.revision, 'updated_at', v_row.updated_at, 'user_library', pg_catalog.jsonb_build_object('custom_workout_plans', v_row.custom_workout_plans, 'favorite_exercises', v_row.favorite_exercises));
   end if;
 
   if not found or v_row.revision <> p_expected_revision then
@@ -99,8 +105,10 @@ begin
   where user_id = p_user_id
   returning * into v_row;
 
-  return pg_catalog.jsonb_build_object('ok', true, 'revision', v_row.revision, 'updated_at', v_row.updated_at);
+  return pg_catalog.jsonb_build_object('ok', true, 'revision', v_row.revision, 'updated_at', v_row.updated_at, 'user_library', pg_catalog.jsonb_build_object('custom_workout_plans', v_row.custom_workout_plans, 'favorite_exercises', v_row.favorite_exercises));
 end;
 $$;
-revoke all on function public.sasha_up_save_user_library(uuid,bigint,jsonb,jsonb) from public, anon, authenticated;
+revoke all on function public.sasha_up_save_user_library(uuid,bigint,jsonb,jsonb) from public, anon, authenticated, service_role;
 grant execute on function public.sasha_up_save_user_library(uuid,bigint,jsonb,jsonb) to service_role;
+
+notify pgrst,'reload schema';
