@@ -750,6 +750,10 @@ function renderHistory(filter="all"){
   const sets=sessions.reduce((sum,x)=>sum+Number(x.set_count||0),0);
   const volume=sessions.reduce((sum,x)=>sum+Number(x.volume_kg||0),0);
   summary.innerHTML='<div><strong>'+sessions.length+'</strong><small>занятий и записей</small></div><div><strong>'+sets+'</strong><small>подходов</small></div><div><strong>'+Math.round(volume).toLocaleString("ru-RU")+' кг</strong><small>объём</small></div>';
+  if(!sessions.length && filter==="30" && historyCache.length){
+    target.innerHTML='<div class="empty-state"><strong>За последние 30 дней записей нет</strong><p>Выбери «Всё время», чтобы увидеть предыдущие занятия.</p></div>';
+    return;
+  }
   if(!sessions.length){target.innerHTML='<div class="empty-state"><strong>Пока нет записей</strong><p>Завершённые занятия и старые записи появятся здесь. Начни с одной тренировки — дальше будет что сравнивать.</p></div>';return;}
   target.innerHTML=sessions.map((x,index)=>{
     const exercises=Array.isArray(x.exercises)?x.exercises:[];
@@ -759,13 +763,25 @@ function renderHistory(filter="all"){
 }
 async function loadHistory(){
   const target=$("historyRows");target.innerHTML='<p class="muted">Загружаем дневник…</p>';
+  let filter="all", loaded=false;
+  const buttons=document.querySelectorAll("[data-history-filter]");
+  function selectFilter(value){
+    filter=value;
+    buttons.forEach(button=>{
+      const selected=button.dataset.historyFilter===filter;
+      button.classList.toggle("active",selected);
+      button.setAttribute("aria-pressed",String(selected));
+    });
+    if(loaded)renderHistory(filter);
+  }
+  buttons.forEach(button=>button.addEventListener("click",()=>selectFilter(button.dataset.historyFilter)));
+  selectFilter(filter);
   try{
-    const data=await api("history");historyCache=data.sessions||[];
-    document.querySelectorAll("[data-history-filter]").forEach(button=>button.addEventListener("click",()=>{
-      document.querySelectorAll("[data-history-filter]").forEach(item=>item.classList.toggle("active",item===button));
-      renderHistory(button.dataset.historyFilter);
-    }));
-    renderHistory("all");
+    const data=await api("history");
+    if(target!==$("historyRows"))return;
+    historyCache=data.sessions||[];
+    loaded=true;
+    renderHistory(filter);
   }catch(e){target.textContent=e.message;}
 }
 async function loadPrograms(origin){
