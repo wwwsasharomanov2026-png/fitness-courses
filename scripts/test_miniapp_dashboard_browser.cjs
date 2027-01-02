@@ -151,9 +151,104 @@ async function checkConcurrentProfileSettings(browser){
     console.log("PASS concurrent profile/settings: two clients, partial writes preserve other fields, explicit clear, no-op, blocked in-flight/reopen, error/retry and post-save read failure.");
   }finally{gates.forEach(g=>g.release());await a.close();await b.close();}
 }
+
+async function checkWorkoutFirstLayout(browser) {
+  const marker="/* Workout-first dashboard: put today's action ahead of secondary dashboard data. */";
+  fs.mkdirSync("artifacts/visual",{recursive:true});
+  for(const [width,height] of [[320,568],[390,844],[480,640]]) {
+    let before=false;
+    const page=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:"reduce",serviceWorkers:"block"});
+    const errors=[];
+    page.on("pageerror",error=>errors.push(error.message));
+    await page.addInitScript(()=>{
+      window.Telegram={WebApp:{initData:"synthetic-workout-layout",ready(){},expand(){},setHeaderColor(){},setBackgroundColor(){},showConfirm(_,cb){cb(false)}}};
+      const active=new URLSearchParams(location.search).get("active")==="1";
+      const sets=[
+        {id:"long",exercise:"Приседания со штангой на плечах",set_number:3,reps:12,weight_kg:127.5},
+        {id:"bodyweight",exercise:"Подтягивания с собственным весом",set_number:1,reps:18,weight_kg:null}
+      ];
+      window.fetch=async(_,options={})=>{
+        const body=JSON.parse(options.body||"{}");
+        let result;
+        if(body.action==="bootstrap")result={telegram_user:{id:42,first_name:"Саша"},profile:{goal:"Набор мышечной массы и выносливость"},measurements:[],active_session:active?{id:"11111111-1111-4111-8111-111111111111",program_name:"Силовая тренировка",started_at:new Date().toISOString()}:null,active_sets:active?sets:[],stats:{sessions:8,sets:24,week_sessions:3,week_volume_kg:1775},capabilities:{delete_set:true}};
+        else if(body.action==="programs")result={programs:[]};
+        else if(body.action==="history")result={sessions:[]};
+        else if(body.action==="exercise_history")result={history:[]};
+        else throw Error("Unexpected synthetic layout action: "+body.action);
+        return new Response(JSON.stringify(result),{status:200,headers:{"Content-Type":"application/json"}});
+      };
+    });
+    await page.route("**/*",route=>{
+      const u=new URL(route.request().url()),name=path.basename(u.pathname);
+      if(u.hostname==="mock.local"&&["index.html","app.js","styles.css","comfort-motion.css","sound.js"].includes(name)){
+        let body=fs.readFileSync(path.join(root,name),"utf8");
+        if(before&&name==="comfort-motion.css")body=body.split(marker)[0];
+        if(before&&name==="index.html")body=body.replace("Выбери программу или начни свободно.","Запусти занятие, добавляй упражнения и сохраняй каждый подход по мере выполнения.");
+        return route.fulfill({contentType:name.endsWith(".css")?"text/css":name.endsWith(".js")?"application/javascript":"text/html",body});
+      }
+      if(u.hostname==="telegram.org")return route.fulfill({contentType:"application/javascript",body:""});
+      return route.abort();
+    });
+    const load=async(active=false)=>{
+      await page.goto("https://mock.local/index.html"+(active?"?active=1":""));
+      await page.locator("#app").waitFor({state:"visible"});
+      await page.waitForFunction(()=>document.querySelector("#connection").innerText.includes("Подключено"));
+      await page.waitForFunction(()=>!document.querySelector("#recentWorkoutRows").innerText.includes("Загружаем"));
+    };
+    const geometry=()=>page.evaluate(()=>{
+      const a=document.querySelector("#startWorkout"),r=a.getBoundingClientRect(),nav=document.querySelector(".bottom-nav").getBoundingClientRect();
+      return {top:Math.round(r.top),bottom:Math.round(r.bottom),height:Math.round(r.height),navTop:Math.round(nav.top),scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth};
+    });
+    try {
+      // Reconstruct baseline order using the same elements and original stylesheet.
+      before=true;
+      await load();
+      await page.evaluate(()=>{
+        const today=document.querySelector("#todayWorkoutSection"),active=document.querySelector("#activeWorkout"),assistant=document.querySelector("#assistantCard");
+        document.querySelector("#starterGuide").after(today,active);
+        document.querySelector(".stats-grid").before(assistant);
+        document.querySelector("#sessionDescription").textContent="Запусти занятие, добавляй упражнения и сохраняй каждый подход по мере выполнения.";
+        window.scrollTo(0,0);
+      });
+      const old=await geometry();
+      await page.screenshot({path:"artifacts/visual/miniapp-workout-before-"+width+".png"});
+      before=false;
+      await load();
+      await page.evaluate(()=>window.scrollTo(0,0));
+      const next=await geometry();
+      await page.screenshot({path:"artifacts/visual/miniapp-workout-after-"+width+".png"});
+      assert.ok(old.top>old.navTop,JSON.stringify({width,old}));
+      assert.ok(next.top>=0&&next.bottom<=next.navTop+1&&next.height>=48,JSON.stringify({width,next}));
+      assert.ok(next.scrollWidth<=next.viewport+1,JSON.stringify({width,next}));
+      const goal=await page.locator("#statGoal").evaluate(el=>({visible:getComputedStyle(el).overflow==="visible",width:el.scrollWidth,client:el.clientWidth,lines:el.textContent}));
+      assert.ok(goal.visible&&goal.width<=goal.client+1&&goal.lines.includes("выносливость"),JSON.stringify({width,goal}));
+      assert.ok(await page.evaluate(()=>document.querySelector("#todayWorkoutSection").compareDocumentPosition(document.querySelector(".stats-grid"))&Node.DOCUMENT_POSITION_FOLLOWING));
+      await load(true);
+      await page.locator("#resumeWorkout").click();
+      await page.waitForFunction(()=>document.querySelector("#activeWorkout").getBoundingClientRect().top>=document.querySelector(".topbar").getBoundingClientRect().bottom-1);
+      await page.locator("#setList").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+      await page.screenshot({path:"artifacts/visual/miniapp-workout-sets-"+width+".png"});
+      const sets=await page.locator(".set-row").evaluateAll(rows=>rows.map(row=>{
+        const box=el=>el.getBoundingClientRect(),outer=box(row),name=box(row.querySelector("span")),metric=box(row.querySelector("b")),del=box(row.querySelector(".set-delete"));
+        const overlap=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;
+        return {width:row.scrollWidth,client:row.clientWidth,deleteWidth:del.width,deleteHeight:del.height,inside:[name,metric,del].every(r=>r.left>=outer.left-1&&r.right<=outer.right+1),overlap:overlap(name,metric)||overlap(name,del)||overlap(metric,del)};
+      }));
+      assert.equal(sets.length,2);
+      assert.ok(sets.every(r=>r.width<=r.client+1&&r.deleteWidth>=44&&r.deleteHeight>=44&&r.inside&&!r.overlap),JSON.stringify({width,sets}));
+      const del=page.locator('[data-delete-set="long"]');
+      await del.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+      const tappable=await del.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
+      assert.ok(tappable,"Delete control is obscured at "+width);
+      assert.deepEqual(errors,[]);
+      console.log("PASS workout-first layout",width+"x"+height,JSON.stringify({old,next,sets}));
+    }finally{await page.close();}
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
+    await checkWorkoutFirstLayout(browser);
     await checkConcurrentProfileSettings(browser);
     for (const width of [320, 390, 480, 1440]) {
       const page = await browser.newPage({ hasTouch:true, viewport: { width, height: width===480 ? 640 : 844 }, reducedMotion: "reduce" });

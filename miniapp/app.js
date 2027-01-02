@@ -127,7 +127,7 @@ function renderSession() {
   $("sessionBadge").textContent = active ? "В процессе" : "Не начата";
   $("sessionBadge").classList.toggle("active",active);
   $("sessionTitle").textContent = active ? (activeSession.program_name || "Тренировка") : "Готов начать?";
-  if(!active)$("sessionDescription").textContent = "Запусти занятие, добавляй упражнения и сохраняй каждый подход по мере выполнения.";
+  if(!active)$("sessionDescription").textContent = "Выбери программу или начни свободно.";
   $("sessionActions").innerHTML = active
     ? '<button class="secondary full" id="resumeWorkout">Продолжить тренировку ↓</button>'
     : '<label class="program-picker">План тренировки<select id="workoutProgram"><option value="">Свободная тренировка</option></select></label><button id="startWorkout" class="primary full">Начать тренировку <span>→</span></button>';
@@ -159,7 +159,7 @@ async function bootstrap() {
   tg.setHeaderColor?.("#081321"); tg.setBackgroundColor?.("#081321");
   initData = tg.initData || "";
   if(!initData) throw new Error("Telegram не передал данные авторизации. Закрой приложение и открой его заново через бота.");
-  if($("error").nextElementSibling===$("assistantCard"))$("app").querySelector(".welcome").after($("assistantCard"));
+  if($("error").nextElementSibling===$("assistantCard"))$("statGoal").closest(".stats-grid").after($("assistantCard"));
   const [data,programData] = await Promise.all([
     api("bootstrap",{library_client_version:2,set_client_version:2}),
     api("programs").catch(error=>{
