@@ -248,3 +248,9 @@ GitHub Actions для HEAD `838e7eaaa077f1ffbe81cfa9defdefb797735819`:
 Production не менялся; rollout требует отдельного подтверждения.
 
 Документация `docs/BOT_COST_OPTIMIZATION.md` переписана с корректной нумерацией и точным разделением подтверждённых проверок и ожидающего CI.
+
+
+### 2 января 2027 — Mini App: переход к фитнес-ассистенту
+- После пользовательского воспроизведения на iPhone исправлен переход: `openTelegramLink` + явный `close()` на Telegram 7.0+, сохранён обычный href при ошибке, подсказка скрыта до попытки и не получает фокус. Cache key `chat-close-20270102`.
+- PR #320, merge `23a9569461dfe06bd62368cd95255f089bd00a1d`. PR Site quality и Mini App quality success; браузерный шаг Test Mini App dashboard with mock data success. Main Site quality success, deploy 53265241930 success. Публичный HTML возвращает новую версию. Реальное открытие на iPhone ещё требует подтверждения пользователя. База и Edge Functions не изменялись.
+- Следующий шаг: проверить на устройстве пользователя; не менять другие части до подтверждения.
