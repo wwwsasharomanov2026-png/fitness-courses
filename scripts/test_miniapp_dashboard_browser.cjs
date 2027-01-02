@@ -190,6 +190,8 @@ async function checkConcurrentProfileSettings(browser){
         let finished = false, sessions = 0, week = 0, volume = 0;
         const active = { id:"11111111-1111-4111-8111-111111111111", program_name:"Тестовая тренировка", started_at:new Date(Date.now()-(elapsedTest?991*60000:0)).toISOString() };
         window.deleteRequests = 0;
+        if(sessionStorage.getItem("mockCloud")==="1")window.mockFeatures={capabilities:{delete_set:true},library_available:true,library_client_version:2,user_library:JSON.parse(sessionStorage.getItem("mockLibrary")||'{"custom_workout_plans":[],"favorite_exercises":[]}'),library_revision:Number(sessionStorage.getItem("mockLibraryRevision")||1)};
+
         let notificationSettings={training:false,achievements:true,habits:false,messages:true};
         window.fetch = async (url, options = {}) => {
           const body = JSON.parse(options.body || "{}");
@@ -197,6 +199,11 @@ async function checkConcurrentProfileSettings(browser){
           let result;
           switch(body.action) {
             case "bootstrap": result = { telegram_user:{id:42,first_name:"Тест"}, profile:{goal:"Сила и выносливость"}, measurements:[], active_session:finished?null:active, active_sets:finished?[]:sets, stats:{sessions,sets:15+sets.length,week_sessions:week,week_volume_kg:volume}, ...window.mockFeatures }; break;
+            case "save_user_library": {
+              if(!window.mockFeatures||body.revision!==window.mockFeatures.library_revision){result={conflict:true,revision:window.mockFeatures?.library_revision||0,user_library:window.mockFeatures?.user_library};break;}
+              window.mockFeatures={...window.mockFeatures,user_library:body.library,library_revision:body.revision+1};
+              sessionStorage.setItem("mockLibrary",JSON.stringify(body.library));sessionStorage.setItem("mockLibraryRevision",String(body.revision+1));result={ok:true,revision:body.revision+1,user_library:body.library};break;
+            }
             case "get_notifications":
               result=window.failNotifications ? {error:"offline"} : {settings:{...notificationSettings}};
               break;
@@ -493,8 +500,9 @@ async function checkConcurrentProfileSettings(browser){
         }
       }
       await page.evaluate(async () => {
-        window.mockFeatures = { capabilities:{delete_set:true}, library_available:true,
+        window.mockFeatures = { capabilities:{delete_set:true}, library_available:true,library_client_version:2,
           user_library:{custom_workout_plans:[], favorite_exercises:[]}, library_revision:1 };
+        sessionStorage.setItem("mockCloud","1");
         await bootstrap();
       });
       assert.equal(await page.textContent("#connection"), "Подключено · планы и избранное в облаке");
@@ -589,6 +597,7 @@ async function checkConcurrentProfileSettings(browser){
         await builder.click();
         const after=await plans();
         assert.equal(after.length,2);
+        assert.equal(await page.evaluate(()=>JSON.parse(sessionStorage.getItem("mockLibrary")).custom_workout_plans.length),2);
         assert.equal(after.find(p=>p.id===original.id).name,"План В");
         assert.deepEqual(after.find(p=>p.name==="План Б"),before.find(p=>p.name==="План Б"));
         await page.click("#closeTab");

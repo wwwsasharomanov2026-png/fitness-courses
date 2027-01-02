@@ -22,9 +22,10 @@ assert.match(migration, /current_row\.progress_data\s*->\s*'sashaUpMeasurements'
 assert.match(migration, /on conflict\s*\(user_id\)\s*do update/i);
 
 // Mini App appends must lock the same progress row; only the trusted server
-// role may invoke this SECURITY DEFINER RPC.
+// role may invoke this SECURITY INVOKER RPC.
 assert.match(migration, /function public\.sasha_up_miniapp_append_measurement/i);
-assert.match(migration, /security definer/i);
+assert.match(migration, /sasha_up_miniapp_append_measurement[\s\S]*?security invoker/i);
+assert.match(migration, /workout_progress_preserve_measurements/i);
 assert.match(migration, /for update/i);
 assert.match(migration, /grant execute[\s\S]*to service_role/i);
 assert.match(migration, /revoke all[\s\S]*from public, anon, authenticated/i);
@@ -39,7 +40,7 @@ assert.match(migration, /Measurement operation ID was reused with different valu
 assert.match(migration, /return case[\s\S]*?v_progress -> 'sashaUpMeasurements'/i);
 assert.match(migration, /insert into public\.sasha_up_measurement_operations/i);
 assert.match(migration, /sasha_up_miniapp_append_measurement\(uuid, numeric, numeric, uuid\)/i);
-assert.match(api, /operationId=String\(input\.client_operation_id\|\|""\)/);
+assert.match(api, /operationId=typeof input\.client_operation_id==="string"/);
 assert.match(api, /p_client_operation_id:operationId/);
 assert.match(miniApp, /pendingMeasurementStorageKey = "sasha_up_pending_measurement_v1:"/);
 assert.match(miniApp, /client_operation_id:createClientSetId\(\)/);
@@ -77,17 +78,15 @@ assert.equal(measurementHistory.length, 1);
 assert.throws(() => appendMeasurementOnce("operation-1", 77, 180));
 
 
-// Both clients now prefer the atomic RPCs. They fall back to the legacy
-// upsert only when PostgREST confirms the RPC is not installed yet, preserving
-// production compatibility until the migration is deliberately applied.
+// Site retains a compatibility path guarded by the database trigger; Mini App
+// measurement writes fail closed unless the atomic RPC confirms the save.
 assert.match(site, /\.rpc\(["']form_save_workout_progress["']/);
 assert.match(site, /PGRST202|PGRST204|Could not find the function|schema cache/i);
 assert.match(api, /rpc\(["']sasha_up_miniapp_append_measurement["']/);
-assert.match(api, /PGRST202|Could not find the function|schema cache/i);
-assert.match(api, /atomic_sync:false/);
-assert.match(api, /Re-read immediately before the upsert/);
-assert.match(api, /const history=Array\.isArray\(progress\.sashaUpMeasurements\)\?\[\.\.\.progress\.sashaUpMeasurements\]:\[\]/);
-assert.ok(api.indexOf("Re-read immediately before the upsert") < api.indexOf('const rows=await db("workout_progress?user_id=eq."+userId+"&select=progress_data")', api.indexOf('if(action==="save_measurement")')), "Mini App fallback must fetch the latest progress row before appending a measurement");
+assert.match(api, /Database error: measurement save not confirmed/);
+assert.match(api, /atomic_sync:true/);
+const measurementApi = api.slice(api.indexOf('if(action==="save_measurement")'), api.indexOf('if(action==="get_notifications")'));
+assert.doesNotMatch(measurementApi,/atomic_sync:false|workout_progress\?on_conflict/,"Unconfirmed atomic save must fail closed instead of overwriting newer measurements.");
 
 const progressFallback = site.slice(
   site.indexOf("function uploadWorkoutProgress"),

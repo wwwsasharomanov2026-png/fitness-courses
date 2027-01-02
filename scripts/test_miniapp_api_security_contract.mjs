@@ -19,11 +19,10 @@ for (const action of requiredActions) {
 
 const saveSetApiFlow = api.slice(api.indexOf('if(action==="save_set")'), api.indexOf('if(action==="finish_workout")'));
 assert.ok(saveSetApiFlow.includes("const saved=await rpc(\"sasha_up_miniapp_save_set\""), "Set must be committed before refreshing the session list");
-assert.ok(saveSetApiFlow.includes("sasha_up_miniapp_set_events?user_id=eq."), "Set retries must reconcile an already committed event before checking whether the session is still active");
-assert.ok(saveSetApiFlow.includes("already_saved:true"), "A committed set retry must return success even if another client has since finished the workout");
-assert.ok(saveSetApiFlow.indexOf("const priorEvents=await db(") < saveSetApiFlow.indexOf("const sessions=await db("), "Idempotency reconciliation must run before the active-session check");
-assert.ok(saveSetApiFlow.includes('console.warn("Workout set saved; session list refresh deferred:"'), "A failed post-save list refresh must not turn a committed set into an apparent failure");
-assert.ok(saveSetApiFlow.includes("sets_refresh_pending:!sets"), "API must explicitly mark a deferred session list refresh");
+assert.ok(saveSetApiFlow.includes('saved?.status==="conflict"'), "Conflicting set ID must not be reported as saved");
+assert.ok(saveSetApiFlow.includes("const deleted=saved?.deleted===true"), "Tombstoned retries must be distinguished from saved sets");
+assert.ok(saveSetApiFlow.includes("set:deleted?null:saved"), "Deleted sets cannot be returned as present");
+assert.ok(saveSetApiFlow.includes("set confirmation unavailable"), "Post-commit list failure must be explicitly retryable");
 
 assert.ok(api.includes('Deno.env.get("TELEGRAM_BOT_TOKEN")'), "Bot token must come from server environment");
 assert.ok(api.includes('Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")'), "Service key must come from server environment");
@@ -32,12 +31,14 @@ assert.ok(historyMigration.includes("'legacy', true"), "Mini App history must la
 assert.ok(historyMigration.includes("l.workout_session_id is null"), "Legacy reconstruction must exclude logs already attached to formal workout sessions");
 assert.ok(historyMigration.includes("coalesce(l.session_id::text, l.id::text)"), "Legacy entries must group by stable session id or fall back to their own row id");
 assert.ok(historyMigration.includes("grant execute on function public.sasha_up_miniapp_history(uuid) to service_role"), "History RPC must remain service-role-only");
-assert.ok(deletionDraft.includes("add column if not exists deleted_at timestamptz"), "Set deletion must leave a durable tombstone for retries");
+assert.ok(deletionDraft.includes("add column deleted_at timestamptz"), "Set deletion must leave a durable tombstone for retries");
 assert.ok(deletionDraft.includes("before delete on public.workout_logs"), "Website and Mini App deletes must both tombstone linked Mini App set events");
-assert.ok(deletionDraft.includes("where workout_log_id = old.id"), "The deletion trigger must mark the exact event linked to the deleted log row");
-assert.ok(deletionDraft.includes("if v_deleted_at is not null then"), "A retry must reject a previously deleted set instead of recreating it");
-assert.ok(deletionDraft.includes("This workout set was deleted and cannot be restored by retry"), "Deleted-set retry must return a clear, stable error");
-assert.ok(deletionDraft.includes("grant execute on function public.sasha_up_miniapp_save_set(uuid,uuid,uuid,text,integer,integer,numeric)\n  to service_role"), "The replacement save RPC must remain service-role-only");
+assert.ok(deletionDraft.includes("where workout_log_id=old.id and user_id=old.user_id"), "Exact linked event and owner must be checked");
+assert.ok(deletionDraft.includes("v_event.deleted_at is not null"), "A retry must return deleted rather than resurrect a set");
+assert.ok(deletionDraft.includes("sasha_up_miniapp_set_deletions"), "Non-Mini-created sets need deletion receipts too");
+assert.ok(deletionDraft.includes("grant execute on function public.sasha_up_miniapp_save_set(uuid,uuid,uuid,text,integer,integer,numeric) to service_role"), "Save RPC must remain service-role-only");
+assert.ok(deletionDraft.includes("grant execute on function public.sasha_up_miniapp_delete_set(uuid,uuid,uuid) to service_role"), "Deletion RPC must remain service-role-only");
+assert.ok(deletionDraft.includes("where id=p_workout_session_id and user_id=p_user_id for update"), "Save/delete and session completion must serialize by owned session");
 assert.ok(app.includes("historyCache.filter(item=>item.legacy!==true).length"), "Legacy diary entries must not count as completed-session achievements");
 assert.ok(app.includes('x.legacy?"Старая запись · ":""'), "Legacy diary entries must be visibly distinguished in the recent history preview");
 assert.ok(app.includes('sessions.length+\'</strong><small>занятий и записей</small>'), "Full history summary must not label legacy diary entries as completed workouts");
@@ -48,13 +49,13 @@ assert.ok(api.includes("Date.now()/1000-authDate>86400"), "Telegram initData age
 assert.ok(api.includes("requireAccount(Number(telegramUser.id))"), "Telegram account linking must be checked before actions");
 assert.ok(api.includes('status=eq.paid&archived_at=is.null'), "Program content must be gated by a paid, non-archived order");
 assert.ok(api.includes('user_id=eq."+userId'), "Database reads/writes must be scoped to the linked account");
-assert.ok(api.includes('if(!/^[0-9a-f-]{36}$/i.test(sessionId))throw new Error("Некорректная тренировка.'), "Finish workout must validate the session UUID before building a database filter");
+assert.ok(api.includes('if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sessionId))throw new Error("Некорректная тренировка.'), "Finish workout validates the session UUID");
 const deleteSetApiFlow = api.slice(api.indexOf('if(action==="delete_set")'), api.indexOf('if(action==="finish_workout")'));
-assert.ok(deleteSetApiFlow.includes("finished_at=is.null"), "Set deletion must be restricted to active sessions");
-assert.ok(deleteSetApiFlow.includes('"&user_id=eq."+userId'), "Set deletion must be scoped to the linked account");
-assert.ok(deleteSetApiFlow.includes('"DELETE"'), "Set deletion must remove the exact workout log row");
-assert.ok(deleteSetApiFlow.includes("deleted_set_id:setId"), "Set deletion must return the deleted row ID for client reconciliation");
-assert.ok(app.includes('api("delete_set",{session_id:activeSession.id,set_id:setId})'), "Mini App must call the owner-scoped set deletion API");
+assert.ok(deleteSetApiFlow.includes('rpc("sasha_up_miniapp_delete_set",{p_user_id:userId,p_workout_session_id:sessionId,p_workout_log_id:setId})'), "Deletion must use the owner-scoped atomic RPC");
+assert.ok(deleteSetApiFlow.includes('deleted?.status==="finished"'), "Completed workouts cannot be deleted from Mini App");
+assert.ok(deleteSetApiFlow.includes('already_deleted'), "Deletion retry must be idempotent");
+assert.ok(app.includes('api("delete_set",{session_id:operation.sessionId,set_id:setId})'), "Client must use the captured session for deletion");
+assert.ok(app.includes("data.deleted===true"), "Client must not present tombstones as saved sets");
 assert.ok(app.includes('data-delete-set="'), "Mini App must render delete controls for saved active-session sets");
 assert.ok(app.includes("async function deleteSet(setId,button)"), "Mini App must confirm and handle set deletion");
 const finishApiFlow = api.slice(api.indexOf('if(action==="finish_workout")'), api.indexOf('if(action==="exercise_history")'));
@@ -72,8 +73,8 @@ assert.ok(api.includes('programs?id=in.("+ownedIds.join(",")+")&select=id,slug,t
 assert.ok(api.includes('owned:owned.has(p.id)'), "Program catalog must mark ownership using paid orders");
 assert.ok(api.includes("32768"), "Request body size limit is missing");
 assert.ok(api.includes('rpc("sasha_up_miniapp_append_measurement"'), "Mini App measurements must prefer the atomic append RPC");
-assert.ok(api.includes("atomic_sync:false"), "Legacy measurement fallback must be explicitly identified");
-assert.ok(api.includes("PGRST202|Could not find the function|schema cache"), "Measurement fallback must only activate when the atomic RPC is missing");
+assert.ok(api.includes("atomic_sync:true"), "Measurement API confirms the atomic append");
+assert.ok(api.includes("Database error: measurement save not confirmed"), "Missing or failing atomic RPC must fail closed");
 
 for (const fn of [
   "sasha_up_miniapp_save_set",
@@ -92,7 +93,7 @@ const bootstrapFlow = app.slice(app.indexOf("async function bootstrap"), app.ind
 assert.ok(bootstrapFlow.includes('api("programs").catch(error=>{'), "A program catalog outage must not block recovery of an active workout");
 assert.ok(bootstrapFlow.includes("return {programs:[]};"), "The Mini App must fall back to an empty catalog while keeping diary access");
 const startWorkoutFlow = app.slice(app.indexOf("async function startWorkout"), app.indexOf("async function loadExerciseHistory"));
-assert.ok(startWorkoutFlow.includes('const latest = await api("bootstrap")'), "A failed workout start must refresh the shared session before leaving the Mini App stale");
+assert.ok(startWorkoutFlow.includes('const latest = await api("bootstrap",{library_client_version:2,set_client_version:2})'), "A failed workout start must refresh the shared session before leaving the Mini App stale");
 assert.ok(startWorkoutFlow.includes("activeSession = latest.active_session"), "Mini App must adopt the session started by the website or another client");
 assert.ok(startWorkoutFlow.includes("savedSets = latest.active_sets || []"), "Recovered sessions must restore their already saved sets");
 assert.ok(startWorkoutFlow.includes("restorePendingSetForSession()"), "Recovered sessions must restore any pending idempotent set retry");
