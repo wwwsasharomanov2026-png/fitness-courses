@@ -41,6 +41,73 @@ function mock(mode){
     }
   }})};
 }
+async function checkHeaderLayout(page){
+  const original=page.viewportSize();
+  await page.goto("https://form.invalid/?case=header#top",{waitUntil:"domcontentloaded"});
+  if(await page.isVisible("#formAnalyticsReject"))await page.click("#formAnalyticsReject");
+  const widths=original.width===1440?[901,1024,1200,1440]:[original.width];
+  for(const width of widths){
+    await page.setViewportSize({width,height:original.height});
+    const mobile=width<=900;
+    const nav=page.locator("#siteNav"),toggle=page.locator("#menuToggle");
+    await page.waitForFunction(m=>!!document.querySelector("#menuToggle").getClientRects().length===m,mobile);
+    if(mobile){
+      await toggle.click();
+      assert.equal(await toggle.getAttribute("aria-expanded"),"true");
+      await page.locator('#siteNav a[data-view="programs"]').waitFor({state:"visible"});
+    }
+    const metrics=await page.evaluate(mobile=>{
+      const selectors=mobile?["#top .logo","#menuToggle","#siteNav a[data-view=home]","#siteNav a[data-view=programs]"]:
+        ["#top .logo","#siteNav a[data-view=programs]","#siteNav a[data-view=training]","#siteNav a[data-view=nutrition]","#siteNav a[data-view=about]:not(.compact-menu-link)","#siteNav a[data-view=profile]","#formContacts summary","#top .nav>.btn:not(#menuToggle)"];
+      const boxes=selectors.map(selector=>{
+        const el=document.querySelector(selector),r=el.getBoundingClientRect(),s=getComputedStyle(el);
+        return {selector,rect:{x:r.x,y:r.y,right:r.right,bottom:r.bottom},h:el.offsetHeight,w:el.offsetWidth,font:parseFloat(s.fontSize),clipped:el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1,visible:r.width>0&&r.height>0};
+      });
+      const overlaps=[];
+      for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){
+        const a=boxes[i].rect,b=boxes[j].rect;
+        if(Math.min(a.right,b.right)-Math.max(a.x,b.x)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y)>2)overlaps.push([boxes[i].selector,boxes[j].selector]);
+      }
+      const header=document.querySelector("#top").getBoundingClientRect();
+      return {boxes,overlaps,header:header.toJSON(),overflow:document.documentElement.scrollWidth>innerWidth};
+    },mobile);
+    assert.equal(metrics.overflow,false,JSON.stringify(metrics));
+    assert.deepEqual(metrics.overlaps,[],JSON.stringify(metrics));
+    for(const box of metrics.boxes){
+      assert.ok(box.visible&&!box.clipped&&box.rect.x>=0&&box.rect.right<=width,JSON.stringify(metrics));
+      if(box.selector!=="#top .logo")assert.ok(box.h>=44&&box.font>=14,JSON.stringify(metrics));
+    }
+    if(mobile){
+      assert.equal(await toggle.evaluate(el=>el.offsetWidth>=44),true);
+      await page.locator('#siteNav a[data-view="programs"]').click();
+      await page.waitForFunction(()=>document.documentElement.dataset.activeScreen==="programs");
+      assert.equal(await toggle.getAttribute("aria-expanded"),"false");
+      await toggle.press("Enter");
+      assert.equal(await toggle.getAttribute("aria-expanded"),"true");
+      await page.keyboard.press("Escape");
+      assert.equal(await toggle.getAttribute("aria-expanded"),"false");
+      assert.ok(await toggle.evaluate(el=>document.activeElement===el));
+    }else{
+      const contacts=page.locator("#formContacts summary");
+      await contacts.click();
+      await page.waitForSelector("#formContacts[open] .header-socials");
+      const social=await page.locator("#formContacts .header-socials a").evaluateAll(els=>els.map(e=>{
+        const r=e.getBoundingClientRect();
+        return {h:e.offsetHeight,inBounds:r.x>=0&&r.right<=innerWidth,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+      }));
+      assert.equal(social.length,3);
+      assert.ok(social.every(v=>v.h>=44&&v.inBounds&&v.hit),JSON.stringify(social));
+      await contacts.press("Escape");
+      assert.equal(await page.locator("#formContacts").evaluate(el=>el.open),false);
+      await page.locator('#siteNav a[data-view="programs"]').click();
+      await page.waitForFunction(()=>document.documentElement.dataset.activeScreen==="programs");
+    }
+    console.log("PASS FORM navigation",width,JSON.stringify(metrics));
+    await page.locator("#top .logo").click();
+    await page.waitForFunction(()=>document.documentElement.dataset.activeScreen==="home");
+  }
+  await page.setViewportSize(original);
+}
 async function checkDiary(page){
   async function visible(){
     await page.waitForSelector("#workoutDiary #diaryLogin:visible");
@@ -259,7 +326,7 @@ async function checkFinderRetry(page,mode){
       status:authStatus.textContent,diary:document.getElementById("diarySyncStatus").textContent,
       user:authUser.textContent,reset:!saveNewPasswordBtn.hidden,reads:window.reads
     }));
-    if(mode==="guest")await checkDiary(page);
+    if(mode==="guest"){await checkHeaderLayout(page);await checkDiary(page);}
     if(mode==="race")assert.ok(await page.evaluate(()=>diaryLogin.hidden&&!diaryForm.hidden));
     const warnings=logs.filter(x=>/uncaught|Initial auth session|Auth UI|ReferenceError/.test(x));
 
