@@ -975,11 +975,22 @@ async function loadNotificationSettings(){
 }
 $("openFullHistory")?.addEventListener("click",event=>openTab("history",event.currentTarget));
 $("chatLink").addEventListener("click",event=>{
+  // A Telegram link alone does not close the WebApp on modern clients.
+  // Leave the native chat visible by explicitly closing after opening the link.
+  const hint=$("chatHelp");
   if(!tg?.initData?.trim() || typeof tg.openTelegramLink!=="function")return;
-  try{tg.openTelegramLink(event.currentTarget.href);}
-  catch{return;} // Keep the plain link usable when the bridge fails.
+  try{
+    tg.openTelegramLink(event.currentTarget.href);
+    // Telegram API 7.0+ keeps the Mini App open after openTelegramLink().
+    if(typeof tg.close==="function" &&
+       (typeof tg.isVersionAtLeast!=="function" || tg.isVersionAtLeast("7.0")))tg.close();
+  }catch{
+    hint.hidden=false;
+    return; // Real href remains a fallback if either native step throws.
+  }
   event.preventDefault();
-  $("chatHelp").focus();
+  // Only shown if the client keeps the WebApp visible; do not steal focus.
+  hint.hidden=false;
 });
 $("retry").addEventListener("click",()=>{ $("error").hidden=true;$("loading").hidden=false;bootstrap().catch(e=>showError(e.message));});
 $("starterWorkoutLink").addEventListener("click",()=>{
