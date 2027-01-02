@@ -245,10 +245,131 @@ async function checkWorkoutFirstLayout(browser) {
   }
 }
 
+
+async function checkActiveWorkoutEntry(browser) {
+  const marker="/* Compact active workout: three numeric inputs, clear timer and full-sized controls. */";
+  fs.mkdirSync("artifacts/visual",{recursive:true});
+  for(const [width,height] of [[320,568],[390,844]]) {
+    for(const motion of ["reduce","no-preference"]) {
+      let before=false;
+      const page=await browser.newPage({viewport:{width,height},hasTouch:true,reducedMotion:motion,serviceWorkers:"block"});
+      const errors=[];page.on("pageerror",error=>errors.push(error.message));
+      await page.addInitScript(()=>{
+        window.Telegram={WebApp:{initData:"synthetic-active-entry",ready(){},expand(){},setHeaderColor(){},setBackgroundColor(){},showConfirm(_,cb){cb(true)}}};
+        let sets=[];
+        const active={id:"11111111-1111-4111-8111-111111111111",program_name:"Тренировка по плану",program_slug:"synthetic-plan",program_week:1,program_day:"Пн",started_at:new Date().toISOString()};
+        window.fetch=async(_,options={})=>{
+          const body=JSON.parse(options.body||"{}");let result;
+          if(body.action==="bootstrap")result={telegram_user:{id:42,first_name:"Саша"},profile:{goal:"Сила"},measurements:[],active_session:active,active_sets:sets,stats:{sessions:4,sets:sets.length,week_sessions:2,week_volume_kg:0},capabilities:{delete_set:true}};
+          else if(body.action==="programs")result={programs:[{slug:"synthetic-plan",title:"Тренировка по плану",owned:true}]};
+          else if(body.action==="program_detail")result={owned:true,program:{title:"Тренировка по плану"},content:{weeks:[["Неделя 1","Пн: Жим лёжа 1×8 · отдых 60 с; Тяга верхнего блока 1×10 · отдых 120 с; Планка 1×10 · отдых 0 с"]]}};
+          else if(body.action==="history")result={sessions:[]};
+          else if(body.action==="exercise_history")result={history:[]};
+          else if(body.action==="save_set"){sets=[...sets,{id:"set-"+sets.length,exercise:body.exercise,set_number:body.set_number,reps:body.reps,weight_kg:body.weight_kg}];result={sets};}
+          else throw Error("Unexpected active-workout fixture action: "+body.action);
+          return new Response(JSON.stringify(result),{status:200,headers:{"Content-Type":"application/json"}});
+        };
+      });
+      await page.route("**/*",route=>{
+        const u=new URL(route.request().url()),name=path.basename(u.pathname);
+        if(u.hostname==="mock.local"&&["index.html","app.js","styles.css","comfort-motion.css","sound.js"].includes(name)){
+          let body=fs.readFileSync(path.join(root,name),"utf8");
+          if(before&&name==="comfort-motion.css")body=body.split(marker)[0];
+          if(before&&name==="index.html")body=body.replace("Повторы<input","Повторения<input").replace('class="eyebrow">ОТДЫХ</span>','class="eyebrow">ОТДЫХ МЕЖДУ ПОДХОДАМИ</span>');
+          // Restore original manual click handlers to reproduce their exact bug.
+          if(before&&name==="app.js"){
+            body=body.replace('$("restStart").addEventListener("click",()=>startRest());','$("restStart").addEventListener("click",startRest);');
+            body=body.replace('$("restReset").addEventListener("click",resetRest);','$("restReset").addEventListener("click",()=>{stopRest();$("restDisplay").textContent="01:30";});');
+          }
+          return route.fulfill({contentType:name.endsWith(".css")?"text/css":name.endsWith(".js")?"application/javascript":"text/html",body});
+        }
+        if(u.hostname==="telegram.org")return route.fulfill({contentType:"application/javascript",body:""});
+        return route.abort();
+      });
+      const resume=async()=>{
+        await page.locator("#resumeWorkout").click();
+        await page.waitForFunction(()=>{
+          const top=document.querySelector("#activeWorkout").getBoundingClientRect().top,header=document.querySelector(".topbar").getBoundingClientRect().bottom;
+          return top>=header-1&&top<header+40;
+        });
+        await page.evaluate(async()=>{
+          let old=scrollY,stable=0;
+          for(let i=0;i<80;i++){await new Promise(r=>requestAnimationFrame(r));const now=scrollY;stable=Math.abs(old-now)<1?stable+1:0;old=now;if(stable>=5)break;}
+        });
+      };
+      const load=async()=>{
+        await page.goto("https://mock.local/index.html");
+        await page.locator("#app").waitFor({state:"visible"});
+        await page.waitForFunction(()=>document.querySelector("#exercise").value==="Жим лёжа"&&document.querySelector("#restDisplay").textContent==="01:00");
+        await resume();
+      };
+      const geometry=()=>page.evaluate(()=>{
+        const box=s=>document.querySelector(s).getBoundingClientRect(),save=box("#saveSet"),nav=box(".bottom-nav");
+        const fields=["#setNumber","#reps","#weight"].map(s=>{const r=box(s);return{top:Math.round(r.top),width:Math.round(r.width),height:Math.round(r.height)}});
+        const tappable=document.querySelector("#saveSet").contains(document.elementFromPoint(save.x+save.width/2,save.y+save.height/2));
+        return{top:Math.round(save.top),bottom:Math.round(save.bottom),height:Math.round(save.height),navTop:Math.round(nav.top),fields,tappable,scroll:document.documentElement.scrollWidth,viewport:innerWidth};
+      });
+      const timer=async()=>{const t=await page.locator("#restDisplay").innerText();const a=t.split(":").map(Number);return a[0]*60+a[1]};
+      try {
+        before=true;await load();
+        const old=await geometry();
+        await page.screenshot({path:"artifacts/visual/miniapp-active-form-before-"+width+"-"+motion+".png"});
+        await page.locator("#restStart").click();const oldStart=await timer();
+        assert.ok(oldStart>=89&&oldStart<=90,JSON.stringify({width,motion,oldStart}));
+        await page.locator("#restReset").click();assert.equal(await timer(),90);
+        before=false;await load();
+        const next=await geometry();
+        await page.screenshot({path:"artifacts/visual/miniapp-active-form-after-"+width+"-"+motion+".png"});
+        assert.ok(next.bottom<=next.navTop+1&&next.tappable&&next.height>=48,JSON.stringify({width,motion,next}));
+        assert.ok(next.fields.every(r=>r.height>=48&&r.width>=44&&r.top===next.fields[0].top),JSON.stringify({width,motion,next}));
+        assert.ok(next.scroll<=next.viewport+1,JSON.stringify({width,motion,next}));
+        assert.ok(next.bottom<old.bottom,JSON.stringify({width,motion,old,next}));
+        assert.equal(await page.locator("#weight").getAttribute("inputmode"),"decimal");
+        assert.equal(await page.locator("#reps").getAttribute("inputmode"),"numeric");
+        await page.locator("#restStart").click();assert.ok((await timer())>=58&&(await timer())<=60);
+        await page.locator("#restReset").click();assert.equal(await timer(),60);
+        await page.locator("#restDisplay").evaluate(el=>el.closest(".rest-card").scrollIntoView({block:"center",behavior:"instant"}));
+        await page.screenshot({path:"artifacts/visual/miniapp-active-rest-"+width+"-"+motion+".png"});
+        const restControls=await page.locator(".rest-card").evaluate(el=>{
+          const box=x=>x.getBoundingClientRect(),outer=box(el),t=box(el.querySelector("#restDisplay")),buttons=[...el.querySelectorAll("button")].map(box);
+          const overlap=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;
+          return{inside:[t,...buttons].every(r=>r.left>=outer.left-1&&r.right<=outer.right+1),height:buttons.map(r=>r.height),overlap:buttons.some(b=>overlap(t,b))||overlap(buttons[0],buttons[1])};
+        });
+        assert.ok(restControls.inside&&!restControls.overlap&&restControls.height.every(h=>h>=44),JSON.stringify({width,motion,restControls}));
+        // Save the first planned set, automatically advance, but use completed set's rest.
+        await page.locator("#saveSet").click();
+        await page.waitForFunction(()=>document.querySelector("#exercise").value==="Тяга верхнего блока");
+        assert.ok((await timer())>=58&&(await timer())<=60);
+        if(await page.evaluate(()=>matchMedia("(pointer:coarse)").matches))assert.notEqual(await page.evaluate(()=>document.activeElement?.id),"reps");
+        await page.locator("#restReset").click();assert.equal(await timer(),120);
+        await page.locator("#restStart").click();assert.ok((await timer())>=118&&(await timer())<=120);
+        await page.waitForFunction(()=>Date.now()>=nextSetAllowedAt);
+        await page.locator("#saveSet").click();
+        await page.waitForFunction(()=>document.querySelector("#exercise").value==="Планка");
+        assert.ok((await timer())>=118&&(await timer())<=120);
+        await page.locator("#restReset").click();assert.equal(await timer(),0);
+        await page.locator("#restStart").click();assert.equal(await timer(),0);
+        assert.equal(await page.evaluate(()=>restInterval===null),true);
+        await page.waitForFunction(()=>Date.now()>=nextSetAllowedAt);
+        await page.locator("#saveSet").click();
+        await page.waitForFunction(()=>document.querySelector("#setCount").innerText==="3 подходов");
+        assert.equal(await timer(),0);
+        assert.equal(await page.evaluate(()=>restInterval===null),true);
+        await page.locator("#exercise").fill("Другое упражнение");
+        await page.locator("#exercise").press("Tab");
+        await page.waitForFunction(()=>document.querySelector("#restDisplay").textContent==="01:30");
+        assert.deepEqual(errors,[]);
+        console.log("PASS active workout entry",width+"x"+height,motion,JSON.stringify({old,next,oldStart,restControls}));
+      }finally{await page.close();}
+    }
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
     await checkWorkoutFirstLayout(browser);
+    await checkActiveWorkoutEntry(browser);
     await checkConcurrentProfileSettings(browser);
     for (const width of [320, 390, 480, 1440]) {
       const page = await browser.newPage({ hasTouch:true, viewport: { width, height: width===480 ? 640 : 844 }, reducedMotion: "reduce" });

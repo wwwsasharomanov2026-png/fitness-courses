@@ -171,7 +171,12 @@ async function bootstrap() {
   profile = data.profile || {};
   measurements = Array.isArray(data.measurements) ? data.measurements : [];
   canDeleteSet = data.capabilities?.delete_set===true;
+  const previousSessionId=activeSession?.id;
   activeSession = data.active_session || null;
+  if(previousSessionId!==activeSession?.id){
+    plannedExercises=[];plannedExerciseIndex=0;plannedDayTitle="";$("plannedExerciseNav").hidden=true;
+    stopRest();$("restDisplay").textContent="01:30";
+  }
   const user = data.telegram_user || {};
   await scopeLocalLibraryToAccount(user.id);
   const librarySynced=await initializeUserLibrary(data.user_library||{},data.library_available===true&&data.library_client_version===2,data.library_revision||0);
@@ -223,9 +228,10 @@ async function startWorkout(programSlugOverride = null, programWeek = null, prog
     const programSlug = programSlugOverride ?? ($("workoutProgram")?.value || "");
     const data = await api("start_workout", { program_slug: programSlug, program_week: programWeek, program_day: programDay });
     activeSession = data.session; savedSets = []; hapticFeedback("light");
+    resetRest();
     renderSession();
     if (plannedExercises.length) loadPlannedExercise(0);
-    $("activeWorkout").scrollIntoView({ behavior: "smooth" });
+    $("activeWorkout").scrollIntoView({behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"auto":"smooth"});
   } catch (error) {
     // Another client may have started the shared session after this Mini App
     // loaded. Recover the canonical server session instead of leaving this
@@ -236,6 +242,8 @@ async function startWorkout(programSlugOverride = null, programWeek = null, prog
       if (latest.active_session) {
         activeSession = latest.active_session;
         savedSets = latest.active_sets || [];
+        plannedExercises=[];plannedExerciseIndex=0;plannedDayTitle="";$("plannedExerciseNav").hidden=true;
+        stopRest();$("restDisplay").textContent="01:30";
         applyDashboardStats(latest.stats);
         renderSession();
         if (activeSession.program_slug && activeSession.program_week && activeSession.program_day) await restorePlannedWorkout();
@@ -371,10 +379,11 @@ async function saveSet() {
     applyConfirmedSetList(data.sets || (data.set ? [...savedSets,data.set] : savedSets)); hapticFeedback("success");
     renderSets(); $("saveHint").textContent="Подход сохранён. Можно переходить к следующему.";
     $("setNumber").value=Math.min(30,setNumber+1);
-    $("reps").focus();
+    if(!window.matchMedia?.("(pointer:coarse)")?.matches)$("reps").focus();
     const plannedItem=plannedExercises[plannedExerciseIndex];
-    if(plannedItem && savedSets.filter(x=>x.exercise===plannedItem.name).length>=plannedItem.sets && plannedExerciseIndex<plannedExercises.length-1) loadPlannedExercise(plannedExerciseIndex+1);
-    startRest(plannedItem?.rest || 90);
+    const restSeconds=restSecondsForExercise(exercise);
+    if(plannedItem?.name===exercise && savedSets.filter(x=>x.exercise===plannedItem.name).length>=plannedItem.sets && plannedExerciseIndex<plannedExercises.length-1) loadPlannedExercise(plannedExerciseIndex+1);
+    startRest(restSeconds);
   }catch(error){
     if(!isWorkoutMutationCurrent(operation))return;
     $("saveHint").textContent="Не получилось получить подтверждение. Нажми «Повторить сохранение» с теми же данными — система проверит прежний запрос и не добавит дубль. "+error.message;
@@ -416,7 +425,7 @@ async function finishWorkout() {
     button.disabled=true;button.textContent="Завершаем…";
     await api("finish_workout",{session_id:operation.sessionId});
     if(!isWorkoutMutationCurrent(operation))return;
-    hapticFeedback("success");activeSession=null;savedSets=[];plannedExercises=[];plannedExerciseIndex=0;plannedDayTitle="";$("plannedExerciseNav").hidden=true;stopRest();renderSession();
+    hapticFeedback("success");activeSession=null;savedSets=[];plannedExercises=[];plannedExerciseIndex=0;plannedDayTitle="";$("plannedExerciseNav").hidden=true;resetRest();renderSession();
     $("sessionDescription").textContent="Занятие завершено. Отличная работа — прогресс сохранён.";
     $("activeWorkout").hidden=true;
     const [statsResult] = await Promise.allSettled([
@@ -434,7 +443,24 @@ async function finishWorkout() {
     if(current){button.disabled=false;button.textContent="Завершить тренировку";}
   }
 }
-function startRest(seconds=90){stopRest();restDeadline=Date.now()+Math.max(1,Number(seconds)||90)*1000;tickRest();restInterval=setInterval(tickRest,250);}
+function normalizeRestSeconds(seconds){
+  if(seconds===null||seconds===undefined||seconds==="")return 90;
+  const duration=Number(seconds);
+  return Number.isFinite(duration)&&duration>=0?Math.round(duration):90;
+}
+function restSecondsForExercise(exercise=$("exercise").value.trim()){
+  const item=plannedExercises[plannedExerciseIndex];
+  return normalizeRestSeconds(item?.name===exercise?item.rest:90);
+}
+function startRest(seconds=restSecondsForExercise()){
+  stopRest();
+  const duration=normalizeRestSeconds(seconds);
+  $("restDisplay").textContent=formatTime(duration);
+  if(duration===0)return;
+  restDeadline=Date.now()+duration*1000;
+  tickRest();if(restDeadline)restInterval=setInterval(tickRest,250);
+}
+function resetRest(){stopRest();$("restDisplay").textContent=formatTime(restSecondsForExercise());}
 function tickRest(){const remaining=Math.max(0,Math.ceil((restDeadline-Date.now())/1000));$("restDisplay").textContent=formatTime(remaining);if(remaining===0)stopRest();}
 function stopRest(){if(restInterval)clearInterval(restInterval);restInterval=null;restDeadline=0;}
 let tabReturn = null;
@@ -773,6 +799,7 @@ function loadExerciseLibrary(){
       $("exercise").value=item.name;
       $("setNumber").value=Math.min(30,lastSet+1);
       loadExerciseHistory();
+      if(!restDeadline)resetRest();
       showWorkout();
       const heading=$("activeWorkout").querySelector("h2");
       heading.tabIndex=-1;
@@ -1024,7 +1051,7 @@ function loadPlannedExercise(index) {
   $("setNumber").value = 1;
   $("reps").value = Number((item.reps.match(/\d+/) || [10])[0]);
   $("saveHint").textContent = `План: ${plannedDayTitle} · упражнение ${index + 1} из ${plannedExercises.length} · ${item.sets} подход(а/ов) × ${item.reps || "по плану"} · отдых ${item.rest} с.`;
-  $("restDisplay").textContent = formatTime(item.rest);
+  if(!restDeadline) $("restDisplay").textContent = formatTime(normalizeRestSeconds(item.rest));
   $("plannedExerciseNav").hidden = false;
   $("plannedExerciseNav").textContent = index + 1 < plannedExercises.length ? "Следующее упражнение →" : "Последнее упражнение";
   $("plannedExerciseNav").disabled = index + 1 >= plannedExercises.length;
@@ -1194,11 +1221,11 @@ $("starterWorkoutLink").addEventListener("click",()=>{
   $("startWorkout")?.focus({preventScroll:true});
 });
 $("saveSet").addEventListener("click",saveSet);
-$("exercise").addEventListener("change",loadExerciseHistory);
+$("exercise").addEventListener("change",()=>{loadExerciseHistory();if(!restDeadline)resetRest();});
 $("plannedExerciseNav").addEventListener("click",()=>loadPlannedExercise(plannedExerciseIndex+1));
 $("finishWorkout").addEventListener("click",finishWorkout);
-$("restStart").addEventListener("click",startRest);
-$("restReset").addEventListener("click",()=>{stopRest();$("restDisplay").textContent="01:30";});
+$("restStart").addEventListener("click",()=>startRest());
+$("restReset").addEventListener("click",resetRest);
 document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>openTab(button.dataset.tab,button)));
 $("closeTab").addEventListener("click",()=>{
   $("tabPanel").hidden=true;
