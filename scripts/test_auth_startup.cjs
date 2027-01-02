@@ -56,6 +56,22 @@ async function checkDiary(page){
     await page.click(from+' > .training-switch a[href="#workoutDiary"]');
     await visible();
   }
+  if(page.viewportSize().width===1440 && await page.evaluate(()=>matchMedia("(prefers-reduced-motion: no-preference)").matches)){
+    assert.ok(await page.evaluate(()=>matchMedia("(hover: hover) and (pointer: fine)").matches && !!document.querySelector(".depth-tilt")));
+    const panel=page.locator("#workoutDiary");
+    const geometry=()=>panel.evaluate(el=>[el.getBoundingClientRect().toJSON(),getComputedStyle(el).transform]);
+    const before=await geometry();
+    for(const target of ["h3","#diaryLogin"]){
+      // Locator.hover may scroll to satisfy scroll margins, moving the viewport itself.
+      const hit=panel.locator(target);
+      const {x,y,width,height}=await hit.boundingBox();
+      await page.mouse.move(x+width/2,y+height/2,{steps:5});
+      assert.ok(await hit.evaluate(el=>el.matches(":hover")));
+      await visible();
+      assert.equal(await page.locator("#workoutDiary:is(.depth-tilt,.is-depth-active), #workoutDiary :is(.depth-tilt,.is-depth-active)").count(),0);
+      assert.deepEqual(await geometry(),before);
+    }
+  }
   await page.click("#diaryLogin");
   await page.waitForSelector("#account #authEmail:visible");
   assert.equal(new URL(page.url()).hash,"#account");

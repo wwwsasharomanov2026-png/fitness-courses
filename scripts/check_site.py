@@ -1504,9 +1504,13 @@ else:
             fail(f"Homepage visual depth stylesheet is missing {label}.")
 
 
+# The diary and its descendants must be skipped before pointer tilt is attached.
+diary_guard = depth_motion.find('if (card.closest("#workoutDiary") || card.dataset.depthReady === "true") return;')
+if not 0 <= diary_guard < depth_motion.find('card.classList.add("depth-tilt")'):
+    fail("Pointer tilt must exclude #workoutDiary and its descendants.")
+
 for fragment, label in (
     ('".account-flow-step"', "account step reveal"),
-    ('".diary-panel"', "training diary reveal"),
     ('".nutrition-form"', "nutrition calculator reveal"),
     ('".exercise-filters"', "exercise filter reveal"),
 ):
