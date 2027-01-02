@@ -147,10 +147,10 @@ async function checkFinderLayout(page,group){
   await page.waitForFunction(g=>[...document.querySelectorAll('.finder-option[data-finder-group="'+g+'"]')].every(e=>getComputedStyle(e.closest("fieldset")).opacity==="1"),group);
   const metrics=await options.evaluateAll(elements=>{
     const row=elements[0].parentElement, box=row.getBoundingClientRect();
-    return {display:getComputedStyle(row).display,width:box.width,overflow:document.documentElement.scrollWidth>innerWidth,
+    return {display:getComputedStyle(row).display,width:row.clientWidth,overflow:document.documentElement.scrollWidth>innerWidth,
       buttons:elements.map(e=>{
         const r=e.getBoundingClientRect(),s=getComputedStyle(e);
-        return {x:r.x,y:r.y,w:r.width,h:r.height,font:parseFloat(s.fontSize),
+        return {x:r.x,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight,font:parseFloat(s.fontSize),
           clipped:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1||r.x<box.x-1||r.right>box.right+1};
       })};
   });
