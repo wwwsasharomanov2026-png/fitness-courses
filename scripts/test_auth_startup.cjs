@@ -5,12 +5,17 @@ const html=fs.readFileSync("index.html","utf8");
 function mock(mode){
   const signed={user:{id:"mock-id",email:"mock@example.invalid"}};
   const guest={data:{session:null},error:null};
-  const query=new Proxy({}, {get(_,key){
-    if(key==="then")return resolve=>resolve({data:[],error:null});
-    return ()=>query;
-  }});
+  window.programReads=[];window.programWrites=0;
+  const programs=[
+    {id:"11111111-1111-4111-8111-111111111111",slug:"fat",title:"План А",description:"Тест А",price:149,currency:"BYN",is_published:true},
+    {id:"22222222-2222-4222-8222-222222222222",slug:"mass",title:"План Б",description:"Тест Б",price:169,currency:"BYN",is_published:true},
+  ];
+  function query(rows=[]){const q=new Proxy({}, {get(_,key){
+    if(key==="then")return resolve=>resolve({data:rows,error:null});
+    return ()=>{if(["insert","update","delete","upsert"].includes(key))window.programWrites++;return q;};
+  }});return q;}
   window.reads=0;
-  window.supabase={createClient:()=>({from:()=>query,rpc:()=>query,auth:{
+  window.supabase={createClient:()=>({from:table=>query(mode==="program-race"&&table==="programs"?programs:[]),rpc:()=>query(),auth:{
     onAuthStateChange(fn){
       window.emit=fn;
       if(mode==="recovery")fn("PASSWORD_RECOVERY",signed);
@@ -22,6 +27,7 @@ function mock(mode){
       if(mode==="offline")throw Error("offline");
       if(mode==="error")return {data:null,error:Error("offline")};
       if(mode==="slow"||mode==="race")await new Promise(resolve=>{window.release=resolve;});
+      if(mode==="program-race"&&window.holdProgramReads)await new Promise((resolve,reject)=>window.programReads.push({resolve,reject}));
       if(mode==="ui")window.setWorkoutDiaryUser=()=>{throw Error("mock UI failure")};
       return guest;
     }
@@ -81,6 +87,51 @@ async function checkDiary(page){
   await page.goto("https://form.invalid/?case=direct#workoutDiary");
   await visible();
 }
+async function checkProgramOpening(page){
+  await page.goto("https://form.invalid/?case=program-race#programs",{waitUntil:"domcontentloaded"});
+  if(await page.isVisible("#formAnalyticsReject"))await page.click("#formAnalyticsReject");
+  const a=page.locator("#cards [data-program=fat]"),b=page.locator("#cards [data-program=mass]");
+  await a.waitFor({state:"visible"});await b.waitFor({state:"visible"});
+  await page.waitForFunction(()=>document.getElementById("diarySyncStatus").textContent==="Нужен вход");
+  await page.evaluate(()=>window.holdProgramReads=true);
+  const title=page.locator("#modalTitle"),modal=page.locator("#modal"),close=page.locator("#modalCloseButton");
+  const waiting=n=>page.waitForFunction(n=>window.programReads.length===n,n);
+  const released=(i,error=false)=>page.evaluate(async({i,error})=>{
+    if(error)window.programReads[i].reject(Error("delayed mock response"));
+    else window.programReads[i].resolve();
+    for(let frame=0;frame<3;frame++)await new Promise(requestAnimationFrame);
+  },{i,error});
+  const assertLoading=async name=>{
+    await modal.waitFor({state:"visible"});assert.equal(await title.textContent(),name);
+    assert.ok((await modal.textContent()).includes("Загружаем программу"));
+    assert.equal(await close.evaluate(el=>document.activeElement===el),true);
+    await page.waitForFunction(()=>{const el=document.getElementById("modalCloseButton"),r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
+  };
+  const waitClosed=async()=>{
+    await modal.waitFor({state:"hidden"});
+    await page.waitForFunction(()=>!history.state?.formModal);
+    await page.waitForSelector("#programs:visible");
+    assert.equal(new URL(page.url()).hash,"#programs");
+  };
+  await a.click();await waiting(1);await assertLoading("План А");
+  await close.click();await waitClosed();
+  assert.ok(await a.evaluate(el=>el===document.activeElement),"Closing the loading modal restores focus to its program");
+  await b.click();await waiting(2);await assertLoading("План Б");
+  await released(1);await page.waitForSelector("#goToAccount:visible");
+  assert.equal(await title.textContent(),"План Б");
+  await released(0);assert.equal(await title.textContent(),"План Б","Late program A must not replace selected B");
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem("sashaPendingProgramAfterAuth")),"mass");
+  await page.goBack();await waitClosed();
+  await a.click();await waiting(3);await assertLoading("План А");
+  await page.keyboard.press("Escape");await waitClosed();
+  await released(2,true);assert.equal(await modal.isVisible(),false,"Late rejection must never reopen a closed dialog");
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem("sashaPendingProgramAfterAuth")),"mass");
+  await a.click();await waiting(4);await assertLoading("План А");
+  await page.goBack();await waitClosed();await released(3);
+  assert.equal(await modal.isVisible(),false,"Browser Back must cancel the pending read");
+  assert.equal(await page.evaluate(()=>window.programWrites),0);
+  console.log("PASS cancellable program opening: loading, close/focus, latest selection, late rejection, Escape and Back",page.viewportSize().width);
+}
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
  try{
@@ -135,6 +186,8 @@ async function checkDiary(page){
       else {assert.equal(state.diary,"Нужен вход");assert.match(state.status,/Войди/);assert.equal(state.reads,1)}
     }
    }
+   mode="program-race";logs=[];await checkProgramOpening(page);
+   assert.ok(!logs.some(x=>/uncaught|ReferenceError/.test(x)),logs.join("\n"));
    console.log("PASS",width,reducedMotion);
    await context.close();
   }
