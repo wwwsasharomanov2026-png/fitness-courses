@@ -229,17 +229,22 @@ show_program_start = app.find("async function showProgram(")
 show_program_end = app.find("\nfunction closeModal", show_program_start)
 show_program = app[show_program_start:show_program_end] if show_program_start >= 0 and show_program_end > show_program_start else ""
 require(show_program, "const authVersion=adminCheckVersion;", "paid-program session version snapshot")
+require(show_program, "const requestVersion=++formProgramRequest;", "latest program opening version")
+require(show_program, 'if(requestVersion!==formProgramRequest||!modal.classList.contains("open"))return false;', "closed or superseded program cannot render")
+require(show_program, "if(authVersion===adminCheckVersion)return true;", "program request checks unchanged auth session")
+require(app, "function closeModal(){\n formProgramRequest++;", "closing program invalidates in-flight opening")
+require_order(show_program, ["Загружаем программу…", "openFormModal();", "const sessionResult=await formSupabase.auth.getSession();", "if(!currentProgramRequest())return;"], "program opens a cancellable loading dialog before auth")
 require_order(
     show_program,
     [
         "const result=await formSupabase.auth.getUser();userResult=result.data;errorUser=result.error;",
-        "const userError=errorUser;\n if(authVersion!==adminCheckVersion)return;",
+        "const userError=errorUser;\n if(!currentProgramRequest())return;",
         "await paidOrderQuery.eq(",
         "paidOrder=result.data;paidOrderError=result.error;\n }catch(error){",
-        "if(authVersion!==adminCheckVersion)return;\n if(paidOrderError){",
+        "if(!currentProgramRequest())return;\n if(paidOrderError){",
         '.from("program_content").select("content")',
         "contentRow=result.data;contentError=result.error;}",
-        "if(authVersion!==adminCheckVersion)return;\n if(contentError||!contentRow||!contentRow.content){",
+        "if(!currentProgramRequest())return;\n if(contentError||!contentRow||!contentRow.content){",
     ],
     "paid-program stale response guards",
 )
