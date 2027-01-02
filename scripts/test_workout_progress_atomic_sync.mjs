@@ -209,7 +209,7 @@ assert.doesNotMatch(
 const nutritionLoadStart = site.indexOf("async function setNutritionUser");
 const nutritionLoad = site.slice(
   nutritionLoadStart,
-  site.indexOf('formSupabase.auth.getSession().then', nutritionLoadStart),
+  site.indexOf("\n}", nutritionLoadStart),
 );
 assert.match(nutritionLoad, /await nutritionUploadQueue\.catch\(\(\)=>\{\}\)/);
 assert.ok(

@@ -687,16 +687,11 @@ if not pages:
 main_page = ROOT / "index.html"
 if main_page.is_file():
     main_source = main_page.read_text(encoding="utf-8")
-    nutrition_session = next(
-        (line for line in main_source.splitlines() if 'getSession().then(({data,error})=>{if(!error)setNutritionUser' in line),
-        "",
-    )
-    if not nutrition_session:
-        fail("Nutrition initial session lookup must remain present.")
-    elif ").catch(error=>" not in nutrition_session:
-        fail("Nutrition initial session lookup must handle rejected promises.")
-if main_page.is_file():
-    main_source = main_page.read_text(encoding="utf-8")
+    auth_ui = main_source.split("function showAuthState(session){", 1)[-1].split("\n}", 1)[0]
+    if "setNutritionUser(user).catch(" not in auth_ui or "Nutrition sync:" not in auth_ui:
+        fail("Shared auth initialization must restore nutrition and handle rejected promises.")
+    if main_source.count("formSupabase.auth.getSession().then(") != 1:
+        fail("Initial account and nutrition state must use a single session lookup.")
     session_start = main_source.find("formSupabase.auth.getSession().then(")
     auth_listener = main_source.find("formSupabase.auth.onAuthStateChange", session_start)
     if session_start < 0 or auth_listener < 0:
