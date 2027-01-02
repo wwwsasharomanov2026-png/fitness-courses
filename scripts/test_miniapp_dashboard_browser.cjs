@@ -7,7 +7,7 @@ async function checkChat(page,width){
   await page.setViewportSize({width,height:width===320?568:844});
   for(const motion of ["reduce","no-preference"]){
     await page.emulateMedia({reducedMotion:motion});
-    for(const mode of ["native","throw","missing","empty","outside"]){
+    for(const mode of ["native","close-throw","no-close","legacy","throw","missing","empty","outside"]){
       await page.goto("https://mock.local/index.html?chat="+mode);
       const link=page.locator(".assistant-shortcut-action");
       await link.waitFor({timeout:3000});
@@ -15,23 +15,26 @@ async function checkChat(page,width){
         el.closest("section").scrollIntoView({block:"center",behavior:"instant"});
         document.addEventListener("click",event=>{
           if(!el.contains(event.target))return;
-          window.taps.push([event.defaultPrevented,window.calls.length]);
+          window.taps.push([event.defaultPrevented,window.calls.length,window.closes]);
           event.preventDefault(); // never follow the external fallback
         });
       });
       await link.tap();
       await link.focus();
       await page.keyboard.press("Enter");
-      const native=mode==="native", attempts=native||mode==="throw";
-      assert.deepEqual(await page.evaluate(()=>window.taps),[[native,+attempts],[native,2*attempts]],mode);
+      const native=["native","no-close","legacy"].includes(mode);
+      const attempts=native||["throw","close-throw"].includes(mode);
+      const closes=["native","close-throw"].includes(mode)?1:0;
+      assert.deepEqual(await page.evaluate(()=>window.taps),[[native,+attempts,closes],[native,2*attempts,2*closes]],mode);
       const url="https://t.me/SashaUpFitnessBot";
       assert.equal(await link.getAttribute("href"),url);
       assert.deepEqual(await page.evaluate(()=>window.calls),attempts?[url,url]:[]);
+      assert.deepEqual(await page.evaluate(()=>window.bridgeEvents),Array.from({length:2},()=>attempts?(closes?["open","close"]:["open"]):[]).flat(),mode);
       assert.deepEqual(await page.evaluate(()=>window.writes),[]);
       assert.ok(await page.evaluate(()=>{
         const hint=document.getElementById("chatHelp");
         return hint.textContent.includes("@SashaUpFitnessBot") && document.documentElement.scrollWidth<=innerWidth &&
-          [hint,document.querySelector(".assistant-shortcut-action")].every(el=>{
+          [hint,document.querySelector(".assistant-shortcut-action")].filter(el=>!el.hidden).every(el=>{
             const r=el.getBoundingClientRect();
             return r.top>=0&&r.bottom<=innerHeight&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
           });
@@ -56,14 +59,19 @@ async function checkChat(page,width){
         window.writes=[];
         const chat=new URLSearchParams(location.search).get("chat");
         if(chat){
-          window.calls=[];window.taps=[];
+          window.calls=[];window.taps=[];window.closes=0;window.bridgeEvents=[];
           const sdk=window.Telegram.WebApp;
           sdk.platform="ios";
           if(chat!=="missing")sdk.openTelegramLink=url=>{
-            window.calls.push(url);
+            window.calls.push(url);window.bridgeEvents.push("open");
             if(chat==="throw")throw Error("bridge unavailable");
           };
-          sdk.close=sdk.sendData=sdk.switchInlineQuery=()=>window.writes.push("unexpected bridge action");
+          if(chat!=="no-close")sdk.close=()=>{
+            window.closes++;window.bridgeEvents.push("close");
+            if(chat==="close-throw")throw Error("close unavailable");
+          };
+          sdk.isVersionAtLeast=()=>chat!=="legacy";
+          sdk.sendData=sdk.switchInlineQuery=()=>window.writes.push("unexpected bridge action");
           if(chat==="empty")sdk.initData="";
           if(chat==="outside")delete window.Telegram;
         }
