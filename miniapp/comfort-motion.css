@@ -173,3 +173,33 @@ main,#app,.section,.tab-panel,.workout-card,.exercise-form{min-width:0}
 @media(prefers-reduced-motion:reduce){
   #resumeWorkout,#activeWorkout .set-delete{transition:none!important}
 }
+
+
+/* Compact active workout: three numeric inputs, clear timer and full-sized controls. */
+#activeWorkout .input-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#activeWorkout .input-grid label{min-width:0;font-size:12px;line-height:1.3}
+#activeWorkout .input-grid label:last-child{grid-column:auto}
+#activeWorkout .input-grid input{min-height:48px;padding-inline:5px;font-size:17px}
+#activeWorkout .rest-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:13px 14px}
+#activeWorkout .rest-card>div:first-child{min-width:0;gap:4px}
+#activeWorkout .rest-card .eyebrow{margin:0;font-size:10px;letter-spacing:1.3px}
+#activeWorkout #restDisplay{font-size:clamp(28px,8vw,34px);line-height:1.1}
+#activeWorkout .rest-actions{gap:7px;min-width:0}
+#activeWorkout .rest-actions button{min-width:60px;min-height:44px;padding:0 10px;font-size:13px}
+#activeWorkout #saveSet{min-height:54px}
+@media(max-width:480px){
+  #activeWorkout{padding:12px 10px 16px}
+  #activeWorkout>.section-heading{margin-bottom:8px}
+  #activeWorkout #elapsedHint{font-size:12px;line-height:1.35;margin:0 0 9px}
+  #activeWorkout .exercise-form{padding:12px;gap:11px}
+  #activeWorkout .exercise-form>label:first-child{gap:6px}
+  #activeWorkout .exercise-form>label:first-child>input{min-height:48px}
+  #activeWorkout .exercise-history-hint{line-height:1.35}
+  #activeWorkout .input-grid label{gap:5px}
+  #activeWorkout .save-hint{line-height:1.4}
+}
+@media(max-width:350px){
+  #activeWorkout .rest-card{gap:8px;padding:11px 10px}
+  #activeWorkout .rest-actions{gap:5px}
+  #activeWorkout .rest-actions button{min-width:56px;padding:0 8px}
+}

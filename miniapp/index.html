@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>SASHA UP — тренировки</title>
   <link rel="stylesheet" href="./styles.css?v=chat-20270102">
-  <link rel="stylesheet" href="./comfort-motion.css?v=workout-first-20270102">
+  <link rel="stylesheet" href="./comfort-motion.css?v=active-workout-20270102">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -23,8 +23,8 @@
         </section>
         <section id="activeWorkout" class="section" hidden><div class="section-heading"><div><p class="eyebrow">ТЕКУЩЕЕ ЗАНЯТИЕ</p><h2>Работаем</h2></div><span id="elapsed" class="timer" aria-describedby="elapsedHint">—</span></div>
           <p class="muted" id="elapsedHint"></p>
-          <div class="exercise-form"><label>Упражнение<input id="exercise" list="exerciseOptions" maxlength="120" placeholder="Выбери или введи упражнение"><datalist id="exerciseOptions"><option value="Жим лёжа"><option value="Жим гантелей лёжа"><option value="Разводка гантелей"><option value="Тяга верхнего блока"><option value="Тяга штанги в наклоне"><option value="Гиперэкстензия"><option value="Приседания со штангой"><option value="Жим ногами"><option value="Румынская тяга"><option value="Жим штанги стоя"><option value="Махи гантелями в стороны"><option value="Подъём штанги на бицепс"><option value="Разгибание рук на блоке"><option value="Планка"><option value="Скручивания"><option value="Беговая дорожка"><option value="Велотренажёр"></datalist><small id="exerciseHistoryHint" class="exercise-history-hint">Выбери упражнение, чтобы увидеть предыдущий результат.</small></label><div class="input-grid"><label>Подход<input id="setNumber" type="number" min="1" max="30" value="1"></label><label>Повторения<input id="reps" type="number" min="1" max="100" value="10"></label><label>Вес, кг<input id="weight" type="number" min="0" max="2000" step="0.5" placeholder="0"></label></div><button id="saveSet" class="primary full">Сохранить подход</button><button id="plannedExerciseNav" class="secondary full" hidden disabled>Следующее упражнение →</button><p class="save-hint" id="saveHint" role="status" aria-live="polite">Подход сохранится сразу после нажатия. Повторно отправлять его не придётся.</p></div>
-          <div class="rest-card"><div><span class="eyebrow">ОТДЫХ МЕЖДУ ПОДХОДАМИ</span><strong id="restDisplay">01:30</strong></div><div class="rest-actions"><button id="restStart" class="secondary">Старт</button><button id="restReset" class="ghost">Сброс</button></div></div>
+          <div class="exercise-form"><label>Упражнение<input id="exercise" list="exerciseOptions" maxlength="120" placeholder="Выбери или введи упражнение"><datalist id="exerciseOptions"><option value="Жим лёжа"><option value="Жим гантелей лёжа"><option value="Разводка гантелей"><option value="Тяга верхнего блока"><option value="Тяга штанги в наклоне"><option value="Гиперэкстензия"><option value="Приседания со штангой"><option value="Жим ногами"><option value="Румынская тяга"><option value="Жим штанги стоя"><option value="Махи гантелями в стороны"><option value="Подъём штанги на бицепс"><option value="Разгибание рук на блоке"><option value="Планка"><option value="Скручивания"><option value="Беговая дорожка"><option value="Велотренажёр"></datalist><small id="exerciseHistoryHint" class="exercise-history-hint">Выбери упражнение, чтобы увидеть предыдущий результат.</small></label><div class="input-grid"><label>Подход<input id="setNumber" type="number" inputmode="numeric" enterkeyhint="next" min="1" max="30" value="1"></label><label>Повторы<input id="reps" type="number" inputmode="numeric" enterkeyhint="next" min="1" max="100" value="10"></label><label>Вес, кг<input id="weight" type="number" inputmode="decimal" enterkeyhint="done" min="0" max="2000" step="0.5" placeholder="0"></label></div><button id="saveSet" class="primary full">Сохранить подход</button><button id="plannedExerciseNav" class="secondary full" hidden disabled>Следующее упражнение →</button><p class="save-hint" id="saveHint" role="status" aria-live="polite">Подход сохранится сразу после нажатия. Повторно отправлять его не придётся.</p></div>
+          <div class="rest-card"><div><span class="eyebrow">ОТДЫХ</span><strong id="restDisplay">01:30</strong></div><div class="rest-actions"><button id="restStart" class="secondary" type="button" aria-label="Запустить таймер отдыха">Старт</button><button id="restReset" class="ghost" type="button" aria-label="Сбросить таймер отдыха">Сброс</button></div></div>
           <div class="section-heading compact"><h3>Сохранённые подходы</h3><span id="setCount" class="muted" aria-live="polite">0</span></div><div id="setList" class="set-list"><p class="muted">Пока нет подходов.</p></div>
           <button id="finishWorkout" class="finish-button">Завершить тренировку</button>
         </section>
@@ -72,6 +72,6 @@
     </main>
     <footer><span>SASHA UP</span><span>Техника · регулярность · прогресс</span></footer>
   </div>
-  <script src="./app.js?v=workout-first-20270102"></script>
+  <script src="./app.js?v=active-workout-20270102"></script>
   <script src="./sound.js?v=20261225-1"></script>
 </body></html>
