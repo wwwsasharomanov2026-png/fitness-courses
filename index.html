@@ -1577,7 +1577,7 @@ html:has(#formPhotos[open]){overflow:hidden}
 <form id="diaryForm" class="diary-grid" hidden>
  <label class="wide" for="diaryExercise">Упражнение<input id="diaryExercise" maxlength="120" placeholder="Например, жим ногами" required></label>
  <label for="diaryDate">Дата тренировки<input id="diaryDate" type="date" required></label>
- <label for="diaryProgram">Программа<select id="diaryProgram"><option>Похудение за 4 недели</option><option>Набор мышечной массы</option><option>Тело с нуля</option><option>Сила и выносливость</option><option>Функциональный тренинг</option><option>Силовая программа для девушек</option></select></label>
+ <label for="diaryProgram">Программа<select id="diaryProgram"><option>Похудение за 4 недели</option><option>Набор мышечной массы</option><option>Тело с нуля</option><option>Сила и выносливость</option><option>Функциональный тренинг</option><option>Силовая программа для девушек</option><option>Свободная тренировка</option></select></label>
  <section class="wide diary-plan-import" id="diaryPlanImport" aria-label="Добавление упражнения из программы">
   <div class="diary-plan-import-head"><div><strong>Упражнения из программы</strong><p>Подтяни упражнение, число подходов, повторения и отдых из выбранной недели.</p></div><button class="btn alt" type="button" id="diaryLoadPlan">Загрузить план</button></div>
   <div class="diary-plan-controls" id="diaryPlanControls" hidden>
@@ -4262,11 +4262,19 @@ function renderWorkoutSessionPanel(){
  panel.classList.toggle("is-restored",active&&activeWorkoutSessionRestored);
  start.hidden=active;finish.hidden=!active;
  title.textContent=active?(activeWorkoutSessionRestored?"Тренировка восстановлена":"Тренировка идёт"):"Полноценная тренировка";
+ const programSelect=document.getElementById("diaryProgram");
+ programSelect.querySelectorAll("option[data-session-program]").forEach(option=>option.remove());
  if(active){
+  const programName=activeWorkoutSession.program_name||"Свободная тренировка";
+  if(![...programSelect.options].some(option=>option.value===programName)){
+   const option=new Option(programName,programName);
+   option.dataset.sessionProgram="true";
+   programSelect.add(option);
+  }
   updateWorkoutSessionStatus();
   if(workoutSessionTicker===null)workoutSessionTicker=setInterval(updateWorkoutSessionStatus,30000);
   document.getElementById("diaryDate").value=activeWorkoutSession.workout_date;
-  document.getElementById("diaryProgram").value=activeWorkoutSession.program_name;
+  programSelect.value=programName;
  }else{
   if(workoutSessionTicker!==null){clearInterval(workoutSessionTicker);workoutSessionTicker=null;}
   status.textContent="Начни занятие, затем добавляй упражнения по очереди — они сохранятся вместе.";
@@ -4499,6 +4507,7 @@ function renderDiaryPlanDayWorkspace(){
 }
 async function loadDiaryPlan(){
  const button=document.getElementById("diaryLoadPlan"),status=document.getElementById("diaryPlanStatus"),programName=document.getElementById("diaryProgram").value;
+ if(programName==="Свободная тренировка"){status.textContent="Для свободной тренировки введи название упражнения вручную.";return}
  const program=data.find(item=>item.name===programName||item.title===programName);
  if(!program?.dbId){status.textContent="Не удалось определить выбранную программу. Обнови каталог и попробуй снова.";return}
  button.disabled=true;button.textContent="Загружаем…";status.textContent="Читаю четырёхнедельный план…";
@@ -4999,7 +5008,7 @@ document.getElementById("diaryForm").addEventListener("submit",async e=>{
  }
  const payload=sets.map((set,index)=>({
   user_id:owner,
-  program_name:document.getElementById("diaryProgram").value,
+  program_name:activeWorkoutSession?.program_name||document.getElementById("diaryProgram").value,
   exercise,
   sets:1,
   reps:set.reps,
