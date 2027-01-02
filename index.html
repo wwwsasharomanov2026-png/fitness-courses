@@ -1136,6 +1136,35 @@ main>section{padding-block:36px}
 #programFinder .finder-option[data-finder-group="goal"]{height:auto;min-height:48px;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4;padding:12px}
 #programFinder .finder-top a{color:#a8dfff;text-decoration:underline;text-underline-offset:3px}
 #programFinder .finder-top p{max-height:none;white-space:normal;line-height:1.5}
+/* Keep labels readable and tap areas comfortable at every width. */
+#main-content #programFinder .finder-option{
+ box-sizing:border-box;min-width:0;min-height:48px;height:auto;
+ font-size:max(15px,.9375rem);line-height:1.4;white-space:normal;overflow-wrap:anywhere
+}
+/* Equal option cards make each choice equally legible on a wide layout. */
+@media(min-width:701px){
+ #main-content #programFinder .finder-step{min-inline-size:0;padding:12px 0 0}
+ #main-content #programFinder .finder-options{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+  width:100%;margin:0;align-items:stretch
+ }
+ #main-content #programFinder .finder-option{
+  display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+  width:100%;min-width:0;max-width:none;min-height:56px;height:auto;
+  padding:12px 16px;font:650 1rem/1.4 Inter,system-ui,sans-serif;
+  letter-spacing:normal;text-align:center;white-space:normal;
+  overflow-wrap:anywhere;word-break:normal;text-wrap:balance
+ }
+ #main-content #programFinder legend{font:650 1.0625rem/1.4 Inter,system-ui,sans-serif}
+ #main-content #programFinder .finder-top p{font-size:.9375rem;line-height:1.5}
+ #main-content #programFinder .finder-navigation .btn{font-size:1rem}
+}
+@media(min-width:701px) and (max-width:900px){
+ #main-content #programFinder .finder-options:has(>[data-finder-group="goal"]){
+  grid-template-columns:repeat(2,minmax(0,1fr))
+ }
+}
+
 </style><style id="request-form-layout">
 #contact #form{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:16px}
 #form .request-field{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
