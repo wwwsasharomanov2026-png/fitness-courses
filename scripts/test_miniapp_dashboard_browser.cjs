@@ -25,7 +25,13 @@ const root = path.resolve(__dirname, "../miniapp");
           let result;
           switch(body.action) {
             case "bootstrap": result = { telegram_user:{id:42,first_name:"Тест"}, profile:{goal:"Сила и выносливость"}, measurements:[], active_session:finished?null:active, active_sets:finished?[]:sets, stats:{sessions,sets:15+sets.length,week_sessions:week,week_volume_kg:volume}, ...window.mockFeatures }; break;
-            case "get_notifications": result={settings:{}};break;
+            case "get_notifications":
+              result=window.failNotifications ? {error:"offline"} : {settings:{training:false,habits:false}};
+              break;
+            case "save_notifications":
+              (window.savedNotifications??=[]).push(body.settings);
+              result={};
+              break;
             case "program_detail": result={program:{title:"Тест"},owned:false};break;
             case "programs": result = { programs:Array.from({length:6},(_,i)=>({title:"План "+i,slug:"plan"+i,price:100,currency:"BYN",owned:true,description:"Тест"})) }; break;
             case "history":
@@ -104,6 +110,22 @@ const root = path.resolve(__dirname, "../miniapp");
         });
         // No active session: both entry points target the workout picker.
         if(width===320)await page.setViewportSize({width,height:568});
+        await page.evaluate(()=>{window.failNotifications=true;});
+        await page.click(".quick-card[data-tab=notifications]");
+        const save=page.locator("#saveNotifications");
+        await page.waitForSelector("#saveNotifications:enabled");
+        assert.equal(await save.innerText(),"Повторить загрузку");
+        assert.equal(await page.locator("[data-notification]:disabled").count(),4);
+        await page.evaluate(()=>{window.failNotifications=false;});
+        await save.click();
+        await page.waitForSelector("[data-notification]:enabled");
+        assert.equal(await page.evaluate(()=>window.savedNotifications?.length||0),0);
+        await page.uncheck('[data-notification="messages"]');
+        await save.click();
+        assert.deepEqual(await page.evaluate(()=>window.savedNotifications),[
+          {training:false,achievements:true,habits:false,messages:false}
+        ]);
+        await page.click("#closeTab");
         const firstMeasurement=page.locator("#addFirstMeasurement");
         await firstMeasurement.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
         const origin=await page.evaluate(()=>scrollY);
