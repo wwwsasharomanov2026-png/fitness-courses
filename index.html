@@ -1861,27 +1861,46 @@ document.getElementById("copyTelegramLinkCommand").addEventListener("click",asyn
  try{await navigator.clipboard.writeText(command);status.textContent="Команда скопирована. Вернись в Telegram и отправь её боту в течение 10 минут.";}
  catch(error){status.textContent="Не удалось скопировать автоматически. Выдели команду выше и скопируй её вручную.";}
 });
-formSupabase.auth.getSession().then(async({data,error})=>{
- if(error)authStatus.textContent="Не удалось проверить вход: "+error.message;
- else{
-  showAuthState(data.session);
-  if(data.session){
-   // The first catalog request may have started before Supabase restored the saved session.
-   await loadPrograms();
-   await resumePendingProgramAfterAuth();
+// Subscribe during parsing, but the diary and progress scripts initialize later.
+const authUiReady=new Promise(resolve=>document.addEventListener("DOMContentLoaded",resolve,{once:true}));
+let authEventVersion=0;
+function reportAuthUiError(error){
+ console.warn("Auth UI initialization:",error);
+ const diary=document.getElementById("diarySyncStatus");
+ if(diary?.textContent==="Проверяем аккаунт…")diary.textContent="Дневник не загрузился";
+ authStatus.textContent="Не удалось обновить кабинет. Обнови страницу.";
+}
+authUiReady.then(()=>{
+ if(authEventVersion)return;
+ return formSupabase.auth.getSession().then(async({data,error})=>{
+  if(authEventVersion)return;
+  if(error)throw error;
+  try{
+   showAuthState(data.session);
+   if(data.session){
+    await loadPrograms();
+    if(!authEventVersion)await resumePendingProgramAfterAuth();
+   }
+  }catch(uiError){
+   if(!authEventVersion)reportAuthUiError(uiError);
   }
- }
-}).catch(error=>{
- authStatus.textContent="Не удалось проверить вход из-за ошибки соединения. Локальные функции доступны; попробуй обновить страницу.";
- console.warn("Initial auth session:",error);
+ }).catch(error=>{
+  if(authEventVersion)return;
+  authStatus.textContent="Не удалось проверить вход из-за ошибки соединения. Локальные функции доступны; попробуй обновить страницу.";
+  document.getElementById("diarySyncStatus").textContent="Вход не проверен";
+  console.warn("Initial auth session:",error);
+ });
 });
 formSupabase.auth.onAuthStateChange((event,session)=>{
  // Token refresh keeps the same account; do not reload orders, diary, or admin data.
  if(event==="TOKEN_REFRESHED"||event==="INITIAL_SESSION")return;
+ ++authEventVersion;
  // Defer account work until the auth callback has returned, avoiding nested Auth-lock work.
  setTimeout(()=>{
-  if(event==="PASSWORD_RECOVERY"){recoveryMode=true;showAuthState(session);document.getElementById("authEmail").value=session?.user?.email||document.getElementById("authEmail").value;document.getElementById("authEmail").readOnly=true;document.getElementById("authPassword").autocomplete="new-password";document.getElementById("authPassword").value="";document.getElementById("authPassword").focus();authStatus.textContent="Письмо подтверждено. Придумай новый пароль не короче 8 символов.";}
-  else showAuthState(session);
+  authUiReady.then(()=>{
+   if(event==="PASSWORD_RECOVERY"){recoveryMode=true;showAuthState(session);document.getElementById("authEmail").value=session?.user?.email||document.getElementById("authEmail").value;document.getElementById("authEmail").readOnly=true;document.getElementById("authPassword").autocomplete="new-password";document.getElementById("authPassword").value="";document.getElementById("authPassword").focus();authStatus.textContent="Письмо подтверждено. Придумай новый пароль не короче 8 символов.";}
+   else showAuthState(session);
+  }).catch(reportAuthUiError);
  },0);
 });
 forgotPasswordBtn.addEventListener("click",async()=>{
@@ -2833,7 +2852,6 @@ async function setNutritionUser(user,force=false){
  if(shouldUpload)await uploadNutritionSnapshot(owner,{profile:snapshot.profile,history:snapshot.history,updatedAt:snapshot.updatedAt},loadVersion);
  else if(status)status.textContent="Питание синхронизировано с аккаунтом.";
 }
-formSupabase.auth.getSession().then(({data,error})=>{if(!error)setNutritionUser(data.session&&data.session.user||null);}).catch(error=>{console.warn("Nutrition initial session:",error);});
 
 try{const savedNutrition=JSON.parse(localStorage.getItem("sashaFormNutritionProfileV1")||"null");if(savedNutrition&&Number.isFinite(savedNutrition.age)&&savedNutrition.age>=18&&savedNutrition.age<=90&&Number.isFinite(savedNutrition.height)&&savedNutrition.height>=130&&savedNutrition.height<=220&&Number.isFinite(savedNutrition.weight)&&savedNutrition.weight>=35&&savedNutrition.weight<=250&&["male","female"].includes(savedNutrition.sex)&&[1.2,1.375,1.55,1.725].includes(savedNutrition.activity)&&[0,-250,200].includes(savedNutrition.goal)){document.getElementById("nutritionAge").value=savedNutrition.age;document.getElementById("nutritionHeight").value=savedNutrition.height;document.getElementById("nutritionWeight").value=savedNutrition.weight;document.getElementById("nutritionSex").value=savedNutrition.sex;document.getElementById("nutritionActivity").value=String(savedNutrition.activity);document.getElementById("nutritionGoal").value=String(savedNutrition.goal);calculateNutrition();}}catch(error){}
 

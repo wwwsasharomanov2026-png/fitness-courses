@@ -35,6 +35,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Test Mini App dashboard with mock data
         run: node scripts/test_miniapp_dashboard_browser.cjs
+      - name: Test account startup with local auth mocks
+        run: node scripts/test_auth_startup.cjs
       - name: Check cached Mini App upgrade
         run: node scripts/test_miniapp_upgrade.cjs
       - name: Build minified homepage stylesheet
