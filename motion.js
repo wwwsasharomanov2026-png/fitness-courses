@@ -8,12 +8,12 @@
     const selectors = [
       ".hero > div:first-child", ".hero > .art", ".stats > .stat",
       ".journey-step", ".journey-tool", ".program-card", ".client-tile",
-      ".card", ".aboutbox", ".trainer-photo", ".path-photo",
+      ".card", ".aboutbox:not(#progress .aboutbox)", ".trainer-photo", ".path-photo",
       ".consult", ".exercise-card", ".food-card", ".contact", ".review-example", ".review-proof-strip", ".program-assurance", ".nutrition-goal", ".journey-tools",
-      ".nutrition-goal-panel", ".payment-info", ".finder", ".history-panel",
+      ".nutrition-goal-panel", ".payment-info", ".finder",
       ".progress-overview-card", ".progress-overview-trend", ".progress-overview-empty",
       ".account-flow-step", ".supplement-card", ".weekly-average-grid > div", ".diary-trend", ".diary-entry",
-      "#main-content>section>.wrap>.head", ".account-flow-step", ".diary-panel",
+      "#main-content>section>.wrap>.head", ".account-flow-step",
       ".diary-entry", ".diary-trend", ".nutrition-form", ".exercise-search",
       ".exercise-filters", ".program-assurance"
     ];

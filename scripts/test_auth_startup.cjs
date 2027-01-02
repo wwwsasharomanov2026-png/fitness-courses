@@ -27,6 +27,44 @@ function mock(mode){
     }
   }})};
 }
+async function checkDiary(page){
+  async function visible(){
+    await page.waitForSelector("#workoutDiary #diaryLogin:visible");
+    await page.evaluate(async()=>{
+      for(let frame=0;frame<3;frame++){
+        await new Promise(requestAnimationFrame);
+        const panel=document.querySelector("#workoutDiary");
+        for(let el=panel;el;el=el.parentElement)
+          if(getComputedStyle(el).opacity!=="1")throw Error("Transparent diary: "+el.className);
+        for(const el of [panel.querySelector("h3"),panel.querySelector("#diaryLogin")]){
+          const r=el.getBoundingClientRect();
+          const points=el.id?[r.left+10,r.x+r.width/2,r.right-10]:[r.x+r.width/2];
+          if(r.top<0||r.bottom>innerHeight||points.some(x=>!el.contains(document.elementFromPoint(x,r.y+r.height/2))))
+            throw Error("Obscured "+el.textContent+" "+JSON.stringify(r));
+        }
+        if(location.hash!=="#workoutDiary"||document.documentElement.scrollWidth>innerWidth||
+           panel.querySelector("#diarySyncStatus").textContent!=="Нужен вход"||
+           ["diaryForm","diaryAnalytics"].some(id=>getComputedStyle(document.getElementById(id)).display!=="none"))
+          throw Error("Invalid guest diary");
+      }
+    });
+  }
+  await page.goto("https://form.invalid/?case=switch#exercise-library");
+  if(await page.isVisible("#formAnalyticsReject"))await page.click("#formAnalyticsReject");
+  for(const from of ["#exercise-library > .wrap","#workoutDiary","#progress > .wrap"]){
+    if(from.startsWith("#progress"))await page.click('#workoutDiary a[href="#progress"]');
+    await page.click(from+' > .training-switch a[href="#workoutDiary"]');
+    await visible();
+  }
+  await page.click("#diaryLogin");
+  await page.waitForSelector("#account #authEmail:visible");
+  assert.equal(new URL(page.url()).hash,"#account");
+  await page.goBack();await visible();
+  await page.goForward();await page.waitForSelector("#account #authEmail:visible");
+  await page.goBack();await visible();
+  await page.goto("https://form.invalid/?case=direct#workoutDiary");
+  await visible();
+}
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
  try{
@@ -63,6 +101,8 @@ function mock(mode){
       status:authStatus.textContent,diary:document.getElementById("diarySyncStatus").textContent,
       user:authUser.textContent,reset:!saveNewPasswordBtn.hidden,reads:window.reads
     }));
+    if(mode==="guest")await checkDiary(page);
+    if(mode==="race")assert.ok(await page.evaluate(()=>diaryLogin.hidden&&!diaryForm.hidden));
     const warnings=logs.filter(x=>/uncaught|Initial auth session|Auth UI|ReferenceError/.test(x));
 
     assert.ok(!warnings.some(x=>/uncaught|ReferenceError/.test(x)),warnings.join("\n"));

@@ -38,41 +38,34 @@
       }
       return null;
     };
-    let activeScreen=null;
+    let activeScreen=null,activeTarget=null;
     const reduceMotion=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const restartScreenEnter=el=>{
       el.classList.remove("screen-enter");
       window.requestAnimationFrame(()=>{
         window.requestAnimationFrame(()=>{
-          if(!el.isConnected||el.classList.contains("screen-hidden"))return;
+          if(el.contains(activeTarget)||!el.isConnected||el.classList.contains("screen-hidden"))return;
           el.classList.add("screen-enter");
           window.setTimeout(()=>el.classList.remove("screen-enter"),560);
         });
       });
     };
-    let pendingScroll;
-    const scrollToSection=(id,delay=0)=>{
-      if(!id||id==="top"||id==="hero")return;
-      pendingScroll=window.setTimeout(()=>{
-        const target=byId(id);
-        if(target?.getClientRects().length)target.scrollIntoView({behavior:reduceMotion()?"instant":"smooth",block:"start"});
-      },delay);
-    };
     const plainClick=event=>!event.defaultPrevented&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&event.button===0;
     const showScreen=(name,updateHash=false,hashTarget=null)=>{
-      clearTimeout(pendingScroll);
       const screen=groups[name]?name:"home";
       const ids=groups[screen];
       const changed=activeScreen!==screen;
+      const target=hashTarget && hashTarget!==ids[0] && hashTarget!=="top" ? byId(hashTarget) : null;
+      activeTarget=target;
       allIds.forEach(id=>{
         const elements=allById(id);
         if(!elements.length)return;
         const visible=ids.includes(id);
         elements.forEach(el=>{
           el.classList.toggle("screen-hidden",!visible);
-          if(visible&&changed&&!reduceMotion()){
+          if(visible&&changed&&!el.contains(target)&&!reduceMotion()){
             restartScreenEnter(el);
-          }else if(!visible){el.classList.remove("screen-enter")}
+          }else if(!visible||el.contains(target)){el.classList.remove("screen-enter")}
         });
       });
       document.querySelectorAll("[data-view]").forEach(link=>{
@@ -87,10 +80,13 @@
       }
       activeScreen=screen;
       document.documentElement.dataset.activeScreen=screen;
-      window.scrollTo({top:0,behavior:reduceMotion()?"auto":"smooth"});
+
       nav.classList.remove("open");
       if(toggle)toggle.setAttribute("aria-expanded","false");
       window.dispatchEvent(new CustomEvent("form:screen-change",{detail:{screen}}));
+      if(target?.getClientRects().length){
+        target.scrollIntoView({block:"start",behavior:"instant"});
+      }else window.scrollTo({top:0,behavior:reduceMotion()?"instant":"smooth"});
     };
     window.__FORM_NAVIGATE_TO=(screen,anchor=null)=>showScreen(screen,true,anchor);
     try{if("scrollRestoration" in history)history.scrollRestoration="manual"}catch(_){}
@@ -98,9 +94,7 @@
       link.addEventListener("click",event=>{
         if(!plainClick(event))return;
         const anchor=link.dataset.anchor||link.hash?.slice(1)||null;
-        const changed=activeScreen!==link.dataset.view;
         showScreen(link.dataset.view,true,anchor);
-        if(anchor!==groups[link.dataset.view]?.[0])scrollToSection(anchor,changed?100:0);
       });
     });
     document.addEventListener("click",event=>{
@@ -117,7 +111,6 @@
       // Skip the navigation without replacing the current screen's URL fragment.
       if(id==="main-content" && link.classList.contains("skip-link")){
         event.preventDefault();
-        clearTimeout(pendingScroll);
         byId(id).focus({preventScroll:true});
         window.scrollTo({top:0,behavior:"instant"});
         return;
@@ -125,15 +118,12 @@
       const screen=screenForHash(id);
       if(!screen)return;
       event.preventDefault();
-      const changed=activeScreen!==screen;
       showScreen(screen,true,id);
-      scrollToSection(id,changed?100:0);
     });
     const restoreLocation=()=>{
       const id=(location.hash||"").replace(/^#/,"");
       const screen=screenForHash(id)||"home";
-      showScreen(screen,false);
-      if(screenForHash(id)&&id!==groups[screen][0])scrollToSection(id,100);
+      showScreen(screen,false,id);
     };
     window.addEventListener("hashchange",restoreLocation);
     window.addEventListener("popstate",()=>{
