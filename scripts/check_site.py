@@ -1464,7 +1464,7 @@ depth_css = (ROOT / "site-visual-continuation.css").read_text(encoding="utf-8")
 depth_motion = (ROOT / "motion.js").read_text(encoding="utf-8")
 for fragment, label in (
     ("site-visual-continuation.css?v=20261227-4", "versioned depth stylesheet"),
-    ("motion.js?v=6", "versioned pointer motion script"),
+    ("motion.js?v=7", "versioned pointer motion script"),
 ):
     if fragment not in depth_home:
         fail(f"3D visual layer is missing {label}.")
@@ -1761,7 +1761,7 @@ if navigation_script.is_file():
     for fragment, label in (
         ("const anchor=link.dataset.anchor||link.hash?.slice(1)||null;", "mobile anchor destination handling"),
         ("showScreen(link.dataset.view,true,anchor);", "anchor-aware screen navigation"),
-        ("target.scrollIntoView({behavior:reduceMotion()?\"instant\":\"smooth\",block:\"start\"})", "scroll to the selected anchored destination"),
+        ('target.scrollIntoView({block:"start",behavior:"instant"})', "direct scroll to the selected anchored destination"),
     ):
         if fragment not in navigation_logic:
             fail(f"Mobile navigation: missing {label}.")
